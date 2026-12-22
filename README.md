@@ -147,6 +147,18 @@ The sea and the tide are drawn by the same water code (`src/water.js`), so they 
 - **Finish on the scenery** (`FINISH` in `kit.js`): every plain (Lambert) material gets a soft contact shadow where walls, posts, benches and props meet the boards (anything within about half a metre of the deck that does not face up), and a faint sky-coloured light round the edges of things seen side-on. `FINISH.value` is (contact strength, edge strength); zero turns either off.
 - **Night glow** (`makeGlow` in `main.js`): after dark (and underground) `Sky` turns up the glowing parts of the models (`MAT.glow`) above white and `sky.glow` says how dark the level is; a bloom pass then gives lamps, windows and neon a soft halo. By day, in Pixel Land and in the Star Tunnel it is skipped altogether, so it costs nothing there. A level's palette can set `glow` to ask for more or less (Blackpool asks for 0.55). Phones never get it, and a device that struggles turns it off before it lowers the resolution.
 
+## How the models are finished
+
+Every model is built in code from simple pieces (`Builder` in `src/kit.js`), and the kit finishes them all the same way, so a new model gets the same finish without extra work:
+
+- **Soft edges**: boxes and closed cylinders have a narrow rounded edge (`bevelBoxGeo`, `bevelCylGeo`) that catches the light, instead of a razor edge. The size follows the piece's thinnest side (`BEVEL`), and thin or tiny pieces stay square. `{ sharp: true }` keeps one piece square, and `squareEdges(fn)` keeps everything `fn` builds square. Pixel Land uses that, because everything there is meant to be made of blocks.
+- **Clean patterns**: a colour given as a function of position (stripes, checks, bands) is cut along the line where the colour changes (`crispen`), so stripes have straight, sharp edges instead of colours smeared across a triangle. Busy patterns that would need too many pieces keep their soft painting.
+- **Rounder parts up close**: obstacles are seen close up, so their round parts get 1.4 times as many sides (`OB_DETAIL` in `src/obstacles.js`, `Builder.sg`). Pieces with fewer than 8 sides on purpose (hexagons, gems) keep them.
+- **Chiselled rocks**: a dodecahedron given to the kit becomes a lumpy, many-faced stone (`rockGeo`).
+- **Sheen**: obstacles use `MAT.sheen`, a soft shine on painted wood, metal and plastic. It gets the same contact shading and edge light as the scenery.
+
+Together these add about 15 to 35% more triangles in a frame and no extra draw calls.
+
 ## Music and sound
 
 Every level has its own original tune, and the Star Tunnel and the rocket each have one too. They are written in `src/music.js` as scale degrees (`"5:2"` is the fifth note of the scale held for two 16th-note steps, `'` and `,` move up and down an octave, `-` is a rest), with chords as roman numerals, so a tune is easy to read and change.

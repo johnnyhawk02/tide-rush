@@ -2,7 +2,7 @@
 // Sandcastle Bay, Smugglers' Cove, Frosty Pier, the Sewers, Space Pier, Christmas Pier, Marshmallow Shore, Spiral Bay, Sky-High Mountain, Rollercoaster World, the Glass Tunnel and Chocolate Coast (in zone-id order; config.js sets the order they are played in).
 // Chunk-local coordinates: x across, z from 0 (near end) to -CHUNK (far end).
 import * as THREE from 'three';
-import { Builder, C, MAT, makeRng, pick, signMesh, puffTexture, brickTexture, hillHeight, BEND_GLSL } from './kit.js';
+import { Builder, C, MAT, makeRng, pick, signMesh, puffTexture, brickTexture, hillHeight, BEND_GLSL, squareEdges } from './kit.js';
 import { CHUNK, DECK_HALF, WATER_Y, ZONE_CHUNKS, ZONE_LEN, HILLS, lerp } from './config.js';
 import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto } from './obstacles.js';
 
@@ -2530,7 +2530,7 @@ const pxBoardInto = (b, art, s = 0.62) => {
   pixelArtInto(b, PXART[art], 0, 2.5, 0.1, s, 0, 0.7);
 };
 // Everything that stands still in one stretch of Pixel Land, as one model.
-const pixelSet = (k) => prefab('pixelSet' + k, () => {
+const pixelSet = (k) => prefab('pixelSet' + k, () => squareEdges(() => {
   const b = new Builder(0.9), rng = makeRng(2110 + k);
   if (k === 0) {
     pxIsleInto(b, 13.5, -13, 9, 9); b.at(13.5, -0.7, -13, -PI / 2, () => pxBoardInto(b, 'cat'));
@@ -2554,9 +2554,9 @@ const pixelSet = (k) => prefab('pixelSet' + k, () => {
   // square stepping stones in the sea, and square lily pads
   for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const x = sd * (7 + rng() * 14), z = -rng() * CHUNK; b.box(1.2, 0.3, 1.2, i % 2 ? 0x7fe04a : PXSTONE, x, WATER_Y + 0.12, z, 0, 0, 0, { grad: 1 }); if (i % 2) b.box(0.3, 0.3, 0.3, 0xff8fb0, x + 0.2, WATER_Y + 0.4, z); }
   return b.build({ cast: true, receive: false });
-});
+}));
 // A rainbow over the pier, built out of blocks, with a heart on top and two stars hanging from it.
-const pixelArch = () => prefab('pixelArch', () => {
+const pixelArch = () => prefab('pixelArch', () => squareEdges(() => {
   const b = new Builder(0.92), cols = [0x4f8fe0, 0x7fe04a, 0xffd23f, 0xe5383b], g = 0.6;
   for (let i = -13; i <= 13; i++) {
     // each column of blocks, joined up into runs of one colour
@@ -2573,22 +2573,22 @@ const pixelArch = () => prefab('pixelArch', () => {
   pixelArtInto(b, PXART.heart, 0, 11.5, 0, 0.3, 0, 2);
   for (const sx of [-1, 1]) { b.box(0.06, 1.2, 0.06, 0xffffff, sx * 3.3, 5.7, 0); pixelArtInto(b, PXART.star, sx * 3.3, 4.0, 0, 0.12, 0, 1.4); }
   return b.build({ cast: true, receive: false });
-});
+}));
 // A square cloud (it bobs), three sizes.
-const pixelCloud = (v) => prefab('pixelCloud' + v, () => {
+const pixelCloud = (v) => prefab('pixelCloud' + v, () => squareEdges(() => {
   const b = new Builder(1), s = 1 + v * 0.35;
   b.box(5 * s, 1.2 * s, 2.4 * s, 0xffffff, 0, 0, 0, 0, 0, 0, { grad: 0.92 }).box(2.6 * s, 1.0 * s, 2.0 * s, 0xffffff, -0.5 * s, 1.0 * s, 0, 0, 0, 0, { grad: 0.92 }).box(1.4 * s, 0.8 * s, 1.6 * s, 0xf0f6ff, 1.6 * s, 0.8 * s, 0.1, 0, 0, 0, { grad: 0.92 }).box(1.6 * s, 0.6 * s, 1.8 * s, 0xf0f6ff, -2.6 * s, -0.5 * s, 0, 0, 0, 0, { grad: 0.92 });
   return b.build({ cast: false, receive: false });
-});
+}));
 // A duck made of blocks, paddling about (it bobs on the sea); it faces +x.
-const pixelDuck = () => prefab('pixelDuck', () => {
+const pixelDuck = () => prefab('pixelDuck', () => squareEdges(() => {
   const b = new Builder(0.9);
   b.box(2.6, 1.2, 1.8, 0xffd23f, 0, 0.5, 0, 0, 0, 0, { grad: 0.85 }).box(1.0, 0.6, 1.4, 0xffd23f, -1.5, 0.9, 0).box(0.5, 0.5, 1.0, 0xffe680, -2.0, 1.3, 0).box(1.3, 1.3, 1.3, 0xffd23f, 1.0, 1.7, 0, 0, 0, 0, { grad: 0.9 }).box(0.7, 0.3, 0.8, 0xff8a3c, 1.9, 1.5, 0);
   for (const sz of [-1, 1]) b.box(0.24, 0.3, 0.06, 0x1b1f24, 1.3, 1.9, sz * 0.66).box(1.4, 0.7, 0.2, 0xffb820, -0.2, 0.7, sz * 0.95);
   return b.build({ cast: true, receive: false });
-});
+}));
 // A treasure cube turning on a pedestal of blocks (the part named 'spin' turns).
-const pixelGem = () => prefab('pixelGem', () => {
+const pixelGem = () => prefab('pixelGem', () => squareEdges(() => {
   const b = new Builder(0.9), g = new THREE.Group();
   pxIsleInto(b, 0, 0, 5, 5); b.box(2.4, 0.8, 2.4, PXSTONE, 0, -0.3, 0).box(1.6, 0.8, 1.6, PXSTONE2, 0, 0.5, 0);
   g.add(b.build({ cast: true, receive: false }));
@@ -2597,9 +2597,9 @@ const pixelGem = () => prefab('pixelGem', () => {
   for (const [x, y, z] of [[1, 1, 0], [-1, 1, 0], [0, 1, 1], [0, 1, -1]]) s.box(0.3, 0.3, 0.3, 0xffffff, x * 1.3, y * 0.6, z * 1.3, 0, 0, 0, { glow: true, grad: 1 });
   const m = s.build({ cast: false, receive: false }); m.name = 'spin'; m.position.set(0, 2.2, 0); m.rotation.z = 0.3; g.add(m);
   return g;
-});
+}));
 // A jelly cube hopping along a row of blocks (the part named 'leap' hops along x).
-const pixelHop = () => prefab('pixelHop', () => {
+const pixelHop = () => prefab('pixelHop', () => squareEdges(() => {
   const b = new Builder(0.9), g = new THREE.Group();
   for (let i = -2; i <= 2; i++) { b.box(1.8, 3 + (i & 1) * 0.5, 1.8, PXEARTH, i * 2.2, WATER_Y + 0.4, 0, 0, 0, 0, { grad: 0.85 }).box(2.0, 0.4, 2.0, i & 1 ? PXGRASS : PXGRASS2, i * 2.2, WATER_Y + 2.1 + (i & 1) * 0.25, 0, 0, 0, 0, { grad: 1 }); }
   g.add(b.build({ cast: true, receive: false }));
@@ -2609,7 +2609,7 @@ const pixelHop = () => prefab('pixelHop', () => {
   s.box(0.36, 0.07, 0.04, 0x1b1f24, 0, 0.34, 0.61);
   const m = s.build({ cast: true, receive: false }); m.name = 'leap'; m.position.set(0, WATER_Y + 2.6, 0); g.add(m);
   return g;
-});
+}));
 
 // ---------- Disco Land ----------
 const DGLOW = { glow: true, grad: 1 }, DDARK = 0x24202c, DCHROME = 0xc8c0d8;

@@ -1,15 +1,24 @@
 // Obstacle, platform and pickup models. Each prefab is centred on its lane with its base at y = 0.
 // "low" obstacles can be jumped; "tall" ones are full height and must be dodged. Nothing needs ducking.
 import * as THREE from 'three';
-import { Builder, C, MAT, signMesh, BEND_GLSL, addTwist } from './kit.js';
+import { Builder, C, MAT, signMesh, BEND_GLSL, addTwist, squareEdges } from './kit.js';
 import { PLAT_H } from './config.js';
 
 const PI = Math.PI;
 
 export { crystalInto, chestInto, SAND, SAND_D };
 export function crateInto(b, w, h, d, col = C.wood, dark = C.woodDark) {
-  const t = 0.08, e = 0.035;
-  b.box(w, h, d, col, 0, h / 2, 0);
+  // a planked crate: boards with thin gaps between them over a dark core, a frame round every edge, a brace on each side
+  const t = 0.08, e = 0.035, pt = 0.028, gap = 0.014, base = new THREE.Color(col), tone = (i) => base.clone().offsetHSL(((i * 37) % 5 - 2) * 0.004, 0, ((i * 53) % 7 - 3) * 0.012).getHex();
+  b.box(w - 2 * pt, h - 0.01, d - 2 * pt, dark, 0, h / 2, 0, 0, 0, 0, { sharp: true });
+  const n = Math.max(3, Math.round((h - 2 * t) / 0.2)), ph = (h - 2 * t) / n;
+  for (let i = 0; i < n; i++) {
+    const y = t + ph * (i + 0.5);
+    for (const sz of [-1, 1]) b.box(w - 2 * t, ph - gap, pt, tone(i + (sz > 0 ? 0 : 3)), 0, y, sz * (d / 2 - pt / 2));
+    for (const sx of [-1, 1]) b.box(pt, ph - gap, d - 2 * t, tone(i + (sx > 0 ? 5 : 8)), sx * (w / 2 - pt / 2), y, 0);
+  }
+  const nt = Math.max(3, Math.round(d / 0.24)), pw = d / nt;
+  for (let i = 0; i < nt; i++) b.box(w - 0.01, pt, pw - gap, tone(i + 11), 0, h - pt / 2, -d / 2 + pw * (i + 0.5));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(t, h + e, t, dark, sx * (w / 2 - t / 2 + e / 2), h / 2, sz * (d / 2 - t / 2 + e / 2));
   for (const y of [t / 2, h - t / 2]) {
     for (const sz of [-1, 1]) b.box(w + e, t, t, dark, 0, y, sz * (d / 2 - t / 2 + e / 2));
@@ -18,8 +27,8 @@ export function crateInto(b, w, h, d, col = C.wood, dark = C.woodDark) {
   const a1 = Math.atan2(h - 2 * t, w - 2 * t), a2 = Math.atan2(h - 2 * t, d - 2 * t);
   for (const sz of [-1, 1]) b.box(Math.hypot(w - 2 * t, h - 2 * t), t * 0.8, 0.03, dark, 0, h / 2, sz * (d / 2 + 0.006), 0, 0, sz * a1);
   for (const sx of [-1, 1]) b.box(0.03, t * 0.8, Math.hypot(d - 2 * t, h - 2 * t), dark, sx * (w / 2 + 0.006), h / 2, 0, sx * a2, 0, 0);
-  // lid planks
-  for (let i = -1; i <= 1; i++) b.box(0.02, 0.012, d - 2 * t, dark, i * w * 0.22, h + 0.004, 0);
+  // nail heads at the corners of the frame
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const y of [t / 2, h - t / 2]) b.sph(0.014, C.iron, sx * (w / 2 - t / 2 + e / 2), y, sz * (d / 2 + e / 2 + 0.002), 1, 1, 0.5, { seg: 6 });
 }
 
 function barrelInto(b, r, len, col = C.wood, hoop = C.iron) {
@@ -52,7 +61,10 @@ function lobsterPotInto(b) {
 }
 
 const DEF = {};
+// Obstacles are seen close up, so their round parts get more sides than the scenery's (see Builder.sg in kit.js).
+const OB_DETAIL = 1.4;
 function def(name, kind, w, h, d, fn, o = {}) { DEF[name] = { name, kind, w, h, d, fn, ...o }; }
+// Pixel Land's pieces keep square edges (see squareEdges in kit.js); they are listed after their definitions
 
 // ---------- low obstacles ----------
 def('crate', 'low', 1.35, 0.92, 1.1, (b) => {
@@ -1799,7 +1811,7 @@ export const PXART = {
 export function pixelArtInto(b, rows, x, y, z, s = 0.2, ry = 0, depth = 1) {
   b.at(x, y, z, ry, () => {
     const w = rows[0].length, h = rows.length;
-    rows.forEach((row, j) => { let i = 0; while (i < w) { const c = row[i]; if (c === '.') { i++; continue; } let n = 1; while (i + n < w && row[i + n] === c) n++; b.box(n * s, s, s * depth, PXPAL[c], (i + n / 2 - w / 2) * s, (h - j - 0.5) * s, 0, 0, 0, 0, { grad: 0.92 }); i += n; } });
+    rows.forEach((row, j) => { let i = 0; while (i < w) { const c = row[i]; if (c === '.') { i++; continue; } let n = 1; while (i + n < w && row[i + n] === c) n++; b.box(n * s, s, s * depth, PXPAL[c], (i + n / 2 - w / 2) * s, (h - j - 0.5) * s, 0, 0, 0, 0, { grad: 0.92, sharp: true }); i += n; } });
   });
 }
 // A cube with a darker rim round its top and foot, like a block out of an old computer game.
@@ -1900,6 +1912,7 @@ def('blockBird', 'deco', 2.2, 1.2, 1.4, (b) => {
 }, {
   wings: (b, sx) => { b.box(0.7, 0.1, 0.6, 0x4f8fe0, sx * 0.4, 0, 0).box(0.4, 0.1, 0.44, 0x3a6ac0, sx * 0.9, 0, -0.06).box(0.2, 0.1, 0.26, 0x3a6ac0, sx * 1.16, 0, -0.14); }, wingAt: [0.3, 0.1, 0],
 });
+for (const n of ['pxCrate', 'cubeJelly', 'retroTV', 'joystick', 'pxBush', 'arcade', 'pxTree', 'blockTower', 'boxRobot', 'heartSign', 'rollCube', 'cubeEgg', 'cubePillar', 'blockBird']) DEF[n].square = true;
 
 // ---------- Disco Land ----------
 export const NEON = { pink: 0xff3fa4, cyan: 0x2fe0ff, yellow: 0xffe23f, purple: 0x9a4fff, green: 0x5fff8f, orange: 0xff8a3c };
@@ -4433,7 +4446,7 @@ export function obtain(name) {
     else if (name.startsWith('letter:')) obj = buildLetter(name.slice(7));
     else if (name.startsWith('pw:')) obj = buildPower(name.slice(3));
     else {
-      const d = DEF[name], b = new Builder(0.8); d.fn(b); obj = b.build({ cast: !d.mat, material: d.mat });
+      const d = DEF[name], b = new Builder(0.8); b.detail = d.square ? 1 : OB_DETAIL; if (d.square) squareEdges(() => d.fn(b)); else d.fn(b); obj = b.build({ cast: !d.mat, material: d.mat || MAT.sheen });
       // flapping wings are separate meshes hung on the body
       if (d.wings) for (const sx of [-1, 1]) { const wb = new Builder(0.8); d.wings(wb, sx); const w = wb.build({ cast: true }); w.position.set(sx * d.wingAt[0], d.wingAt[1], d.wingAt[2]); w.userData.wing = sx; obj.add(w); }
     }
