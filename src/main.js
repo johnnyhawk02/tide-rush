@@ -34,6 +34,8 @@ const WARP_CURVE = 0.0016;  // how sharply the Star Tunnel sweeps round
 const TWIST_MAX = 0.013;   // how tightly Spiral Bay corkscrews, in radians per metre
 const CURVE_MAX = 0.0042, BANK_MAX = 0.1;   // Rollercoaster World: how sharply the road ahead bends sideways, and how far the view leans into each bend (radians)
 const TIDE_STEP = 0.2, TIDE_LIMIT = 0.81, TIDE_FADE = 40;
+const HIT_STOP = 0.11;   // how long a stumble freezes the world for, in seconds (it runs at an eighth of the speed meanwhile)
+const COUNT = 0.7;       // each beat of the 3, 2, 1 after a pause, in seconds
 const PIXEL = 21;   // zone id of Pixel Land, where the picture is drawn in chunky pixels
 const CHAR_LAYER = 1;   // in Pixel Land, Robyn and the pets are drawn on this layer, sharp, over the chunky picture
 const ROCKET_SPEED = 1.5, FLY_Y = 6.0, FLY_Y_TUBE = 3.9;
@@ -172,15 +174,16 @@ class Game {
     this.input = new Input(this.canvas, {
       left: () => this.move(-1), right: () => this.move(1), jump: () => this.jump(),
       pause: () => (this.mode === 'pause' ? this.resume() : this.pause()),
-      confirm: () => { if (this.mode === 'title') this.start(); else if (this.mode === 'over' && this.time - this.overAt > 0.5) this.restart(); else if (this.mode === 'pause') this.resume(); },
+      confirm: () => { if (this.mode === 'title') this.start(); else if (this.mode === 'over' && this.time - this.overAt > 0.5) this.restart(); else if (this.mode === 'pause' && !this.countT) this.resume(); },
       mute: () => this.toggleMute(), touch: () => this.audio.unlock(), view: () => this.nextView(),
     });
     window.addEventListener('pointerdown', () => this.audio.unlock(), { passive: true });
     window.addEventListener('keydown', () => this.audio.unlock());
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.mode === 'run') this.pause(); this.audio.suspend(); } else if (this.mode !== 'pause') this.audio.resume(); });
-    window.addEventListener('blur', () => { if (this.mode === 'run') this.pause(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.mode === 'run') this.pause(); else if (this.countT) this.resume(); this.audio.suspend(); } else if (this.mode !== 'pause') this.audio.resume(); });
+    window.addEventListener('blur', () => { if (this.mode === 'run') this.pause(); else if (this.countT) this.resume(); });
 
-    this.mode = 'title'; this.time = 0; this.dist = 0; this.speed = 6; this.camT = 0; this.shake = 0;
+    this.mode = 'title'; this.time = 0; this.dist = 0; this.speed = 6; this.camT = 0; this.shake = 0; this.hitStop = 0; this.countT = 0;
+    try { this.coached = localStorage.getItem('tiderush.coached') === '1'; } catch (e) { this.coached = true; }
     this.resetPlayer();
     this.track.update(0, 0, 99);
     this.resize();
@@ -212,6 +215,7 @@ class Game {
     this.warp = null; this.setWorld(true); this.flyK = 0;
     this.fwT = 1; this.boltT = 2.5; this.sprayT = 1;
     this.headroom.reset();
+    this.bestBeat = false; this.hitStop = 0; this.coachO = null; this.coachN = { low: 0, tall: 0 };
   }
   // Show the normal world, or hide it and show the warp tunnel instead.
   setWorld(on) { this.track.world.visible = on; this.sky.setVisible(on); this.tunnel.show(!on, this.warp ? this.warp.turn : 1); }
@@ -368,13 +372,25 @@ class Game {
     this.ui.show('title', this.best); this.ui.outfits(OUTFITS, this.outfit, this.bank); this.ui.wash('off');
   }
   pause() {
+    if (this.countT > 0) { this.resume(); return; }      // (during the 3, 2, 1 the pause button brings the menu back)
     if (this.mode !== 'run') return;
+    this.ui.coach(null); this.coachO = null;
     this.mode = 'pause'; this.audio.click(); this.audio.muffle(true); this.ui.show('pause');
   }
+  // Keep running: the menu goes, and a short 3, 2, 1 gives the player time to get ready before the world moves again.
+  // (Asking to pause again during the count, or leaving the page, brings the menu back.)
   resume() {
     if (this.mode !== 'pause') return;
-    this.mode = 'run'; this.audio.unlock(); this.audio.muffle(false); this.audio.click(); this.ui.show('hud'); this.last = performance.now();
+    this.audio.unlock();
+    if (this.countT > 0) { this.countT = 0; this.ui.count(0); this.ui.show('pause'); this.audio.click(); return; }
+    this.countT = COUNT * 3; this.countN = 4; this.ui.show('hud'); this.audio.click();
     this.canvas.focus({ preventScroll: true });
+  }
+  countdown(dt) {
+    this.countT = Math.max(0, this.countT - dt);
+    const n = Math.ceil(this.countT / COUNT);
+    if (n !== this.countN) { this.countN = n; this.ui.count(n || 'Go!'); this.audio.count(!n); }
+    if (!n) { this.mode = 'run'; this.audio.muffle(false); this.last = performance.now(); }
   }
   toggleMute() { this.audio.unlock(); this.audio.setMuted(!this.audio.muted); this.audio.click(); this.ui.setSound(this.audio.muted); }
   // The camera button (and the C key) steps on to the next view; the pause menu picks one by name. The choice is remembered.
@@ -419,6 +435,7 @@ class Game {
     if (this.mult >= 3) this.audio.comboLost();
     P.stumbleT = 0.7; P.invuln = 0.7; this.tide = Math.min(1, this.tide + TIDE_STEP); this.mult = 1; this.combo = 0; this.shake = 0.5;
     const left = this.stumblesLeft();
+    this.hitStop = HIT_STOP; this.ui.hurt();
     this.audio.stumble(); if (!left) this.audio.tideWarn(); this.ui.popup(!left ? 'Last chance!' : left === 1 ? 'Careful! 1 stumble left' : `Careful! ${left} stumbles left`, 'warn');
     this.dust(P.x, P.y + 0.3, 10, 0xfff3d6);
   }
@@ -428,13 +445,13 @@ class Game {
   popBoard() {
     const P = this.p;
     this.pw.board = 0; this.ui.power('board', 0);
-    P.invuln = 1.0; P.float = Math.max(P.float, 1.4); this.shake = 0.4; this.audio.shieldPop(); this.ui.popup('Board wiped out!', 'warn');
+    P.invuln = 1.0; P.float = Math.max(P.float, 1.4); this.shake = 0.4; this.hitStop = HIT_STOP * 0.6; this.audio.shieldPop(); this.ui.popup('Board wiped out!', 'warn');
     this.robyn.shockT = 1.0;
     for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28; this.fx.emit({ x: P.x + Math.cos(a) * 0.4, y: P.y + 0.2, z: Math.sin(a) * 0.6, vx: Math.cos(a) * 4, vy: 2 + Math.random() * 3, vz: Math.sin(a) * 4, life: 0.5, size: 0.2, color: i % 2 ? 0x7ff6ff : 0xffffff, g: 6 }); }
   }
   popShield() {
     this.pw.shield = 0; this.robyn.setShield(false); this.ui.power('shield', 0);
-    this.p.invuln = 0.9; this.shake = 0.4; this.audio.shieldPop(); this.ui.popup('Shield popped!', 'warn');
+    this.p.invuln = 0.9; this.shake = 0.4; this.hitStop = HIT_STOP * 0.6; this.audio.shieldPop(); this.ui.popup('Shield popped!', 'warn');
     this.robyn.shockT = 1.0;
     for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, b = Math.random() * 3.14; this.fx.emit({ x: this.p.x + Math.cos(a) * Math.sin(b), y: this.p.y + 0.9 + Math.cos(b), z: Math.sin(a) * Math.sin(b), vx: Math.cos(a) * 5, vy: Math.cos(b) * 5, vz: Math.sin(a) * 5, life: 0.5, size: 0.2, color: 0x8ff0ff, g: 2 }); }
   }
@@ -448,6 +465,7 @@ class Game {
 
   die(cause) {
     if (this.mode !== 'run') return;
+    this.ui.coach(null); this.coachO = null;
     this.mode = 'dying'; this.dy = { cause, t: 0, vy: cause === 'crash' ? 5 : 0, back: 0, splashed: false };
     this.shake = 1; this.audio.muffle(true);
     if (cause === 'hole') this.audio.fall();      // the splash plays when she reaches the water
@@ -472,7 +490,10 @@ class Game {
 
   // ---------- simulation ----------
   frame(now) {
-    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000)); this.last = now;
+    let dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000)); this.last = now;
+    // a hit freezes the world for a split second (a "hit-stop"), so that a stumble is felt as well as seen
+    if (this.hitStop > 0 && this.mode === 'run') { this.hitStop -= dt; dt *= 0.12; }
+    if (this.mode === 'pause' && this.countT > 0) this.countdown(dt);
     if (this.mode !== 'pause') this.update(dt); else this.updateCamera(dt);      // (while paused only the camera moves, so that a view picked from the pause menu can be seen straight away)
     this.setChunky(zoneAtS(this.dist) === PIXEL);
     this.draw();
@@ -758,6 +779,8 @@ class Game {
       }
       this.level = lv; this.zone = z;
     }
+    if (!this.bestBeat && this.best > 0 && this.score > this.best && !this.bot) { this.bestBeat = true; this.ui.popup('New best score!', 'gold'); this.ui.bestBeat(); this.audio.multUp(); }
+    if (!this.coached && !this.bot && !this.warp && !fly) this.coach(s, run);
     this.ui.score(this.score, run, this.level); this.ui.shells(this.shells); this.ui.mult(this.mult, this.combo, this.x2 > 1); this.ui.tide(this.tide, this.mode === 'dying' || this.mode === 'over' ? 0 : this.stumblesLeft());
     this.audio.setTempo(126 + diff * 26 + (this.warp || fly ? 10 : 0));
     this.audio.setTheme(this.warp ? 'warp' : fly ? 'rocket' : z);
@@ -1140,6 +1163,27 @@ class Game {
     else if (!safe) { this.stumble('crash'); if (this.mode !== 'run') return true; }
     P.y = f; P.vy = 0; P.grounded = true;
     return false;
+  }
+
+  // A player's first runs: when something is coming up in Robyn's lane, a hint at the bottom of the screen says what to do
+  // about it (jump a low thing, change lane for a tall one). It stops once each has been done twice, or after the first
+  // stretch of coast, and is never shown again (remembered in the browser).
+  coach(s, run) {
+    const P = this.p, N = this.coachN;
+    if (run > 900 || (N.low >= 2 && N.tall >= 2)) { this.coached = true; this.coachO = null; this.ui.coach(null); try { localStorage.setItem('tiderush.coached', '1'); } catch (e) { /* ignore */ } return; }
+    const o = this.coachO;
+    if (o) {
+      const did = o.kind === 'low' ? !P.grounded : P.lane !== o.lane;
+      if (did || o.passed || o.hit) { if (did) N[o.kind]++; this.coachO = null; this.ui.coach(null); }
+      return;
+    }
+    for (const q of this.track.obstacles) {
+      if (q.mover || q.passed || q.flung || q.lane !== P.lane || (q.kind !== 'low' && q.kind !== 'tall') || N[q.kind] >= 2) continue;
+      const dz = q.s - s;
+      if (dz < 6 || dz > 6 + this.speed * 1.2) continue;
+      if (q.kind === 'low' && !P.grounded) continue;
+      this.coachO = q; this.ui.coach(q.kind === 'low' ? 'jump' : 'dodge'); break;
+    }
   }
 
   onPass(o) {

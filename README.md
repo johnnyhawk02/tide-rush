@@ -34,6 +34,17 @@ On a touch screen one swipe is one move: however long or fast the swipe is, Roby
 
 Jumps are buffered and you can change lane in mid-air.
 
+## Game feel
+
+Version 44 made the game feel more finished to play, without changing the controls, the obstacles or the models:
+
+- **3, 2, 1 after a pause.** "Keep running" puts the menu away and counts down (with a beep on each number) before the world moves again, so a player is never caught out the moment they come back. Pausing again during the count, or leaving the page, brings the menu back (`resume` and `countdown` in `src/main.js`, `COUNT`).
+- **A stumble you can feel.** The world freezes for a split second (a hit-stop, `HIT_STOP`) and the edges of the screen glow red, on top of the shake, the sound and Robyn's shocked look. A popped shield or a wiped-out board does a shorter freeze.
+- **Hints for a new player.** On the first runs, when something is coming up in Robyn's lane, a hint low on the screen says "Swipe up to jump" or "Swipe left or right to dodge" (keys on a computer). It goes as soon as the player does it, stops for good once each has been done twice or after the first 900 m, and is remembered in the browser (`coach` in `src/main.js`, `tiderush.coached`).
+- **A livelier score.** The score rolls up to its new value instead of jumping, the shell counter pops on each shell, power-up chips slide in, and once a run beats the best score a "New best score!" message shows and the score box turns gold.
+- **Messages that can be read anywhere.** Pop-up messages sit on a small dark pill, so they read against a bright sky as well as a dark tunnel.
+- **A proper end of run.** The cards spring in; on the "tide got you" card the score counts up, the four numbers arrive one after another and a new best is stamped on. The buttons wake up after 0.7 s, so a tap meant for the game cannot start the next run by accident.
+
 ## Rules
 
 - Low obstacles (crates, lobster pots, barriers, deckchairs, rolling barrels, beach balls and snowballs, a crossing trolley) are jumped or dodged. There are no gaps in the planks anywhere: the deck is solid from end to end (`GAPS` in `src/config.js`).

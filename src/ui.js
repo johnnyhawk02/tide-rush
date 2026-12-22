@@ -18,6 +18,7 @@ export class UI {
       ? '<span>Swipe left or right to change lane</span><span>Swipe up or tap to jump</span><span>Spell ROBYN for a bonus</span>'
       : '<span><kbd>←</kbd><kbd>→</kbd> change lane</span><span><kbd>↑</kbd> or <kbd>Space</kbd> jump</span><span><kbd>Esc</kbd> pause</span>';
     this.letterEls = [...$('letters').children];
+    this.coarse = coarse;
   }
   // Outfit picker on the title screen. list: [{ name, need, coat, hat, boot }], bank: lifetime shells.
   outfits(list, selected, bank) {
@@ -62,10 +63,14 @@ export class UI {
   }
   resetHud() {
     this.last = {}; this.chips = {}; $('powers').innerHTML = ''; $('popups').innerHTML = ''; this.popQ = []; this.popBusy = false; clearTimeout(this.popTimer);
+    this.shown = 0; $('scoreBox').classList.remove('best'); this.coach(null); this.count(0);
     this.score(0, 0, 1); this.shells(0); this.mult(1, 0, false); this.tide(0, 5); this.letters([0, 0, 0, 0, 0]);
   }
+  // The score rolls up to its new value rather than jumping there, so that a bonus is seen being added.
   score(score, dist, level) {
-    const s = Math.floor(score), d = Math.floor(dist);
+    const want = Math.floor(score), gap = want - (this.shown || 0);
+    this.shown = gap <= 0 ? want : this.shown + Math.max(1, Math.ceil(gap * 0.16));
+    const s = Math.floor(this.shown), d = Math.floor(dist);
     if (s !== this.last.s) { $('score').textContent = fmt(s); this.last.s = s; }
     if (d !== this.last.d || level !== this.last.lv) { $('dist').textContent = `Level ${level} · ${fmt(d)} m`; this.last.d = d; this.last.lv = level; }
   }
@@ -74,7 +79,34 @@ export class UI {
     $('letters').classList.toggle('done', !!done);
   }
   flash() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
-  shells(n) { if (n !== this.last.sh) { $('shells').textContent = fmt(n); this.last.sh = n; } }
+  shells(n) {
+    if (n === this.last.sh) return;
+    if (this.last.sh !== undefined && n > this.last.sh) { const b = $('shellBox'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    $('shells').textContent = fmt(n); this.last.sh = n;
+  }
+  // the score box turns gold once this run has beaten the best score
+  bestBeat() { $('scoreBox').classList.add('best'); }
+  // a red glow round the edges of the screen when Robyn stumbles
+  hurt() { const h = $('hurt'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); }
+  // the 3, 2, 1 after a pause: a number (or 'Go!'), or 0 to clear it
+  count(n) {
+    const el = $('count');
+    if (!n) { el.hidden = true; return; }
+    el.hidden = false; el.textContent = n; el.classList.toggle('go', typeof n === 'string');
+    el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat');
+    clearTimeout(this.countTimer); if (typeof n === 'string') this.countTimer = setTimeout(() => { el.hidden = true; }, 650);
+  }
+  // A hint for a new player: 'jump', 'dodge', or null to put it away.
+  coach(what) {
+    const el = $('coach');
+    if (what === this.coachWas) return;
+    this.coachWas = what;
+    if (!what) { el.classList.remove('show'); return; }
+    const touch = this.coarse;
+    el.className = 'coach pill ' + what;
+    el.querySelector('span').textContent = what === 'jump' ? (touch ? 'Swipe up to jump' : 'Press \u2191 or Space to jump') : (touch ? 'Swipe left or right to dodge' : 'Press \u2190 or \u2192 to dodge');
+    void el.offsetWidth; el.classList.add('show');
+  }
   mult(level, progress, x2) {
     const el = $('mult'), shown = level * (x2 ? 2 : 1);
     if (shown !== this.last.m) {
@@ -127,10 +159,22 @@ export class UI {
   }
   zone(name) { const el = $('zone'); el.textContent = name; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   wash(state) { const w = $('wash'); w.classList.toggle('on', state === 'on'); w.classList.toggle('dim', state === 'dim'); }
+  // The end of a run: the card comes in, the score counts up, the numbers below it arrive one after another, and the
+  // buttons wake up a moment later so that a tap meant for the game cannot start the next run by accident.
   over(o) {
     $('overTitle').textContent = o.title; $('overSub').textContent = o.sub;
-    $('overScore').textContent = fmt(o.score); $('stLevel').textContent = o.level; $('stDist').textContent = fmt(o.dist); $('stShells').textContent = fmt(o.shells); $('stMult').textContent = 'x' + o.mult;
+    $('stLevel').textContent = o.level; $('stDist').textContent = fmt(o.dist); $('stShells').textContent = fmt(o.shells); $('stMult').textContent = 'x' + o.mult;
     $('newBest').hidden = !o.newBest;
+    const el = $('overScore'), row = $('overBtns'), t0 = performance.now(), dur = 900;
+    el.textContent = '0'; row.classList.add('wait');
+    cancelAnimationFrame(this.tally);
+    const step = (now) => {
+      const k = Math.min(1, (now - t0 - 250) / dur), e = k <= 0 ? 0 : 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(o.score * e);
+      if (k < 1) this.tally = requestAnimationFrame(step);
+    };
+    this.tally = requestAnimationFrame(step);
+    clearTimeout(this.wakeTimer); this.wakeTimer = setTimeout(() => row.classList.remove('wait'), 700);
     this.show('over');
   }
 }
