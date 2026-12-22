@@ -1,6 +1,6 @@
 // Sky dome, sun and stars, clouds, far headlands, gulls, the sea, rain and lightning, and the lighting for each level.
 import * as THREE from 'three';
-import { Builder, C, makeRng, puffTexture, BEND_GLSL } from './kit.js';
+import { Builder, C, makeRng, puffTexture, BEND_GLSL, MAT } from './kit.js';
 import { WATER_GLSL, SWELL_GLSL, waterUniforms } from './water.js';
 import { WATER_Y, ZONE_LEN, zoneOfLevel, lerp, smooth } from './config.js';
 
@@ -54,7 +54,7 @@ const PAL = [
   // 32 Pixel World: golden hour in a cottage garden, a warm lilac sky with honey-coloured light, the time cats like best
   { top: 0x6a7ad8, hor: 0xffd0b0, sun: 0xffe0b0, sunI: 2.9, hemiS: 0xfff0e8, hemiG: 0xa8c078, hemiI: 1.35, deep: 0x3a6ab0, shal: 0x88c0d8, foam: 0xfff8f0, cloud: 0xffe8f0, el: 0.42, az: 0.45, stars: 0, storm: 0 },
   // 33 Blackpool: early evening by the sea, a pink and violet sky with the sun going down over the water and the lights coming on
-  { top: 0x3a3a8f, hor: 0xffa088, sun: 0xffb890, sunI: 2.3, hemiS: 0xffdcec, hemiG: 0x9a8aa8, hemiI: 1.35, deep: 0x2a4a8a, shal: 0x7a8ac8, foam: 0xfff4f4, cloud: 0xffbcc8, el: 0.14, az: -0.55, stars: 0.25, storm: 0 },
+  { top: 0x3a3a8f, hor: 0xffa088, sun: 0xffb890, sunI: 2.3, hemiS: 0xffdcec, hemiG: 0x9a8aa8, hemiI: 1.35, deep: 0x2a4a8a, shal: 0x7a8ac8, foam: 0xfff4f4, cloud: 0xffbcc8, el: 0.14, az: -0.55, stars: 0.25, storm: 0, glow: 0.55 },
 ];
 const BLEND = 0.2;   // share of a level over which the sky changes to the next palette
 
@@ -75,11 +75,14 @@ function seaGrid(k = 1) {
   return g;
 }
 
+// every level's sky light and sunlight are scaled by these: a little less fill and a little more sun gives the shadows some depth
+export const LIGHT = { hemi: 0.85, sun: 1.15 };
 export class Sky {
   constructor(scene, quality) {
     this.scene = scene;
     this.group = new THREE.Group(); scene.add(this.group);
-    this.cur = { top: col(0), hor: col(0), sun: col(0), hemiS: col(0), hemiG: col(0), deep: col(0), shal: col(0), cloud: col(0), stars: 0, storm: 0, fun: 0, snow: 0, aurora: 0, under: 0, space: 0, swirl: 0, mirror: 0, pixel: 0, nosea: 0 };
+    this.glow = 0;
+    this.cur = { glow: 0, top: col(0), hor: col(0), sun: col(0), hemiS: col(0), hemiG: col(0), deep: col(0), shal: col(0), cloud: col(0), stars: 0, storm: 0, fun: 0, snow: 0, aurora: 0, under: 0, space: 0, swirl: 0, mirror: 0, pixel: 0, nosea: 0 };
     this.flash = 0; this.boltT = 0; this.hidden = false;
     this.sunDir = new THREE.Vector3(0, 1, 0);
 
@@ -385,6 +388,11 @@ export class Sky {
     for (const key of ['top', 'hor', 'sun', 'hemiS', 'hemiG', 'deep', 'shal', 'cloud']) c[key].copy(this._a.set(A[key])).lerp(this._b.set(B[key]), k);
     c.stars = lerp(A.stars, B.stars, k); c.storm = lerp(A.storm, B.storm, k);
     for (const key of ['fun', 'snow', 'aurora', 'under', 'space', 'swirl', 'mirror', 'pixel', 'nosea']) c[key] = lerp(A[key] || 0, B[key] || 0, k);
+    // after dark (and underground) the lights, windows and neon shine brighter than anything the sun lights, so the game's
+    // glow pass (main.js) can find them and give them a soft halo; by day they keep their painted colours
+    c.glow = Math.min(0.8, Math.max(lerp(A.stars, B.stars, k) * 1.1, c.under * 0.7, lerp(A.glow || 0, B.glow || 0, k)));
+    this.glow = c.glow * (1 - c.pixel);
+    MAT.glow.color.setScalar(1 + 2.2 * this.glow);
     // under the sea everything takes on the colour of the water, and gets bluer the deeper it goes
     this.dive = dive;
     if (dive > 0) {
@@ -419,8 +427,8 @@ export class Sky {
     if (this.bubbles.visible) { const bu = this.bubbleMat.uniforms; bu.uTime.value = t % 1000; bu.uScroll.value = dist % 60; bu.uA.value = dive; bu.uTop.value = depth + WATER_Y; }
     if (this.snow.visible) { const nu = this.snowMat.uniforms; nu.uTime.value = t % 1000; nu.uScroll.value = dist % 46; nu.uA.value = c.snow; }
 
-    this.hemi.color.copy(c.hemiS); this.hemi.groundColor.copy(c.hemiG); this.hemi.intensity = lerp(A.hemiI, B.hemiI, k) + fl * 2.4;
-    this.sun.color.copy(c.sun).lerp(this._a.set(0xbfeaff), dive * 0.5); this.sun.intensity = lerp(A.sunI, B.sunI, k) * (1 - 0.4 * dive);
+    this.hemi.color.copy(c.hemiS); this.hemi.groundColor.copy(c.hemiG); this.hemi.intensity = lerp(A.hemiI, B.hemiI, k) * LIGHT.hemi + fl * 2.4;
+    this.sun.color.copy(c.sun).lerp(this._a.set(0xbfeaff), dive * 0.5); this.sun.intensity = lerp(A.sunI, B.sunI, k) * LIGHT.sun * (1 - 0.4 * dive);
     // keep the shadow light in front-left/right but never too flat, so shadows stay readable
     const sx = this.sunDir.x, sy = Math.max(this.sunDir.y, 0.55), sz = this.sunDir.z * 0.35;
     this.sun.position.set(sx * 60, sy * 60, sz * 60 - 12);

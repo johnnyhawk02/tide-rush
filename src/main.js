@@ -19,6 +19,10 @@ import { Invaders } from './invaders.js';
 import { Santa } from './santa.js';
 import { BigIzzi, BigPixel } from './izzihead.js';
 import { VIEWS, VIEW_KEYS, viewIndex, Headroom } from './camera.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const POWER_TIME = { magnet: 9, shield: 22, boots: 10, gem: 10, rocket: 6.5, board: 12, laser: 13 };
 const POWER_KEYS = Object.keys(POWER_TIME);
@@ -80,7 +84,7 @@ class Game {
 
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' }));
     r.setPixelRatio(this.pr);
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.02;
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.88;     // (Neutral keeps the cartoon colours clean where ACES washed them out)
     r.shadowMap.enabled = this.quality.shadows; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setClearColor(0x03020a);     // deep space: only ever seen in the Star Tunnel
     setMaxAniso(r.capabilities.getMaxAnisotropy());
@@ -104,6 +108,8 @@ class Game {
       const o = OUTFITS.findIndex((x) => x.id === localStorage.getItem('tiderush.outfit'));
       if (o > 0 && OUTFITS[o].need <= this.bank) this.outfit = o;
     } catch (e) { /* storage may be blocked */ }
+    // the night glow: after dark, lamps, windows and neon get a soft halo (only drawn when the level is dark; see makeGlow)
+    this.glowOn = !this.quality.low; this.composer = null;
     this.robyn = new Robyn(OUTFITS[this.outfit]); this.scene.add(this.robyn.root);
     this.blob = makeBlobShadow(); this.scene.add(this.blob);
     this.fx = new Particles(this.scene);
@@ -270,9 +276,32 @@ class Game {
     this.robyn.root.traverse(set);
     for (const p of this.pets.list) p.root.traverse(set);
   }
+  // The night glow is a bloom pass: the scene is drawn into a picture of its own, everything brighter than white
+  // (in practice only the lights, which Sky turns up after dark) is blurred into a soft halo, and the two are put on the
+  // screen together. It is made the first time a dark level comes along, and skipped altogether by day.
+  makeGlow() {
+    const r = this.renderer, w = Math.max(1, this.app.clientWidth), h = Math.max(1, this.app.clientHeight);
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = new EffectComposer(r, target);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.6, 0.4, 1.5);
+    // (the halo is soft, so it is worked out at a quarter of the screen's size and below, which keeps it cheap)
+    const setSize = this.bloomPass.setSize.bind(this.bloomPass); this.bloomPass.setSize = (bw, bh) => setSize(Math.max(2, Math.round(bw / 2)), Math.max(2, Math.round(bh / 2)));
+    this.composer.addPass(this.bloomPass);
+    this.composer.addPass(new OutputPass());
+    this.composer.setPixelRatio(this.pr); this.composer.setSize(w, h);
+  }
   draw() {
     const r = this.renderer;
-    if (this.chunky === 1) { r.render(this.scene, this.camera); return; }
+    if (this.chunky === 1) {
+      const glow = this.sky.glow * (this.warp ? 0 : 1);
+      if (this.glowOn && glow > 0.03) {
+        if (!this.composer) this.makeGlow();
+        this.bloomPass.strength = 0.6 * glow;
+        this.composer.render();
+      } else r.render(this.scene, this.camera);
+      return;
+    }
     this.charLayers(CHAR_LAYER);
     const bg = this.scene.background, auto = r.autoClear, shadows = r.shadowMap.autoUpdate;
     // 0. the sun's shadows, with the characters in them
@@ -294,6 +323,7 @@ class Game {
     const w = Math.max(1, this.app.clientWidth), h = Math.max(1, this.app.clientHeight), pr = this.chunky > 1 ? 1 / this.chunky : this.pr;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.setSize(w, h, false);
+    if (this.composer) { this.composer.setPixelRatio(this.pr); this.composer.setSize(w, h); }
     // (in Pixel Land the scenery is drawn at `pr`, a fraction of a pixel per point, and the characters at the full `this.pr`)
     if (this.chunky > 1) this.pxTarget.setSize(Math.max(1, Math.round(w * pr)), Math.max(1, Math.round(h * pr)));
     this.sky.snowMat.uniforms.uScale.value = h * pr; this.sky.bubbleMat.uniforms.uScale.value = h * pr;
@@ -452,7 +482,8 @@ class Game {
       if (this.frames >= 120) {
         const avg = this.acc / this.frames; this.acc = 0; this.frames = 0;
         if (avg > 1 / 44) {
-          if (this.pr > 1.01) { this.pr = Math.max(1, this.pr - 0.25); this.resize(); }
+          if (this.glowOn && this.sky.glow > 0.03) this.glowOn = false;      // (the night glow goes first)
+          else if (this.pr > 1.01) { this.pr = Math.max(1, this.pr - 0.25); this.resize(); }
           else if (this.renderer.shadowMap.enabled) { this.renderer.shadowMap.enabled = false; this.sky.sun.castShadow = false; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
         }
       }

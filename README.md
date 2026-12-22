@@ -141,6 +141,12 @@ The sea and the tide are drawn by the same water code (`src/water.js`), so they 
 - Where the pier is at sea level, the whole sea rises behind the wave to the height of the flood (`uTide` in the sea's shader), so the flood joins the sea and the wave has no ends: beside the pier it slopes away into a swell that crosses the water. On the hills, in the Glass Tunnel and in the Upside-Down World there is no sea to join, so the water keeps to the road and pours off its sides.
 - The wave comes into view when Robyn is down to her last heart and the tide is right behind her. It rears up to twice its height as it breaks over her, and the sound of the sea swells as it closes in. How close it comes for each stumble is set in `main.js` (see Rules).
 
+## Light, colour and the night glow
+
+- **Colour**: the picture is tone mapped with three.js's Neutral curve (`main.js`, exposure 0.88), which keeps the cartoon colours clean; ACES, used before, washed them out and turned them hazy. `LIGHT` in `sky.js` scales every level's sky light (0.85) and sunlight (1.15), so shadows have some depth without changing each level's palette.
+- **Finish on the scenery** (`FINISH` in `kit.js`): every plain (Lambert) material gets a soft contact shadow where walls, posts, benches and props meet the boards (anything within about half a metre of the deck that does not face up), and a faint sky-coloured light round the edges of things seen side-on. `FINISH.value` is (contact strength, edge strength); zero turns either off.
+- **Night glow** (`makeGlow` in `main.js`): after dark (and underground) `Sky` turns up the glowing parts of the models (`MAT.glow`) above white and `sky.glow` says how dark the level is; a bloom pass then gives lamps, windows and neon a soft halo. By day, in Pixel Land and in the Star Tunnel it is skipped altogether, so it costs nothing there. A level's palette can set `glow` to ask for more or less (Blackpool asks for 0.55). Phones never get it, and a device that struggles turns it off before it lowers the resolution.
+
 ## Music and sound
 
 Every level has its own original tune, and the Star Tunnel and the rocket each have one too. They are written in `src/music.js` as scale degrees (`"5:2"` is the fifth note of the scale held for two 16th-note steps, `'` and `,` move up and down an octave, `-` is a rest), with chords as roman numerals, so a tune is easy to read and change.
