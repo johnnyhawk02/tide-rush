@@ -45,7 +45,43 @@ vec4 bendSea(vec4 wp){ float bz = max(0.0, -wp.z - ${BEND_START.toFixed(1)}); ${
 THREE.ShaderChunk.common = TWIST_DECL + THREE.ShaderChunk.common;
 // every material shares the one twist uniform
 export const addTwist = (shader) => { shader.uniforms.uTwist = TWIST; shader.uniforms.uHill = HILL; shader.uniforms.uHillB = HILL_SHAPE; };
-THREE.Material.prototype.onBeforeCompile = addTwist;
+// The finish on the scenery's plain (Lambert) materials, added to every one of them here:
+// x: a soft contact shadow where walls, posts, benches and props stand on the boards (anything near the deck's height that
+//    does not face straight up), so things sit on the ground instead of floating on it;
+// y: a faint light from the sky around the edges of things seen side-on, which shows their shape against the background.
+export const FINISH = { value: new THREE.Vector2(0.42, 0.32) };
+const FINISH_V_DECL = 'varying float vGroundH;\n';
+const FINISH_V_BODY = `{
+  vec4 groundP = vec4( transformed, 1.0 );
+  #ifdef USE_BATCHING
+    groundP = batchingMatrix * groundP;
+  #endif
+  #ifdef USE_INSTANCING
+    groundP = instanceMatrix * groundP;
+  #endif
+  vGroundH = ( modelMatrix * groundP ).y;
+}
+`;
+const FINISH_F_DECL = 'varying float vGroundH;\nuniform vec2 uFinish;\n';
+const FINISH_F_BODY = `
+  {
+    vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+    float notUp = 1.0 - max( dot( normal, upV ), 0.0 );
+    float nearDeck = smoothstep( -0.35, -0.02, vGroundH ) * ( 1.0 - smoothstep( 0.0, 0.6, vGroundH ) );
+    float contact = 1.0 - uFinish.x * nearDeck * notUp;
+    reflectedLight.indirectDiffuse *= contact;
+    reflectedLight.directDiffuse *= mix( 1.0, contact, 0.55 );
+    float edge = pow( 1.0 - saturate( abs( dot( normal, normalize( vViewPosition ) ) ) ), 3.0 ) * notUp;
+    reflectedLight.indirectDiffuse += irradiance * RECIPROCAL_PI * edge * uFinish.y;
+  }
+`;
+function addFinish(shader) {
+  if (!shader.fragmentShader.includes('#define LAMBERT') || !shader.vertexShader.includes('#include <project_vertex>')) return;
+  shader.uniforms.uFinish = FINISH;
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + FINISH_V_DECL).replace('#include <project_vertex>', FINISH_V_BODY + '#include <project_vertex>');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + FINISH_F_DECL).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + FINISH_F_BODY);
+}
+THREE.Material.prototype.onBeforeCompile = (shader) => { addTwist(shader); addFinish(shader); };
 THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;', `
 mvPosition = modelMatrix * mvPosition;
 #ifndef NO_BEND

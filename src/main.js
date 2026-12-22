@@ -19,6 +19,10 @@ import { Invaders } from './invaders.js';
 import { Santa } from './santa.js';
 import { BigIzzi, BigPixel } from './izzihead.js';
 import { VIEWS, VIEW_KEYS, viewIndex, Headroom } from './camera.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const POWER_TIME = { magnet: 9, shield: 22, boots: 10, gem: 10, rocket: 6.5, board: 12, laser: 13 };
 const POWER_KEYS = Object.keys(POWER_TIME);
@@ -43,12 +47,12 @@ const SPACE = 9;
 // the flying attackers: what to call each one when it is zapped, and the colours of its puff
 const FLYER = {
   ufo: ['UFO', [0xff7ad9, 0x8ff0ff, 0xffe27a, 0xffffff]], gull: ['Bomber gull', [0xffffff, 0xf5a623, 0xdfe6ee, 0xffe27a]], bat: ['Slime bat', [0x8dff5a, 0xb59cff, 0xffe27a, 0xffffff]],
-  stormcloud: ['Storm cloud', [0xffe27a, 0x9aa4c0, 0xffffff, 0x8ff0ff]], snowcloud: ['Snow cloud', [0xffffff, 0xcfeaff, 0x8ff0ff, 0xe6eef8]], flosscloud: ['Candyfloss cloud', [0xff9fd0, 0xffffff, 0xffe24a, 0x8fd8ff]], twister: ['Little twister', [0x9fece4, 0xffffff, 0xff8fd6, 0xffd23f]], eagle: ['Grumpy eagle', [0x6b4a2e, 0xffffff, 0xffb300, 0xd9c7a8]], bandit: ['Balloon bandit', [0xe5383b, 0xffc928, 0x2f7fe0, 0xff6fae]], inkOcto: ['Inky octopus', [0x9a6fe0, 0x3a2a6a, 0xffd23f, 0xffffff]], chocJug: ['Chocolate jug', [0x7a4526, 0xfff6ee, 0x4f8fe0, 0xffe27a]], crow: ['Bossy crow', [0x2a2a34, 0xffc928, 0xffffff, 0xf2c230]], flashMirror: ['Flying mirror', [0xf2c230, 0xffffff, 0x8fcaff, 0xfff3a8]], pteroBones: ['Bony pterodactyl', [0xf6eed8, 0xffffff, 0xdccfae, 0xffd23f]], nightOwl: ['Night owl', [0x9a7ab8, 0xffffff, 0x8fb8f5, 0xffe27a]], blockBird: ['Block bird', [0x4f8fe0, 0xffffff, 0xffb347, 0xe5383b]], flyBox: ['Flying stereo', [0xff3fa4, 0x2fe0ff, 0xffe23f, 0xffffff]], flipGull: ['Upside-down gull', [0xffffff, 0xb8c4d0, 0xffb347, 0x5ad0e0]], oxpecker: ['Cheeky oxpecker', [0x8a6a4a, 0xffd23f, 0xe5383b, 0xf0d8a8]], bumble: ['Bumblebee', [0xffd23f, 0x24262c, 0xffffff, 0xe0a030]], booFlyer: ['Cheeky ghost', [0xffffff, 0xbffff0, 0xe5383b, 0xffa8c0]], pegasus: ['Flying pony', [0xffffff, 0xf2c230, 0xeaf6ff, 0xffa8c0]], ptero: ['Pterosaur', [0xff9a4a, 0xffd23f, 0x9a7ad8, 0xfff0c8]], falcon: ['Crowned falcon', [0xf2c230, 0x2f5fd0, 0xffffff, 0xc89850]], aquila: ['Golden eagle', [0xf2c230, 0xc8282a, 0xffffff, 0x7a3a9a]], flySquirrel: ['Flying squirrel', [0xc8783a, 0xf0c890, 0xd8f03a, 0xffffff]], planeMouse: ['Flying mouse', [0x9aa0ac, 0xffffff, 0xffd23f, 0xf59aa8]],
+  stormcloud: ['Storm cloud', [0xffe27a, 0x9aa4c0, 0xffffff, 0x8ff0ff]], snowcloud: ['Snow cloud', [0xffffff, 0xcfeaff, 0x8ff0ff, 0xe6eef8]], flosscloud: ['Candyfloss cloud', [0xff9fd0, 0xffffff, 0xffe24a, 0x8fd8ff]], twister: ['Little twister', [0x9fece4, 0xffffff, 0xff8fd6, 0xffd23f]], eagle: ['Grumpy eagle', [0x6b4a2e, 0xffffff, 0xffb300, 0xd9c7a8]], bandit: ['Balloon bandit', [0xe5383b, 0xffc928, 0x2f7fe0, 0xff6fae]], inkOcto: ['Inky octopus', [0x9a6fe0, 0x3a2a6a, 0xffd23f, 0xffffff]], chocJug: ['Chocolate jug', [0x7a4526, 0xfff6ee, 0x4f8fe0, 0xffe27a]], crow: ['Bossy crow', [0x2a2a34, 0xffc928, 0xffffff, 0xf2c230]], flashMirror: ['Flying mirror', [0xf2c230, 0xffffff, 0x8fcaff, 0xfff3a8]], pteroBones: ['Bony pterodactyl', [0xf6eed8, 0xffffff, 0xdccfae, 0xffd23f]], nightOwl: ['Night owl', [0x9a7ab8, 0xffffff, 0x8fb8f5, 0xffe27a]], blockBird: ['Block bird', [0x4f8fe0, 0xffffff, 0xffb347, 0xe5383b]], flyBox: ['Flying stereo', [0xff3fa4, 0x2fe0ff, 0xffe23f, 0xffffff]], flipGull: ['Upside-down gull', [0xffffff, 0xb8c4d0, 0xffb347, 0x5ad0e0]], oxpecker: ['Cheeky oxpecker', [0x8a6a4a, 0xffd23f, 0xe5383b, 0xf0d8a8]], bumble: ['Bumblebee', [0xffd23f, 0x24262c, 0xffffff, 0xe0a030]], booFlyer: ['Cheeky ghost', [0xffffff, 0xbffff0, 0xe5383b, 0xffa8c0]], pegasus: ['Flying pony', [0xffffff, 0xf2c230, 0xeaf6ff, 0xffa8c0]], ptero: ['Pterosaur', [0xff9a4a, 0xffd23f, 0x9a7ad8, 0xfff0c8]], falcon: ['Crowned falcon', [0xf2c230, 0x2f5fd0, 0xffffff, 0xc89850]], aquila: ['Golden eagle', [0xf2c230, 0xc8282a, 0xffffff, 0x7a3a9a]], flySquirrel: ['Flying squirrel', [0xc8783a, 0xf0c890, 0xd8f03a, 0xffffff]], planeMouse: ['Flying mouse', [0x9aa0ac, 0xffffff, 0xffd23f, 0xf59aa8]], hankyGull: ['Cheeky gull', [0xffffff, 0xff8ab8, 0xd8323a, 0xffe27a]],
 };
 // picking up a laser while one is already running powers it up: it fires faster and reaches further
 const LASER_LV = [null, { name: 'Laser zapper!', gap: 0.16, reach: 0, col: 0x6ff6ff, size: 1.1 }, { name: 'Double laser!', gap: 0.1, reach: 4, col: 0x9dff6a, size: 1.25 }, { name: 'Triple laser!', gap: 0.065, reach: 8, col: 0xffb347, size: 1.4 }];
 // what her footsteps sound like in each world
-const STEP_SOUND = { 1: 'wood', 2: 'wood', 3: 'wood', 6: 'wet', 7: 'snow', 8: 'wet', 9: 'metal', 10: 'snow', 12: 'wood', 13: 'wood', 14: 'wood', 15: 'wood', 17: 'wood', 18: 'wood', 19: 'wood', 20: 'wood', 21: 'wood', 22: 'wood', 23: 'wood', 24: 'wood', 25: 'wood', 26: 'wood', 27: 'wood', 28: 'wood', 29: 'wood', 30: 'wood', 31: 'wood', 32: 'wood' };   // zone id of Space Pier, where Robyn's mega laser fires by itself
+const STEP_SOUND = { 1: 'wood', 2: 'wood', 3: 'wood', 6: 'wet', 7: 'snow', 8: 'wet', 9: 'metal', 10: 'snow', 12: 'wood', 13: 'wood', 14: 'wood', 15: 'wood', 17: 'wood', 18: 'wood', 19: 'wood', 20: 'wood', 21: 'wood', 22: 'wood', 23: 'wood', 24: 'wood', 25: 'wood', 26: 'wood', 27: 'wood', 28: 'wood', 29: 'wood', 30: 'wood', 31: 'wood', 32: 'wood', 33: 'wood' };   // zone id of Space Pier, where Robyn's mega laser fires by itself
 const PET_POP = { izzi: ['Izzi is here! She rounds up shells', "Izzi's off for a sniff"], pixel: ['Pixel is here! Shells count double', 'Pixel wandered off'] };
 const GLOW_COLORS = [0xff4fd8, 0xffffff, 0xffe27a, 0x8ff0ff, 0xb98cff], CAT_GLOW = [0x3dff6a, 0xffffff, 0xd8ff7a, 0x8ff0ff, 0xffe27a], GLOW_TIME = 5;   // the sparkles of Robyn's glow, and how many seconds it lasts
 const FW_COLORS = [0xffe27a, 0xff8ab0, 0x8ff0ff, 0xa6ff9a, 0xffb36b, 0xd9a6ff];
@@ -80,7 +84,7 @@ class Game {
 
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' }));
     r.setPixelRatio(this.pr);
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.02;
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.88;     // (Neutral keeps the cartoon colours clean where ACES washed them out)
     r.shadowMap.enabled = this.quality.shadows; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setClearColor(0x03020a);     // deep space: only ever seen in the Star Tunnel
     setMaxAniso(r.capabilities.getMaxAnisotropy());
@@ -104,6 +108,8 @@ class Game {
       const o = OUTFITS.findIndex((x) => x.id === localStorage.getItem('tiderush.outfit'));
       if (o > 0 && OUTFITS[o].need <= this.bank) this.outfit = o;
     } catch (e) { /* storage may be blocked */ }
+    // the night glow: after dark, lamps, windows and neon get a soft halo (only drawn when the level is dark; see makeGlow)
+    this.glowOn = !this.quality.low; this.composer = null;
     this.robyn = new Robyn(OUTFITS[this.outfit]); this.scene.add(this.robyn.root);
     this.blob = makeBlobShadow(); this.scene.add(this.blob);
     this.fx = new Particles(this.scene);
@@ -270,9 +276,32 @@ class Game {
     this.robyn.root.traverse(set);
     for (const p of this.pets.list) p.root.traverse(set);
   }
+  // The night glow is a bloom pass: the scene is drawn into a picture of its own, everything brighter than white
+  // (in practice only the lights, which Sky turns up after dark) is blurred into a soft halo, and the two are put on the
+  // screen together. It is made the first time a dark level comes along, and skipped altogether by day.
+  makeGlow() {
+    const r = this.renderer, w = Math.max(1, this.app.clientWidth), h = Math.max(1, this.app.clientHeight);
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = new EffectComposer(r, target);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.6, 0.4, 1.5);
+    // (the halo is soft, so it is worked out at a quarter of the screen's size and below, which keeps it cheap)
+    const setSize = this.bloomPass.setSize.bind(this.bloomPass); this.bloomPass.setSize = (bw, bh) => setSize(Math.max(2, Math.round(bw / 2)), Math.max(2, Math.round(bh / 2)));
+    this.composer.addPass(this.bloomPass);
+    this.composer.addPass(new OutputPass());
+    this.composer.setPixelRatio(this.pr); this.composer.setSize(w, h);
+  }
   draw() {
     const r = this.renderer;
-    if (this.chunky === 1) { r.render(this.scene, this.camera); return; }
+    if (this.chunky === 1) {
+      const glow = this.sky.glow * (this.warp ? 0 : 1);
+      if (this.glowOn && glow > 0.03) {
+        if (!this.composer) this.makeGlow();
+        this.bloomPass.strength = 0.6 * glow;
+        this.composer.render();
+      } else r.render(this.scene, this.camera);
+      return;
+    }
     this.charLayers(CHAR_LAYER);
     const bg = this.scene.background, auto = r.autoClear, shadows = r.shadowMap.autoUpdate;
     // 0. the sun's shadows, with the characters in them
@@ -294,6 +323,7 @@ class Game {
     const w = Math.max(1, this.app.clientWidth), h = Math.max(1, this.app.clientHeight), pr = this.chunky > 1 ? 1 / this.chunky : this.pr;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.setSize(w, h, false);
+    if (this.composer) { this.composer.setPixelRatio(this.pr); this.composer.setSize(w, h); }
     // (in Pixel Land the scenery is drawn at `pr`, a fraction of a pixel per point, and the characters at the full `this.pr`)
     if (this.chunky > 1) this.pxTarget.setSize(Math.max(1, Math.round(w * pr)), Math.max(1, Math.round(h * pr)));
     this.sky.snowMat.uniforms.uScale.value = h * pr; this.sky.bubbleMat.uniforms.uScale.value = h * pr;
@@ -452,7 +482,8 @@ class Game {
       if (this.frames >= 120) {
         const avg = this.acc / this.frames; this.acc = 0; this.frames = 0;
         if (avg > 1 / 44) {
-          if (this.pr > 1.01) { this.pr = Math.max(1, this.pr - 0.25); this.resize(); }
+          if (this.glowOn && this.sky.glow > 0.03) this.glowOn = false;      // (the night glow goes first)
+          else if (this.pr > 1.01) { this.pr = Math.max(1, this.pr - 0.25); this.resize(); }
           else if (this.renderer.shadowMap.enabled) { this.renderer.shadowMap.enabled = false; this.sky.sun.castShadow = false; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
         }
       }
@@ -778,6 +809,7 @@ class Game {
       else if (z === 6) { this.gullT = 2 + Math.random() * 4; if (r < 0.7) A.drip(); else A.squeak(3, 1.6); }
       else if (z === 9) A.blips();
       else if (z === 7) { if (r < 0.5) A.gust(); else A.chime(); }
+      else if (z === 33) { this.gullT = 3 + Math.random() * 4; if (r < 0.35) A.tramBell(); else if (r < 0.6) A.heeHaw(); else A.gull(); }
       else if (z === 32) { this.gullT = 3.5 + Math.random() * 4; if (r < 0.4) A.meow(); else if (r < 0.7) A.purr(); else A.birdsong(); }
       else if (z === 31) { this.gullT = 3.5 + Math.random() * 4; if (r < 0.4) A.bark(); else if (r < 0.7) A.squeakToy(); else A.baa(); }
       else if (z === 30) { this.gullT = 3.5 + Math.random() * 4; if (r < 0.3) A.trumpets(); else if (r < 0.7) A.gooseHonk(); else A.marchDrum(); }
