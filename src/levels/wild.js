@@ -164,7 +164,7 @@ const mummyMaze = (track, { s, safe, rng, v }) => {
       for (let q = 0; q < n; q++) put(track, (i + k) % 2 ? 'mazeWallA' : 'mazeWallB', l, at + 2 + q * 4);
     });
     // the case stands at the corner of one wall. The lid is hinged on the side away from the way through
-    const c = at - 0.55, x = laneX(home), hs = p > home ? -1 : 1, front = -(c - 0.36); put(track, 'mummyCase', home, c);
+    const c = at - 0.55, x = laneX(home), hs = p > home ? -1 : 1, front = -(c - 0.36); put(track, 'pharaohCase', home, c);
     const lid = show(track, 'caseLid', x + hs * 0.76, 0.2, c - 0.36, 0), pal = show(track, 'mummyPal', x, 0.2, c); lid.scale.x = -hs;
     const far = Math.max(v * 1.7, 26), near = Math.max(v * 0.9, 13);
     direct(track, c, (t, dt, dist) => {

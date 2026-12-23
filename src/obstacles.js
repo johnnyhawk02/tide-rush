@@ -3369,7 +3369,7 @@ def('falconStatue', 'tall', 1.6, 2.9, 1.1, (b) => {
   if (n === 'A') b.sph(0.48, 0xffffff, 0, 1.12, 2.02, 1.25, 0.62, 0.07, { seg: 12 }).sph(0.24, EGY.blue, 0, 1.12, 2.04, 1, 1, 0.12, { seg: 10 }).sph(0.1, EGY.eye, 0, 1.12, 2.07, 1, 1, 0.12, { seg: 7 }).box(1.24, 0.09, 0.05, EGY.black, 0, 1.52, 2.03).box(0.09, 0.32, 0.05, EGY.black, 0.3, 0.76, 2.03, 0, 0, 0.3);
   else { b.sph(0.27, EGY.black, 0, 0.88, 2.03, 1, 1.2, 0.1, { seg: 9 }).sph(0.23, EGY.black, 0, 1.32, 2.04, 1.1, 0.9, 0.12, { seg: 9 }); for (const s of [-1, 1]) b.cone(0.09, 0.2, EGY.black, s * 0.15, 1.56, 2.03, 0, 0, s * -0.15, { seg: 3 }).sph(0.05, EGY.gold, s * 0.09, 1.34, 2.07, 1, 1.1, 0.3, { seg: 5 }); b.box(0.4, 0.07, 0.05, EGY.gold, 0, 1.12, 2.06).cyl(0.13, 0.13, 0.04, 0xf08a2a, 0.52, 1.42, 2.03, PI / 2, 0, 0, { seg: 9 }).cyl(0.13, 0.13, 0.04, 0xf08a2a, -0.52, 1.42, 2.03, PI / 2, 0, 0, { seg: 9 }); }
 }));
-def('mummyCase', 'tall', 1.8, 2.9, 1.0, (b) => {
+def('pharaohCase', 'tall', 1.8, 2.9, 1.0, (b) => {
   // the case, open at the front: gold outside and midnight blue with stars inside
   b.box(1.7, 0.2, 1.0, EGY.stoneD, 0, 0.1, 0).box(1.5, 2.3, 0.16, EGY.gold, 0, 1.4, -0.4).box(1.3, 2.1, 0.05, 0x24348a, 0, 1.36, -0.3).cyl(0.75, 0.75, 0.16, EGY.gold, 0, 2.3, -0.4, PI / 2, 0, 0, { seg: 14 }).cyl(0.62, 0.62, 0.05, 0x24348a, 0, 2.28, -0.3, PI / 2, 0, 0, { seg: 13 });
   for (const sx of [-1, 1]) { b.box(0.14, 2.2, 0.76, EGY.gold, sx * 0.74, 1.3, -0.08); for (let i = 0; i < 5; i++) b.box(0.17, 0.16, 0.78, [EGY.blue, EGY.red, EGY.teal][i % 3], sx * 0.74, 0.5 + i * 0.42, -0.08); }
