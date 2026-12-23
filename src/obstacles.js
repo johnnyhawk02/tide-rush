@@ -2992,9 +2992,19 @@ export function cycadInto(b, x, y, z, s = 1) {
     b.cone(0.16, 0.4, DINO.orange, 0, 1.6, 0, 0, 0, 0, { seg: 6 });
   }, s);
 }
+// A smooth tapering tube through points [x, y, z, radius]: for necks and tails.
+export function taperInto(b, pts, c, n = 10, seg = 9, o) {
+  const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2]))), geo = new THREE.TubeGeometry(cv, n, 1, seg), P = geo.attributes.position, m = new THREE.Vector3();
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, f = u * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(f)), r = pts[k][3] + (pts[k + 1][3] - pts[k][3]) * (f - k); cv.getPointAt(u, m);
+    for (let j = 0; j <= seg; j++) { const q = i * (seg + 1) + j; P.setXYZ(q, m.x + (P.getX(q) - m.x) * r, m.y + (P.getY(q) - m.y) * r, m.z + (P.getZ(q) - m.z) * r); }
+  }
+  geo.computeVertexNormals(); b.add(geo, c, 0, 0, 0, 0, 0, 0, 1, 1, 1, o);
+}
 // The neck and head of a long-necked dinosaur, drawn from its shoulder at (0, 0, 0) and reaching up towards +x.
 export function dinoNeckInto(b, col = DINO.green) {
-  for (let i = 0; i < 7; i++) b.sph(0.24 - i * 0.012, col, i * 0.14, i * 0.3, 0, 1, 1.1, 1, { seg: 7 });
+  taperInto(b, [[-0.16, -0.3, 0, 0.34], [0.12, 0.3, 0, 0.27], [0.42, 1.0, 0, 0.21], [0.74, 1.62, 0, 0.18], [1.08, 1.98, 0, 0.18]], col, 9, 9, { grad: 0.85 });
+  for (let i = 0; i < 5; i++) b.sph(0.09 - i * 0.008, DINO.yellow, -0.1 + i * 0.17, 0.42 + i * 0.32, 0, 0.8, 1.1, 0.5, { seg: 5 });
   b.sph(0.26, col, 1.1, 2.0, 0, 1.4, 0.95, 1, { seg: 9 }).sph(0.18, col, 1.36, 1.95, 0, 1.2, 0.8, 0.95, { seg: 7 });
   for (const sz of [-1, 1]) b.sph(0.075, 0xffffff, 1.18, 2.1, sz * 0.2, 1, 1.1, 0.6, { seg: 6 }).sph(0.04, DINO.eye, 1.21, 2.1, sz * 0.24, 1, 1.1, 0.5, { seg: 5 }).sph(0.05, DINO.cheek, 1.28, 1.93, sz * 0.165, 1, 0.7, 0.4, { seg: 5 }).sph(0.018, DINO.eye, 1.52, 2.0, sz * 0.07, 1, 1, 1, { seg: 4 });
 }
@@ -3005,7 +3015,7 @@ export function longNeckInto(b, x, y, z, s = 1, o = {}) {
   b.at(x, y, z, o.ry || 0, () => {
     b.sph(0.6, col, 0, 1.0, 0, 1.5, 0.95, 1.0, { seg: 10 }).sph(0.5, DINO.belly, 0, 0.82, 0, 1.4, 0.7, 0.9, { seg: 8 });
     for (const sx of [-0.5, 0.5]) for (const sz of [-0.32, 0.32]) b.cyl(0.17, 0.2, 0.75, col, sx, 0.38, sz, 0, 0, 0, { seg: 7 }).sph(0.2, spot, sx + 0.04, 0.06, sz, 1, 0.4, 1, { seg: 6 });
-    for (let i = 0; i < 6; i++) b.sph(0.3 - i * 0.04, col, -0.9 - i * 0.3, 0.95 - i * 0.1, 0, 1.2, 1, 1, { seg: 6 });
+    taperInto(b, [[-0.5, 1.02, 0, 0.42], [-1.1, 0.82, 0, 0.3], [-1.8, 0.5, 0.06, 0.17], [-2.5, 0.42, 0.22, 0.06]], col, 8, 8, { grad: 0.85 });
     for (const [px, pz] of [[-0.3, 0.2], [0.2, -0.25], [0.45, 0.15], [-0.6, -0.1], [0, 0]]) b.sph(0.13, spot, px, 1.5 - Math.abs(px) * 0.12, pz, 1, 0.5, 1, { seg: 5 });
     if (o.neck !== false) b.at(0.85, 1.35, 0, 0, () => dinoNeckInto(b, col));
   }, s);
@@ -3015,7 +3025,8 @@ export function trikeInto(b, x, y, z, s = 1, col = DINO.teal, ry = 0) {
   b.at(x, y, z, ry, () => {
     b.sph(0.55, col, 0, 0.75, 0, 1.4, 0.95, 1.0, { seg: 10 }).sph(0.45, DINO.belly, 0, 0.6, 0, 1.3, 0.7, 0.9, { seg: 8 });
     for (const sx of [-0.45, 0.45]) for (const sz of [-0.3, 0.3]) b.cyl(0.15, 0.18, 0.5, col, sx, 0.25, sz, 0, 0, 0, { seg: 7 });
-    for (let i = 0; i < 4; i++) b.sph(0.28 - i * 0.055, col, -0.8 - i * 0.24, 0.7 - i * 0.08, 0, 1.2, 1, 1, { seg: 6 });
+    taperInto(b, [[-0.5, 0.75, 0, 0.38], [-1.0, 0.55, 0, 0.22], [-1.6, 0.4, 0.05, 0.06]], col, 6, 8, { grad: 0.85 });
+    for (const [px, py, pz] of [[-0.25, 1.22, 0.16], [0.12, 1.26, -0.14], [-0.5, 1.06, -0.2], [0.02, 1.02, 0.46], [-0.4, 0.92, 0.44]]) b.sph(0.12, DINO.yellow, px, py, pz, 1, 0.5, 1, { seg: 5 });
     b.sph(0.5, DINO.orange, 0.66, 1.06, 0, 0.3, 1.0, 1.15, { seg: 9 }).sph(0.36, col, 0.95, 0.85, 0, 1.2, 1, 0.95, { seg: 9 }).sph(0.15, 0xffd890, 1.36, 0.76, 0, 1, 0.8, 0.8, { seg: 6 });
     for (let i = 0; i < 7; i++) { const a = -1.3 + i * 0.433; b.sph(0.07, DINO.yellow, 0.64, 1.06 + Math.cos(a) * 0.5, Math.sin(a) * 0.57, 1, 1, 1, { seg: 5 }); }
     b.cone(0.06, 0.24, DINO.bone, 1.3, 1.02, 0, 0, 0, -0.5, { seg: 5 });
@@ -3075,12 +3086,15 @@ def('babyTrike', 'low', 1.5, 0.95, 1.0, (b) => {
   trikeInto(b, -0.1, -0.08, 0, 0.62, DINO.teal, -0.5);
   fernInto(b, 0.55, 0, -0.3, 0.4, 5);
 });
-def('boneXylo', 'low', 1.4, 0.85, 1.0, (b) => {
-  // a xylophone made of bones, with two beaters
-  for (const sz of [-1, 1]) b.cyl(0.07, 0.07, 1.3, DINO.bark, 0, 0.3, sz * 0.2, 0, 0, PI / 2, { seg: 6 });
-  for (const sx of [-1, 1]) b.cyl(0.06, 0.08, 0.6, DINO.bark, sx * 0.6, 0.16, 0.22, 0.3, 0, 0, { seg: 5 }).cyl(0.06, 0.08, 0.6, DINO.bark, sx * 0.6, 0.16, -0.22, -0.3, 0, 0, { seg: 5 });
-  for (let i = 0; i < 7; i++) { const l = 0.72 - i * 0.055, x = -0.51 + i * 0.17; b.cyl(0.045, 0.045, l, DINO.bone, x, 0.4, 0, PI / 2, 0, 0, { seg: 5 }); for (const sz of [-1, 1]) b.sph(0.065, DINO.bone, x, 0.4, sz * l / 2, 1, 1, 1, { seg: 5 }); }
-  for (const sx of [-1, 1]) b.cyl(0.02, 0.02, 0.5, DINO.bark, sx * 0.3, 0.62, 0.3, 0.9, 0, sx * 0.3, { seg: 4 }).sph(0.07, DINO.rock, sx * 0.24, 0.48, 0.1, 1, 1, 1, { seg: 5 });
+def('boneXylo', 'low', 1.5, 0.92, 1.1, (b) => {
+  // the band: a xylophone of big bones on two logs, one bar a colour each, and a drum with a hide top
+  for (const sz of [-1, 1]) b.cyl(0.1, 0.1, 1.16, DINO.bark, -0.12, 0.34, sz * 0.24, 0, 0, PI / 2, { seg: 8 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.08, 0.1, 0.36, 0x9a7650, -0.12 + sx * 0.5, 0.17, sz * 0.26, 0, 0, sx * 0.1, { seg: 7 });
+  const C = [0xff8f7a, 0xffc060, 0xfff3d6, 0x8fd8a0, 0x80c8e8];
+  for (let i = 0; i < 5; i++) { const l = 0.8 - i * 0.07, x = -0.54 + i * 0.21; b.cyl(0.072, 0.072, l, C[i], x, 0.5, 0, PI / 2, 0, 0, { seg: 8 }); for (const sz of [-1, 1]) for (const d of [-1, 1]) b.sph(0.078, C[i], x + d * 0.045, 0.5, sz * l / 2, 1, 1, 1, { seg: 6 }); }
+  for (const sx of [-1, 1]) b.cyl(0.03, 0.03, 0.56, DINO.bark, -0.12 + sx * 0.26, 0.72, 0.18, 0.95, 0, sx * 0.3, { seg: 5 }).sph(0.1, 0xe5583a, -0.12 + sx * 0.17, 0.57, -0.06, 1, 1, 1, { seg: 7 });
+  b.cyl(0.24, 0.2, 0.5, 0xc8823a, 0.62, 0.25, 0.22, 0, 0, 0, { seg: 11, grad: 0.85 }).cyl(0.25, 0.25, 0.06, DINO.bone, 0.62, 0.52, 0.22, 0, 0, 0, { seg: 11 });
+  for (let i = 0; i < 6; i++) b.cone(0.07, 0.16, DINO.bone, 0.62 + Math.cos(i * 1.047) * 0.235, 0.42, 0.22 + Math.sin(i * 1.047) * 0.235, PI, 0, 0, { seg: 4 });
 });
 def('stewPot', 'low', 1.3, 0.95, 1.2, (b) => {
   // supper: a stone pot of soup on warm embers, with steam coming off it
@@ -3091,48 +3105,81 @@ def('stewPot', 'low', 1.3, 0.95, 1.2, (b) => {
   for (let i = 0; i < 3; i++) b.sph(0.05, 0xb8e878, -0.1 + i * 0.1, 0.8, (i % 2) * 0.12 - 0.06, 1, 0.6, 1, { seg: 5 });
   b.cyl(0.02, 0.02, 0.5, DINO.bone, 0.16, 0.9, 0, 0, 0, -0.4, { seg: 4 });
 });
-def('shellFossils', 'low', 1.5, 0.9, 1.0, (b) => {
-  // boulders with curly shells in them, a fern, and a snail going past
-  b.sph(0.46, DINO.rock, -0.3, 0.36, 0, 1.1, 0.85, 0.9, { seg: 7 }).sph(0.34, DINO.rockD, 0.34, 0.27, 0.05, 1.1, 0.85, 1, { seg: 6 });
-  for (const [x, y, z, r] of [[-0.3, 0.42, 0.4, 0.2], [0.36, 0.3, 0.37, 0.14]]) b.tor(r, r * 0.3, DINO.bone, x, y, z, 0, 0, 0, { seg: 10, tseg: 4 }).tor(r * 0.5, r * 0.26, DINO.bone, x + r * 0.1, y, z + 0.01, 0, 0, 0, { seg: 8, tseg: 4 }).sph(r * 0.22, DINO.bone, x + r * 0.1, y, z + 0.02, 1, 1, 0.6, { seg: 5 });
-  fernInto(b, 0.06, 0.3, -0.3, 0.5, 6);
-  b.sph(0.1, DINO.orange, 0.62, 0.14, 0.4, 1, 1, 0.6, { seg: 6 }).sph(0.06, 0xe8d8a0, 0.62, 0.05, 0.42, 2.2, 0.6, 1, { seg: 5 });
-  for (const sz of [-1, 1]) b.cyl(0.008, 0.008, 0.08, 0xe8d8a0, 0.73, 0.11, 0.42 + sz * 0.02, 0, 0, -0.3, { seg: 3 });
+def('shellFossils', 'low', 1.6, 0.95, 1.1, (b) => {
+  // one big curly stone shell with a smaller one beside it, still shining a bit inside, and a snail admiring them
+  const curl = (x, y, z, s, a, c, d) => b.at(x, y, z, a, () => { for (let i = 0; i < 22; i++) { const th = i * 0.5 - 0.5, r = 0.37 * Math.pow(0.935, i), rr = 0.15 * Math.pow(0.935, i); b.sph(rr, i % 2 ? c : d, Math.cos(th) * r, Math.sin(th) * r, i * 0.004, 1.0, 1.0, 1.2, { seg: i < 6 ? 7 : 5 }); } }, s);
+  b.add(new THREE.DodecahedronGeometry(0.4), DINO.rockD, -0.34, 0.12, -0.12, 0.3, 0, 0, 1.4, 0.6, 1).add(new THREE.DodecahedronGeometry(0.3), DINO.rock, 0.44, 0.1, 0, 0, 0.5, 0, 1.2, 0.6, 1);
+  b.cyl(0.3, 0.3, 0.1, 0xffd8a8, -0.24, 0.46, 0.03, PI / 2, 0.1, 0, { seg: 12 }).cyl(0.19, 0.19, 0.08, 0x6fb0a8, 0.46, 0.31, 0.14, PI / 2, -0.25, 0, { seg: 10 });
+  curl(-0.24, 0.46, 0.06, 0.98, 0.1, 0xfff3d6, 0xe8b88a); curl(0.46, 0.31, 0.16, 0.62, -0.25, 0xd8f0e8, 0x8fc8c0);
+  fernInto(b, 0.12, 0.05, -0.34, 0.55, 6);
+  b.at(0.36, 0, 0.52, 0, () => { b.cap(0.06, 0.24, 0xf0d890, 0, 0.06, 0, 0, 0, PI / 2, { seg: 6 }).sph(0.13, DINO.orange, -0.04, 0.17, 0, 1, 1, 0.7, { seg: 8 }).sph(0.07, 0xfff3d6, -0.04, 0.17, 0.07, 1, 1, 0.5, { seg: 6 }); for (const s of [-1, 1]) b.cyl(0.012, 0.012, 0.13, 0xf0d890, 0.16, 0.16, s * 0.04, 0, 0, -0.3, { seg: 3 }).sph(0.026, DINO.eye, 0.18, 0.23, s * 0.04, 1, 1, 1, { seg: 4 }); });
 });
-def('paintRock', 'tall', 1.6, 2.75, 1.0, (b) => {
-  // a standing stone covered in cave paintings, and the artist
-  b.box(1.4, 2.6, 0.5, DINO.rock, 0, 1.3, -0.1, 0.03, 0, 0.02, { grad: 0.85 }).sph(0.72, DINO.rock, 0, 2.55, -0.1, 1, 0.35, 0.36, { seg: 7 });
-  const R = 0xc8503a, O = 0xe8a040, K = 0x4a3428, z = 0.17;
-  b.sph(0.26, R, -0.2, 2.0, z, 1.3, 0.8, 0.08, { seg: 7 }).sph(0.13, R, 0.1, 2.08, z, 1, 1, 0.08, { seg: 6 });   // a mammoth
-  for (const x of [-0.36, -0.08]) b.box(0.07, 0.24, 0.02, R, x, 1.78, z);
-  b.tor(0.12, 0.02, K, 0.22, 1.96, z, 0, 0, PI, { arc: PI, seg: 6, tseg: 3 });
-  b.cyl(0.14, 0.14, 0.02, O, 0.42, 2.34, z, PI / 2, 0, 0, { seg: 8 });   // the sun
-  for (let i = 0; i < 8; i++) b.box(0.03, 0.1, 0.02, O, 0.42 + Math.cos(i * 0.785) * 0.22, 2.34 + Math.sin(i * 0.785) * 0.22, z, 0, 0, i * 0.785 - PI / 2);
-  for (const [x, y, c] of [[0.38, 1.5, O], [-0.42, 1.36, R], [0.12, 1.3, K]]) { b.sph(0.08, c, x, y, z, 1, 1.1, 0.08, { seg: 5 }); for (let f = 0; f < 4; f++) b.box(0.025, 0.1, 0.02, c, x - 0.06 + f * 0.04, y + 0.12, z, 0, 0, (1.5 - f) * 0.15); }   // handprints
-  b.tor(0.1, 0.018, R, -0.3, 1.0, z, 0, 0, 0, { seg: 8, tseg: 3 }).tor(0.05, 0.016, R, -0.29, 1.0, z, 0, 0, 0, { seg: 6, tseg: 3 });
-  caveKidInto(b, 0.34, 0, 0.42, 1.05, { wave: true, ry: -0.3 });
-  b.cyl(0.12, 0.09, 0.1, DINO.rockD, -0.3, 0.05, 0.5, 0, 0, 0, { seg: 6 }).cyl(0.1, 0.1, 0.02, R, -0.3, 0.1, 0.5, 0, 0, 0, { seg: 6 });
+def('paintRock', 'tall', 1.6, 2.85, 1.2, (b) => {
+  // a standing stone with a mammoth, a sun and handprints painted on it in big bright colours, and the artist with her pot
+  const L = 0xf0dcb8, R = 0xd8482e, O = 0xf0a030, K = 0x5a3a28, B = 0x3f8fb8, z = 0.21;
+  b.box(1.42, 2.5, 0.5, 0xb09a80, 0, 1.25, -0.06, 0, 0, 0.02, { grad: 0.82 }).box(1.2, 2.2, 0.5, L, 0, 1.3, -0.04, 0, 0, 0.02).add(new THREE.DodecahedronGeometry(0.7), 0xb09a80, 0.02, 2.44, -0.06, 0, 0.3, 0, 1, 0.5, 0.4); for (const sx of [-1, 1]) b.add(new THREE.DodecahedronGeometry(0.3), DINO.rock, sx * 0.62, 0.12, 0.12, sx, 0, 0, 1, 0.7, 1);
+  b.sph(0.32, R, -0.12, 1.86, z, 1.2, 0.8, 0.12, { seg: 10 }).sph(0.18, R, 0.26, 1.98, z, 1, 1.1, 0.14, { seg: 8 }).sph(0.12, R, -0.16, 2.1, z, 1.6, 0.8, 0.12, { seg: 7 });
+  for (const x of [-0.36, -0.2, 0.04, 0.18]) b.box(0.09, 0.3, 0.04, R, x, 1.58, z);
+  taperInto(b, [[0.4, 1.96, z, 0.055], [0.48, 1.72, z, 0.045], [0.4, 1.56, z, 0.035]], R, 5, 5); b.tor(0.13, 0.026, 0xffffff, 0.42, 1.92, z + 0.02, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 }).sph(0.026, 0xffffff, 0.27, 2.03, z + 0.03, 1, 1, 0.5, { seg: 5 });
+  b.cyl(0.14, 0.14, 0.04, O, -0.38, 2.36, z, PI / 2, 0, 0, { seg: 10 }); for (let i = 0; i < 8; i++) b.box(0.04, 0.11, 0.03, O, -0.38 + Math.cos(i * 0.785) * 0.22, 2.36 + Math.sin(i * 0.785) * 0.22, z, 0, 0, i * 0.785 - PI / 2);
+  for (const [x, y, c] of [[-0.42, 1.18, B], [-0.12, 1.06, O], [0.3, 2.38, B]]) { b.sph(0.09, c, x, y, z, 1, 1.1, 0.16, { seg: 6 }); for (let f = 0; f < 4; f++) b.box(0.035, 0.13, 0.03, c, x - 0.075 + f * 0.05, y + 0.14, z, 0, 0, (1.5 - f) * 0.17); b.box(0.035, 0.1, 0.03, c, x + 0.11, y + 0.02, z, 0, 0, -1); }
+  caveKidInto(b, 0.3, 0, 0.46, 1.2, { wave: true, ry: -0.2 }); void K;
+  b.cyl(0.16, 0.12, 0.16, DINO.rock, -0.36, 0.08, 0.5, 0, 0, 0, { seg: 8 }).cyl(0.13, 0.13, 0.03, R, -0.36, 0.16, 0.5, 0, 0, 0, { seg: 8 }).cyl(0.02, 0.02, 0.32, DINO.bark, -0.3, 0.28, 0.48, 0, 0, -0.4, { seg: 4 });
 });
 def('longNeckCalf', 'tall', 1.6, 2.8, 1.6, (b) => {
   // a young long-neck, already taller than you
   longNeckInto(b, 0.1, 0, -0.3, 0.76, { ry: -PI / 2 + 0.35 });
   fernInto(b, -0.5, 0, 0.5, 0.5, 6);
 });
-def('stoneTotem', 'tall', 1.4, 2.75, 1.0, (b) => {
-  // three boulders with painted faces, balanced on top of one another
-  const cols = [DINO.rockD, DINO.rock, 0xb0a498], R = 0xc8503a;
-  for (let i = 0; i < 3; i++) {
-    const r = 0.56 - i * 0.07, y = [0.46, 1.3, 2.02][i];
-    b.sph(r, cols[i], 0, y, 0, 1.05, 0.88, 0.9, { seg: 8 });
-    for (const sx of [-1, 1]) b.sph(0.07, DINO.eye, sx * r * 0.36, y + 0.08, r * 0.82, 1, 1.2, 0.4, { seg: 5 }).sph(0.06, R, sx * r * 0.62, y - 0.06, r * 0.7, 1, 0.7, 0.4, { seg: 5 });
-    b.tor(r * 0.22, 0.02, DINO.eye, 0, y - 0.06, r * 0.86, 0.15, 0, PI, { arc: PI, seg: 6, tseg: 3 });
-  }
-  for (let i = 0; i < 5; i++) b.cone(0.1, 0.4, i % 2 ? DINO.fern : DINO.fernD, (i - 2) * 0.12, 2.5, 0, 0, 0, (2 - i) * 0.3, { seg: 4 });
+def('stoneTotem', 'tall', 1.6, 2.85, 1.1, (b) => {
+  // three carved and painted heads one on top of another: a rex, an owl-eyed one and a small one with a leafy hat, all pleased to see you
+  const C = [[0x5fb8a8, 0xfff0c8, 1.2, 0.86], [0xf0985a, 0xfff0c8, 1.06, 0.8], [0xa98ae0, 0xffe0f0, 0.9, 0.7]]; let y = 0.12;
+  b.cyl(0.68, 0.74, 0.14, DINO.rock, 0, 0.07, 0, 0, 0, 0, { seg: 10 });
+  C.forEach(([c, m, w, h], i) => {
+    const cy = y + h / 2, z = w * 0.4;
+    b.box(w, h, w * 0.8, c, 0, cy, 0, 0, (i - 1) * 0.06, 0, { grad: 0.85 }).box(w * 1.06, 0.1, w * 0.86, DINO.bark, 0, y + h, 0);
+    for (const sx of [-1, 1]) b.cyl(0.15, 0.15, 0.06, 0xffffff, sx * w * 0.24, cy + h * 0.16, z + 0.02, PI / 2, 0, 0, { seg: 10 }).cyl(0.075, 0.075, 0.08, DINO.eye, sx * w * 0.22, cy + h * 0.15, z + 0.025, PI / 2, 0, 0, { seg: 8 }).cyl(0.075, 0.075, 0.05, DINO.cheek, sx * w * 0.38, cy - h * 0.12, z + 0.01, PI / 2, 0, 0, { seg: 7 }).sph(0.13, c, sx * w * 0.55, cy + 0.02, 0, 0.8, 1.2, 1, { seg: 6 });
+    b.box(w * 0.5, h * 0.24, 0.1, m, 0, cy - h * 0.25, z + 0.01); for (let q = 0; q < 4; q++) b.cone(0.05, 0.1, 0xffffff, (q - 1.5) * w * 0.115, cy - h * 0.18, z + 0.07, PI, 0, 0, { seg: 4 });
+    b.cone(0.09, 0.16, m, 0, cy + 0.0, z + 0.08, PI / 2, 0, 0, { seg: 5 });
+    y += h + 0.05;
+  });
+  for (let i = 0; i < 7; i++) b.cone(0.11, 0.5, i % 2 ? DINO.fern : 0x8fd058, (i - 3) * 0.09, 2.7 - Math.abs(i - 3) * 0.05, 0, 0, 0, (3 - i) * 0.3, { seg: 4 });
 });
-def('cycadTree', 'tall', 1.6, 2.9, 1.6, (b) => {
-  // a cycad with an orange cone
-  cycadInto(b, 0, 0, 0, 1.08);
-  b.sph(0.2, DINO.rock, 0.42, 0.12, 0.36, 1, 0.7, 1, { seg: 5 }).sph(0.14, DINO.rockD, -0.4, 0.08, 0.3, 1, 0.7, 1, { seg: 5 });
+def('cycadTree', 'tall', 1.6, 2.95, 1.6, (b) => {
+  // a fat pineapple of a tree with a crown of fronds, two orange cones, and a baby long-neck hugging the trunk
+  b.sph(0.5, DINO.bark, 0, 0.55, 0, 0.92, 1.25, 0.92, { seg: 10, grad: 0.75 }).cyl(0.26, 0.4, 0.8, DINO.bark, 0, 1.32, 0, 0, 0, 0, { seg: 9 });
+  for (let r = 0; r < 5; r++) for (let i = 0; i < 7; i++) { const a = (i + (r % 2) * 0.5) * 0.898, R = [0.45, 0.47, 0.43, 0.36, 0.31][r]; b.cone(0.13, 0.2, r % 2 ? 0x9a7650 : 0x6a4a30, Math.sin(a) * R, 0.3 + r * 0.29, Math.cos(a) * R, 0, a, 0, { seg: 4 }); }
+  for (let i = 0; i < 14; i++) { const a = i * 0.449, lean = i % 2 ? 1.25 : 0.62, l = i % 2 ? 1.05 : 1.1; b.at(0, 1.62, 0, a, () => b.sph(0.5, i % 4 ? (i % 2 ? DINO.fern : 0x5fb850) : 0x8fd058, 0, Math.cos(lean) * l * 0.5, Math.sin(lean) * l * 0.55, 0.34, 0.12, l * 1.02, { seg: 6 })); }
+  for (let i = 0; i < 9; i++) { const a = i * 0.698; b.cone(0.13, 1.25, i % 2 ? DINO.fern : 0x5fb850, Math.cos(a) * 0.3, 2.16, Math.sin(a) * 0.3, Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45, { seg: 4 }); }
+  for (const sx of [-1, 1]) b.cone(0.13, 0.36, DINO.orange, sx * 0.17, 1.9, 0.2, 0.3, 0, sx * -0.3, { seg: 7 });
+  b.at(0.2, 0.1, 0.5, 0, () => { b.sph(0.2, DINO.teal, 0, 0.24, 0, 1, 1.15, 1, { seg: 8 }).sph(0.14, DINO.belly, 0, 0.22, 0.09, 1, 1.1, 0.9, { seg: 7 }); taperInto(b, [[0, 0.36, 0, 0.13], [0.04, 0.6, 0.03, 0.1], [0, 0.82, 0.06, 0.1]], DINO.teal, 5, 7); b.sph(0.17, DINO.teal, 0, 0.88, 0.1, 1, 0.9, 1.25, { seg: 9 }); for (const s of [-1, 1]) b.sph(0.05, 0xffffff, s * 0.09, 0.95, 0.21, 1, 1.1, 0.6, { seg: 6 }).sph(0.028, DINO.eye, s * 0.09, 0.95, 0.245, 1, 1.1, 0.5, { seg: 5 }).sph(0.035, DINO.cheek, s * 0.12, 0.85, 0.22, 1, 0.7, 0.5, { seg: 4 }).sph(0.075, DINO.teal, s * 0.14, 0.05, 0.08, 1, 0.7, 1.3, { seg: 5 }); });
+});
+// For the set piece: very long long-necks having a lie-down. The tail is a ramp up (5 long), each stretch of back is 4 long and flat along
+// the top at 1.5, and the front goes on the end: a neck that curls up and out to +x, and a face looking back to see who it is.
+[['A', DINO.teal, 0x2f9a8c, DINO.yellow], ['B', 0xff9a5a, 0xe0703a, 0xfff0a0], ['C', 0xa98ae0, 0x7f60c0, 0xffb8d8]].forEach(([n, c, d, p]) => {
+  const back = (b, L) => { b.add(new THREE.CylinderGeometry(1.0, 1.0, L, 14), c, 0, 0.62, -L / 2, PI / 2, 0, 0, 1.0, 1, 0.88, { grad: 0.8 }); b.box(1.16, 0.06, L, p, 0, 1.475, -L / 2); for (const sx of [-1, 1]) b.box(0.1, 0.09, L, d, sx * 0.6, 1.45, -L / 2); };
+  def('rideTail' + n, 'deco', 2, 1.6, 5, (b) => {
+    taperInto(b, [[0.5, 0.07, 1.0, 0.05], [0.12, 0.08, 0.2, 0.09], [0, 0.08, -1.2, 0.24], [0, 0.32, -3.2, 0.58], [0, 0.56, -5, 0.92]], c, 10, 12, { grad: 0.85 });
+    for (const sx of [-1, 1]) b.flat([[[sx * 0.5, 0, 0], [sx * 0.5, 0, -5], [sx * 0.5, 1.5, -5]], [[sx * 0.5, 0, 0], [sx * 0.5, 1.5, -5], [sx * 0.5, 0, -5]]], c);
+    b.box(0.96, 0.07, 5.1, p, 0, 0.76, -2.5, Math.atan2(1.5, 5), 0, 0); for (const sx of [-1, 1]) b.box(0.1, 0.1, 5.1, d, sx * 0.5, 0.75, -2.5, Math.atan2(1.5, 5), 0, 0);
+    for (let i = 0; i < 4; i++) b.box(0.9, 0.05, 0.16, d, 0, 0.34 + i * 0.33, -1.0 - i * 1.1, Math.atan2(1.5, 5), 0, 0);
+  });
+  def('rideBack' + n, 'deco', 2, 1.6, 4, (b) => {
+    back(b, 4);
+    for (const sx of [-1, 1]) { b.sph(0.52, c, sx * 0.82, 0.42, -2.6, 0.62, 0.85, 1.2, { seg: 9 }).sph(0.27, d, sx * 1.0, 0.16, -3.2, 1, 0.62, 1.5, { seg: 8 }); for (let i = 0; i < 3; i++) b.sph(0.07, 0xffffff, sx * 1.0 + (i - 1) * 0.13, 0.12, -3.58, 1, 1, 1, { seg: 5 }); for (const [y, z, r] of [[1.06, -0.8, 0.22], [0.62, -1.2, 0.17], [1.1, -2.0, 0.15], [1.02, -3.5, 0.2]]) b.sph(r, d, sx * Math.sqrt(Math.max(0, 1 - ((y - 0.62) / 0.88) ** 2)) * 0.93, y, z, 0.5, 1, 1, { seg: 7 }); }
+    for (let i = 0; i < 4; i++) b.at(0, 1.51, -0.5 - i, PI / 4, () => b.box(0.34, 0.03, 0.34, i % 2 ? 0xffffff : d, 0, 0, 0));
+  });
+  def('rideFront' + n, 'deco', 6, 6.5, 3, (b) => {
+    b.sph(1.0, c, 0, 0.62, 0, 1.0, 0.88, 1.1, { seg: 13, grad: 0.8 });
+    for (const sx of [-1, 1]) { b.sph(0.4, c, sx * 0.8, 0.3, -0.7, 0.8, 0.7, 1.3, { seg: 8 }).sph(0.27, d, sx * 0.85, 0.16, -1.3, 1, 0.62, 1.4, { seg: 8 }); for (let i = 0; i < 3; i++) b.sph(0.07, 0xffffff, sx * 0.85 + (i - 1) * 0.13, 0.12, -1.68, 1, 1, 1, { seg: 5 }); }
+    taperInto(b, [[0.1, 0.8, -0.35, 0.72], [1.4, 1.35, -0.9, 0.56], [2.9, 2.6, -1.0, 0.42], [3.7, 4.1, -0.8, 0.35], [3.8, 5.3, -0.4, 0.33]], c, 14, 11, { grad: 0.9 });
+    for (let i = 0; i < 5; i++) { const q = [[1.0, 1.7], [1.9, 2.25], [2.7, 3.0], [3.25, 3.9], [3.42, 4.8]][i]; b.sph(0.17, d, q[0] + 0.1, q[1], -0.75, 0.8, 0.8, 0.6, { seg: 6 }); }
+    b.at(3.8, 5.6, -0.1, -0.35, () => {
+      b.sph(0.6, c, 0, 0.1, 0, 1.0, 0.9, 1.1, { seg: 13 }).sph(0.46, c, 0, -0.08, 0.5, 1.1, 0.78, 1, { seg: 11 }).sph(0.4, DINO.belly, 0, -0.2, 0.52, 1.1, 0.6, 1, { seg: 9 });
+      for (const sx of [-1, 1]) b.sph(0.2, 0xffffff, sx * 0.34, 0.32, 0.4, 0.9, 1.15, 0.7, { seg: 9 }).sph(0.11, DINO.eye, sx * 0.33, 0.33, 0.53, 0.9, 1.2, 0.5, { seg: 7 }).sph(0.035, 0xffffff, sx * 0.33 + 0.04, 0.39, 0.59, 1, 1, 0.5, { seg: 4 }).sph(0.13, DINO.cheek, sx * 0.46, -0.02, 0.62, 0.8, 0.7, 0.6, { seg: 6 }).sph(0.045, d, sx * 0.14, 0.12, 0.95, 1, 1, 0.6, { seg: 5 }).cone(0.1, 0.3, p, sx * 0.2, 0.68, -0.1, 0, 0, sx * -0.3, { seg: 6 });
+      b.tor(0.24, 0.035, DINO.eye, 0, -0.06, 0.93, 0.15, 0, PI, { arc: PI, seg: 9, tseg: 4 });
+    });
+  });
 });
 def('rexHello', 'tall', 1.6, 2.8, 1.4, (b) => {
   // a young tyrannosaur waving both of its very small arms

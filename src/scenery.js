@@ -3546,20 +3546,70 @@ const oldPineInto = (b, x, y, z, s) => {
 // is true where something bigger is going to stand.
 const dinoGroundInto = (b, rng, clear) => {
   for (const sd of [-1, 1]) {
-    b.box(46, 3.6, CHUNK, AT_GRASS, sd * (DECK_HALF + 23), -1.82, -CHUNK / 2);
-    for (let i = 0; i < 10; i++) b.cyl(0.18, 0.18, 3.8, i % 2 ? DINO.bark : 0x8a6a48, sd * (DECK_HALF + 0.18), 0.02, -2 - i * 4, PI / 2, 0, 0, { seg: 6 });
-    for (let i = 0; i < 9; i++) b.sph(1, i % 2 ? AT_GRASS_L : AT_GRASS_D, sd * (DECK_HALF + 2.5 + rng() * 24), -0.04, -rng() * CHUNK, 1.5 + rng() * 2.6, 0.07, 1 + rng() * 2, { seg: 7 });
-    for (let i = 0; i < 18; i++) {
-      const x = sd * (DECK_HALF + 1.5 + rng() * 24), z = -rng() * CHUNK, t = rng(), s = rng();
-      if (clear(x, z)) continue;
-      if (Math.abs(x) < 8.5 || t < 0.4) fernInto(b, x, 0, z, 0.7 + s * 0.7, 6);
-      else if (t < 0.65) cycadInto(b, x, 0, z, 0.9 + s * 0.6);
-      else if (t < 0.88) oldPineInto(b, x, 0, z, 1 + s * 0.5);
-      else b.sph(0.6 + s * 0.6, i % 2 ? DINO.rock : DINO.rockD, x, 0.2, z, 1.2, 0.8, 1, { seg: 6 });
+    const X = (x) => sd * x, box = (x0, x1, y, h, c) => b.box(x1 - x0, h, CHUNK, c, X((x0 + x1) / 2), y - h / 2, -CHUNK / 2, 0, 0, 0, { grad: 1 });
+    box(DECK_HALF, DECK_HALF + 46, 0, 3.6, AT_GRASS);
+    for (let i = 0; i < 10; i++) b.cyl(0.2, 0.2, 3.9, i % 2 ? DINO.bark : 0x9a7650, X(DECK_HALF + 0.18), 0.04, -2 - i * 4, PI / 2, 0, 0, { seg: 7 }).cyl(0.15, 0.15, 0.04, 0xe8c898, X(DECK_HALF + 0.18), 0.04, -0.03 - i * 4, PI / 2, 0, 0, { seg: 7 });
+    // a bare earth trail beside the boards, with somebody very big's footprints going along it
+    for (let i = 0; i < 14; i++) b.cyl(1, 1, 0.05, i % 2 ? 0xc89a68 : 0xc09260, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.022 + (i % 2) * 0.008, -1.4 - i * 2.86, 0, 0, 0, { seg: 11 }).add(new THREE.CircleGeometry(1, 11), i % 2 ? 0xd8ac78 : 0xd0a470, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.06 + (i % 2) * 0.008, -1.4 - i * 2.86, -PI / 2, 0, 0, 1.25, 1.75, 1);
+    for (let i = 0; i < 9; i++) { const x = X(6.95 + (i % 2 ? 0.42 : -0.42)), z = -2.4 - i * 4.4; b.cyl(0.42, 0.42, 0.03, 0x8a6240, x, 0.085, z, 0, 0, 0, { seg: 9 }); for (let q = -1; q <= 1; q++) b.cyl(0.15, 0.15, 0.03, 0x8a6240, x + q * 0.27, 0.085, z - 0.46 + Math.abs(q) * 0.09, 0, 0, 0, { seg: 6 }); }
+    // moss, and pools of light and shade on the grass
+    for (let i = 0; i < 16; i++) b.sph(1, [AT_GRASS_L, AT_GRASS_D, 0xb0d070, 0x4f8a48][i % 4], X(DECK_HALF + 4.6 + rng() * 24), -0.04, -rng() * CHUNK, 1.4 + rng() * 2.4, 0.08, 1 + rng() * 2, { seg: 8 });
+    // between the logs and the trail: ferns, toadstools, pebbles and big pink flowers
+    for (let i = 0; i < 20; i++) {
+      const x = X(5.25 + rng() * 0.35), z = -1 - i * 2, t = i % 5;
+      if (t === 0 || t === 3) fernInto(b, x, 0, z, 0.62 + rng() * 0.25, 7);
+      else if (t === 1) for (let q = 0; q < 3; q++) b.cyl(0.05, 0.07, 0.26 - q * 0.05, 0xfff3d6, x + (q - 1) * 0.24, 0.12, z + (q % 2) * 0.2, 0, 0, 0, { seg: 5 }).sph(0.17 - q * 0.025, [0xe5583a, 0xf0a030, 0xe5583a][q], x + (q - 1) * 0.24, 0.26 - q * 0.05, z + (q % 2) * 0.2, 1, 0.65, 1, { seg: 7 });
+      else if (t === 2) for (let q = 0; q < 4; q++) b.add(new THREE.DodecahedronGeometry(0.16 + (q % 3) * 0.06), q % 2 ? DINO.rock : 0xc8bcae, x + (q - 1.5) * 0.24, 0.07, z + (q % 2) * 0.24, q, q, 0, 1.2, 0.7, 1);
+      else { for (let q = 0; q < 6; q++) { const a = q * 1.047; b.cone(0.15, 0.42, q % 2 ? 0xff8fb8 : 0xffb8d4, x + Math.cos(a) * 0.17, 0.3, z + Math.sin(a) * 0.17, Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8, { seg: 4 }); } b.sph(0.1, DINO.yellow, x, 0.3, z, 1, 1, 1, { seg: 5 }); }
     }
-    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? AT_GRASS_D : 0x6aa850, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 9, grad: 0.75 });
+    // the far side of the trail: tall horsetails in clumps, and the odd puddle
+    for (let i = 0; i < 6; i++) { const x = X(8.7 + rng() * 0.7), z = -3 - i * 6.6 - rng() * 2; if (clear(x, z)) continue; for (let q = 0; q < 4; q++) { const h = 1.0 + (q % 3) * 0.4, px = x + (q - 1.5) * 0.26, pz = z + (q % 2) * 0.34; b.cyl(0.05, 0.07, h, 0x8fc858, px, h / 2, pz, 0, 0, 0, { seg: 5 }); for (let w = 1; w < 3; w++) b.cone(0.2, 0.24, w % 2 ? 0x5fa84a : 0x7fc05a, px, h * w / 3 + 0.1, pz, 0, w, 0, { seg: 5 }); b.cone(0.07, 0.24, DINO.orange, px, h + 0.1, pz, 0, 0, 0, { seg: 5 }); } }
+    b.cyl(1.5, 1.5, 0.05, 0xb08a5c, X(10.6), 0.03, -31, 0, 0, 0, { seg: 13 }).cyl(1.25, 1.25, 0.06, 0x6fc8e8, X(10.6), 0.04, -31, 0, 0, 0, { seg: 13 });
+    for (let i = 0; i < 18; i++) {
+      const x = sd * (DECK_HALF + 5.2 + rng() * 21), z = -rng() * CHUNK, t = rng(), s = rng();
+      if (clear(x, z)) continue;
+      if (Math.abs(x) < 11 || t < 0.3) { fernInto(b, x, 0, z, 0.9 + s * 0.8, 8); }
+      else if (t < 0.6) cycadInto(b, x, 0, z, 0.9 + s * 0.6);
+      else if (t < 0.88) oldPineInto(b, x, 0, z, 1 + s * 0.5);
+      else { b.add(new THREE.DodecahedronGeometry(1), i % 2 ? DINO.rock : 0xb8aca0, x, 0.25, z, s, s * 5, 0, 1.1 + s * 0.5, 0.8 + s * 0.4, 1).sph(0.8, 0x7fb050, x, 0.95 + s * 0.3, z, 1, 0.24, 0.9, { seg: 7 }); }
+    }
+    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? AT_GRASS_D : 0x6aa850, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 10, grad: 0.75 });
   }
 };
+const near = (x, z, cx, cz, r) => (x - cx) ** 2 + (z - cz) ** 2 < r * r;
+const DINO_CLEAR = [(x, z) => near(x, z, 12, -20, 8) || near(x, z, -14, -20, 9), (x, z) => near(x, z, -13, -19, 8) || near(x, z, 11, -10, 4) || x > 26, (x, z) => near(x, z, 15, -22, 7) || near(x, z, -13, -20, 6)];
+// (the ground casts no shadow, so it is a model of its own)
+const dinoGround = (k) => prefab('dinoGround' + k, () => { const b = new Builder(0.86); dinoGroundInto(b, makeRng(2820 + k), DINO_CLEAR[k]); return b.build({ cast: false, receive: true }); });
+// The lamp-posts: a tree trunk with a big bone tied across the top, and a basket of fire hanging from each end of it.
+const boneLamp = () => prefab('boneLamp', () => {
+  const b = new Builder(0.86), T = 0x9a6e48, D = 0x7a5236;
+  b.cyl(0.2, 0.3, 0.5, D, 0, 0.25, 0, 0, 0, 0, { seg: 9 }).cyl(0.13, 0.19, 1.8, T, 0.02, 1.3, 0, 0, 0, -0.04, { seg: 9 }).cyl(0.11, 0.135, 1.6, T, 0.02, 2.92, 0, 0, 0, 0.05, { seg: 9 });
+  for (let i = 0; i < 5; i++) b.add(new THREE.DodecahedronGeometry(0.17), i % 2 ? DINO.rock : 0xc8bcae, Math.cos(i * 1.257) * 0.3, 0.1, Math.sin(i * 1.257) * 0.3, i, i, 0, 1, 0.8, 1);
+  b.cyl(0.05, 0.07, 0.34, T, 0.2, 2.2, 0, 0, 0, -0.9, { seg: 6 }).sph(0.13, DINO.fern, 0.36, 2.34, 0, 1.4, 0.6, 1, { seg: 6 });
+  for (const y of [1.5, 1.6, 3.5, 3.6]) b.tor(y > 3 ? 0.14 : 0.165, 0.03, 0xe8d0a0, 0.01, y, 0, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+  // handprints up the trunk
+  for (const [y, c] of [[1.95, 0xd8482e], [2.6, 0xf0a030]]) { b.sph(0.065, c, 0.01, y, 0.13, 1, 1.1, 0.4, { seg: 5 }); for (let f = 0; f < 4; f++) b.box(0.022, 0.09, 0.03, c, -0.045 + f * 0.036, y + 0.1, 0.13, 0, 0, (1.5 - f) * 0.16); }
+  b.cyl(0.065, 0.065, 1.36, DINO.bone, 0, 3.8, 0.02, 0, 0, PI / 2, { seg: 8 }); for (const sx of [-1, 1]) for (const d of [-1, 1]) b.sph(0.105, DINO.bone, sx * 0.72, 3.8 + d * 0.075, 0.02, 1, 1, 1, { seg: 7 });
+  for (let i = 0; i < 5; i++) b.cone(0.08, 0.44, i % 2 ? DINO.fern : 0x8fd058, (i - 2) * 0.07, 4.02, 0, 0, 0, (2 - i) * 0.4, { seg: 4 });
+  for (const sx of [-1, 1]) {
+    b.cyl(0.014, 0.014, 0.24, 0xe8d0a0, sx * 0.64 - 0.09, 3.64, 0.02, 0, 0, -0.5, { seg: 3 }).cyl(0.014, 0.014, 0.24, 0xe8d0a0, sx * 0.64 + 0.09, 3.64, 0.02, 0, 0, 0.5, { seg: 3 });
+    b.cyl(0.22, 0.13, 0.2, D, sx * 0.64, 3.24, 0.02, 0, 0, 0, { seg: 9 }).tor(0.22, 0.035, 0xc89a60, sx * 0.64, 3.35, 0.02, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+    b.cone(0.18, 0.42, 0xff9030, sx * 0.64, 3.54, 0.02, 0, 0, 0, { seg: 7, glow: true, grad: 0.75 }).cone(0.1, 0.24, 0xffe680, sx * 0.64 + 0.04, 3.48, 0.1, 0, 0, 0.1, { seg: 5, glow: true, grad: 1 });
+  }
+  return b.build({ cast: false });
+});
+// A creeper with leaves on it, hung with big blunt teeth, bones and painted stones.
+const boneSwag = () => prefab('boneSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 20, 0x6a9a4a, (b, i, t, y) => {
+    const z = -t * 20, k = i % 4;
+    if (k === 0) for (let q = 0; q < 3; q++) b.sph(0.17, q % 2 ? 0x8fd058 : DINO.fern, 0, y - 0.12 - q * 0.02, z + (q - 1) * 0.2, 0.3, 1.2, 0.55, { seg: 6 });
+    else if (k === 1) for (let q = 0; q < 3; q++) b.cone(0.11, 0.38 - (q % 2 ? 0 : 0.1), DINO.bone, 0, y - 0.18 + (q % 2 ? 0 : 0.04), z + (q - 1) * 0.24, PI, 0, 0, { seg: 5 });
+    else if (k === 2) { b.cyl(0.045, 0.045, 0.36, 0xfffaf0, 0, y - 0.32, z, 0, 0, 0, { seg: 6 }); for (const e of [-1, 1]) for (const d of [-1, 1]) b.sph(0.066, 0xfffaf0, 0, y - 0.32 + e * 0.19, z + d * 0.05, 1, 1, 1, { seg: 5 }); }
+    else b.cyl(0.015, 0.015, 0.16, 0x6a9a4a, 0, y - 0.08, z, 0, 0, 0, { seg: 3 }).cyl(0.21, 0.21, 0.07, [0xe5703a, 0x4fb8a8, 0xf0b040][(i >> 2) % 3], 0, y - 0.35, z, 0, 0, PI / 2, { seg: 9 }).tor(0.1, 0.026, 0xfff3d6, 0.0, y - 0.35, z, 0, PI / 2, 0, { seg: 8, tseg: 3 });
+  }, 0.035);
+  return b.build({ material: MAT.double, receive: false });
+});
 // A volcano a long way off, puffing gently, with warm streams running down it. sd is the side of the boards it stands on.
 const volcanoInto = (b, x, z, sd) => {
   b.cyl(4, 16, 18, 0x8a6a58, x, 7, z, 0, 0, 0, { seg: 11, grad: 0.7 }).cyl(3.6, 4.1, 0.5, DINO.lava, x, 16.1, z, 0, 0, 0, { seg: 11, glow: true, grad: 1 });
@@ -3597,14 +3647,11 @@ const mammothInto = (b) => {
 };
 // Everything that stands still in one stretch of Ancient Time, as one model.
 const dinoSet = (k) => prefab('dinoSet' + k, () => {
-  const b = new Builder(0.86), rng = makeRng(2810 + k);
-  const near = (x, z, cx, cz, r) => (x - cx) ** 2 + (z - cz) ** 2 < r * r;
+  const b = new Builder(0.86);
   if (k === 0) {
-    dinoGroundInto(b, rng, (x, z) => near(x, z, 12, -20, 8) || near(x, z, -14, -20, 9));
     b.at(-15, 0, -21, PI / 2, () => caveInto(b));
     cycadInto(b, 18.5, 0, -15, 1.6); oldPineInto(b, 20, 0, -26, 1.6);
   } else if (k === 1) {
-    dinoGroundInto(b, rng, (x, z) => near(x, z, -13, -19, 8) || near(x, z, 11, -10, 4) || x > 26);
     volcanoInto(b, 46, -20, 1);
     // a water hole, and the three-horn family having a drink
     b.cyl(4.6, 4.6, 0.08, 0x5ab8e0, -12, 0.03, -17, 0, 0, 0, { seg: 14 });
@@ -3615,7 +3662,6 @@ const dinoSet = (k) => prefab('dinoSet' + k, () => {
     b.sph(2.6, AT_GRASS_D, 11, -0.2, -10, 1, 0.4, 1, { seg: 8 }).tor(1.3, 0.36, DINO.bark, 11, 0.9, -10, PI / 2, 0, 0, { seg: 10, tseg: 5 });
     for (let i = 0; i < 3; i++) { const ex = 11 + Math.cos(i * 2.1) * 0.6, ez = -10 + Math.sin(i * 2.1) * 0.6; b.sph(0.5, 0xfff3d6, ex, 1.5, ez, 1, 1.3, 1, { seg: 8 }); for (let q = 0; q < 4; q++) b.sph(0.11, [DINO.teal, DINO.purple, DINO.orange][i], ex + Math.cos(q * 1.6 + i) * 0.44, 1.5 + (q % 2) * 0.3 - 0.1, ez + Math.sin(q * 1.6 + i) * 0.44, 1, 1, 1, { seg: 4 }); }
   } else {
-    dinoGroundInto(b, rng, (x, z) => near(x, z, 15, -22, 7) || near(x, z, -13, -20, 6));
     b.at(-13.5, 0, -20, 0.4, () => mammothInto(b), 1.15);
     // the trees the tyrannosaur is hiding behind (populate adds it)
     oldPineInto(b, 11.4, 0, -18.6, 1.3); cycadInto(b, 11, 0, -24.5, 1.5); oldPineInto(b, 12.6, 0, -27, 1.1);
@@ -3646,7 +3692,7 @@ const pteroRing = () => prefab('pteroRing', () => {
 const stoneGate = () => prefab('stoneGate', () => {
   const b = new Builder(0.9);
   for (const sx of [-1, 1]) b.box(1.7, 6.9, 1.5, sx > 0 ? DINO.rock : 0xa89c94, sx * 5.7, 3.45, 0, 0, 0, sx * 0.03, { grad: 0.82 }).sph(1.1, DINO.rockD, sx * 5.9, 0.2, 0.3, 1.2, 0.5, 1, { seg: 6 });
-  b.box(14.2, 1.4, 1.7, DINO.rockD, 0, 7.5, 0, 0, 0, 0.015, { grad: 0.9 });
+  b.box(14.2, 1.4, 1.7, 0xb8a890, 0, 7.5, 0, 0, 0, 0.015, { grad: 0.9 });
   const R = 0xc8503a, O = 0xe8a040, z = 0.87;
   b.cyl(0.4, 0.4, 0.04, O, 0, 7.5, z, PI / 2, 0, 0, { seg: 9 });
   for (let i = 0; i < 8; i++) b.box(0.08, 0.26, 0.04, O, Math.cos(i * 0.785) * 0.62, 7.5 + Math.sin(i * 0.785) * 0.52, z, 0, 0, i * 0.785 - PI / 2);
@@ -4447,7 +4493,7 @@ const LAMPS = {
   25: appleLamp,
   26: ghostPost,
   27: greekLamp,
-  28: null,
+  28: boneLamp,
   29: null,
   30: null,
   31: null,
@@ -4483,7 +4529,7 @@ const GARLANDS = {
   25: appleSwag,
   26: ghostSwag,
   27: greekSwag,
-  28: null,
+  28: boneSwag,
   29: null,
   30: null,
   31: null,
@@ -4765,7 +4811,7 @@ export function populate(group, rawIndex, zone, anim) {
     else anim.push({ o: place(group, windmill(), -13.6, -0.45, -22, 0.75), kind: 'whirl', v: 0.8 });
   } else if (zone === 28) {
     const k = index % 3;
-    place(group, dinoSet(k), 0, 0, 0);
+    place(group, dinoGround(k), 0, 0, 0); place(group, dinoSet(k), 0, 0, 0);
     if (index % 2 === 1) place(group, stoneGate(), 0, 0, -20);
     if (k === 0) anim.push({ o: place(group, bigLongNeck(), 13.5, 0, -20, PI), kind: 'nod', p: rng() * 6 });
     else if (k === 1) anim.push({ o: place(group, pteroRing(), 30, 17, -20), kind: 'spin', v: 0.45 });

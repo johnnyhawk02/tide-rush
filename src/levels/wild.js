@@ -1,6 +1,6 @@
 // Set pieces and board colours for levels 24 to 29: Giraffe World, Orchard Land, the Friendly Ghost World, Ancient Greece, Ancient Time, Ancient Egypt (see index.js for how a set piece works).
 import { Color } from 'three';
-import { LANE_W, laneX, CHUNK, JUMP_H, clamp } from '../config.js';
+import { LANE_W, laneX, CHUNK, JUMP_H, PLAT_H, clamp } from '../config.js';
 import { obtain } from '../obstacles.js';
 
 const PI = Math.PI, LANES = [-1, 0, 1];
@@ -121,11 +121,42 @@ const greatRace = (track, { s, safe, rng, v, jumpLen }) => {
   track.coinsLine(safe, at + jumpLen * 0.7, f + 1, 0.95, 1.7); track.addCoin(laneX(safe), 1.1, f + 2.8, true);
   return { rows, extra: f - at + 2 };
 };
+
+// ---------- 28 Ancient Time: the dinosaur ride. Up a tail, along a very long back, and across to the next one while it lasts ----------
+const dinoRide = (track, { s, safe, rng, v }) => {
+  const rows = [{ s, safe }], RAMP = 5, SEG = 4, side = v * 0.78, kinds = ['A', 'B', 'C'], k0 = Math.floor(rng() * 3), used = [];
+  let p = safe, s1 = s + RAMP, end = s1;
+  for (let k = 0; k < 3; k++) {
+    const n = kinds[(k0 + k) % 3], count = Math.ceil(((k ? side + 2 : 0) + Math.max(v * 0.45, 7) + (k < 2 ? side + 2 : 0)) / SEG), s2 = s1 + count * SEG, x = laneX(p), s0 = s1 - RAMP;
+    const plat = { lane: p, x, s0, s1, s2, h: PLAT_H, meshes: [] };
+    const add = (name, at) => { const m = obtain(name + n); m.position.set(x, 0, -at); m.rotation.y = 0; track.group.add(m); plat.meshes.push(m); return m; };
+    add('rideTail', s0); for (let i = 0; i < count; i++) add('rideBack', s1 + i * SEG);
+    // the neck goes out over the rail, or for the one in the middle away from where she is going next
+    const next = k < 2 ? step(rng, p) : p, out = p || (k < 2 ? -next : rng() < 0.5 ? -1 : 1), neck = add('rideFront', s2 - 0.1); neck.scale.x = out;
+    let noted = false; direct(track, s2, (t) => { neck.rotation.z = Math.sin(t * 1.4 + k * 2) * 0.02 * out; neck.rotation.y = Math.sin(t * 0.9 + k) * 0.04; if (!noted) noted = noteOverhead(track, s2 - 1, s2 + 2, 4.5, 6.8); });
+    track.platforms.push(plat); used.push([p, s0, s2]);
+    if (!k) track.coinsLine(p, s - 3, s - 0.6, 0.95, 1.8);
+    track.coinsLine(p, s1 + (k ? side * 0.8 : 1), s2 - (k < 2 ? side + 2 : 1), PLAT_H + 0.95, 1.9);
+    end = s2;
+    if (k < 2) {
+      // the next one begins alongside, with time to hop across before this one runs out
+      const j = s2 - side - 2; rows.push({ s: j + 1, safe: p }, { s: j + 1 + side, safe: next });
+      track.addCoin((x + laneX(next)) / 2, PLAT_H + 1.5, j + 1 + side * 0.45, true);
+      s1 = j; p = next;
+    }
+  }
+  rows.push({ s: end, safe: p });
+  track.coinsLine(p, end + v * 0.3, end + v * 0.3 + 5, 0.95, 1.7);
+  // somebody small in each lane that has no dinosaur in it just there
+  [['babyTrike', 0.3], ['eggNest', 0.55], ['babyTrike', 0.8]].forEach(([n, f]) => { const at = s + (end - s) * f, l = LANES.find((q) => !used.some(([a, a0, a1]) => a === q && at > a0 - 5 && at < a1 + 5)); if (l != null) put(track, n, l, at); });
+  return { rows, extra: v * 0.35 };
+};
 export const WILD = {
   24: { name: 'Under the giraffes', make: underGiraffes, secs: 5 },
   25: { name: 'Scrumping', make: scrumping, secs: 5.5 },
   26: { name: 'Peekaboo', make: peekaboo, secs: 5 },
   27: { name: 'The tortoise and the hare', make: greatRace, secs: 5.2 },
+  28: { name: 'Dinosaur ride', make: dinoRide, secs: 5.2 },
 };
 
 // The colours of the boards (DECKS in index.js). (A Color can be brighter than white, which takes the boards paler than the picture of them.)
@@ -135,6 +166,6 @@ export const WILD_DECK = {
   25: { tint: pale(1.7, 1.66, 1.5), grey: 0.75, seam: 0x5a8a50 },
   26: { tint: pale(0.8, 0.72, 1.35), grey: 0.9, seam: 0x8ff0d8 },
   27: { tint: pale(0.98, 1.36, 1.8), grey: 0.9, seam: 0xffffff },
-  28: { tint: 0x9a7460, grey: 0.3, seam: 0xfff0d0 },
+  28: { tint: 0xb88f76, grey: 0.3, seam: 0xfff0d0 },
   29: { tint: pale(1.75, 1.45, 1.2), grey: 0.6, seam: 0x1fa8a8 },
 };
