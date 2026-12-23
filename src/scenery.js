@@ -3003,15 +3003,56 @@ const neonFloat = (v) => prefab('neonFloat' + v, () => {
   else starInto(b, 0, 0, 0, 2.2, NEON.pink, DGLOW);
   return b.build({ cast: false, receive: false });
 });
-const discoSet = (k) => prefab('discoSet' + k, () => {
-  const b = new Builder(0.86), rng = makeRng(2210 + k);
-  for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) {
-    const w = 4 + rng() * 3, h = 9 + rng() * 16, x = sd * (30 + rng() * 16), z = -2 - i * 8 - rng() * 3, c = NEONS[(i + k * 2 + (sd > 0 ? 3 : 0)) % 6];
-    b.box(w, h, w, [0x2c2050, 0x3a2468, 0x241a44][i % 3], x, WATER_Y + h / 2 - 1, z, 0, 0, 0, { grad: 0.7 });
-    // lit windows on the side that faces the pier
-    for (let r = 0; r < Math.floor(h / 2.2) - 1; r++) for (let q = 0; q < 2; q++) if (rng() < 0.7) b.box(0.08, 0.9, w * 0.3, rng() < 0.6 ? c : 0xfff0a0, x - sd * (w / 2 + 0.03), WATER_Y + 1.6 + r * 2.2, z + (q - 0.5) * w * 0.46, 0, 0, 0, DGLOW);
-    b.box(w + 0.2, 0.2, w + 0.2, c, x, WATER_Y + h - 1, z, 0, 0, 0, DGLOW);
+// A neon palm tree, about 4.4 s high: a dark trunk with rings of light, and leaves made of bent tube.
+const DSHARP = { ...DGLOW, sharp: true };
+const neonPalmInto = (b, x, y, z, s = 1, col = NEON.green, lean = 0.2) => {
+  for (let i = 0; i < 6; i++) { const t = i / 6; b.cyl(0.13 * s, 0.17 * s, 0.6 * s, 0x5a4a96, x + lean * t * t * 2 * s, y + (0.3 + i * 0.55) * s, z, 0, 0, -lean * t * 1.2, { seg: 7 }).tor(0.16 * s, 0.035 * s, NEON.pink, x + lean * t * t * 2 * s, y + (0.55 + i * 0.55) * s, z, PI / 2, 0, 0, { seg: 8, tseg: 3, ...DGLOW }); }
+  const tx = x + lean * 1.9 * s, ty = y + 3.5 * s;
+  for (let i = 0; i < 7; i++) { const a = i * 0.898 + 0.3; b.at(tx, ty, z, a, () => { b.tor(0.8 * s, 0.05 * s, col, 0.8 * s, -0.15 * s, 0, 0, 0, 0.35, { arc: PI * 0.72, seg: 8, tseg: 4, ...DGLOW }); for (let q = 0; q < 4; q++) { const w = 0.6 + q * 0.5; b.box(0.05 * s, 0.34 * s, 0.05 * s, col, (0.8 + Math.cos(w + 0.35) * 0.8) * s, (-0.32 + Math.sin(w + 0.35) * 0.8) * s, 0, 0, 0, 0, DSHARP); } }); }
+  for (let i = 0; i < 3; i++) b.sph(0.16 * s, NEON.orange, tx + Math.cos(i * 2.1) * 0.2 * s, ty - 0.12 * s, z + Math.sin(i * 2.1) * 0.2 * s, 1, 1, 1, { seg: 6 });
+};
+// A block of the town: a stepped tower with fins of light up the front, a canopy over the door and a neon sign. The front is on +z.
+const decoInto = (b, x, z, ry, w, h, c, c2, wall, sign, rng) => b.at(x, WATER_Y - 1, z, ry, () => {
+  const d = w * 0.9, f = d / 2, W2 = wall[1];
+  b.box(w, h * 0.72, d, wall[0], 0, h * 0.36, 0, 0, 0, 0, { grad: 0.7 }).box(w * 0.7, h * 0.18, d * 0.7, W2, 0, h * 0.81, 0).box(w * 0.4, h * 0.12, d * 0.4, wall[0], 0, h * 0.96, 0);
+  for (const [k, q] of [[1, 0.72], [0.7, 0.9], [0.4, 1.02]]) b.box(w * k + 0.24, 0.2, d * k + 0.24, c, 0, h * q, 0, 0, 0, 0, DSHARP);
+  // rounded shoulders either side, a middle rib that runs right up, and rows of windows
+  for (const sx of [-1, 1]) b.cyl(w * 0.16, w * 0.16, h * 0.6, W2, sx * w * 0.42, h * 0.3, f - 0.1, 0, 0, 0, { seg: 10 }).box(0.14, h * 0.5, 0.14, c2, sx * w * 0.42, h * 0.32, f + w * 0.16 - 0.1, 0, 0, 0, DSHARP);
+  b.box(w * 0.16, h * 0.3, 0.5, W2, 0, h * 0.85, f * 0.7);
+  for (let r = 0; r < Math.floor(h * 0.64 / 1.9) - 1; r++) for (const q of [-1, 0, 1]) if (rng() < 0.72) b.box(w * 0.13, 0.8, 0.1, rng() < 0.6 ? 0xe8c070 : c, q * w * 0.2, 4.4 + r * 1.9, f + 0.04, 0, 0, 0, DSHARP);
+  b.box(w * 0.8, 0.5, 1.6, W2, 0, 3.1, f + 0.6).box(w * 0.84, 0.14, 1.66, c2, 0, 3.0, f + 0.62, 0, 0, 0, DSHARP).box(w * 0.3, 1.6, 0.1, 0xe8c070, 0, 1.9, f + 0.04, 0, 0, 0, DSHARP);
+  const sy = h * 1.02 + 1.6;
+  b.cyl(0.08, 0.08, 1.4, DCHROME, 0, h * 1.04, 0, 0, 0, 0, { seg: 5 });
+  if (sign === 0) starInto(b, 0, sy, 0, 1.5, c2, DGLOW); else if (sign === 1) noteInto(b, -1.0, sy - 1.0, 0, 2.3, c2, true);
+  else if (sign === 2) b.tor(1.4, 0.14, c2, 0, sy + 0.2, 0, 0, 0, 0, { seg: 20, tseg: 4, ...DGLOW }).tor(0.95, 0.09, c, 0, sy + 0.2, 0, 0, 0, 0, { seg: 18, tseg: 4, ...DGLOW }).cyl(0.4, 0.4, 0.14, NEON.yellow, 0, sy + 0.2, 0, PI / 2, 0, 0, { seg: 12, ...DGLOW });
+  else { for (const sx of [-1, 1]) b.sph(0.62, c2, sx * 0.55, sy + 0.5, 0, 1, 1, 0.35, { seg: 10, ...DGLOW }); b.cone(1.08, 1.5, c2, 0, sy - 0.45, 0, PI, 0, 0, { seg: 12, ...DGLOW }); }
+});
+// Something beside the boards: a dark little terrace with a strip of light round it, and on it 0 palms and a pile of records, 1 a cassette
+// and a stereo as big as sheds, 2 palms and a bar shaped like a pineapple.
+const discoTerraceInto = (b, sd, z, kind) => {
+  const x = sd * 7.4; discoStageInto(b, x, z, 4.0, 8.4, [NEON.cyan, NEON.pink, NEON.yellow][kind]);
+  if (kind === 0) {
+    neonPalmInto(b, x + sd * 0.4, 0, z - 2.6, 1.15, NEON.green, sd * 0.2); neonPalmInto(b, x - sd * 0.6, 0, z + 2.9, 0.85, NEON.cyan, sd * -0.16);
+    for (let i = 0; i < 9; i++) recordInto(b, 1.2, x + Math.sin(i * 2.3) * 0.14, 0.12 + i * 0.16, z + Math.cos(i * 1.7) * 0.14, 0, 0, 0, NEONS[i % 6]);
+  } else if (kind === 1) {
+    b.at(x, 0, z + 1.8, sd * -PI / 2 + sd * 0.35, () => { b.box(3.4, 2.1, 0.6, 0xff5fb4, 0, 1.1, 0, -0.14, 0, 0, { grad: 0.88 }).box(3.0, 1.2, 0.66, 0xffffff, 0, 1.3, 0, -0.14, 0, 0).box(2.2, 0.7, 0.72, 0x4a3f78, 0, 1.2, 0.02, -0.14, 0, 0).box(3.0, 0.16, 0.68, NEON.cyan, 0, 1.74, -0.06, -0.14, 0, 0); for (const sx of [-1, 1]) b.cyl(0.3, 0.3, 0.8, 0xffffff, sx * 0.66, 1.2, 0.02, PI / 2 - 0.14, 0, 0, { seg: 12 }).cyl(0.12, 0.12, 0.84, 0x2a2440, sx * 0.66, 1.2, 0.02, PI / 2 - 0.14, 0, 0, { seg: 8 }); });
+    b.at(x, 0, z - 2.2, sd * -PI / 2 - sd * 0.3, () => { b.box(3.4, 1.8, 1.0, 0x7a5fd8, 0, 0.95, 0, 0, 0, 0, { grad: 0.88 }).box(3.5, 0.2, 1.06, 0xffffff, 0, 1.9, 0); for (const sx of [-1, 1]) b.cyl(0.68, 0.68, 0.1, 0x2a2440, sx * 0.96, 0.95, 0.5, PI / 2, 0, 0, { seg: 16 }).tor(0.68, 0.08, sx > 0 ? NEON.pink : NEON.cyan, sx * 0.96, 0.95, 0.56, 0, 0, 0, { seg: 16, tseg: 4, ...DGLOW }).sph(0.3, 0xffffff, sx * 0.96, 0.95, 0.54, 1, 1, 0.5, { seg: 8 }).cyl(0.06, 0.06, 0.5, DCHROME, sx * 1.3, 2.2, 0, 0, 0, 0, { seg: 5 }); b.box(2.7, 0.12, 0.12, DCHROME, 0, 2.44, 0); for (let i = 0; i < 4; i++) b.box(0.12, 0.3 + (i % 3) * 0.22, 0.06, NEONS[i], -0.24 + i * 0.16, 0.7 + (i % 3) * 0.11, 0.53, 0, 0, 0, DSHARP); });
+  } else {
+    neonPalmInto(b, x + sd * 0.7, 0, z + 3.1, 1.0, NEON.yellow, sd * -0.18);
+    b.sph(1.4, 0xf0a83a, x, 1.5, z - 0.6, 1, 1.15, 1, { seg: 12 }); for (let i = 0; i < 4; i++) b.tor(1.36 - Math.abs(i - 1.5) * 0.16, 0.05, 0xc87820, x, 0.7 + i * 0.55, z - 0.6, PI / 2 + (i % 2 ? 0.25 : -0.25), 0, 0, { seg: 14, tseg: 3 });
+    b.box(0.5, 0.9, 2.0, 0x4a3f78, x - sd * 1.16, 1.5, z - 0.6).box(0.7, 0.14, 2.3, 0xffffff, x - sd * 1.4, 1.0, z - 0.6).box(0.12, 0.7, 1.8, 0xe8c070, x - sd * 1.38, 1.5, z - 0.6, 0, 0, 0, DSHARP); for (let i = 0; i < 3; i++) b.cone(0.13, 0.3, NEONS[i], x - sd * 1.5, 1.24, z - 1.3 + i * 0.7, PI, 0, 0, { seg: 7, ...DGLOW });
+    for (let i = 0; i < 9; i++) { const a = i * 0.698; b.cone(0.26, 1.6, 0x4fc870, x + Math.cos(a) * 0.4, 3.5, z - 0.6 + Math.sin(a) * 0.4, Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55, { seg: 5 }); }
+    recordInto(b, 0.7, x + sd * 0.4, 0.7, z - 3.3, PI / 2 - 0.2, sd * -PI / 2, 0, NEON.pink);
   }
+};
+// Everything that stands still in one stretch of Disco Land, as one model: the town all lit up for the night, and a few big things nearer by.
+const discoSet = (k) => prefab('discoSet' + k, () => {
+  const b = new Builder(0.66), rng = makeRng(2210 + k), WALLS = [[0x3a2c78, 0x5a45a8], [0x6a2f78, 0x8f48a0], [0x243f80, 0x3a62b0]];
+  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const w = 5.4 + rng() * 2.6, h = 11 + rng() * 11, x = sd * (26 + rng() * 14), z = -4 - i * 10 - rng() * 3, q = i + k * 2 + (sd > 0 ? 3 : 0);
+    decoInto(b, x, z, -sd * PI / 2 + sd * 0.3, w, h, NEONS[q % 6], NEONS[(q + 1) % 6], WALLS[(i + k + (sd > 0 ? 1 : 0)) % 3], (i + k + (sd > 0 ? 2 : 0)) % 4, rng);
+  }
+  for (const [sd, z, kind] of [[[1, -23, 0], [1, -34, 2], [-1, -7, 1], [-1, -17, 0]], [[-1, -25, 2], [-1, -35, 0], [1, -7, 1], [1, -17, 0]], [[-1, -7, 0], [-1, -18, 1], [1, -7, 2], [1, -33, 0]]][k]) discoTerraceInto(b, sd, z, kind);
   if (k === 2) {
     // a giant roller boot, and two lava lamps as tall as houses
     discoStageInto(b, 12.5, -20, 10, 12, NEON.green);
@@ -3021,6 +3062,7 @@ const discoSet = (k) => prefab('discoSet' + k, () => {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.95, 0.95, 0.7, NEON.yellow, sx * 2.1, 0.95, sz * 1.4, PI / 2, 0, 0, { seg: 14 }).cyl(0.36, 0.36, 0.76, 0xffffff, sx * 2.1, 0.95, sz * 1.4, PI / 2, 0, 0, { seg: 8 });
       b.cyl(0.5, 0.65, 0.9, NEON.orange, 3.6, 1.0, 0, 0, 0, -0.5, { seg: 8 });
       for (let i = 0; i < 4; i++) b.box(0.2, 0.2, 1.5, NEON.pink, -0.3 + i * 0.5, 4.0 + i * 0.5 - i * i * 0.2, 0);
+      for (const sz of [-1, 1]) starInto(b, -1.5, 4.6, sz * 1.36, 0.8, NEON.yellow, DGLOW);
     });
     for (const dz of [-5, 5]) {
       b.cyl(0.6, 1.0, 1.2, DCHROME, 15.5, 0.6, -20 + dz, 0, 0, 0, { seg: 12 }).cyl(0.5, 0.9, 4.0, dz > 0 ? NEON.purple : NEON.orange, 15.5, 3.2, -20 + dz, 0, 0, 0, { seg: 12, ...DGLOW }).cyl(0.34, 0.5, 0.8, DCHROME, 15.5, 5.6, -20 + dz, 0, 0, 0, { seg: 12 });
@@ -3028,8 +3070,28 @@ const discoSet = (k) => prefab('discoSet' + k, () => {
     }
   }
   // glitter balls bobbing in the sea like buoys
-  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) { const x = sd * (17 + rng() * 9), z = -rng() * CHUNK; discoBallInto(b, 0.9, x, WATER_Y + 0.5, z); }
-  return b.build({ cast: true, receive: false });
+  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) { const x = sd * (17 + rng() * 6), z = -rng() * CHUNK; discoBallInto(b, 0.9, x, WATER_Y + 0.5, z); }
+  return b.build({ cast: false, receive: false });
+});
+// The lamp-post of Disco Land: a chrome stalk with a twist of neon round it, two spotlights, and a glitter ball on the top.
+const discoLamp = () => prefab('discoLamp', () => {
+  const b = new Builder(0.8), P = 0x7a68c0, W = 0xe8e0f4;
+  b.cyl(0.3, 0.36, 0.2, P, 0, 0.1, 0, 0, 0, 0, { seg: 10 }).cyl(0.14, 0.26, 0.3, W, 0, 0.35, 0, 0, 0, 0, { seg: 10 }).cyl(0.06, 0.07, 3.1, W, 0, 2.0, 0, 0, 0, 0, { seg: 8 });
+  for (let i = 0; i < 7; i++) b.tor(0.12, 0.028, i % 2 ? 0xc83080 : 0x20a0c0, 0, 0.8 + i * 0.36, 0, PI / 2 + 0.35, 0, 0, { seg: 9, tseg: 3, ...DGLOW });
+  b.cap(0.05, 1.1, W, 0, 3.4, 0, 0, 0, PI / 2, { seg: 6 });
+  for (const sx of [-1, 1]) b.cyl(0.2, 0.13, 0.36, sx > 0 ? 0xff5fb4 : 0x35c4e0, sx * 0.62, 3.2, 0, PI, 0, sx * -0.3, { seg: 10 }).cyl(0.17, 0.17, 0.04, 0xe8c070, sx * 0.68, 3.02, 0, 0, 0, sx * 0.3, { seg: 10, ...DGLOW });
+  b.add(new THREE.IcosahedronGeometry(0.3, 1), (px, py, pz, i) => [0xffffff, 0xffb8e4, 0xb8f0ff, 0xfff0a0, 0xd8c0ff, 0xc8c8e0][(Math.floor(i / 3) * 5) % 6], 0, 3.86, 0).cyl(0.05, 0.12, 0.14, P, 0, 3.52, 0, 0, 0, 0, { seg: 7 });
+  return b.build({ cast: true });
+});
+// A string of neon shapes: stars, notes and round bulbs.
+const discoGarland = () => prefab('discoGarland', () => {
+  const b = new Builder(1), N = 15, y = (t) => -2 * t * (1 - t), C = [0xc83080, 0x20a0c0, 0xc8a828, 0x7a40c8, 0x40b868];
+  for (let i = 0; i < N; i++) {
+    const t = (i + 0.5) / N, z = -t * 20, yy = y(t), c = C[i % 5];
+    b.box(0.03, 0.03, 20 / N + 0.02, 0x8a7ac0, 0, yy, z, Math.atan2(y(t - 0.5 / N) - y(t + 0.5 / N), 20 / N) * -1, 0, 0, { ...DGLOW, sharp: true });
+    b.at(0, yy - 0.3, z, PI / 2, () => { if (i % 3 === 0) starInto(b, 0, 0, 0, 0.27, c, { ...DGLOW, seg: 6 }); else if (i % 3 === 1) b.sph(0.13, c, 0, 0.08, 0, 1, 1.2, 1, { seg: 7, ...DGLOW }); else noteInto(b, -0.18, -0.2, 0, 0.45, c, true, DGLOW); });
+  }
+  return b.build({ cast: false, receive: false });
 });
 
 // ---------- the Upside-Down World ----------
@@ -4507,7 +4569,7 @@ const LAMPS = {
   19: null,
   20: dreamLamp,
   21: pixelLamp,
-  22: null,
+  22: discoLamp,
   23: null,
   24: null,
   25: null,
@@ -4543,7 +4605,7 @@ const GARLANDS = {
   19: null,
   20: dreamGarland,
   21: pixelGarland,
-  22: null,
+  22: discoGarland,
   23: null,
   24: null,
   25: null,

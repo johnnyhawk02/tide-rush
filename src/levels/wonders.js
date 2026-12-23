@@ -115,11 +115,11 @@ function groove(o, dt, t) {
   const a = t * BEAT + o.mover.p, m = o.mesh;
   m.position.y = Math.abs(Math.sin(a)) * 0.16; m.rotation.z = Math.sin(a) * 0.09; m.rotation.y = Math.sin(a * 0.5) * 0.55;
 }
-function tiles(o, dt, t) { o.mesh.visible = (Math.floor(t * 1.8) % 2 === 0) === (o.mover.p === 0); }
+function tiles(o, dt, t) { o.mesh.visible = (Math.floor(t * 1.2) % 2 === 0) === (o.mover.p === 0); }
 function danceOff(tr, { s, safe, rng, v, jumpLen }) {
   const g = Math.max(11, v * 0.84), e = safe ? 0 : sideOf(rng), L = [safe, safe, e, e, e], hop = [1, 1, 0, 1, 1], rows = [], low = rng() < 0.5 ? ['cassette', 'boomBox'] : ['boomBox', 'cassette'];
   let c = Math.floor(rng() * 4);
-  for (let q = s - 3; q < s + g * 4 + 6; q += 6) for (const p of [0, 1]) prop(tr, 'danceTiles' + p, 0, q, 0, { mover: { type: 'custom', update: tiles, p } });
+  for (let q = s; q < s + g * 4 + 8; q += 12) for (const p of [0, 1]) prop(tr, 'danceTiles' + p, 0, q, 0, { mover: { type: 'custom', update: tiles, p } }).s = q + 6;
   L.forEach((l, i) => {
     const q = s + i * g;
     for (const o of [-1, 0, 1]) if (o !== l) tr.spawnObstacle(DANCERS[c++ % 4], o, q, { mover: { type: 'custom', update: groove, p: 0 } });

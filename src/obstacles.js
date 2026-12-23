@@ -2134,31 +2134,56 @@ def('recordStack', 'low', 1.3, 0.7, 1.1, (b) => {
   for (let i = 0; i < 7; i++) recordInto(b, 0.42, Math.sin(i * 2.3) * 0.05, 0.03 + i * 0.07, Math.cos(i * 1.7) * 0.05, 0, i, 0, NEONS[i % 6]);
   recordInto(b, 0.38, 0.5, 0.36, 0.1, 0, 0, PI / 2 - 0.3, NEON.cyan); recordInto(b, 0.36, -0.52, 0.34, 0.12, 0, 0, PI / 2 + 0.3, NEON.yellow);
 });
-def('boomBox', 'low', 1.5, 0.95, 0.8, (b) => {
-  // a big portable stereo
-  b.box(1.4, 0.7, 0.5, 0x3a3444, 0, 0.35, 0, 0, 0, 0, { grad: 0.85 }).box(1.4, 0.08, 0.5, 0xc8c0d8, 0, 0.72, 0).box(0.5, 0.22, 0.03, 0x15121a, 0, 0.5, 0.26).box(0.42, 0.14, 0.04, NEON.cyan, 0, 0.5, 0.265, 0, 0, 0, GLOW);
-  for (const sx of [-1, 1]) { b.cyl(0.24, 0.24, 0.05, 0x15121a, sx * 0.44, 0.34, 0.26, PI / 2, 0, 0, { seg: 14 }).tor(0.24, 0.03, sx > 0 ? NEON.pink : NEON.yellow, sx * 0.44, 0.34, 0.28, 0, 0, 0, { seg: 14, tseg: 4, ...GLOW }).sph(0.1, 0x4a4456, sx * 0.44, 0.34, 0.27, 1, 1, 0.5, { seg: 7 }); b.box(0.05, 0.2, 0.05, 0xc8c0d8, sx * 0.5, 0.84, 0); }
-  b.box(1.05, 0.05, 0.05, 0xc8c0d8, 0, 0.93, 0);
-  for (let i = 0; i < 4; i++) b.box(0.07, 0.05, 0.04, NEONS[i], -0.15 + i * 0.1, 0.24, 0.26, 0, 0, 0, GLOW);
-});
-def('platformShoes', 'low', 1.3, 0.75, 1.0, (b) => {
-  // a pair of glittery platform shoes
+def('boomBox', 'low', 1.6, 0.98, 0.9, (b) => {
+  // a big happy portable stereo: the loudspeakers are its eyes, and the slot for the tape is its mouth
+  b.box(1.5, 0.74, 0.56, 0xff5fb4, 0, 0.42, 0, 0, 0, 0, { grad: 0.86 }).box(1.56, 0.1, 0.6, 0xffffff, 0, 0.8, 0).box(1.38, 0.6, 0.04, 0x4a3f78, 0, 0.42, 0.29);
   for (const sx of [-1, 1]) {
-    const c = sx > 0 ? NEON.purple : NEON.pink, x = sx * 0.3;
-    b.box(0.34, 0.26, 0.8, 0xffe23f, x, 0.13, 0, 0, sx * 0.14, 0, { grad: 0.9 }).box(0.34, 0.2, 0.26, 0xffe23f, x - sx * 0.04, 0.34, -0.26, 0, sx * 0.14, 0);
-    b.sph(0.2, c, x + sx * 0.03, 0.36, 0.22, 0.9, 0.7, 1.3, { seg: 9 }).cyl(0.17, 0.19, 0.3, c, x - sx * 0.04, 0.56, -0.24, 0, 0, 0, { seg: 9 });
-    b.add(new THREE.OctahedronGeometry(0.07), 0xffffff, x + sx * 0.03, 0.5, 0.26, 0, 0.6, 0, 1, 1, 1, GLOW);
+    b.cyl(0.29, 0.29, 0.06, 0xffffff, sx * 0.4, 0.46, 0.31, PI / 2, 0, 0, { seg: 14 }).tor(0.29, 0.035, sx > 0 ? NEON.yellow : NEON.cyan, sx * 0.4, 0.46, 0.33, 0, 0, 0, { seg: 14, tseg: 4, ...GLOW }).sph(0.15, 0x1b1820, sx * 0.4 - sx * 0.04, 0.44, 0.34, 1, 1.1, 0.4, { seg: 9 }).sph(0.05, 0xffffff, sx * 0.4 + 0.02, 0.51, 0.39, 1, 1, 0.5, { seg: 6 });
+    b.box(0.12, 0.08, 0.6, 0x4a3f78, sx * 0.5, 0.04, 0).cyl(0.03, 0.03, 0.18, 0xe8e0f4, sx * 0.56, 0.9, 0, 0, 0, 0, { seg: 6 });
+  }
+  b.tor(0.16, 0.035, 0xffffff, 0, 0.32, 0.32, 0, 0, PI, { arc: PI, seg: 9, tseg: 4 }).cap(0.035, 1.0, 0xe8e0f4, 0, 0.98, 0, 0, 0, PI / 2, { seg: 6 });
+  for (let i = 0; i < 5; i++) b.box(0.1, 0.05, 0.1, NEONS[i], -0.28 + i * 0.14, 0.87, 0.14, 0, 0, 0, GLOW);
+  b.cyl(0.015, 0.015, 0.5, 0xe8e0f4, 0.72, 1.0, -0.16, 0, 0, -0.5, { seg: 5 }).sph(0.05, NEON.yellow, 0.84, 1.2, -0.16, 1, 1, 1, { seg: 6 });
+});
+def('platformShoes', 'low', 1.5, 0.98, 1.1, (b) => {
+  // a pair of enormous glittery platform shoes, one just stepping out
+  for (const sx of [-1, 1]) {
+    const c = sx > 0 ? 0xb06fff : 0xff5fb4;
+    b.at(sx * 0.36, 0, sx * 0.06, sx * 0.2, () => {
+      b.box(0.5, 0.2, 1.0, 0xffffff, 0, 0.1, 0.02, 0, 0, 0, { grad: 0.92 }).box(0.52, 0.08, 1.02, NEON.yellow, 0, 0.2, 0.02).box(0.5, 0.14, 1.0, c, 0, 0.31, 0.02).box(0.42, 0.3, 0.34, 0xffffff, 0, 0.48, -0.3);
+      b.sph(0.27, c, 0, 0.44, 0.24, 0.95, 0.72, 1.25, { seg: 11 }).cyl(0.22, 0.24, 0.42, c, 0, 0.7, -0.24, 0, 0, 0, { seg: 11 }).tor(0.22, 0.045, 0xffffff, 0, 0.91, -0.24, PI / 2, 0, 0, { seg: 12, tseg: 5 }).cyl(0.19, 0.19, 0.02, 0x3a2f58, 0, 0.91, -0.24, 0, 0, 0, { seg: 10 });
+      starInto(b, 0, 0.58, 0.42, 0.13, NEON.yellow, GLOW); b.box(0.5, 0.07, 0.12, NEON.cyan, 0, 0.62, 0.02, 0.5, 0, 0);
+    });
   }
 });
-def('floorLights', 'low', 1.5, 0.8, 0.8, (b) => {
-  // three stage lights on a bar, pointing up
-  b.box(1.4, 0.1, 0.4, 0x24202c, 0, 0.05, 0).box(1.3, 0.06, 0.06, 0x4a4456, 0, 0.3, 0);
-  for (let i = -1; i <= 1; i++) { const c = [NEON.pink, NEON.yellow, NEON.cyan][i + 1]; b.box(0.05, 0.3, 0.05, 0x4a4456, i * 0.46, 0.2, 0).cyl(0.2, 0.15, 0.34, 0x24202c, i * 0.46, 0.52, 0, 0.25, 0, i * -0.2, { seg: 10 }).cyl(0.17, 0.17, 0.04, c, i * 0.46 + i * 0.035, 0.7, 0.045, 0.25, 0, i * -0.2, { seg: 10, ...GLOW }); }
+def('floorLights', 'low', 1.6, 0.98, 0.9, (b) => {
+  // three fat stage lamps having a sing-song on their stand
+  b.box(1.56, 0.14, 0.6, 0x5a4a96, 0, 0.07, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 0.05, 0.64, NEON.pink, 0, 0.03, 0, 0, 0, 0, GLOW);
+  for (let i = -1; i <= 1; i++) { const c = [NEON.pink, NEON.yellow, NEON.cyan][i + 1], y = 0.52 + (i ? 0 : 0.1); b.at(i * 0.5, 0, 0, i * 0.3, () => {
+    for (const sx of [-1, 1]) b.box(0.05, y - 0.06, 0.1, 0xe8e0f4, sx * 0.24, y / 2 + 0.06, 0);
+    b.cyl(0.25, 0.19, 0.4, 0x7a68c0, 0, y, 0, 1.15, 0, 0, { seg: 12 }).tor(0.25, 0.04, 0xffffff, 0, y + 0.085, 0.185, 1.15 - PI / 2, 0, 0, { seg: 12, tseg: 5 }).cyl(0.22, 0.22, 0.04, c, 0, y + 0.08, 0.18, 1.15, 0, 0, { seg: 12, ...GLOW });
+    for (const sx of [-1, 1]) b.sph(0.045, 0x1b1820, sx * 0.08, y + 0.13, 0.225, 1, 1.4, 0.5, { seg: 6 }); b.tor(0.06, 0.016, 0x1b1820, 0, y + 0.05, 0.25, -0.4, 0, PI, { arc: PI, seg: 7, tseg: 4 });
+  }); }
 });
-def('speakerStack', 'tall', 1.4, 2.7, 1.1, (b) => {
-  // two great loudspeakers, one on top of the other
-  speakerInto(b, 0, 0, 0, 1.3, 1.4, 1.0, NEON.pink); speakerInto(b, 0, 1.4, 0, 1.15, 1.2, 0.9, NEON.cyan);
-  noteInto(b, 0.36, 2.55, 0.1, 0.4, NEON.yellow);
+def('cassette', 'low', 1.7, 0.98, 0.7, (b) => {
+  // a giant cassette tape, with the two reels for eyes and a pencil through one of them
+  b.box(1.6, 0.94, 0.26, 0x35c4e0, 0, 0.48, 0, 0, 0, 0, { grad: 0.88 }).box(1.44, 0.58, 0.3, 0xffffff, 0, 0.55, 0).box(1.44, 0.1, 0.31, NEON.pink, 0, 0.78, 0).box(1.44, 0.06, 0.31, NEON.yellow, 0, 0.7, 0).box(1.04, 0.32, 0.33, 0x4a3f78, 0, 0.48, 0).box(0.9, 0.16, 0.36, 0x2a93ac, 0, 0.09, 0);
+  for (const sx of [-1, 1]) {
+    b.cyl(0.14, 0.14, 0.36, 0xffffff, sx * 0.32, 0.48, 0, PI / 2, 0, 0, { seg: 12 }).sph(0.065, 0x1b1820, sx * 0.3, 0.47, 0.18, 1, 1.2, 0.4, { seg: 7 }).cyl(0.035, 0.035, 0.3, 0xffffff, sx * 0.72, 0.1, 0, PI / 2, 0, 0, { seg: 6 });
+    b.box(0.3, 0.12, 0.6, 0x4a3f78, sx * 0.6, 0.05, 0);
+  }
+  b.tor(0.09, 0.022, 0xffffff, 0, 0.45, 0.17, 0, 0, PI, { arc: PI, seg: 8, tseg: 4 });
+});
+def('speakerStack', 'tall', 1.6, 2.9, 1.2, (b) => {
+  // a stack of loudspeakers singing its heart out: the big one below is the mouth, the two up above are the eyes
+  b.box(1.5, 1.5, 1.0, 0x7a5fd8, 0, 0.8, 0, 0, 0, 0, { grad: 0.86 }).box(1.3, 1.3, 0.05, 0x4a3f78, 0, 0.8, 0.5).box(1.6, 0.12, 1.1, 0xffffff, 0, 0.06, 0);
+  b.cyl(0.54, 0.54, 0.06, 0x2a2440, 0, 0.78, 0.53, PI / 2, 0, 0, { seg: 18 }).tor(0.54, 0.05, NEON.pink, 0, 0.78, 0.56, 0, 0, 0, { seg: 18, tseg: 5, ...GLOW }).sph(0.3, 0xff7a94, 0, 0.6, 0.54, 1.2, 0.7, 0.4, { seg: 10 }).box(0.5, 0.12, 0.05, 0xffffff, 0, 1.12, 0.56);
+  b.at(0, 1.55, 0, 0, () => {
+    b.box(1.36, 0.94, 0.86, 0xff5fb4, 0, 0.48, 0, 0, 0, 0, { grad: 0.88 }).box(1.2, 0.78, 0.05, 0x4a3f78, 0, 0.48, 0.43);
+    for (const sx of [-1, 1]) b.cyl(0.26, 0.26, 0.06, 0xffffff, sx * 0.3, 0.5, 0.46, PI / 2, 0, 0, { seg: 14 }).tor(0.26, 0.035, NEON.cyan, sx * 0.3, 0.5, 0.49, 0, 0, 0, { seg: 14, tseg: 4, ...GLOW }).sph(0.12, 0x1b1820, sx * 0.27, 0.48, 0.5, 1, 1.15, 0.4, { seg: 8 }).sph(0.04, 0xffffff, sx * 0.27 + 0.05, 0.54, 0.54, 1, 1, 0.5, { seg: 5 });
+    b.cyl(0.02, 0.02, 0.3, 0xe8e0f4, -0.4, 1.06, 0, 0, 0, 0.3, { seg: 5 });
+  });
+  noteInto(b, 0.1, 2.5, 0, 0.42, NEON.yellow, true);
 });
 def('lavaLamp', 'tall', 1.1, 2.8, 1.1, (b) => {
   // a lava lamp as tall as a lamp-post
@@ -2181,12 +2206,41 @@ def('neonNote', 'tall', 1.4, 2.8, 0.9, (b) => {
   b.cyl(0.6, 0.7, 0.3, 0x24202c, 0, 0.15, 0, 0, 0, 0, { seg: 12 }).tor(0.62, 0.04, NEON.pink, 0, 0.3, 0, PI / 2, 0, 0, { seg: 16, tseg: 4, ...GLOW });
   noteInto(b, -0.5, 0.42, 0, 2.0, NEON.cyan, true);
 });
-def('ballStand', 'tall', 1.4, 2.8, 1.2, (b) => {
-  // a glitter ball on a tripod
-  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; b.cyl(0.035, 0.035, 1.5, 0xc8c0d8, Math.sin(a) * 0.3, 0.7, Math.cos(a) * 0.3, Math.cos(a) * 0.42, 0, -Math.sin(a) * 0.42, { seg: 5 }); }
-  b.cyl(0.05, 0.05, 0.5, 0xc8c0d8, 0, 1.55, 0, 0, 0, 0, { seg: 6 });
-  discoBallInto(b, 0.6, 0, 2.2, 0);
-  b.tor(0.6, 0.03, 0xc8c0d8, 0, 2.2, 0, PI / 2, 0, 0, { seg: 16, tseg: 4 });
+def('ballStand', 'tall', 1.5, 2.9, 1.3, (b) => {
+  // a glitter ball in headphones and star-shaped sunglasses, on a chrome stand
+  b.cyl(0.62, 0.7, 0.16, 0xe8e0f4, 0, 0.08, 0, 0, 0, 0, { seg: 14 }).tor(0.64, 0.045, NEON.cyan, 0, 0.17, 0, PI / 2, 0, 0, { seg: 16, tseg: 4, ...GLOW }).cyl(0.1, 0.3, 0.4, 0x7a68c0, 0, 0.34, 0, 0, 0, 0, { seg: 10 }).cyl(0.09, 0.09, 1.2, 0xe8e0f4, 0, 0.9, 0, 0, 0, 0, { seg: 8 }).sph(0.18, NEON.pink, 0, 0.95, 0, 1, 0.8, 1, { seg: 9 });
+  b.add(new THREE.IcosahedronGeometry(0.7, 2), (px, py, pz, i) => [0xffffff, 0xffb8e4, 0xb8f0ff, 0xfff0a0, 0xd8c0ff, 0xe8e8f4][(Math.floor(i / 3) * 5 + Math.floor(i / 12)) % 6], 0, 2.05, 0);
+  b.tor(0.76, 0.06, 0xff5fb4, 0, 2.08, 0, 0, 0, 0, { arc: PI, seg: 14, tseg: 6 }); for (const sx of [-1, 1]) b.cyl(0.26, 0.26, 0.18, 0xff5fb4, sx * 0.74, 2.05, 0, 0, 0, PI / 2, { seg: 12 }).cyl(0.18, 0.18, 0.2, 0xffffff, sx * 0.76, 2.05, 0, 0, 0, PI / 2, { seg: 10 });
+  for (const sx of [-1, 1]) { b.at(sx * 0.25, 2.14, 0.66, sx * 0.3, () => { starInto(b, 0, 0, 0, 0.26, 0xffe23f, {}); starInto(b, 0, 0, 0.05, 0.17, 0x2a2440, {}); }); }
+  b.box(0.2, 0.05, 0.05, 0xffe23f, 0, 2.16, 0.74).tor(0.2, 0.04, 0x2a2440, 0, 1.86, 0.66, 0.3, 0, PI, { arc: PI, seg: 10, tseg: 5 });
+});
+// Four dancers for the set piece (see src/levels/wonders.js) and for ordinary rows: taller than Robyn, each on a lit-up box, facing the runner.
+const groover = (name, o) => def(name, 'tall', 1.6, 2.9, 1.0, (b) => {
+  const c = o.box, L = o.left ? -1 : 1, skin = o.skin, top = o.top, legs = o.legs;
+  b.cyl(0.66, 0.72, 0.24, 0x7a68c0, 0, 0.12, 0, 0, 0, 0, { seg: 10 }).cyl(0.6, 0.6, 0.05, c, 0, 0.25, 0, 0, 0, 0, { seg: 10, grad: 1 });
+  // flares, platform shoes and a wide shiny belt
+  for (const sx of [-1, 1]) b.cyl(0.13, 0.3, 0.86, legs, sx * 0.24, 0.76, 0, 0, 0, sx * 0.16, { seg: 8 }).box(0.24, 0.12, 0.42, o.shoe, sx * 0.33, 0.32, 0.08).tor(0.29, 0.03, c, sx * 0.31, 0.38, 0, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+  b.cap(0.27, 0.4, top, 0, 1.42, 0, 0, 0, 0, { seg: 8 }).cyl(0.29, 0.29, 0.13, 0xffe23f, 0, 1.13, 0, 0, 0, 0, { seg: 8 }).box(0.16, 0.16, 0.06, 0xffffff, 0, 1.13, 0.28);
+  // a big pointed collar, one arm up at the stars and one on the hip
+  for (const sx of [-1, 1]) b.cone(0.11, 0.3, 0xffffff, sx * 0.13, 1.62, 0.23, PI - 0.2, 0, sx * 0.5, { seg: 4 }); b.sph(0.06, 0xffe23f, 0, 1.5, 0.27, 1, 1, 0.5, { seg: 5 });
+  b.cap(0.095, 0.5, top, L * 0.46, 1.86, 0, 0, 0, L * -0.62, { seg: 6 }).cone(0.17, 0.2, top, L * 0.6, 2.08, 0, 0, 0, PI + L * -0.62, { seg: 6 }).sph(0.11, skin, L * 0.69, 2.2, 0, 1, 1, 1, { seg: 6 }).cap(0.035, 0.14, skin, L * 0.75, 2.32, 0, 0, 0, L * -0.4, { seg: 5 });
+  b.cap(0.095, 0.3, top, -L * 0.4, 1.52, 0, 0, 0, -L * 0.8, { seg: 6 }).cap(0.09, 0.22, top, -L * 0.42, 1.28, 0.08, 0, 0, L * 0.9, { seg: 6 }).sph(0.1, skin, -L * 0.3, 1.18, 0.14, 1, 1, 1, { seg: 5 });
+  // the head
+  b.sph(0.29, skin, 0, 2.06, 0.02, 1, 1.02, 0.96, { seg: 9 }).sph(0.05, skin, 0, 2.02, 0.31, 1, 0.9, 1, { seg: 6 }); for (const sx of [-1, 1]) b.sph(0.055, 0xff9a8a, sx * 0.19, 1.96, 0.24, 1, 0.7, 0.4, { seg: 6 });
+  if (o.specs) for (const sx of [-1, 1]) b.sph(0.1, 0x2a2440, sx * 0.12, 2.1, 0.27, 1.15, 0.9, 0.4, { seg: 6 }).tor(0.105, 0.022, 0xffe23f, sx * 0.12, 2.1, 0.29, 0, 0, 0, { seg: 7, tseg: 4 }); else for (const sx of [-1, 1]) b.sph(0.05, 0x1b1f24, sx * 0.11, 2.09, 0.28, 1, 1.3, 0.5, { seg: 5 }).sph(0.018, 0xffffff, sx * 0.11 + 0.015, 2.11, 0.31, 1, 1, 0.5, { seg: 4 });
+  b.tor(0.1, 0.028, 0x7a2a2a, 0, 1.96, 0.27, 0.2, 0, PI, { arc: PI, seg: 6, tseg: 4 });
+  if (o.hair === 'puff') { b.sph(0.5, o.hc, 0, 2.36, -0.14, 1.05, 0.84, 0.8, { seg: 9 }); for (let i = 0; i < 7; i++) { const a = i / 6 * PI; b.sph(0.15, o.hc, Math.cos(a) * 0.44, 2.32 + Math.sin(a) * 0.38, 0.0, 1, 1, 1, { seg: 5 }); } b.tor(0.31, 0.04, c, 0, 2.28, 0.03, PI / 2 + 0.25, 0, 0, { seg: 10, tseg: 4 }); }
+  else if (o.hair === 'quiff') b.sph(0.32, o.hc, 0, 2.18, -0.07, 1, 0.9, 0.95, { seg: 8 }).sph(0.2, o.hc, 0.06, 2.4, 0.18, 1.4, 0.75, 0.9, { seg: 6 }).sph(0.12, o.hc, 0.26, 2.44, 0.2, 1, 0.8, 1, { seg: 5 });
+  else b.sph(0.32, o.hc, 0, 2.17, -0.07, 1.02, 0.92, 0.95, { seg: 8 }).sph(0.17, o.hc, -0.3, 2.42, -0.02, 1, 1, 1, { seg: 6 }).sph(0.17, o.hc, 0.3, 2.42, -0.02, 1, 1, 1, { seg: 6 }).tor(0.09, 0.03, c, -0.24, 2.34, -0.02, PI / 2, 0, 0.7, { seg: 6, tseg: 4 }).tor(0.09, 0.03, c, 0.24, 2.34, -0.02, PI / 2, 0, -0.7, { seg: 6, tseg: 4 });
+});
+groover('grooveRon', { box: NEON.cyan, top: 0xffffff, legs: 0xffffff, shoe: 0xff5fb4, skin: 0xf0c8a0, hair: 'quiff', hc: 0x6a3a20, specs: true });
+groover('grooveBev', { box: NEON.pink, top: 0xff8a3c, legs: 0xff5fb4, shoe: 0xffffff, skin: 0x9a6440, hair: 'puff', hc: 0x4a2c1c, left: true });
+groover('grooveSid', { box: NEON.yellow, top: 0x35c4e0, legs: 0xb06fff, shoe: 0xffe23f, skin: 0xc98a5a, hair: 'puff', hc: 0xc8642a, specs: true, left: true });
+groover('grooveDot', { box: NEON.green, top: 0x5fd87f, legs: 0xffd84a, shoe: 0xff5fb4, skin: 0xf4d0b0, hair: 'buns', hc: 0xf0b84a });
+// The floor they dance on: soft squares of light laid on the boards, three lanes wide and 12 m long. Two sets take turns.
+for (const v of [0, 1]) def('danceTiles' + v, 'deco', 0.5, 0.03, 12.0, (b) => {
+  const C = [0x5a1c50, 0x1a4870, 0x4a3a70, 0x38206c];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) b.box(1.02, 0.014, 1.1, C[(i + j * 2 + v * 2 + ((i * j) % 2)) % 4], (i - 2.5) * 1.1, 0.03, (j - 4.5) * 1.2, 0, 0, 0, { ...GLOW, sharp: true });
 });
 def('glitterBall', 'low', 1.1, 1.0, 1.0, (b) => {
   // a glitter ball rolling down the lane
