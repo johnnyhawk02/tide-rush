@@ -6,6 +6,7 @@ import { CHUNK, DECK_HALF, LANE_W, laneX, PLAT_H, ZONE_CHUNKS, ZONE_LEN, zoneOfL
 import { surveyOverhead } from './camera.js';
 import { obtain, release, obstacleDef, portalMat, LOW_TYPES, LOW_BY_ZONE, TALL_TYPES } from './obstacles.js';
 import { populate, animate } from './scenery.js';
+import { SETPIECES } from './levels/index.js';
 
 const LANES = [-1, 0, 1];
 export const zoneAtS = (s) => zoneOfLevel(Math.floor(Math.max(0, s) / ZONE_LEN));
@@ -64,7 +65,98 @@ const FLYERS = {
   aquila: { y: 4.7, size: 1.3, shot: 'bigGrape' },
 };
 // Which attacker each level has, and how often a "roller" row is one of them rather than a plain rolling thing.
-const ATTACKER = { 0: ['gull', 0.6], 1: ['gull', 0.6], 2: ['gull', 0.6], 3: ['bat', 0.65], 4: ['stormcloud', 0.75], 5: ['gull', 0.6], 6: ['bat', 0.7], 7: ['snowcloud', 0.7], 8: ['bat', 0.5], 9: ['ufo', 1], 10: ['snowcloud', 0.3], 11: ['flosscloud', 0.65], 12: ['twister', 0.65], 13: ['eagle', 0.6], 14: ['bandit', 0.55], 15: ['inkOcto', 0.6], 16: ['chocJug', 0.6], 17: ['crow', 0.6], 18: ['flashMirror', 0.6], 19: ['pteroBones', 0.6], 20: ['nightOwl', 0.6], 21: ['blockBird', 0.6], 22: ['flyBox', 0.6], 23: ['flipGull', 0.6], 24: ['oxpecker', 0.6], 25: ['bumble', 0.6], 26: ['booFlyer', 0.6], 27: ['pegasus', 0.6], 28: ['ptero', 0.6], 29: ['falcon', 0.6], 30: ['aquila', 0.6], 31: ['flySquirrel', 0.6], 32: ['planeMouse', 0.6] , 33: ['hankyGull', 0.6] };
+const ATTACKER = {
+  0: ['gull', 0.6],
+  1: ['gull', 0.6],
+  2: ['gull', 0.6],
+  3: ['bat', 0.65],
+  4: ['stormcloud', 0.75],
+  5: ['gull', 0.6],
+  6: ['bat', 0.7],
+  7: ['snowcloud', 0.7],
+  8: ['bat', 0.5],
+  9: ['ufo', 1],
+  10: ['snowcloud', 0.3],
+  11: ['flosscloud', 0.65],
+  12: ['twister', 0.65],
+  13: ['eagle', 0.6],
+  14: ['bandit', 0.55],
+  15: ['inkOcto', 0.6],
+  16: ['chocJug', 0.6],
+  17: ['crow', 0.6],
+  18: ['flashMirror', 0.6],
+  19: ['pteroBones', 0.6],
+  20: ['nightOwl', 0.6],
+  21: ['blockBird', 0.6],
+  22: ['flyBox', 0.6],
+  23: ['flipGull', 0.6],
+  24: ['oxpecker', 0.6],
+  25: ['bumble', 0.6],
+  26: ['booFlyer', 0.6],
+  27: ['pegasus', 0.6],
+  28: ['ptero', 0.6],
+  29: ['falcon', 0.6],
+  30: ['aquila', 0.6],
+  31: ['flySquirrel', 0.6],
+  32: ['planeMouse', 0.6],
+  33: ['hankyGull', 0.6],
+};
+// What crosses all three lanes in each level (levels left out get a luggage trolley, or a crab or penguin: see genRow).
+const CROSSER = {
+  8: 'ratRun',
+  9: 'rover',
+  10: 'toyTrain',
+  11: 'gingerMan',
+  12: 'spinTop',
+  13: 'goat',
+  14: 'bumperCar',
+  16: 'cakeTrolley',
+  17: 'calfScoot',
+  18: 'mirrorCart',
+  19: 'polisher',
+  20: 'sheepHop',
+  21: 'cubePillar',
+  22: 'rollerBoot',
+  23: 'turtleSkate',
+  24: 'calfTrot',
+  25: 'hedgeTrot',
+  26: 'ghostPup',
+  27: 'woodHorse',
+  28: 'compy',
+  29: 'babyCamel',
+  30: 'gooseChariot',
+  31: 'sheepTrot',
+  32: 'mouseRun',
+  33: 'donkeyTrot',
+};
+// What rolls down a lane in each level (levels left out roll barrels).
+const ROLLER = {
+  5: 'beachball',
+  7: 'snowball',
+  10: 'bauble',
+  11: 'gobstopper',
+  12: 'marble',
+  13: 'snowball',
+  15: 'puffer',
+  16: 'truffle',
+  17: 'roundBale',
+  18: 'mirrorBall',
+  19: 'globe',
+  20: 'woolBall',
+  21: 'rollCube',
+  22: 'glitterBall',
+  23: 'beachball',
+  24: 'spottyBall',
+  25: 'rollApple',
+  26: 'rollPumpkin',
+  27: 'rollDrum',
+  28: 'stoneWheel',
+  29: 'scarabBall',
+  30: 'chariotWheel',
+  31: 'rollTennis',
+  32: 'rollYarn',
+  33: 'rockRoll',
+};
 
 export class Track {
   constructor(scene) {
@@ -77,7 +169,7 @@ export class Track {
     this.underMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.chunks = new Map();
     this.obstacles = []; this.holes = []; this.platforms = []; this.coins = []; this.powerups = []; this.decos = []; this.rows = [];
-    this.pads = []; this.portals = []; this.letters = []; this.ufos = []; this.waves = [];
+    this.pads = []; this.portals = []; this.letters = []; this.ufos = []; this.waves = []; this.pieces = [];
     this.wantLetter = 0;      // index into LETTERS of the next letter to offer, or -1 for none (set by the game)
     this.rng = makeRng((Math.random() * 1e9) | 0);
     this.genEnabled = false; this.runStart = 0; this.noGapBefore = 0;
@@ -89,7 +181,7 @@ export class Track {
   clearObjects() {
     for (const o of this.obstacles) { o.mesh.position.y = 0; release(o.mesh); }
     for (const a of [this.pads, this.portals, this.letters, this.ufos]) for (const p of a) release(p.mesh);
-    this.pads = []; this.portals = []; this.letters = []; this.ufos = []; this.waves = [];
+    this.pads = []; this.portals = []; this.letters = []; this.ufos = []; this.waves = []; this.pieces = [];
     for (const c of this.coins) release(c.mesh);
     for (const p of this.powerups) release(p.mesh);
     for (const d of this.decos) release(d.mesh);
@@ -229,8 +321,17 @@ export class Track {
       }
     }
 
+    // one chance per level of its own set piece (src/levels/), once there is clear deck for all of it before the next gateway,
+    // and never while visitors are overhead (unless the set piece says it gets on with them)
+    const sp = SETPIECES[zone], lvlS = lvl0 * ZONE_LEN;
+    if (sp && !g.plat && !g.clear && type !== 'portal' && g.pieceLevel !== lvl0) {
+      const s1 = s + v * (sp.secs ?? 5);
+      if (g.pieceAt === undefined || g.pieceFor !== lvl0) { g.pieceFor = lvl0; g.pieceAt = lvlS + 45 + rng() * 50; }
+      if (s >= g.pieceAt && run >= (sp.after ?? 200) && s1 < lvlS + ZONE_LEN - 12 && (sp.withShow || !this.waves.some((w) => s1 > w.s0 - 20 && s < w.s1 + 10))) type = 'special';
+    }
     if (this.force && this.force.length && !g.plat) type = this.force.shift();
-    let newSafe = prevSafe, extra = 0, skip = [], needJump = false;
+    if (type === 'special' && !sp) type = 'scatter';
+    let newSafe = prevSafe, extra = 0, skip = [], needJump = false, rowAt = s;
     const wantCoins = rng() < 0.55;
 
     if (type === 'barrier') {
@@ -255,9 +356,9 @@ export class Track {
       // something that crosses all three lanes: a runaway luggage trolley, or a giant crab on the beach levels
       // (a waddling penguin on the Frosty Pier)
       // (a scurrying giant rat in the sewers, a moon rover in space, a clockwork toy train on Christmas Pier, a runaway gingerbread man on Marshmallow Shore, a humming top in Spiral Bay, a mountain goat on Sky-High Mountain, a dodgem in Rollercoaster World, a cake trolley on Chocolate Coast, a calf on a scooter in Moo Town, a trolley with a looking-glass on it in the Land of Mirrors, a floor polisher in the Museum, a hopping sheep in Dream Time)
-      const rat = zone === 8, rover = zone === 9, train = zone === 10, ginger = zone === 11, top = zone === 12, goat = zone === 13, dodgem = zone === 14, cake = zone === 16, calf = zone === 17, cart = zone === 18, polish = zone === 19, sheep = zone === 20, pillar = zone === 21, boot = zone === 22, turtle = zone === 23, calfG = zone === 24, hedge = zone === 25, pup = zone === 26, horse = zone === 27, compy = zone === 28, camel = zone === 29, chariot = zone === 30, stray = zone === 31, mouse = zone === 32, donkey = zone === 33;
+      const named = CROSSER[zone], rat = zone === 8 || zone === 32, ginger = zone === 11, top = zone === 12, goat = zone === 13 || zone === 20 || zone === 31;
       const crab = zone === 15 || (zone < 7 && rng() < (zone === 0 || zone === 4 || zone === 5 ? 0.75 : 0.2)), penguin = zone === 7 && rng() < 0.8;
-      this.spawnObstacle(rat ? 'ratRun' : rover ? 'rover' : train ? 'toyTrain' : ginger ? 'gingerMan' : top ? 'spinTop' : goat ? 'goat' : dodgem ? 'bumperCar' : cake ? 'cakeTrolley' : calf ? 'calfScoot' : cart ? 'mirrorCart' : polish ? 'polisher' : sheep ? 'sheepHop' : pillar ? 'cubePillar' : boot ? 'rollerBoot' : turtle ? 'turtleSkate' : calfG ? 'calfTrot' : hedge ? 'hedgeTrot' : pup ? 'ghostPup' : horse ? 'woodHorse' : compy ? 'compy' : camel ? 'babyCamel' : chariot ? 'gooseChariot' : stray ? 'sheepTrot' : mouse ? 'mouseRun' : donkey ? 'donkeyTrot' : crab ? 'crab' : penguin ? 'penguin' : 'trolley', 0, s, { mover: { type: 'cross', amp: LANE_W, w: crab ? 2.2 : penguin || rover || train || ginger || top || goat || dodgem || calf || cart || polish || sheep || pillar || boot || turtle || calfG || hedge || pup || horse || compy || camel || chariot || stray || mouse || donkey ? 1.9 : 2.5, phase: rng() * 6.28, crab, penguin, rat: rat || mouse, ginger, top, goat: goat || sheep || stray } });
+      this.spawnObstacle(named || (crab ? 'crab' : penguin ? 'penguin' : 'trolley'), 0, s, { mover: { type: 'cross', amp: LANE_W, w: crab ? 2.2 : named || penguin ? 1.9 : 2.5, phase: rng() * 6.28, crab, penguin, rat, ginger, top, goat } });
       needJump = true;
     } else if (type === 'pad') {
       // a bounce pad on the safe path, with a high arc of shells and a pearl at the top
@@ -272,6 +373,15 @@ export class Track {
       this.addPortal(lane, s + lead);
       this.coinsLine(lane, s + lead - 10.5, s + lead - 2.5, 0.95, 2);
       extra = lead + 8;
+    } else if (type === 'special') {
+      // a level's own set piece lays its rows itself and says where the safe lane ends up (see src/levels/index.js)
+      const r = sp.make(this, { s, safe: prevSafe, rng, v, diff, run, jt, jumpLen, spacing, zone });
+      const rows = r.rows && r.rows.length ? r.rows : [{ s, safe: r.safe, needJump: r.needJump }];
+      for (const q of rows.slice(0, -1)) this.rows.push({ s: q.s, safe: q.safe, type, needJump: !!q.needJump });
+      const last = rows[rows.length - 1];
+      newSafe = last.safe; needJump = !!last.needJump; extra = (last.s - s) + (r.extra || 0); rowAt = last.s;
+      g.pieceLevel = lvl0;
+      this.pieces.push({ s0: s - 4, s1: last.s + (r.extra || 0) + 3, name: sp.name, failed: false });      // (main.js gives a bonus for a clean run through it)
     } else if (type === 'breather') {
       let l = prevSafe;
       for (let k = 0; k < 3; k++) {
@@ -325,7 +435,7 @@ export class Track {
             o.mesh.visible = false; this.addUfo(l, o.s, o, kind);
           } else if (zone === 14) this.spawnObstacle('runawayCar', l, s + 2 + k * 3, { mover: { type: 'roll', v: 6.5, on: false, run: true } });     // a runaway coaster car full of screaming riders
           else if (zone === 8) this.spawnObstacle('ratCharge', l, s + 2 + k * 3, { mover: { type: 'roll', v: 6.5, on: false, run: true } });     // a rat charging down the lane
-          else this.spawnObstacle(zone === 5 ? 'beachball' : zone === 7 || zone === 13 ? 'snowball' : zone === 10 ? 'bauble' : zone === 11 ? 'gobstopper' : zone === 12 ? 'marble' : zone === 15 ? 'puffer' : zone === 16 ? 'truffle' : zone === 17 ? 'roundBale' : zone === 18 ? 'mirrorBall' : zone === 19 ? 'globe' : zone === 20 ? 'woolBall' : zone === 21 ? 'rollCube' : zone === 22 ? 'glitterBall' : zone === 23 ? 'beachball' : zone === 24 ? 'spottyBall' : zone === 25 ? 'rollApple' : zone === 26 ? 'rollPumpkin' : zone === 27 ? 'rollDrum' : zone === 28 ? 'stoneWheel' : zone === 29 ? 'scarabBall' : zone === 30 ? 'chariotWheel' : zone === 31 ? 'rollTennis' : zone === 32 ? 'rollYarn' : zone === 33 ? 'rockRoll' : 'barrel', l, s + 2 + k * 3, { mover: { type: 'roll', v: 5, on: false } });
+          else this.spawnObstacle(ROLLER[zone] || 'barrel', l, s + 2 + k * 3, { mover: { type: 'roll', v: 5, on: false } });
           skip.push(l);
         });
         extra = (count - 1) * 3;   // the second roller trails the row, so leave room to cut back in behind it
@@ -366,7 +476,7 @@ export class Track {
         g.nextLetter = s + 200 + rng() * 150; g.nextPickup = s + v * 4;
       }
     }
-    this.rows.push({ s, safe: newSafe, type, needJump });
+    this.rows.push({ s: rowAt, safe: newSafe, type, needJump });
     g.quiet = type === 'scatter' || type === 'breather' ? Math.max(0, (g.quiet || 0) - 1) : diff > 0.75 ? 1 : 2;
     g.safe = newSafe; g.last = type; g.s = s + spacing + extra;
   }
@@ -443,6 +553,9 @@ export class Track {
         if (m.penguin) o.mesh.rotation.z = Math.sin(this.t * 11) * 0.16;      // waddle
         if (m.rat) o.mesh.position.y = Math.abs(Math.sin(this.t * 15)) * 0.09;   // scurry
       }
+      // a level's own movers (src/levels/) move themselves; they must keep to their lane or cross like the crossers above
+      else if (m.type === 'custom' && !o.flung) m.update(o, dt, this.t, dist, this);
+      if (m.anim && !o.flung) m.anim(o, this.t, dt);
     }
     // obstacles knocked away by the shield
     for (const o of this.obstacles) if (o.flung) {

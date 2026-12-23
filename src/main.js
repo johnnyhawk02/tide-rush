@@ -1,7 +1,7 @@
 // Tide Rush: game loop, player physics, collisions, scoring and camera.
 import * as THREE from 'three';
 import { setMaxAniso, TWIST, HILL, HILL_SHAPE, hillHeight } from './kit.js';
-import { laneX, WATER_Y, JUMP_H, ZONE_LEN, ROOFED, SPIRAL, MOUNTAIN, COASTER, DEEP, HILLS, zoneOfLevel, speedAt, diffAt, jumpTimeAt, clamp, lerp, damp, smooth } from './config.js';
+import { laneX, WATER_Y, JUMP_H, ZONE_LEN, ROOFED, SPIRAL, MOUNTAIN, COASTER, DEEP, HILLS, zoneOfLevel, ZONE_ORDER, speedAt, diffAt, jumpTimeAt, clamp, lerp, damp, smooth } from './config.js';
 import { Sky } from './sky.js';
 import { Track, zoneAtS, LETTERS, WARP_SPEED, PAD_BOOST } from './track.js';
 import { Robyn, OUTFITS } from './robyn.js';
@@ -49,6 +49,7 @@ const TWIST_MAX = 0.013;   // how tightly Spiral Bay corkscrews, in radians per 
 const CURVE_MAX = 0.0042, BANK_MAX = 0.1;   // Rollercoaster World: how sharply the road ahead bends sideways, and how far the view leans into each bend (radians)
 const TIDE_STEP = 0.2, TIDE_LIMIT = 0.81, TIDE_FADE = 40;
 const HIT_STOP = 0.11;   // how long a stumble freezes the world for, in seconds (it runs at an eighth of the speed meanwhile)
+const PIECE_BONUS = 250;   // for running clean through a level's own set piece (src/levels/)
 const COUNT = 0.7;       // each beat of the 3, 2, 1 after a pause, in seconds
 const PIXEL = 21;   // zone id of Pixel Land, where the picture is drawn in chunky pixels
 const CHAR_LAYER = 1;   // in Pixel Land, Robyn and the pets are drawn on this layer, sharp, over the chunky picture
@@ -448,6 +449,7 @@ class Game {
     // each stumble lets the tide gain on her; she can take five, and a sixth while it is this close ends the run
     if (this.tide > TIDE_LIMIT) { this.die(cause); return; }
     if (this.mult >= 3) this.audio.comboLost();
+    for (const q of this.track.pieces) if (!q.done && this.dist > q.s0) q.failed = true;
     P.stumbleT = 0.7; P.invuln = 0.7; this.tide = Math.min(1, this.tide + TIDE_STEP); this.mult = 1; this.combo = 0; this.shake = 0.5;
     const left = this.stumblesLeft();
     this.hitStop = HIT_STOP; this.ui.hurt();
@@ -795,6 +797,9 @@ class Game {
       this.level = lv; this.zone = z;
     }
     if (!this.bestBeat && this.best > 0 && this.score > this.best && !this.bot) { this.bestBeat = true; this.ui.popup('New best score!', 'gold'); this.ui.bestBeat(); this.audio.multUp(); }
+    // a level's own set piece (src/levels/), run through without a stumble
+    for (const q of tr.pieces) if (!q.done && s > q.s1) { q.done = true; if (!q.failed && q.seen) { this.score += PIECE_BONUS; this.ui.popup(`${q.name}! +${PIECE_BONUS}`, 'gold'); this.audio.multUp(); } }
+      else if (!q.done && s > q.s0) { q.seen = true; if (this.warp || fly) q.failed = true; }
     if (!this.coached && !this.bot && !this.warp && !fly) this.coach(s, run);
     this.ui.score(this.score, run, this.level); this.ui.shells(this.shells); this.ui.mult(this.mult, this.combo, this.x2 > 1); this.ui.tide(this.tide, this.mode === 'dying' || this.mode === 'over' ? 0 : this.stumblesLeft());
     this.audio.setTempo(126 + diff * 26 + (this.warp || fly ? 10 : 0));
@@ -1333,7 +1338,7 @@ async function boot() {
   try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load('40px "Lilita One"'), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* use fallback font */ }
   try {
     window.__game = new Game();
-    window.__game.THREE = THREE;      // for the scripts that render the app icon and test models
+    window.__game.THREE = THREE; window.__game.zoneOrder = ZONE_ORDER;      // for the scripts that render the app icon and test models
   } catch (err) {
     console.error(err);
     const el = document.getElementById('loading');

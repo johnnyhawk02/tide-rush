@@ -4505,7 +4505,20 @@ export const TALL_TYPES = {
   33: ['rockGiant', 'tramShelter', 'iceCone', 'towerModel', 'lightPost', 'rockGiant'],
 };
 // the sewers and space have their own low obstacles in place of the seaside ones
-export const LOW_BY_ZONE = { 8: ['rat', 'pipeLow', 'crate', 'rat', 'pipeLow', 'barrier'], 9: ['moonRock', 'starCrate', 'moonRock', 'starCrate', 'barrier', 'crate'], 10: ['gift', 'pudding', 'sledge', 'gift', 'pudding', 'barrier'], 11: ['mallow', 'donut', 'jellyLow', 'toffees', 'chocBar', 'mallow'], 12: ['snail', 'springLow', 'ammonite', 'whelk', 'snail', 'springLow'], 13: ['log', 'boulder', 'cheese', 'hay', 'log', 'boulder'], 14: ['coasterCar', 'turnstile', 'duckTub', 'coasterCar', 'barrier', 'duckTub'], 15: ['clam', 'wetSign', 'bucket', 'clam', 'wetSign', 'bucket'], 16: ['chocBar', 'truffleBox', 'cocoaMug', 'cookies', 'chocBar', 'cocoaMug'], 17: ['churns', 'hay', 'milkCrate', 'trough', 'cheese', 'churns'], 18: ['handMirror', 'gemPile', 'glassBricks', 'miniBall', 'gemPile', 'handMirror'], 19: ['ropeBarrier', 'displayCase', 'dinoEggs', 'noTouch', 'artCrate', 'ropeBarrier'], 20: ['pillowPile', 'sleepyTeddy', 'slippers', 'nightLight', 'toyBlocks', 'pillowPile'],
+export const LOW_BY_ZONE = {
+  8: ['rat', 'pipeLow', 'crate', 'rat', 'pipeLow', 'barrier'],
+  9: ['moonRock', 'starCrate', 'moonRock', 'starCrate', 'barrier', 'crate'],
+  10: ['gift', 'pudding', 'sledge', 'gift', 'pudding', 'barrier'],
+  11: ['mallow', 'donut', 'jellyLow', 'toffees', 'chocBar', 'mallow'],
+  12: ['snail', 'springLow', 'ammonite', 'whelk', 'snail', 'springLow'],
+  13: ['log', 'boulder', 'cheese', 'hay', 'log', 'boulder'],
+  14: ['coasterCar', 'turnstile', 'duckTub', 'coasterCar', 'barrier', 'duckTub'],
+  15: ['clam', 'wetSign', 'bucket', 'clam', 'wetSign', 'bucket'],
+  16: ['chocBar', 'truffleBox', 'cocoaMug', 'cookies', 'chocBar', 'cocoaMug'],
+  17: ['churns', 'hay', 'milkCrate', 'trough', 'cheese', 'churns'],
+  18: ['handMirror', 'gemPile', 'glassBricks', 'miniBall', 'gemPile', 'handMirror'],
+  19: ['ropeBarrier', 'displayCase', 'dinoEggs', 'noTouch', 'artCrate', 'ropeBarrier'],
+  20: ['pillowPile', 'sleepyTeddy', 'slippers', 'nightLight', 'toyBlocks', 'pillowPile'],
   21: ['pxCrate', 'cubeJelly', 'retroTV', 'joystick', 'pxBush', 'cubeJelly'],
   22: ['recordStack', 'boomBox', 'platformShoes', 'floorLights', 'miniBall', 'boomBox'],
   23: ['upCone', 'upBoat', 'upTable', 'upBucket', 'upHat', 'upCone'],
@@ -4518,4 +4531,5 @@ export const LOW_BY_ZONE = { 8: ['rat', 'pipeLow', 'crate', 'rat', 'pipeLow', 'b
   30: ['helmetPair', 'mosaicFountain', 'grapeBowl', 'shieldStack', 'gooseGuards', 'breadTray'],
   31: ['bigBone', 'dogBowls', 'ballBasket', 'squeakyPile', 'dogBed', 'hurdleBar'],
   32: ['yarnBasket', 'fishBowl', 'catBox', 'cushionPile', 'milkSaucer', 'toyMice'],
-  33: ['rockCrate', 'bucketSpade', 'chipCone', 'deckchair', 'donkeyNap', 'rockCrate'] };
+  33: ['rockCrate', 'bucketSpade', 'chipCone', 'deckchair', 'donkeyNap', 'rockCrate'],
+};
