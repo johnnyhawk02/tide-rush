@@ -67,7 +67,29 @@ const chocWorks = {
   },
 };
 
+// ---------- Moo Town ----------
+// The town parade marches down both outside lanes, band and all; Robyn runs up the middle of it, hopping the bales of hay.
+const mooParade = {
+  name: 'Moo Town parade', secs: 5,
+  make(track, { s, v, jumpLen }) {
+    const gap = Math.max(12, v * 0.92), rows = [0, 1, 2, 3].map((i) => ({ s: s + i * gap, safe: 0, needJump: i > 0 }));
+    track.coinsLine(0, s - 3, s + gap - jumpLen * 0.5 - 2, 0.95, 2);
+    for (const r of rows.slice(1)) { track.spawnObstacle('rdHayHop', 0, r.s).mesh.rotation.y = 0; track.coinsArc(0, r.s + 0.45, jumpLen * 0.9); }
+    const from = s + 7 + v * 0.35, to = rows[3].s + 9, n = clamp(Math.round((to - from) / 5), 6, 8), step = (to - from) / (n - 1);
+    for (const l of [-1, 1]) for (let i = 0; i < n; i++) {
+      const o = track.spawnObstacle('rdMarch' + (i === 0 ? 0 : 1 + ((i + (l > 0 ? 1 : 0)) % 3)), l, from + i * step, { mover: { type: 'custom', update: (q, dt, t, dist) => {
+        if (q.s - dist < 34) q.s -= 3.4 * dt;
+        const u = t * 8.4;      // (everybody in step)
+        q.mesh.position.set(q.x, Math.abs(Math.sin(u)) * 0.16, -q.s); q.mesh.rotation.set(0, 0, Math.sin(u) * 0.09);
+      } } });
+      o.x = laneX(l) * 1.04;
+    }
+    return { rows, extra: 7 };
+  },
+};
+
 export const RIDES = {
+  17: mooParade,
   15: followTurtle,
   16: chocWorks,
 };
@@ -75,6 +97,7 @@ export const RIDES = {
 // The colours of the boards (DECKS in index.js). The picture of the planks is mid-brown, so pale boards need a tint brighter than white.
 const glow = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 export const RIDES_DECK = {
+  17: { tint: glow(0xee9c84, 1.4), grey: 0.75, seam: 0xfff3dc },
   15: { tint: glow(0xa8e0ea, 1.7), grey: 0.9, seam: 0xff8a7a },
-  16: { tint: glow(0xffb4bc, 1.9), grey: 0.9, seam: 0x6a3a2a },
+  16: { tint: glow(0xffbccb, 1.9), grey: 0.9, seam: 0x6a3a2a },
 };

@@ -572,6 +572,11 @@ export function rdCoilInto(b, x, y, z, R, cols, turns = 2.6, dir = 1, bands = 22
   const pts = []; for (let i = 0; i < n; i++) { const t = i / (n - 1), a = dir * (t * turns * PI * 2) - PI * 0.35 * dir, r = R * 0.68 * (1 - t) ** 1.15; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r, z + t * R * 0.34]); }
   b.add(...rdTube(pts, (t) => R * (0.33 * (1 - t) ** 0.9 + 0.075), 9, cols, bands)).sph(R * 0.14, cols[0], x, y, z + R * 0.4, 1, 1, 0.9, { seg: 8 });
 }
+// A small smooth ball of only 20 triangles, for the dozens of little dots (flowers, bubbles, cream) that never need more.
+export function rdDot(b, r, c, x, y, z, sx = 1, sy = 1, sz = 1, o) {
+  const g = new THREE.IcosahedronGeometry(r, 0), p = g.attributes.position, q = g.attributes.normal; for (let i = 0; i < p.count; i++) q.setXYZ(i, p.getX(i) / r, p.getY(i) / r, p.getZ(i) / r);
+  return b.add(g, c, x, y, z, 0, 0, 0, sx, sy, sz, o);
+}
 // A friendly face looking along +z: (x, y, z) is the middle of the face on the surface, s its size (the eyes are 0.36 s apart).
 export function rdFaceInto(b, x, y, z, s = 1, o = {}) {
   const K = o.ink ?? 0x2a1a1e, G = { seg: 8, grad: 1 };
@@ -1061,9 +1066,9 @@ export function rdCoralInto(b, x, y, z, h, c, tip, seed = 0, n = 6, lo = true) {
     const at = (t) => [x + Math.cos(a) * out * Math.sin(t * 1.7), y + H * t, z + Math.sin(a) * out * Math.sin(t * 1.7)];
     b.add(...rdTube([0, 0.3, 0.65, 1].map(at), (t) => r * (1.35 - 0.6 * t), sd, [c], 0, 1));
     const e = at(1), m = at(0.55), a2 = a + 0.9;
-    b.sph(r * 1.05, tip, ...e, 1, 1, 1, { seg: sd });
+    rdDot(b, r * 1.12, tip, ...e);
     const f = [m[0] + Math.cos(a2) * h * 0.17, m[1] + h * 0.2, m[2] + Math.sin(a2) * h * 0.17];
-    b.add(...rdTube([m, [m[0] + Math.cos(a2) * h * 0.13, m[1] + h * 0.06, m[2] + Math.sin(a2) * h * 0.13], f], (t) => r * (0.85 - 0.25 * t), sd, [c], 0, 1)).sph(r * 0.85, tip, ...f, 1, 1, 1, { seg: 5 });
+    b.add(...rdTube([m, [m[0] + Math.cos(a2) * h * 0.13, m[1] + h * 0.06, m[2] + Math.sin(a2) * h * 0.13], f], (t) => r * (0.85 - 0.25 * t), sd, [c], 0, 1)); rdDot(b, r * 0.92, tip, ...f);
   }
 }
 // A jellyfish: a glowing bell with a scalloped frill, a sleepy smile and curling arms; (x, y, z) is the middle of the rim.
@@ -1078,6 +1083,7 @@ export function rdJellyInto(b, x, y, z, R, len, c = RDSEA.violet, cl = RDSEA.vio
 }
 function rdRockInto(b, r, x, y, z, seed = 0, c = RDSEA.rock, sy = 0.8) { b.add(new THREE.DodecahedronGeometry(r), c, x, y, z, seed * 0.9, seed * 1.7, 0.3, 1.15, sy, 1); }
 def('rdClam', 'low', 1.7, 1.0, 1.25, (b) => {
+  b.detail = 1.05;
   // a giant clam yawning open round a baby pearl
   rdValveInto(b, 0.76, 9, RDSEA.violet, RDSEA.violetL, 0, 0.44, 0.02);
   rdValveInto(b, 0.74, 9, RDSEA.violet, RDSEA.violetL, 0, 0.5, -0.12, PI + 0.95, 0.5);
@@ -1283,6 +1289,7 @@ def('rdChocBar', 'low', 1.7, 1.0, 0.7, (b) => {
   rdFaceInto(b, -0.2, 0.7, 0.225, 0.95);
 });
 def('rdFountain', 'tall', 1.8, 3.0, 1.7, (b) => {
+  b.detail = 1.05;
   // a three-tier chocolate fountain with chocolate curling over the lip of every bowl
   const SV = 0xf4f7fb, SD = 0xb9c6d2;
   b.cyl(0.5, 0.66, 0.24, SD, 0, 0.12, 0, 0, 0, 0, { seg: 16 }).cyl(0.13, 0.2, 2.4, SV, 0, 1.4, 0, 0, 0, 0, { seg: 10 });
@@ -1307,6 +1314,7 @@ def('rdEgg', 'tall', 1.7, 2.8, 1.6, (b) => {
   for (const sx of [-1, 1]) b.sph(0.06, 0x2a1a1e, sx * 0.15, 2.62, 0.335, 1, 1.2, 0.5, { seg: 7, grad: 1 }).sph(0.022, 0xffffff, sx * 0.14, 2.645, 0.365, 1, 1, 1, { seg: 5, grad: 1 });
 });
 def('rdBiscuits', 'tall', 1.7, 2.9, 1.6, (b) => {
+  b.detail = 1.05;
   // a wobbly tower of sandwich biscuits, each with its own filling, and the top one is enjoying the view
   const fill = [RDCHOC.cream, RDCHOC.pink, 0xffc04a, RDCHOC.cream, RDCHOC.teal]; let y = 0;
   for (let i = 0; i < 5; i++) {
@@ -1322,8 +1330,8 @@ def('rdBiscuits', 'tall', 1.7, 2.9, 1.6, (b) => {
 def('rdChocBlock', 'low', 2.2, 0.72, 0.7, (b) => {
   // one length of a bar of chocolate that lies right across the boards, iced along the top
   for (let i = 0; i < 3; i++) b.box(0.72, 0.56, 0.6, i % 2 ? MILK_L : MILK, -0.73 + i * 0.73, 0.28, 0).box(0.48, 0.34, 0.7, i % 2 ? 0xa86a38 : MILK_L, -0.73 + i * 0.73, 0.28, 0);
-  b.box(2.2, 0.13, 0.7, RDCHOC.pink, 0, 0.6, 0);
-  for (let i = 0; i < 6; i++) b.sph(0.13, RDCHOC.pink, -0.92 + i * 0.37, 0.54 - (i % 3) * 0.05, 0.33, 1.1, 1.3 + (i % 2) * 0.5, 0.45, { seg: 7 }).box(0.05, 0.05, 0.16, [RDCHOC.cream, FOIL, RDCHOC.teal][i % 3], -0.9 + i * 0.36, 0.68, ((i * 7) % 5 - 2) * 0.1, 0, i, 0, { sharp: true });
+  b.box(2.2, 0.13, 0.7, RDCHOC.cream, 0, 0.6, 0);
+  for (let i = 0; i < 6; i++) b.sph(0.13, RDCHOC.cream, -0.92 + i * 0.37, 0.54 - (i % 3) * 0.05, 0.33, 1.1, 1.3 + (i % 2) * 0.5, 0.45, { seg: 7 }).box(0.05, 0.05, 0.16, [RDCHOC.pink, RDCHOC.violet, RDCHOC.teal][i % 3], -0.9 + i * 0.36, 0.68, ((i * 7) % 5 - 2) * 0.1, 0, i, 0, { sharp: true });
 });
 def('rdPress', 'tall', 1.95, 3.3, 1.5, (b) => {
   // a stamping press from the chocolate works: a stout pink frame with a hopper on top; the head that thumps up and down in it is rdStamp
@@ -1531,6 +1539,7 @@ export function rdBaleInto(b, w, h, d, x, y, z, ry = 0) {
   });
 }
 def('rdCowBath', 'low', 1.7, 1.05, 1.1, (b) => {
+  b.detail = 1.05;
   // bath time: a calf up to the chin in bubbles, in a claw-footed tub, with a rubber duck
   b.at(0, 0, 0, 0, () => {
     b.sph(0.8, 0x4fb4ee, 0, 0.5, 0, 1, 0.5, 0.66, { seg: 16, t: 1 }).add(new THREE.TorusGeometry(0.78, 0.075, 6, 26), 0xffffff, 0, 0.6, 0, PI / 2, 0, 0, 1, 0.68, 1);
@@ -1584,6 +1593,7 @@ def('rdHayHop', 'low', 1.8, 0.78, 0.95, (b) => {
 });
 // The Moo Town parade: the bandleader with her baton, a drummer, a tuba player and flag wavers, all marching towards Robyn down the outside lanes.
 const rdMarcher = (b, k) => {
+  b.detail = 0.72;      // (there are a lot of them)
   const P = [{ top: 0xd2302c, kind: 'jumper' }, { top: 0x3f7fd0, kind: 'jumper', brown: true }, { top: 0xffc83a, kind: 'dress' }, { top: 0x3fae5a, kind: 'dungarees' }][k];
   cowInto(b, 0, 0, 0, 0, 0.98, { ...P, arm: k === 0 || k === 3 });
   // a tall bandsman's hat with a plume
