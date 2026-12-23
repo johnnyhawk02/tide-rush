@@ -76,7 +76,7 @@ function seaGrid(k = 1) {
 }
 
 // every level's sky light and sunlight are scaled by these: a little less fill and a little more sun gives the shadows some depth
-export const LIGHT = { hemi: 0.85, sun: 1.15 };
+export const LIGHT = { hemi: 1.12, sun: 1.0 };
 export class Sky {
   constructor(scene, quality) {
     this.scene = scene;
@@ -363,7 +363,7 @@ export class Sky {
       this.sun.castShadow = true;
       const s = this.sun.shadow; s.mapSize.set(quality.shadowSize, quality.shadowSize);
       const c = s.camera; c.left = -13; c.right = 13; c.top = 40; c.bottom = -14; c.near = 1; c.far = 160;
-      s.bias = -0.0006; s.normalBias = 0.04;
+      s.bias = -0.0006; s.normalBias = 0.04; s.intensity = 0.62;      // (shadows are a soft tint of the ground, not dark patches)
     }
     this._a = col(0); this._b = col(0);
     this.dive = 0; this.fogNear = scene.fog.near; this.fogFar = scene.fog.far;

@@ -453,50 +453,26 @@ export function setMaxAniso(v) { MAX_ANISO = Math.min(8, v || 1); }
 
 // Deck planks. One tile covers 4.4 m across (u) and 4 m along the walk (v): 16 planks.
 export function plankTexture() {
-  // One tile is two lanes wide (4.4 m) and 4 m long: 16 rows of boards. Each lane has its own run of boards, cut at the lane
-  // seams (u = 0.25 and 0.75), and down each seam runs a painted iron strip with rivets, so the three lanes read at a glance
-  // and their lines race away to the horizon. Lane middles (u = 0, 0.5, 1) carry a worn, paler running line.
+  // One tile is two lanes wide (4.4 m) and 4 m long: 10 rows of broad, clean boards, each one flat tone with a soft light edge, so
+  // the floor stays quiet and the runner, the trams and the coins stand out on it. Boards are cut at the lane seams (u = 0.25 and
+  // 0.75), and down each seam runs a painted strip with rivets, so the three lanes read at a glance.
   const S = 1024, cv = canvas(S, S), g = cv.getContext('2d');
   const rng = makeRng(77);
-  const n = 16, ph = S / n, seam = [0.25, 0.75], strip = 15;
+  const n = 10, ph = S / n, seam = [0.25, 0.75], strip = 15;
   for (let i = 0; i < n; i++) {
     const y = i * ph;
-    // two boards per row, each spanning one lane between the seams (the second wraps round the edge of the tile)
     for (const [u0, u1] of [[0.25, 0.75], [0.75, 1.25]]) {
-      const l = 52 + rng() * 14, hue = 26 + rng() * 9, sat = 30 + rng() * 10;
-      const x0 = u0 * S, w = (u1 - u0) * S;
-      const paint = (x, wd, style) => { g.fillStyle = style; g.fillRect(x, y, wd, ph); if (x + wd > S) g.fillRect(x - S, y, wd, ph); };
-      paint(x0, w, `hsl(${hue} ${sat}% ${l}%)`);
-      // a soft bow of light across each board, so it looks rounded rather than printed
-      const gr = g.createLinearGradient(0, y, 0, y + ph);
-      gr.addColorStop(0, 'rgba(255,238,205,0.20)'); gr.addColorStop(0.35, 'rgba(255,238,205,0.05)'); gr.addColorStop(1, 'rgba(60,32,12,0.20)');
-      paint(x0, w, gr);
-      // grain streaks
-      for (let k = 0; k < 30; k++) {
-        const yy = y + 4 + rng() * (ph - 8), x = x0 + rng() * w, len = 50 + rng() * 220;
-        g.strokeStyle = `hsla(${hue} ${sat}% ${l + (rng() < 0.55 ? -11 : 8)}% / ${0.25 + rng() * 0.35})`;
-        g.lineWidth = 1 + rng() * 1.2;
-        const x1 = Math.min(x + len, x0 + w);
-        for (const sh of [0, -S]) { g.beginPath(); g.moveTo(x + sh, yy); g.quadraticCurveTo((x + x1) / 2 + sh, yy + (rng() - 0.5) * 3, x1 + sh, yy + (rng() - 0.5) * 2); g.stroke(); }
-      }
-      // a knot now and then
-      if (rng() < 0.3) { const kx = x0 + 30 + rng() * (w - 60), ky = y + ph * (0.3 + rng() * 0.4); g.fillStyle = `hsla(${hue - 4} ${sat}% ${l - 22}% / 0.55)`; g.beginPath(); g.ellipse(kx % S, ky, 7, 3.5, 0, 0, 7); g.fill(); }
-      // a butt joint part-way along some boards
-      if (rng() < 0.45) { const j = x0 + w * (0.3 + rng() * 0.4); g.fillStyle = 'rgba(40,24,12,0.6)'; g.fillRect(j % S, y, 3, ph); g.fillStyle = 'rgba(255,236,200,0.18)'; g.fillRect((j + 3) % S, y, 2, ph); }
+      const l = 71 + rng() * 6, hue = 30 + rng() * 5, x0 = u0 * S, w = (u1 - u0) * S;
+      const paint = (style, yy, h) => { g.fillStyle = style; g.fillRect(x0, yy, w, h); if (x0 + w > S) g.fillRect(x0 - S, yy, w, h); };
+      paint(`hsl(${hue} 46% ${l}%)`, y, ph);
+      paint(`hsl(${hue} 50% ${l + 5}%)`, y + 5, 7);
+      paint(`hsl(${hue} 42% ${l - 4}%)`, y + ph - 12, 12);
     }
-    // the dark line between rows of boards, with a lit leading edge
-    g.fillStyle = 'rgba(34,20,10,0.9)'; g.fillRect(0, y, S, 4);
-    g.fillStyle = 'rgba(255,240,210,0.22)'; g.fillRect(0, y + 4, S, 2.5);
-    // two nails at each end of each board, beside the seams
-    for (const u of seam) for (const dx of [-strip - 14, strip + 14]) {
-      g.fillStyle = 'rgba(40,32,28,0.85)';
-      for (const dy of [0.3, 0.7]) { g.beginPath(); g.arc(u * S + dx, y + ph * dy, 3, 0, 7); g.fill(); }
-    }
+    g.fillStyle = 'hsl(24 38% 52%)'; g.fillRect(0, y, S, 5);      // the line between boards: darker wood, never a gap
   }
-  // worn running lines down the middle of each lane
-  for (const u of [0.0, 0.5, 1.0]) {
+  for (const u of [0.0, 0.5, 1.0]) {      // a paler running line down the middle of each lane
     const gr = g.createLinearGradient(u * S - 150, 0, u * S + 150, 0);
-    gr.addColorStop(0, 'rgba(255,236,200,0)'); gr.addColorStop(0.5, 'rgba(255,236,200,0.17)'); gr.addColorStop(1, 'rgba(255,236,200,0)');
+    gr.addColorStop(0, 'rgba(255,244,220,0)'); gr.addColorStop(0.5, 'rgba(255,244,220,0.16)'); gr.addColorStop(1, 'rgba(255,244,220,0)');
     g.fillStyle = gr; g.fillRect(u * S - 150, 0, 300, S);
   }
   // the iron strips down the lane seams: painted pier green, a bright top edge, a shadow either side, and a rivet every board
