@@ -3594,9 +3594,11 @@ const pylonGate = () => prefab('pylonGate', () => {
 });
 
 // ---------- Ancient Rome ----------
-import { hmGull, hmBulbs, bpFaceInto, hmPole, iceConeInto } from './obstacles.js';
+import { pupRunInto, hmGull, hmBulbs, bpFaceInto, hmPole, iceConeInto } from './obstacles.js';
 // ----- small helpers for the grounds of levels 30 to 33 -----
 const HM_LAY = { grad: 1 };
+// build something with fewer sides to its round parts, for things that are never close
+const hmFar = (b, k, fn) => { const was = b.sg; b.sg = (n) => (n > 4 ? Math.max(4, Math.round(n * k)) : n); squareEdges(fn); b.sg = was; };
 // a flat piece of ground from (x0, z0) to (x1, z1) at height y (z0 is the near end)
 const hmLay = (b, x0, x1, z0, z1, y, c) => b.flat(hmQuad(Math.min(x0, x1), Math.max(x0, x1), z0, z1, y), c, 0, 0, 0, 0, 0, 0, HM_LAY);
 const hmQuad = (x0, x1, z0, z1, y) => [[[x0, y, z0], [x1, y, z0], [x1, y, z1]], [[x0, y, z0], [x1, y, z1], [x0, y, z1]]];
@@ -3611,11 +3613,11 @@ const hmPath = (b, pts, w, y, c) => {
 // a tuft of grass, about s high
 const hmTuft = (b, x, y, z, s, c, a = 0) => { for (let i = 0; i < 3; i++) { const q = a + i * 2.1; b.add(new THREE.ConeGeometry(0.16 * s, s, 3, 1, true), c, x + Math.cos(q) * 0.14 * s, y + s * 0.42, z + Math.sin(q) * 0.14 * s, Math.sin(q) * 0.4, q, -Math.cos(q) * 0.4); } };
 // an open flower r across on a leafy clump: petals of colour c round a yellow middle, looking up and a little towards the boards
-const hmBloom = (b, x, y, z, r, c, mid = 0xffd23f, tilt = 0.5) => { b.add(new THREE.CylinderGeometry(r, r * 0.55, r * 0.5, 6), c, x, y, z, tilt, x, 0).add(new THREE.CylinderGeometry(r * 0.42, r * 0.42, r * 0.3, 5), mid, x, y + r * 0.26, z + r * 0.16, tilt, x, 0); };
+const hmBloom = (b, x, y, z, r, c, mid = 0xffd23f, tilt = 0.5) => { b.add(new THREE.CircleGeometry(r, 7), c, x, y, z, tilt - PI / 2, 0, 0, 1, 1, 1, HM_LAY).add(new THREE.ConeGeometry(r * 0.45, r * 0.4, 5, 1, true), mid, x, y + r * 0.15, z + r * 0.08, tilt, 0, 0, 1, 1, 1, HM_LAY); };
 // a flower bed: a mound of dark earth with leaves and n flowers in it, rx by rz
 const hmBed = (b, x, z, rx, rz, cols, n, rng, leaf = 0x4f8f48) => {
-  b.sph(1, 0x6b4a34, x, 0, z, rx, 0.16, rz, { seg: 12 });
-  for (let i = 0; i < Math.ceil(n * 0.7); i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / (n * 0.7)) * 0.85; b.sph(0.26, i % 2 ? leaf : shadeHex(leaf, 1.2), x + Math.cos(a) * q * rx, 0.2, z + Math.sin(a) * q * rz, 1, 0.8, 1, { seg: 5 }); }
+  b.add(new THREE.ConeGeometry(1, 0.16, 12, 1, true), 0x6b4a34, x, 0.08, z, 0, 0, 0, rx, 1, rz);
+  for (let i = 0; i < Math.ceil(n * 0.7); i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / (n * 0.7)) * 0.85; b.add(new THREE.IcosahedronGeometry(0.29), i % 2 ? leaf : shadeHex(leaf, 1.2), x + Math.cos(a) * q * rx, 0.19, z + Math.sin(a) * q * rz, 0, i, 0, 1, 0.85, 1); }
   for (let i = 0; i < n; i++) { const a = i * 2.4 + 1, q = Math.sqrt((i + 0.5) / n) * 0.9; hmBloom(b, x + Math.cos(a) * q * rx, 0.4 + rng() * 0.16, z + Math.sin(a) * q * rz, 0.15 + rng() * 0.05, cols[i % cols.length], cols[i % cols.length] === 0xffd23f ? 0xe07a20 : 0xffd23f); }
 };
 // a leafy round tree: a trunk with branches and a crown of several clumps, lit on top; about 3.4 s high, standing in its own shade
@@ -3788,24 +3790,46 @@ const triumphGate = () => prefab('triumphGate', () => {
 // ---------- Izzi World ----------
 // A sunny dog park: grass either side of the boards with a white fence, paw prints and daisies, and in each stretch something
 // a border collie would love: a giant kennel, a field of sheep to round up, an agility course, a pond shaped like a dog bowl.
-const IZ_PATH = 0xe8dcc0;
-const izziGroundInto = (b, rng, clear) => {
+const IZG = { a: 0x93b56c, b: 0x7fa65c, deep: 0x5f8a48, leaf: [0x6a9a50, 0x8cb868], path: 0xecd8b0, pathD: 0xc8ac7c };
+const DOGS = [{ fur: 0xb8743a, white: 0xf6e0c0 }, { fur: 0xf4ead8, white: 0xffffff }, { fur: 0x8a8f9c, white: 0xf0f2f6 }, { fur: 0xd8a860, white: 0xfff0d8 }];
+const izziGroundInto = (b, rng, clear, k) => {
   for (const sd of [-1, 1]) {
-    b.box(46, 3.6, CHUNK, IZ.grass, sd * (DECK_HALF + 23), -1.82, -CHUNK / 2);
-    for (let i = 0; i < 20; i++) b.box(0.34, 0.18, 1.9, i % 2 ? 0xffffff : 0xe8e4dc, sd * (DECK_HALF + 0.17), 0.03, -1 - i * 2);
-    // a white fence along the edge of the boards, its posts topped with little bones
-    for (let i = 0; i < 10; i++) {
-      const z = -2 - i * 4;
-      b.box(0.12, 0.9, 0.12, 0xffffff, sd * (DECK_HALF + 0.9), 0.45, z).sph(0.06, IZ.bone, sd * (DECK_HALF + 0.9), 0.95, z, 1, 1, 1, { seg: 5 });
+    b.box(46, 3.6, CHUNK, IZG.b, sd * (DECK_HALF + 23), -1.84, -CHUNK / 2);
+    // the lawn, mown in broad stripes, with a rough edge of longer grass further out
+    for (let i = 0; i < 10; i++) if (i % 2) hmLay(b, sd * 4.84, sd * 27, -i * 4, -i * 4 - 4, 0.0, IZG.a);
+    hmLay(b, sd * 27, sd * 50, 0, -CHUNK, 0.01, 0x6f9a50);
+    for (let i = 0; i < 20; i++) b.box(0.34, 0.18, 1.9, i % 2 ? 0xffffff : 0xdfe4ea, sd * (DECK_HALF + 0.17), 0.03, -1 - i * 2, 0, 0, 0, { sharp: true });
+    // a picket fence along the edge of the boards; every other post is a bone standing on end
+    for (let i = 0; i < 20; i++) {
+      const z = -1 - i * 2, x = sd * (DECK_HALF + 0.95);
+      if (i % 2) { b.cyl(0.075, 0.085, 0.9, IZ.bone, x, 0.45, z, 0, 0, 0, { seg: 6, sharp: true, open: true }); for (const q of [-1, 1]) b.sph(0.115, IZ.bone, x, 0.95, z + q * 0.09, 1, 1, 1, { seg: 5 }); }
+      else for (const q of [-0.45, 0, 0.45]) b.box(0.06, 0.72, 0.2, 0xffffff, x, 0.38, z + q, 0, 0, 0, { sharp: true }).add(new THREE.ConeGeometry(0.14, 0.14, 4), 0xffffff, x, 0.81, z + q, 0, PI / 4, 0, 0.3, 1, 1);
     }
-    for (const y of [0.35, 0.7]) b.box(0.05, 0.08, CHUNK, 0xffffff, sd * (DECK_HALF + 0.9), y, -CHUNK / 2);
-    for (let i = 0; i < 9; i++) b.sph(1, i % 2 ? IZ.grassL : IZ.grassD, sd * (DECK_HALF + 2.5 + rng() * 24), -0.04, -rng() * CHUNK, 1.5 + rng() * 2.6, 0.07, 1 + rng() * 2, { seg: 7 });
-    for (let i = 0; i < 26; i++) { const x = sd * (DECK_HALF + 1.6 + rng() * 15), z = -rng() * CHUNK; if (!clear(x, z)) b.sph(0.08, [0xffffff, 0xffd23f, IZ.pink][i % 3], x, 0.1, z, 1, 0.5, 1, { seg: 5 }); }
-    // a trail of paw prints wandering off across the grass
-    for (let i = 0; i < 7; i++) { const x = sd * (DECK_HALF + 2.2 + i * 0.9 + Math.sin(i * 1.3) * 0.4), z = -6 - i * 1.6 - (sd > 0 ? 16 : 0); if (!clear(x, z)) pawPrintInto(b, x + (i % 2) * 0.35, 0.02, z, 0.34, IZ.grassD, sd * 0.6); }
-    // green hills far off
-    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? IZ.grassD : 0x6cb848, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 9, grad: 0.75 });
-    for (let i = 0; i < 3; i++) { const x = sd * (24 + rng() * 14), z = -rng() * CHUNK; if (!clear(x, z)) ballTreeInto(b, x, 0, z, 1.2 + rng() * 0.5, true); }
+    for (const y of [0.28, 0.62]) b.box(0.05, 0.09, CHUNK, 0xeef2f6, sd * (DECK_HALF + 0.9), y, -CHUNK / 2);
+    // a sandy walk winding along behind the fence, with darker edges and paw prints down it
+    const px = (z) => sd * (9.3 + Math.sin(z * PI / 20 + (sd > 0 ? 0 : 2)) * 1.1), pts = [];
+    for (let i = 0; i <= 14; i++) pts.push([px(-i * CHUNK / 14), -i * CHUNK / 14]);
+    hmPath(b, sd > 0 ? pts : pts, 2.1, 0.014, IZG.pathD); hmPath(b, pts, 1.75, 0.022, IZG.path);
+    for (let i = 0; i < 15; i++) { const z = -1.5 - i * 2.6; const p0 = px(z) + (i % 2 ? 0.32 : -0.32); hmPatch(b, p0, z, 0.12, 0.1, 0.035, 0xb8946a, 6); for (const q of [-1, 0, 1]) hmPatch(b, p0 + q * 0.13, z - 0.17 + Math.abs(q) * 0.05, 0.05, 0.06, 0.035, 0xb8946a, 5); }
+    // flower beds against the fence, and tufts and daisies in the grass
+    const beds = sd > 0 ? [-6.5, -25] : [-15, -35];
+    for (const z of beds) hmBed(b, sd * 6.5, z, 0.62, 2.1, [[0xff6f7f, 0xffffff, 0xffd23f], [0x6f9aff, 0xffffff, 0xff9ad0], [0xffa040, 0xffe27a, 0xff6f7f]][(k + (sd > 0 ? 0 : 1)) % 3], 10, rng, 0x5a9a4c);
+    for (let i = 0; i < 16; i++) { const x = sd * (5.9 + rng() * 13), z = -rng() * CHUNK; if (Math.abs(x - px(z)) > 1.3 && !clear(x, z)) hmTuft(b, x, 0, z, 0.34 + rng() * 0.2, i % 2 ? 0x6a9a4c : 0x9cc474, i); }
+    for (let i = 0; i < 12; i++) { const x = sd * (5.9 + rng() * 12), z = -rng() * CHUNK; if (Math.abs(x - px(z)) > 1.3 && !clear(x, z)) hmBloom(b, x, 0.1, z, 0.12, i % 3 ? 0xffffff : 0xffb0d0, 0xffc928, 0.25); }
+    // trees in their own shade, some of them full of lost tennis balls
+    for (let i = 0; i < 4; i++) {
+      const x = sd * (13 + (i % 2) * 6 + rng() * 5), z = -4 - i * 10 - rng() * 4;
+      if (clear(x, z)) continue;
+      if (i % 2) { hmPatch(b, x, z, 2.0, 2.0, 0.03, IZG.deep); ballTreeInto(b, x, 0, z, 1.35 + rng() * 0.3, true); } else hmTree(b, x, z, 1.25 + rng() * 0.4, IZG.leaf);
+    }
+    // two of the other dogs, come to the fence to watch Robyn go by
+    for (let i = 0; i < 2; i++) { const z = (sd > 0 ? -13 : -23) - i * 1.0, d = DOGS[(k * 2 + i + (sd > 0 ? 0 : 1)) % 4]; hmFar(b, 0.75, () => izziInto(b, sd * 6.15, 0, z, 0.95 - i * 0.12, { ry: -sd * PI / 2 + sd * 0.75, ...d })); }
+    // rolling hills, near ones and far ones, with little woods on them
+    for (let i = 0; i < 2; i++) {
+      const hx = sd * (40 + rng() * 5), hz = -10 - i * 20; b.sph(12, i % 2 ? 0x84ac60 : 0x769f56, hx, -3.6, hz, 1.1, 0.42, 0.9, { seg: 10, grad: 0.8 });
+      b.sph(17 + rng() * 4, i % 2 ? 0x6c9a5c : 0x7aa868, sd * (62 + rng() * 6), -3, hz - 6, 1.2, 0.55 + rng() * 0.15, 1, { seg: 10, grad: 0.75 });
+      for (let q = 0; q < 4; q++) { const tx = hx - sd * 5 + q * sd * 2.6, tz = hz + ((q * 7) % 4 - 1.5) * 1.8; b.sph(1.2 + (q % 3) * 0.3, q % 2 ? 0x5a8a4c : 0x6f9f58, tx, 1.35 - Math.abs(q - 2) * 0.3, tz, 1, 1, 1, { seg: 7, grad: 0.7 }); }
+    }
   }
 };
 // A sheep pen: a wooden fence round a patch of grass. w across x and d along z, centred on (x, z).
@@ -3816,27 +3840,45 @@ const penInto = (b, x, z, w, d) => {
 };
 // A giant kennel for a giant dog, with a bowl and a ball outside. It faces +z.
 const bigKennelInto = (b) => {
-  kennelInto(b, 0, 0, 0, 3.4, IZ.red);
-  bowlInto(b, 2.6, 0, 2.6, 0.7, IZ.blue); bowlInto(b, 4.0, 0, 2.2, 0.7, IZ.red, { water: true });
-  tennisBallInto(b, -2.8, 0.55, 3.0, 0.55, 0.4);
-  for (let i = 0; i < 4; i++) b.cyl(0.38, 0.38, 0.06, IZ_PATH, -0.1 + (i % 2) * 0.3, 0.03, 3.2 + i * 1.0, 0, 0, 0, { seg: 8 });
+  // a grand red house for a dog: planked walls, a shingled roof, lit windows with flower boxes, and somebody asleep on the step
+  const W = 5.4, D = 4.8, H = 3.5, F = D / 2;
+  b.box(W + 0.5, 0.3, D + 0.6, 0xd8ccb8, 0, 0.15, 0.1).box(W, H, D, IZ.redD, 0, H / 2 + 0.2, 0, 0, 0, 0, { grad: 0.85 }).prism(W, 2.7, D - 0.1, IZ.red, 0, H + 0.2, 0, 0);
+  for (let i = 0; i < 9; i++) { const y = 0.5 + i * 0.38; b.box(W + 0.06, 0.33, D + 0.06, i % 2 ? IZ.red : 0xec6250, 0, y, 0, 0, 0, 0, { sharp: true }); }
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) b.box(0.3, H, 0.3, 0xffffff, sx * W / 2, H / 2 + 0.25, sz * F);
+    b.box(0.26, 4.3, 0.24, 0xffffff, sx * 1.58, H + 1.42, F + 0.32, 0, 0, sx * 0.785);
+    for (let i = 0; i < 6; i++) { const t = (i + 0.5) / 6; b.box(0.72, 0.16, D + 0.9, i % 2 ? IZ.blue : 0x5f98e8, sx * (0.25 + t * 2.95), H + 3.0 - t * 2.85, 0, 0, 0, -sx * 0.72, { sharp: true }); }
+    // a window either side of the door, with a box of flowers under it
+    const x = sx * 1.85; b.box(0.95, 1.0, 0.1, 0xfff0b8, x, 2.05, F + 0.04, 0, 0, 0, { glow: true, grad: 0.9 }).box(1.12, 0.12, 0.16, 0xffffff, x, 2.6, F + 0.06).box(0.1, 1.05, 0.16, 0xffffff, x, 2.05, F + 0.06).box(1.0, 0.08, 0.16, 0xffffff, x, 2.05, F + 0.06).box(1.2, 0.3, 0.4, IZ.wood, x, 1.38, F + 0.22);
+    for (let i = 0; i < 5; i++) b.sph(0.16, i % 2 ? 0xff8fb8 : 0xffffff, x - 0.44 + i * 0.22, 1.62, F + 0.26, 1, 0.9, 1, { seg: 6 });
+  }
+  b.box(0.4, 0.3, D + 1.0, IZ.blueD, 0, H + 3.05, 0).box(0.8, 1.7, 0.8, 0xc8785a, 1.5, H + 2.6, -1.2).box(1.0, 0.2, 1.0, 0xffffff, 1.5, H + 3.5, -1.2);
+  b.box(1.5, 1.7, 0.1, 0x33222c, 0, 1.15, F + 0.05).cyl(0.75, 0.75, 0.1, 0x33222c, 0, 2.0, F + 0.05, PI / 2, 0, 0, { seg: 16 }).tor(0.85, 0.12, 0xffffff, 0, 2.0, F + 0.1, 0, 0, 0, { arc: PI, seg: 14, tseg: 4 });
+  for (const sx of [-1, 1]) b.box(0.2, 1.75, 0.16, 0xffffff, sx * 0.85, 1.15, F + 0.08);
+  boneInto(b, 0, 3.2, F + 0.3, 1.5, 0.24); boneInto(b, 0, H + 3.5, F + 0.1, 0.8, 0.15, IZ.gold);
+  b.box(1.9, 0.18, 0.8, 0xe8dcc8, 0, 0.12, F + 0.6);
+  izziInto(b, 0.1, 0.2, F + 0.45, 1.5, { ry: 0.15 });
+  bowlInto(b, 2.3, 0, 3.6, 0.62, IZ.blue); boneInto(b, 2.3, 0.62, 3.6, 0.5, 0.1);
+  tennisBallInto(b, -2.6, 0.55, 3.4, 0.55, 0.4);
+  for (let i = 0; i < 3; i++) hmPatch(b, (i % 2) * 0.25 - 0.1, F + 1.5 + i * 0.95, 0.5, 0.38, 0.03, 0xf4e8d0, 9);
 };
 // An agility course: hurdles, a tyre to jump through, weaving poles and a see-saw, all along x. It faces +z.
 const agilityInto = (b) => {
-  for (const x of [-6, -3.5]) {
-    for (const sx of [-1, 1]) { b.cyl(0.06, 0.06, 1.2, 0xffffff, x, 0.6, sx * 0.9, 0, 0, 0, { seg: 6 }); for (let i = 0; i < 4; i++) b.cyl(0.065, 0.065, 0.14, i % 2 ? IZ.blue : IZ.red, x, 0.2 + i * 0.3, sx * 0.9, 0, 0, 0, { seg: 6 }); }
-    b.cyl(0.05, 0.05, 1.8, IZ.gold, x, 0.75, 0, PI / 2, 0, 0, { seg: 6 });
-  }
-  // the tyre, hung in a frame
-  for (const sz of [-1, 1]) b.box(0.14, 2.4, 0.14, IZ.blue, -0.6, 1.2, sz * 1.1);
-  b.box(0.14, 0.14, 2.36, IZ.blue, -0.6, 2.4, 0).tor(0.55, 0.16, 0x2a2a33, -0.6, 1.25, 0, 0, PI / 2, 0, { seg: 16, tseg: 6 });
-  for (const sz of [-1, 1]) b.cyl(0.015, 0.015, 0.6, 0xffffff, -0.6, 2.1, sz * 0.5, 0, 0, 0, { seg: 3 });
-  // weaving poles
-  for (let i = 0; i < 6; i++) b.cyl(0.04, 0.04, 1.1, i % 2 ? IZ.red : 0xffffff, 1.2 + i * 0.6, 0.55, (i % 2 ? 0.15 : -0.15), 0, 0, 0, { seg: 5 });
-  b.box(3.6, 0.06, 0.2, 0xffffff, 2.7, 0.03, 0);
-  // the see-saw
-  b.prism(0.6, 0.5, 0.6, IZ.woodD, 6.2, 0, 0, PI / 2).box(4, 0.1, 0.6, IZ.gold, 6.2, 0.55, 0, 0, 0, 0.2);
-  b.box(0.4, 0.11, 0.62, IZ.red, 4.4, 0.18, 0, 0, 0, 0.2).box(0.4, 0.11, 0.62, IZ.red, 8.0, 0.92, 0, 0, 0, 0.2);
+  // the dog show: a ring of striped rope, an A-frame to run over, a tunnel, two jumps, and the winners' podium
+  hmLay(b, -8.6, 8.6, 3.0, -3.2, 0.02, 0xa8c47c);
+  for (let i = 0; i < 9; i++) { const x = -8.4 + i * 2.1; b.cyl(0.06, 0.08, 0.95, 0xffffff, x, 0.47, 3.1, 0, 0, 0, { seg: 6 }).sph(0.1, IZ.red, x, 1.0, 3.1, 1, 1, 1, { seg: 6 }); if (i < 8) for (let q = 0; q < 6; q++) b.box(0.36, 0.05, 0.05, q % 2 ? IZ.red : 0xffffff, x + 0.175 + q * 0.35, 0.82 - Math.sin((q + 0.5) / 6 * PI) * 0.14, 3.1, 0, 0, 0, { sharp: true }); }
+  // the A-frame
+  for (const sx of [-1, 1]) { b.box(3.3, 0.16, 1.5, IZ.blue, -5.6 + sx * 1.15, 1.2, 0, 0, 0, -sx * 0.8); for (let i = 0; i < 5; i++) { const t = (i + 0.5) / 5; b.box(0.12, 0.1, 1.5, IZ.gold, -5.6 + sx * (0.12 + t * 2.1), 2.34 - t * 2.15, 0, 0, 0, -sx * 0.8); } b.box(0.8, 0.18, 1.52, IZ.gold, -5.6 + sx * 2.0, 0.34, 0, 0, 0, -sx * 0.8); }
+  b.at(-5.6, 2.4, 0, PI / 2, () => pupRunInto(b, 0, -0.05, 0, 1.6, 0, { scarf: 0xffd23f }));
+  // the tunnel, all rings
+  for (let i = 0; i < 9; i++) b.tor(0.78, 0.2, i % 2 ? 0xffd23f : IZ.red, -1.9 + i * 0.34, 0.62, -0.4, 0, PI / 2, 0, { seg: 14, tseg: 5 });
+  b.cyl(0.7, 0.7, 0.05, 0x3a2028, 0.6, 0.62, -0.4, 0, 0, PI / 2, { seg: 12 }).sph(0.26, 0xb8743a, 0.98, 0.5, -0.4, 1, 0.95, 1, { seg: 9 }).sph(0.14, 0xf6e0c0, 1.2, 0.44, -0.34, 1, 0.8, 1, { seg: 7 }).sph(0.05, IZ.nose, 1.34, 0.5, -0.34, 1, 1, 1, { seg: 5 });
+  for (const sz of [-1, 1]) b.sph(0.12, 0x8a5228, 0.94, 0.66, -0.4 + sz * 0.22, 1, 1.4, 0.6, { seg: 6 }).sph(0.04, IZ.eye, 1.2, 0.6, -0.36 + sz * 0.09, 0.6, 1, 1, { seg: 5 });
+  // a jump, with stripy wings
+  for (const sz of [-1, 1]) for (let i = 0; i < 4; i++) b.box(0.2, 0.36, 0.5, i % 2 ? 0xffffff : IZ.blue, 2.6, 0.2 + i * 0.36, sz * 1.2);
+  for (const y of [0.5, 0.95]) hmPole(b, 0.07, 2.0, [IZ.red, 0xffffff], 4, 6, 2.6, y, 0, PI / 2, 0, 0);
+  // the podium
+  for (const [x, h, c, n] of [[5.0, 1.0, 0xe8eef4, 1], [6.3, 1.5, IZ.gold, 0], [7.6, 0.75, 0xd89058, 2]]) { b.box(1.26, h, 1.4, c, x, h / 2, -0.3, 0, 0, 0, { grad: 0.85 }).box(1.3, 0.12, 1.46, 0xffffff, x, h, -0.3); for (let q = 0; q <= n; q++) b.box(0.1, 0.4, 0.04, IZ.red, x + (q - n / 2) * 0.2, h * 0.5, 0.42); izziInto(b, x, h + 0.05, -0.35, 1.25, n ? DOGS[n] : {}); }
 };
 // A pond shaped like a big dog bowl, with a bone fountain in the middle.
 const bowlPondInto = (b, x, z) => {
@@ -3857,22 +3899,21 @@ const kennelRowInto = (b, x, z) => {
 const izziSet = (k) => prefab('izziSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(3110 + k);
   const near = (x, z, x0, z0, r) => Math.hypot(x - x0, z - z0) < r;
-  const clear = k === 0 ? (x, z) => near(x, z, 12.5, -14, 7.5) || near(x, z, -12, -26, 7)
-    : k === 1 ? (x, z) => near(x, z, -12, -14, 9.5) || near(x, z, 13, -26, 5.5)
-      : (x, z) => near(x, z, -10, -20, 7) || near(x, z, 12, -12, 5);
-  izziGroundInto(b, rng, clear);
+  const clear = k === 0 ? (x, z) => near(x, z, 14, -14, 7) || near(x, z, -14.5, -26, 7)
+    : k === 1 ? (x, z) => near(x, z, -14, -14, 9.5) || near(x, z, 14, -26, 5)
+      : (x, z) => near(x, z, -12, -20, 7) || near(x, z, 13, -12, 6.5);
+  hmFar(b, 0.6, () => izziGroundInto(b, rng, clear, k));
   if (k === 0) {
-    b.at(12.5, 0, -14, -PI / 2, () => bigKennelInto(b));
-    penInto(b, -12, -26, 9, 8);
-    for (let i = 0; i < 5; i++) sheepInto(b, -14.5 + (i % 3) * 2.4 + rng(), 0, -28.5 + (i % 2) * 3 + rng(), 1.3, { ry: rng() * 6 });
-    izziInto(b, -7.6, 0, -24, 1.2, { ry: -PI / 2 + 0.3 });
+    b.at(15, 0, -14, -PI / 2, () => hmFar(b, 0.66, () => bigKennelInto(b)));
+    penInto(b, -15.5, -26, 8, 8);
+    for (let i = 0; i < 5; i++) hmFar(b, 0.6, () => sheepInto(b, -18 + (i % 3) * 2.4 + rng(), 0, -28.5 + (i % 2) * 3 + rng(), 1.3, { ry: rng() * 6 }));
+    hmFar(b, 0.7, () => izziInto(b, -10.9, 0, -23, 1.5, { ry: PI / 2 - 0.3 }));
   } else if (k === 1) {
-    b.at(-12, 0, -14, PI / 2, () => agilityInto(b));
-    for (let i = 0; i < 3; i++) tennisBallInto(b, 11 + i * 1.4, 0.4, -24 - i * 1.7, 0.4, i);
+    b.at(-14.2, 0, -14, PI / 2, () => hmFar(b, 0.52, () => agilityInto(b)));
+    for (let i = 0; i < 3; i++) tennisBallInto(b, 12.5 + i * 1.4, 0.4, -24 - i * 1.7, 0.4, i);
     boneInto(b, 14, 0.4, -28, 2.6, 0.32, IZ.bone, 0.5);
   } else {
-    bowlPondInto(b, 12, -12);
-    kennelRowInto(b, -9, -15);
+    hmFar(b, 0.58, () => { bowlPondInto(b, 14.8, -12); kennelRowInto(b, -12.6, -15); });
   }
   return b.build({ cast: true, receive: true });
 });
@@ -3883,19 +3924,47 @@ const kennelSign = () => prefab('izziKennelSign', () => {
 });
 // The way in: two giant bones standing up, a bone across the top, and paw-print flags.
 const boneArch = () => prefab('boneArch', () => {
-  const b = new Builder(0.88), H = 5.6;      // (kept low, so that Big Izzi can be seen over it)
+  const b = new Builder(0.88), H = 5.6; b.detail = 0.6;      // (kept low, so that Big Izzi can be seen over it)
   for (const sx of [-1, 1]) {
-    b.cyl(0.32, 0.32, H - 0.5, IZ.bone, sx * 5.3, (H - 0.5) / 2, 0, 0, 0, 0, { seg: 12 });
-    for (const dx of [-1, 1]) b.sph(0.5, IZ.bone, sx * 5.3 + dx * 0.32, 0.25, 0, 1, 1, 1, { seg: 10 });
-    b.tor(0.36, 0.08, C.red, sx * 5.3, 2.4, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 }).sph(0.14, IZ.gold, sx * 5.3, 2.2, 0.36, 1, 1, 0.5, { seg: 7 });
+    b.cyl(0.62, 0.72, 0.36, IZ.blue, sx * 5.3, 0.18, 0, 0, 0, 0, { seg: 14 }).tor(0.64, 0.06, IZ.gold, sx * 5.3, 0.36, 0, PI / 2, 0, 0, { seg: 14, tseg: 4 });
+    b.cyl(0.32, 0.36, H - 0.7, IZ.bone, sx * 5.3, (H - 0.1) / 2, 0, 0, 0, 0, { seg: 12 });
+    for (const dx of [-1, 1]) b.sph(0.46, IZ.bone, sx * 5.3 + dx * 0.3, 0.72, 0, 1, 1, 1, { seg: 10 });
+    b.tor(0.38, 0.1, C.red, sx * 5.3, 2.7, 0, PI / 2, 0, 0, { seg: 14, tseg: 5 }).cyl(0.2, 0.2, 0.07, IZ.gold, sx * 5.3, 2.38, 0.42, PI / 2, 0, 0, { seg: 12 });
+    // a scarf of flowers climbing the post
+    for (let i = 0; i < 9; i++) { const a = i * 0.9; b.sph(0.17, i % 3 ? 0x6fa856 : [0xff8fb8, 0xffffff, 0xffd23f][(i / 3) % 3], sx * 5.3 + Math.cos(a) * 0.36, 3.1 + i * 0.22, Math.sin(a) * 0.36, 1, 0.85, 1, { seg: 6 }); }
   }
-  boneInto(b, 0, H, 0, 10.6, 0.36);
+  boneInto(b, 0, H, 0, 10.6, 0.38);
   for (let i = 0; i < 9; i++) {
-    const x = -4 + i, y = H - 0.8 - Math.cos((i - 4) / 4 * 1.2) * 0.5;
-    b.cone(0.3, 0.6, [IZ.red, IZ.blue, 0xffd23f][i % 3], x, y, 0, PI, 0, 0, { seg: 3 }).sph(0.06, 0xffffff, x, y + 0.1, 0.17, 1, 1, 0.4, { seg: 5 });
+    const x = -4 + i, y = H - 0.52 - Math.cos((i - 4) / 4 * 1.2) * 0.12;
+    b.cone(0.3, 0.44, [IZ.red, IZ.blue, 0xffd23f][i % 3], x, y, 0, PI, 0, 0, { seg: 3 }).sph(0.07, 0xffffff, x, y + 0.06, 0.17, 1.2, 1, 0.4, { seg: 6 });
   }
-  for (const sx of [-1, 1]) tennisBallInto(b, sx * 5.3, H + 0.8, 0, 0.5);
+  for (const sx of [-1, 1]) tennisBallInto(b, sx * 5.3, H + 0.95, 0, 0.62);
   return b.build({ cast: true, receive: false });
+});
+// Izzi World's lamp-posts: a bone standing on end with a red collar and tag, and two tennis balls lit up like lanterns.
+const izziLamp = () => prefab('izziLamp', () => {
+  const b = new Builder(0.86); b.detail = 0.6;
+  b.cyl(0.22, 0.27, 0.26, IZ.blue, 0, 0.13, 0, 0, 0, 0, { seg: 12 }).tor(0.22, 0.035, IZ.gold, 0, 0.26, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 }).cyl(0.075, 0.1, 3.3, IZ.bone, 0, 1.95, 0, 0, 0, 0, { seg: 9 });
+  for (const sx of [-1, 1]) {
+    b.sph(0.16, IZ.bone, sx * 0.1, 0.42, 0, 1, 1, 1, { seg: 9 }).sph(0.17, IZ.bone, sx * 0.12, 3.92, 0, 1, 1, 1, { seg: 9 });
+    b.tor(0.3, 0.035, IZ.red, sx * 0.3, 3.36, 0, 0, 0, sx > 0 ? 0 : PI / 2, { arc: PI / 2, seg: 8, tseg: 5 }).cyl(0.02, 0.02, 0.14, IZ.red, sx * 0.6, 3.3, 0, 0, 0, 0, { seg: 5 });
+    b.cyl(0.07, 0.12, 0.08, IZ.gold, sx * 0.6, 3.22, 0, 0, 0, 0, { seg: 8 }).sph(0.19, 0xe6ff6a, sx * 0.6, 3.02, 0, 1, 1, 1, { seg: 10, glow: true, grad: 0.8 }).tor(0.192, 0.014, 0xffffff, sx * 0.6, 3.02, 0, 0.5, 0, 0.9, { seg: 10, tseg: 2 });
+  }
+  b.cyl(0.13, 0.13, 0.12, IZ.red, 0, 2.5, 0, 0, 0, 0, { seg: 10 }).cyl(0.1, 0.1, 0.03, IZ.gold, 0, 2.36, 0.12, PI / 2, 0, 0, { seg: 10 });
+  b.sph(0.22, 0x6b4a2f, 0, 1.5, 0.2, 1, 0.7, 0.8, { seg: 8 }); for (let i = 0; i < 7; i++) b.sph(0.09, [0xff8fb8, 0xffffff, 0x6fa856, 0xffd23f][i % 4], Math.cos(i * 0.9) * 0.16, 1.63, 0.22 + Math.sin(i * 0.9) * 0.12, 1, 0.9, 1, { seg: 5 });
+  return b.build({ cast: true });
+});
+// Between them, a washing line of neckerchiefs, bones and tennis balls.
+const izziGarland = () => prefab('izziGarland', () => {
+  const b = new Builder(1), N = 16, y = (t) => -2 * t * (1 - t), cols = [IZ.red, IZ.blue, 0xffd23f, 0xff8fb8];
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2, z = -tm * 20, h = y(tm);
+    b.box(0.02, 0.02, Math.hypot(20 / N, y(t1) - y(t0)), IZ.red, 0, (y(t0) + y(t1)) / 2, z, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, { sharp: true });
+    if (i % 4 === 1) b.at(0, h - 0.17, z, PI / 2, () => { b.box(0.34, 0.1, 0.1, IZ.bone, 0, 0, 0, 0, 0, 0, { sharp: true }); for (const sx of [-1, 1]) for (const sy of [-1, 1]) b.add(new THREE.OctahedronGeometry(0.11), IZ.bone, sx * 0.18, sy * 0.06, 0); });
+    else if (i % 4 === 3) b.sph(0.16, IZ.ball, 0, h - 0.18, z, 1, 1, 1, { seg: 6 });
+    else { const c = cols[(i / 2) % 4]; b.flat([[[0, h, z + 0.4], [0, h, z - 0.4], [0, h - 0.56, z]]], c).flat([[[0.012, h - 0.1, z + 0.3], [0.012, h - 0.1, z - 0.3], [0.012, h - 0.04, z]]], 0xffffff); for (const q of [-0.12, 0.12]) b.box(0.03, 0.07, 0.07, 0xffffff, 0, h - 0.2, z + q, PI / 4, 0, 0, { sharp: true }); }
+  }
+  return b.build({ material: MAT.double, receive: false });
 });
 // A frisbee sailing round and round the park.
 const frisbee = () => prefab('frisbee', () => {
@@ -4367,7 +4436,7 @@ const LAMPS = {
   28: null,
   29: null,
   30: null,
-  31: null,
+  31: izziLamp,
   32: null,
   33: bpLamp,
 };
@@ -4403,7 +4472,7 @@ const GARLANDS = {
   28: null,
   29: null,
   30: null,
-  31: null,
+  31: izziGarland,
   32: null,
   33: lights20,
 };
@@ -4697,7 +4766,7 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, izziSet(k), 0, 0, 0);
     // (not in the last stretch: the Glass Tunnel comes next, and the Sky view camera needs room to dive down into it)
     if (index % 2 === 1 && index % ZONE_CHUNKS !== ZONE_CHUNKS - 1) place(group, boneArch(), 0, 0, -20);
-    if (k === 0) { place(group, kennelSign(), 9.6, 4.65, -14, -PI / 2); anim.push({ o: place(group, frisbee(), 0, 0, 0), kind: 'swim', c: [-14, 6.5, -18], r: [6, 0.6, 9], w: 0.9, p: rng() * 6 }); }
+    if (k === 0) { place(group, kennelSign(), 12.2, 4.75, -14, -PI / 2); anim.push({ o: place(group, frisbee(), 0, 0, 0), kind: 'swim', c: [-14, 6.5, -18], r: [6, 0.6, 9], w: 0.9, p: rng() * 6 }); }
     else if (k === 1) anim.push({ o: place(group, ballBalloon(), (index % 2 ? 1 : -1) * (22 + rng() * 6), 10 + rng() * 4, -10 - rng() * 20, rng() * 6.28), kind: 'bob', p: rng() * 6, amp: 2.2 });
     else anim.push({ o: place(group, frisbee(), 0, 0, 0), kind: 'swim', c: [14, 5.5, -26], r: [5, 0.5, 6], w: -1.1, p: rng() * 6 });
   } else if (zone === 33) {

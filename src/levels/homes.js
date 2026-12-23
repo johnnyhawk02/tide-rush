@@ -1,4 +1,5 @@
 // Set pieces and board colours for levels 30 to 33: Ancient Rome, Izzi World, Pixel World, Blackpool (see index.js for how a set piece works).
+import * as THREE from 'three';
 import { laneX } from '../config.js';
 
 const LOW = { needJump: true };
@@ -38,12 +39,46 @@ const parade = {
   },
 };
 
+// ---------- Izzi World: the agility course ----------
+// A collie pup shows the way round: over a jump right across the boards, in and out of the weaving poles, over the tyre and the last jump, with a
+// winding line of shells behind her. She keeps nine or so metres in front of Robyn, and at the end she hops over the fence.
+const smooth01 = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+const agility = {
+  name: 'Agility star', secs: 5.6, after: 200, withShow: true,
+  make(track, { s, safe, rng, v, jumpLen }) {
+    const U = Math.max(v * 0.84, 11.5), rows = [], a = safe === 0 ? (rng() < 0.5 ? -1 : 1) : safe, plan = [safe, a, 0, -a, -a, 0], hops = [];
+    const bar = (k) => { for (const l of [-1, 0, 1]) track.spawnObstacle('courseJump', l, s + U * k).mesh.rotation.y = 0; hops.push(s + U * k); track.coinsArc(plan[k], s + U * k, jumpLen * 0.9); };
+    plan.forEach((l, k) => rows.push({ s: s + U * k, safe: l, needJump: k === 0 || k === 4 || k === 5 }));
+    bar(0);
+    for (const k of [1, 2, 3]) for (const l of [-1, 0, 1]) if (l !== plan[k]) track.spawnObstacle('weavePoles', l, s + U * k).mesh.rotation.y = 0;
+    track.spawnObstacle('courseTyre', plan[4], s + U * 4).mesh.rotation.y = 0; hops.push(s + U * 4); track.coinsArc(plan[4], s + U * 4, jumpLen * 0.9);
+    for (const l of [-1, 0, 1]) if (l !== plan[4]) track.spawnObstacle(l ? 'ballBasket' : 'weavePoles', l, s + U * 4);
+    bar(5); track.addCoin(laneX(plan[5]), 2.9, s + U * 5 + 0.3, true);
+    // the way through, as a smooth line from row to row (the crossing is done in the middle of each gap)
+    const wayX = (d) => { const q = (d - s) / U, k = Math.max(0, Math.min(4, Math.floor(q))), u = q - k; return laneX(plan[k] + (plan[k + 1] - plan[k]) * smooth01((u - 0.12) / 0.62)); };
+    for (let d = s + U * 0.3; d < s + U * 3.62; d += 1.9) track.addCoin(wayX(d), 0.95, d);
+    // the pup
+    const end = s + U * 5 + 3, out = a;
+    track.spawnObstacle('leadPup', plan[0], s + 6, { mover: { type: 'custom', update(o, dt, t, dist) {
+      const lead = 8 + v * 0.16; let d = Math.max(o.d0 ?? (o.d0 = Math.max(s - 22, dist + lead)), dist + lead), x = wayX(d), y = 0;
+      if (dist + lead < o.d0) { d = o.d0; }
+      for (const h of hops) { const u = (d - h) / (jumpLen * 0.42); if (Math.abs(u) < 1) y = Math.max(y, 1.35 * (1 - u * u)); }
+      if (d > end) { const u = Math.min(1, (d - end) / 12); x += out * u * 7.2; y = Math.max(y, Math.sin(Math.min(1, u * 1.25) * Math.PI) * 1.7); }
+      const w = t * (9 + v * 0.35); o.x = x; o.s = d; o.mesh.position.set(x, y + (y > 0.05 ? 0 : Math.abs(Math.sin(w)) * 0.16), -d);
+      o.mesh.rotation.set(Math.sin(w * 2) * 0.12, -(wayX(d + 1.5) - wayX(d)) * 0.5 - (d > end ? out * 0.6 : 0), 0);
+    } } });
+    return { rows, extra: 2 };
+  },
+};
+
 export const HOMES = {
+  31: agility,
   33: parade,
 };
 
 // The colours of the boards (DECKS in index.js).
 export const HOMES_DECK = {
   30: { grey: 0.8, tint: 0xf4e6cc, seam: 0xb03a2a },
+  31: { grey: 0.9, tint: new THREE.Color(0.88, 1.2, 1.66), seam: 0xe8503c },     // painted seaside blue, with collar-red strips
   33: { grey: 0.85, tint: 0xccccff, seam: 0xf0508f },     // slate blue boards in the evening light, with rock-pink strips
 };
