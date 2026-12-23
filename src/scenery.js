@@ -957,7 +957,7 @@ const snowGround = () => prefab('snowGround', () => {
   b.box(46, 3.6, CHUNK, SNOW, X + 23, -1.82, -CHUNK / 2);
   for (let i = 0; i < 10; i++) for (let k = 0; k < 3; k++) b.box(0.05, 0.9, 3.85, k % 2 ? 0x8b9bb0 : 0xa3b2c6, X - 0.01, -0.6 - k * 0.95, -2 - i * 4 + (k % 2) * 2 - 1, 0, 0, 0, { grad: 0.9 });
   for (let i = 0; i < 20; i++) { const z = -1 - i * 2; b.sph(1, i % 2 ? 0xffffff : SNOW, X + 0.62 + (i % 3) * 0.07, 0.0, z, 0.52 + (i % 4) * 0.05, 0.28 + ((i * 7) % 5) * 0.045, 1.25, { seg: 8 }); }      // the ploughed bank
-  for (let i = 0; i < 18; i++) { const x = X + 3.4 + rng() * 18, z = -rng() * CHUNK, w = 1.8 + rng() * 2.6, h = 0.3 + rng() * 0.45, d = 1.2 + rng() * 1.6; b.sph(1, SH, x + 0.35, -0.1, z + 0.45, w, h * 0.72, d, { seg: 9 }).sph(1, i % 3 ? 0xffffff : SNOW, x, -0.06, z - 0.1, w, h, d, { seg: 9 }); }
+  for (let i = 0; i < 14; i++) { const x = X + 3.4 + rng() * 18, z = -rng() * CHUNK, w = 1.8 + rng() * 2.6, h = 0.3 + rng() * 0.45, d = 1.2 + rng() * 1.6; b.sph(1, SH, x + 0.35, -0.1, z + 0.45, w, h * 0.72, d, { seg: 9 }).sph(1, i % 3 ? 0xffffff : SNOW, x, -0.06, z - 0.1, w, h, d, { seg: 9 }); }
   for (let i = 0; i < 15; i++) b.sph(0.13, SH, X + 2.0 + (i % 2) * 0.36 + Math.sin(i * 0.5) * 0.4, 0.0, -1.5 - i * 2.6, 0.8, 0.2, 1.4, { seg: 6 });   // footprints
   for (let i = 0; i < 26; i++) b.add(new THREE.OctahedronGeometry(0.05), 0xe8fbff, X + 1.2 + rng() * 9, 0.05, -rng() * CHUNK, 0, rng() * 3, 0, 1, 0.5, 1, { glow: true, grad: 1 });      // glitter
   return b.build();
@@ -1692,6 +1692,14 @@ const sewerSide = (v) => prefab('sewerSide' + v, () => {
     b.tor(0.95, 0.1, 0x777a72, X - 1.14, 0.9, z, 0, PI / 2, 0, { seg: 14 });
     b.box(0.22, 3.4, 1.0, SLIME, X - 1.27, -1.0, z, 0, 0, 0.05, { glow: true, grad: 0.5 }).box(0.26, 3.4, 0.3, 0xd6ffb0, X - 1.3, -1.0, z + 0.2, 0, 0, 0.05, { glow: true, grad: 0.6 });
     b.sph(0.9, 0xc8ff9a, X - 1.5, WATER_Y + 0.1, z, 1.1, 0.3, 1.3, { glow: true, seg: 8, grad: 0.7 }).sph(0.3, SLIME, X - 1.1, 0.22, z, 1, 0.5, 2.2, { glow: true, seg: 7, grad: 0.8 });
+  }
+  // old glazed tiles along the foot of the wall, cream with a teal edge, and the rats' front doors and lit windows set into them
+  for (let i = 0; i < 20; i++) b.box(0.08, 1.02, 1.94, i % 3 ? 0xf0e4c4 : 0xe2d2ac, X - 0.04, 1.42, -1 - i * 2, 0, 0, 0, { grad: 0.9, sharp: true }).box(0.1, 0.2, 1.94, i % 2 ? 0x2f9a94 : 0x3fb0a4, X - 0.05, 2.06, -1 - i * 2, 0, 0, 0, { grad: 0.9, sharp: true }).box(0.1, 0.2, 1.94, i % 2 ? 0x3fb0a4 : 0x2f9a94, X - 0.05, 0.8, -1 - i * 2, 0, 0, 0, { grad: 0.9, sharp: true });
+  for (const [i, z] of (v ? [-5.5, -16.5, -26] : [-3, -13, -33.5]).entries()) {
+    const c = [0xe0483a, 0x3f7fd0, 0x8a5fc8][(i + v) % 3];
+    b.box(0.5, 0.1, 2.3, 0x9a7048, X - 0.26, 0.66, z - 0.35).box(0.12, 0.72, 0.62, c, X - 0.1, 1.06, z).cyl(0.31, 0.31, 0.12, c, X - 0.1, 1.42, z, 0, 0, PI / 2, { seg: 12 }).tor(0.34, 0.05, 0xfff0d0, X - 0.15, 1.42, z, 0, PI / 2, 0, { arc: PI, seg: 10, tseg: 5 }).sph(0.045, 0xffd24a, X - 0.18, 1.06, z + 0.18, 1, 1, 1, { seg: 5 });
+    b.cyl(0.26, 0.26, 0.1, 0xffd27a, X - 0.08, 1.4, z - 0.95, 0, 0, PI / 2, { seg: 10, glow: true, grad: 0.9 }).tor(0.27, 0.05, c, X - 0.13, 1.4, z - 0.95, 0, PI / 2, 0, { seg: 12, tseg: 5 }).box(0.12, 0.52, 0.035, c, X - 0.09, 1.4, z - 0.95).box(0.12, 0.035, 0.52, c, X - 0.09, 1.4, z - 0.95);
+    b.cyl(0.12, 0.09, 0.2, 0xc8623a, X - 0.34, 0.8, z + 0.55, 0, 0, 0, { seg: 7 }).sph(0.15, 0xff7fb0, X - 0.34, 1.02, z + 0.55, 1, 0.9, 1, { seg: 6 }).sph(0.05, 0xffe27a, X - 0.47, 1.05, z + 0.55, 1, 1, 1, { seg: 5 });
   }
   const ez = v ? -21 : -18;   // a barred side tunnel with eyes in the dark
   b.box(0.2, 2.6, 2.4, 0x101314, X - 0.06, 1.7, ez, 0, 0, 0, { grad: 1 }).box(0.3, 0.3, 2.9, 0x868170, X - 0.1, 3.1, ez).box(0.3, 0.2, 2.9, 0x868170, X - 0.1, 0.35, ez);
@@ -4632,7 +4640,7 @@ export function populate(group, rawIndex, zone, anim) {
     if (k === 0) { place(group, cabinStall(C.red, 'HOT CHOCOLATE'), DECK_HALF + 3.5, 0, -8, -PI / 2); place(group, icePalace(), DECK_HALF + 8.4, 0, -25); }
     else if (k === 1) { place(group, frozenPond(), 11, 0, -12, rng() * 6); place(group, cabinStall(C.teal, 'MINCE PIES'), DECK_HALF + 3.5, 0, -30, -PI / 2); }
     else { place(group, cabinStall(C.blue, 'SKATE HIRE'), DECK_HALF + 3.5, 0, -20, -PI / 2); place(group, igloo(), 14, 0, -5, -PI / 2 + 0.5); place(group, frozenPond(), 15, 0, -34, rng() * 6, 0.8); }
-    for (const z of [-3, -16, -26, -37]) if (rng() < 0.7) place(group, fir(rng() < 0.5 ? 1 : 0), 6.6 + rng() * 1.2 + (rng() < 0.3 ? 10 : 0), 0, z + rng() * 2, rng() * 6);
+    for (const z of [-3, -16, -36]) if (rng() < 0.7) place(group, fir(rng() < 0.5 ? 1 : 0), 6.6 + rng() * 1.2 + (rng() < 0.3 ? 10 : 0), 0, z + rng() * 2, rng() * 6);
     for (let i = 0; i < 2; i++) anim.push({ o: place(group, iceFloe((index + i) % 2), -8 - rng() * 12, WATER_Y, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 0.6 });
     if (index % 2) place(group, iceberg(index % 4 === 1 ? 0 : 1), -32 - rng() * 12, 0, -rng() * CHUNK, rng() * 6);
     if (rng() < 0.5) anim.push({ o: place(group, buoy(pick(rng, [C.red, C.green])), -16 - rng() * 10, WATER_Y, -rng() * CHUNK), kind: 'bob', p: rng() * 6 });
@@ -4643,8 +4651,8 @@ export function populate(group, rawIndex, zone, anim) {
     const k = index % 3;
     if (k === 0) {
       place(group, workshop(), DECK_HALF + 6.2, 0, -13, -PI / 2);
-      place(group, reindeer(1), 7.4, 0, -27, -PI / 2 - 0.5); place(group, reindeer(0), 9.2, 0, -30.5, -PI / 2 + 0.2, 0.92); place(group, reindeer(0), 7.0, 0, -34, -PI / 2 - 0.2, 1.05);
-      place(group, presentPile(0), 13, 0, -33, rng() * 6);
+      place(group, reindeer(1), 7.4, 0, -27, -PI / 2 - 0.5); place(group, reindeer(0), 9.2, 0, -30.5, -PI / 2 + 0.2, 0.92);
+      place(group, presentPile(0), 11, 0, -35, rng() * 6);
     } else if (k === 1) {
       place(group, giantTree(), 12.5, 0, -20, rng() * 6);
       place(group, cabinStall(XG, 'GINGERBREAD'), DECK_HALF + 3.5, 0, -6, -PI / 2);
@@ -4654,8 +4662,8 @@ export function populate(group, rawIndex, zone, anim) {
       place(group, carolStand(), DECK_HALF + 5.2, 0, -9.5);
       place(group, reindeer(0), 7.0, 0, -17.5, -PI / 2 + 0.6);
     }
-    for (const z of [-3, -17, -37]) if (rng() < 0.75) place(group, fir(1), 16 + rng() * 6, 0, z + rng() * 2, rng() * 6, 0.8 + rng() * 0.5);
-    for (let i = 0; i < 2; i++) anim.push({ o: place(group, iceFloe((index + i) % 2), -8 - rng() * 12, WATER_Y, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 0.6 });
+    if (k !== 1) place(group, fir(1), 16 + rng() * 6, 0, -3 - k * 12 + rng() * 2, rng() * 6, 0.8 + rng() * 0.5);
+    anim.push({ o: place(group, iceFloe(index % 2), -8 - rng() * 12, WATER_Y, -5 - rng() * 28, rng() * 6), kind: 'bob', p: rng() * 6, amp: 0.6 });
     if (rng() < 0.75) anim.push({ o: place(group, floatBauble(pick(rng, [XR, XG, 0x2f6fd0, 0x8a4fd0])), -14 - rng() * 14, WATER_Y, -rng() * CHUNK, rng() * 6), kind: 'bob', p: rng() * 6, amp: 1.2 });
     if (index % 2) place(group, iceberg(index % 4 === 1 ? 0 : 1), -34 - rng() * 12, 0, -rng() * CHUNK, rng() * 6);
   } else if (zone === 11) {
