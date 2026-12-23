@@ -3232,10 +3232,14 @@ def('togaStatue', 'tall', 1.4, 2.8, 1.0, (b) => {
   gooseInto(b, 0, 1.0, 0, 1.7, { col: ROM.stone, wreath: true, sash: true, wave: true });
 });
 def('pinePlanter', 'tall', 1.6, 3.0, 1.6, (b) => {
-  // an umbrella pine in a round stone tub
-  b.cyl(0.44, 0.36, 0.44, ROM.stone, 0, 0.22, 0, 0, 0, 0, { seg: 10, grad: 0.9 }).tor(0.44, 0.04, ROM.stoneD, 0, 0.44, 0, PI / 2, 0, 0, { seg: 10, tseg: 4 }).cyl(0.4, 0.4, 0.03, 0x6a4a30, 0, 0.44, 0, 0, 0, 0, { seg: 10 });
-  for (let i = 0; i < 4; i++) b.box(0.16, 0.16, 0.02, i % 2 ? ROM.red : ROM.gold, Math.cos(i * 1.571 + 0.785) * 0.41, 0.24, Math.sin(i * 1.571 + 0.785) * 0.41, 0, -(i * 1.571 + 0.785) + PI / 2, 0);
-  stonePineInto(b, -0.06, 0.4, 0, 0.7, 0.6);
+  // an umbrella pine in a carved stone tub with a mosaic band, flowers round its foot, and a gosling on the rim
+  b.cyl(0.62, 0.66, 0.1, ROM.stoneD, 0, 0.05, 0, 0, 0, 0, { seg: 16 }).cyl(0.6, 0.46, 0.5, 0xf4e8d4, 0, 0.35, 0, 0, 0, 0, { seg: 16, grad: 0.88 }).tor(0.6, 0.065, ROM.stone, 0, 0.6, 0, PI / 2, 0, 0, { seg: 18, tseg: 6 }).cyl(0.56, 0.56, 0.03, 0x6a4a30, 0, 0.6, 0, 0, 0, 0, { seg: 14 });
+  for (let i = 0; i < 14; i++) { const a = i * PI / 7; b.box(0.13, 0.13, 0.03, [ROM.red, ROM.gold, 0x2f6fd8][i % 3], Math.cos(a) * 0.55, 0.37, Math.sin(a) * 0.55, 0, -a + PI / 2, PI / 4, { sharp: true }); }
+  for (let i = 0; i < 12; i++) { const a = i * 0.524; b.sph(0.11, i % 2 ? 0x5fa04a : [0xff7aa0, 0xffffff, 0xffb040][(i >> 1) % 3], Math.cos(a) * 0.42, 0.68 + (i % 2 ? 0 : 0.07), Math.sin(a) * 0.42, 1, 0.8, 1, { seg: 6 }); }
+  b.cyl(0.09, 0.15, 1.7, 0xa86a44, 0.03, 1.42, 0, 0, 0, -0.04, { seg: 8 }); for (const [x, z, r] of [[0.32, 0.1, -0.8], [-0.3, -0.1, 0.8], [0.05, 0.3, -0.1]]) b.cyl(0.045, 0.07, 0.6, 0xa86a44, x * 0.7, 2.28, z * 0.7, z * 1.6, 0, r, { seg: 5 });
+  for (const [x, y, z, r, c] of [[0, 2.55, 0, 0.6, 0x3f7f4c], [0.42, 2.52, 0.15, 0.42, 0x4f9458], [-0.42, 2.54, -0.05, 0.44, 0x4f9458], [0.05, 2.5, 0.42, 0.4, 0x3f7f4c], [-0.05, 2.52, -0.4, 0.4, 0x3f7f4c], [0.1, 2.74, 0.05, 0.46, 0x6aac66], [-0.25, 2.7, 0.2, 0.3, 0x6aac66]]) b.sph(r, c, x, y, z, 1, 0.48, 1, { seg: 10, grad: 0.72 });
+  for (let i = 0; i < 4; i++) b.sph(0.07, 0xa86a34, Math.cos(i * 1.7 + 0.8) * 0.5, 2.38, Math.sin(i * 1.7 + 0.8) * 0.45, 0.8, 1.2, 0.8, { seg: 6 });
+  b.sph(0.13, 0xffdf70, 0.3, 0.8, 0.5, 1, 0.9, 1.1, { seg: 9 }).sph(0.095, 0xffdf70, 0.3, 0.97, 0.55, 1, 1, 1, { seg: 9 }).cone(0.035, 0.09, ROM.beak, 0.3, 0.96, 0.67, PI / 2, 0, 0, { seg: 5 }); for (const s of [-1, 1]) b.sph(0.018, ROM.eye, 0.3 + s * 0.045, 0.99, 0.635, 1, 1.2, 0.6, { seg: 4 });
 });
 def('archDoor', 'tall', 1.7, 2.9, 0.9, (b) => {
   // the baker's front door: a brick arch with a tiled porch, a lantern each side, a basket of loaves, and a goose at the half-door

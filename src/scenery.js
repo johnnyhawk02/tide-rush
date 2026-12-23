@@ -3723,11 +3723,11 @@ const arenaInto = (b, cx, cz) => {
   b.cyl(R - 0.5, R - 0.5, 9.8, 0x6a4a3a, cx, 4.9, cz, 0, 0, 0, { seg: 18 });
   for (let i = 0; i < N; i++) {
     const a = (i + 0.5) * 2 * PI / N; if (Math.sin(a) - Math.cos(a) < -0.45) continue;
-    for (let t = 0; t < 3; t++) archWallInto(b, cx + Math.cos(a) * ap, t * 3.2, cz + Math.sin(a) * ap, w, 3.2, 0.8, t === 1 ? ROM.stuccoD : ROM.stone, 0.62, 1.5, PI / 2 - a, { grad: 0.92 });
+    for (let t = 0; t < 3; t++) archWallInto(b, cx + Math.cos(a) * ap, t * 3.2, cz + Math.sin(a) * ap, w, 3.2, 0.8, t === 1 ? 0xf0c090 : 0xfaead8, 0.62, 1.5, PI / 2 - a, { grad: 0.92 });
     if (i % 2) b.cyl(0.05, 0.05, 2.2, ROM.bark, cx + Math.cos(a) * R, 12.2, cz + Math.sin(a) * R, 0, 0, 0, { seg: 4 }).box(0.9, 0.5, 0.04, i % 4 === 1 ? ROM.red : ROM.gold, cx + Math.cos(a) * R + 0.48, 13.0, cz + Math.sin(a) * R);
   }
-  for (let t = 1; t < 4; t++) b.cyl(R + 0.2, R + 0.2, 0.3, ROM.stoneD, cx, t * 3.2, cz, 0, 0, 0, { seg: 18 });
-  b.cyl(R, R, 1.4, ROM.stone, cx, 10.4, cz, 0, 0, 0, { seg: 18, grad: 0.95 }).cyl(R + 0.2, R + 0.2, 0.2, ROM.stoneD, cx, 11.15, cz, 0, 0, 0, { seg: 18 });
+  for (let t = 1; t < 4; t++) b.cyl(R + 0.2, R + 0.2, 0.3, 0xe0c8b0, cx, t * 3.2, cz, 0, 0, 0, { seg: 18 });
+  b.cyl(R, R, 1.4, ROM.stone, cx, 10.4, cz, 0, 0, 0, { seg: 18, grad: 0.95 }).cyl(R + 0.2, R + 0.2, 0.2, 0xe0c8b0, cx, 11.15, cz, 0, 0, 0, { seg: 18 });
 };
 // The race track: sand round a long stone barrier with golden markers on it, a turning post at each end, and a stand full of geese.
 const circusInto = (b, cx, cz) => {
@@ -3823,11 +3823,11 @@ const waterMill = () => prefab('romeMill', () => {
 // The way in: a great stone arch with a red panel across the top and golden geese standing on it.
 const triumphGate = () => prefab('triumphGate', () => {
   const b = new Builder(0.9);
-  archWallInto(b, 0, 0, 0, 14.4, 10.0, 2.2, ROM.stone, 2.4, 4.2, 0, { grad: 0.88 });
-  b.box(15, 0.5, 2.6, ROM.stoneD, 0, 10.25, 0).box(13.6, 1.7, 2.0, ROM.stone, 0, 11.35, 0, 0, 0, 0, { grad: 0.92 }).box(14.4, 0.4, 2.4, ROM.stoneD, 0, 12.4, 0);
-  b.box(4.6, 1.1, 0.08, ROM.red, 0, 11.35, 1.03).box(4.9, 0.12, 0.1, ROM.gold, 0, 11.96, 1.03).box(4.9, 0.12, 0.1, ROM.gold, 0, 10.74, 1.03).box(0.9, 1.3, 0.4, ROM.stoneD, 0, 9.4, 1.0);
+  archWallInto(b, 0, 0, 0, 14.4, 10.0, 2.2, 0xfff0e0, 2.4, 4.2, 0, { grad: 0.88 });
+  b.box(15, 0.5, 2.6, 0xe8d0bc, 0, 10.25, 0).box(13.6, 1.7, 2.0, 0xfff0e0, 0, 11.35, 0, 0, 0, 0, { grad: 0.92 }).box(14.4, 0.4, 2.4, 0xe8d0bc, 0, 12.4, 0);
+  b.box(4.6, 1.1, 0.08, ROM.red, 0, 11.35, 1.03).box(4.9, 0.12, 0.1, ROM.gold, 0, 11.96, 1.03).box(4.9, 0.12, 0.1, ROM.gold, 0, 10.74, 1.03).box(0.9, 1.3, 0.4, 0xe8d0bc, 0, 9.4, 1.0);
   for (const sx of [-1, 1]) {
-    b.box(1.0, 0.5, 1.0, ROM.stoneD, sx * 6.0, 0.25, 1.4).cyl(0.34, 0.38, 8.6, ROM.stuccoD, sx * 6.0, 4.8, 1.4, 0, 0, 0, { seg: 9, grad: 0.9 }).box(0.9, 0.3, 0.9, ROM.gold, sx * 6.0, 9.25, 1.4);
+    b.box(1.0, 0.5, 1.0, 0xe8d0bc, sx * 6.0, 0.25, 1.4).cyl(0.34, 0.38, 8.6, ROM.stuccoD, sx * 6.0, 4.8, 1.4, 0, 0, 0, { seg: 9, grad: 0.9 }).box(0.9, 0.3, 0.9, ROM.gold, sx * 6.0, 9.25, 1.4);
     b.tor(0.46, 0.1, ROM.gold, sx * 4.4, 11.35, 1.06, 0, 0, 0, { seg: 10, tseg: 4 });
     gooseInto(b, sx * 4.6, 12.6, 0.2, 1.3, { col: ROM.gold, ry: sx * -0.3 });
     b.cyl(0.06, 0.06, 2.6, ROM.bark, sx * 6.9, 13.9, 0, 0, 0, 0, { seg: 5 }).box(1.2, 0.6, 0.04, ROM.red, sx * 6.9 + 0.64, 14.8, 0);
