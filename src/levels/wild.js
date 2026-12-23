@@ -115,7 +115,9 @@ const greatRace = (track, { s, safe, rng, v, jumpLen }) => {
   } } });
   put(track, 'raceHare', last, at + gap * 0.45);
   // the finish, with a ribbon that parts as she runs through
-  const f = at + Math.max(gap * 0.8, 11), L = show(track, 'finishTape', -3.95, 1.15, f), R = show(track, 'finishTape', 3.95, 1.15, f, PI); show(track, 'finishArch', 0, 0, f);
+  // (kept clear of the gateways, which stand in the middle of every second stretch, so that the high camera has room between them)
+  let f = at + Math.max(gap * 0.8, 11); while (Math.floor(f / CHUNK) % 2 && Math.abs(f % CHUNK - CHUNK / 2) < 13) f++;
+  const L = show(track, 'finishTape', -3.95, 1.15, f), R = show(track, 'finishTape', 3.95, 1.15, f, PI); show(track, 'finishArch', 0, 0, f);
   let open = 0, noted = false;
   direct(track, f, (t, dt, dist) => { if (dist > f - 1.2) open = Math.min(1, open + dt * 3); L.rotation.y = -open * 1.45; R.rotation.y = PI + open * 1.45; L.position.y = R.position.y = 1.15 + Math.sin(open * PI) * 0.4 - open * 0.3; if (!noted) noted = noteOverhead(track, f - 1, f + 1, 5, 8); });
   track.coinsLine(safe, at + jumpLen * 0.7, f + 1, 0.95, 1.7); track.addCoin(laneX(safe), 1.1, f + 2.8, true);
@@ -191,6 +193,6 @@ export const WILD_DECK = {
   25: { tint: pale(1.7, 1.66, 1.5), grey: 0.75, seam: 0x5a8a50 },
   26: { tint: pale(0.8, 0.72, 1.35), grey: 0.9, seam: 0x8ff0d8 },
   27: { tint: pale(0.98, 1.36, 1.8), grey: 0.9, seam: 0xffffff },
-  28: { tint: 0xb88f76, grey: 0.3, seam: 0xfff0d0 },
+  28: { tint: 0xc0a090, grey: 0.5, seam: 0xfff0d0 },
   29: { tint: pale(1.34, 1.36, 1.66), grey: 0.92, seam: 0x1fa8a8 },
 };

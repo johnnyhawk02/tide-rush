@@ -2156,7 +2156,7 @@ export function giraffeHeadInto(b, o = {}) {
   const C = o.coat ?? GIR.coat;
   if (o.far) {      // one that is only ever seen a long way off
     b.sph(0.25, C, 0, 0.12, 0.1, 0.95, 0.95, 1.2, { seg: 6 }).sph(0.19, GIR.pale, 0, 0.02, 0.42, 1.0, 0.8, 1.25, { seg: 5 });
-    for (const sx of [-1, 1]) b.add(new THREE.IcosahedronGeometry(0.08, 0), 0x1b1f24, sx * 0.19, 0.23, 0.22).add(new THREE.IcosahedronGeometry(0.15, 0), C, sx * 0.32, 0.3, -0.04, 0, 0, 0, 1.25, 0.5, 0.75).cyl(0.04, 0.05, 0.3, GIR.horn, sx * 0.1, 0.46, 0.02, 0, 0, 0, { seg: 4 });
+    for (const sx of [-1, 1]) b.add(new THREE.IcosahedronGeometry(0.08, 0), 0x1b1f24, sx * 0.17, 0.23, 0.26).add(new THREE.IcosahedronGeometry(0.15, 0), C, sx * 0.32, 0.3, -0.04, 0, 0, 0, 1.25, 0.5, 0.75).cyl(0.04, 0.05, 0.3, GIR.horn, sx * 0.1, 0.46, 0.02, 0, 0, 0, { seg: 4 });
     return;
   }
   b.sph(0.25, C, 0, 0.12, 0.1, 0.95, 0.95, 1.2, { seg: 10 }).sph(0.19, GIR.pale, 0, 0.02, 0.42, 1.0, 0.8, 1.25, { seg: 9 });
@@ -2274,7 +2274,7 @@ def('antHill', 'low', 1.5, 1.0, 1.2, (b) => {
 def('youngGiraffe', 'tall', 1.6, 2.85, 1.3, (b) => {
   // a young giraffe with a flower in her mouth and a satchel, off to school, and her small brother hiding behind her legs
   b.at(-0.16, 0, -0.1, 0.18, () => { cubGiraffeInto(b); b.tor(0.2, 0.06, 0xe5383b, 0, 1.28, 0.1, PI / 2 - 0.16, 0, 0, { seg: 10, tseg: 5 }).box(0.12, 0.34, 0.05, 0xe5383b, 0.12, 1.1, 0.3, -0.2, 0, -0.1).box(0.12, 0.3, 0.4, 0x4f8fe0, -0.38, 0.86, 0, 0, 0, 0.1).box(0.05, 0.12, 0.3, 0xffffff, -0.45, 0.86, 0, 0, 0, 0.1); b.cyl(0.018, 0.018, 0.5, GIR.leafD, 0.1, 1.86, 1.02, 0, 0, PI / 2 - 0.2, { seg: 4 }); for (let i = 0; i < 5; i++) b.sph(0.075, 0xff6f9f, 0.36 + Math.cos(i * 1.257) * 0.09, 1.92 + Math.sin(i * 1.257) * 0.09, 1.02, 1, 1, 0.5, { seg: 5 }); b.sph(0.055, 0xffffff, 0.36, 1.92, 1.05, 1, 1, 0.6, { seg: 5 }); }, 1.12);
-  b.at(0.44, 0, 0.3, -0.35, () => cubGiraffeInto(b), 0.56);
+  b.at(0.44, 0, 0.3, -0.35, () => cubGiraffeInto(b, { far: true }), 0.56);
 });
 def('acaciaTree', 'tall', 1.7, 2.85, 1.5, (b) => {
   // a little thorn tree with a flat top, in a ring of stones with grass round its foot, and a weaver bird's nest hanging from it
@@ -2687,7 +2687,7 @@ def('ghostClock', 'tall', 1.6, 2.85, 1.0, (b) => {
     b.box(1.08, 0.12, 0.72, D, 0.03, 1.68, 0, 0, 0, 0.03).box(0.98, 0.84, 0.64, L, 0.03, 2.12, 0, 0, 0, 0.03, { grad: 0.92 }).prism(1.24, 0.34, 0.8, D, 0.02, 2.54, 0, 0).sph(0.1, 0xffd23f, 0.02, 2.82, 0.0, 1, 1, 1, { seg: 7 });
     for (const sx of [-1, 1]) b.sph(0.09, 0xffd23f, 0.02 + sx * 0.54, 2.6, 0.26, 1, 1, 1, { seg: 6 });
     // the face: hands at ten past ten, and rosy cheeks
-    b.cyl(0.36, 0.36, 0.05, 0xffd23f, 0.03, 2.12, 0.32, PI / 2, 0, 0, { seg: 16 }).cyl(0.31, 0.31, 0.05, 0xfff6d8, 0.03, 2.12, 0.345, PI / 2, 0, 0, { seg: 16, glow: true, grad: 0.95 });
+    b.cyl(0.36, 0.36, 0.05, 0xffd23f, 0.03, 2.12, 0.32, PI / 2, 0, 0, { seg: 16 }).cyl(0.31, 0.31, 0.05, 0xfff6d8, 0.03, 2.12, 0.345, PI / 2, 0, 0, { seg: 16 });
     for (const sx of [-1, 1]) b.sph(0.04, BOO.eye, 0.03 + sx * 0.12, 2.17, 0.375, 1, 1.4, 0.4, { seg: 6 }).sph(0.045, BOO.cheek, 0.03 + sx * 0.19, 2.06, 0.372, 1, 0.7, 0.3, { seg: 5 }).box(0.034, 0.2, 0.02, BOO.purple, 0.03 + sx * 0.075, 2.3, 0.38, 0, 0, sx * 0.95);
     b.tor(0.09, 0.02, BOO.eye, 0.03, 2.05, 0.375, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 });
     // inside, with the door open

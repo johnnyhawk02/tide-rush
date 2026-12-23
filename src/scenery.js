@@ -3185,7 +3185,7 @@ const ghIsleInto = (b, x, z, r, rng) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
   // rounded violet rock in three steps, mossy on the top, with a glimmer of light where the sea laps it
   b.cyl(r * 1.0, r * 1.05, 0.7, 0x8a7ac0, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.85 }).cyl(r * 1.06, r * 1.12, 0.8, 0x6a62a4, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.85 }).cyl(r * 1.14, r * 1.22, y - 1.4 - y0, GH_ROCK, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.8 });
-  b.cyl(r * 1.0, r * 1.03, 0.22, GH_GRASS, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.28, r * 1.28, 0.03, 0x9ff0e0, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 16 });
+  b.cyl(r * 1.0, r * 1.03, 0.22, GH_GRASS, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.26, r * 1.26, 0.03, 0x4fbcb4, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 30 });
   for (let i = 0; i < 5; i++) { const a = rng() * 6.28, d = r * rng() * 0.6; b.sph(1, [0x7fd0a0, 0x4a9478, 0x8fdcb4][i % 3], x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
   for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * (0.94 + rng() * 0.2); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0x9a8ad0 : 0x5a5290, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.4, 0.3 + rng() * 0.25, 0.4 + rng() * 0.3); }
   // toadstools with lights in, in twos and threes
@@ -3381,7 +3381,7 @@ const gkIsleInto = (b, x, z, r, rng) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
   // creamy cliffs in steps, with a turquoise shallow round the foot and thyme and flowers on the top
   b.cyl(r * 1.0, r * 1.05, 0.7, 0xfff4dc, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(r * 1.06, r * 1.13, 0.8, GK_ROCK, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.88 }).cyl(r * 1.15, r * 1.24, y - 1.4 - y0, GK_ROCK_D, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.85 });
-  b.cyl(r * 0.99, r * 1.02, 0.22, 0x9cc060, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.34, r * 1.34, 0.03, 0x6fe0e0, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 16 });
+  b.cyl(r * 0.99, r * 1.02, 0.22, 0x9cc060, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.29, r * 1.29, 0.03, 0x48bfe0, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 30 });
   for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * rng() * 0.62; b.sph(1, [0xf0e0b0, 0x84ac50, 0xb8d078][i % 3], x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
   for (let i = 0; i < 8; i++) { const a = rng() * 6.28, d = r * (0.92 + rng() * 0.22); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0xfff4dc : GK_ROCK_D, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.5, 0.3 + rng() * 0.3, 0.4 + rng() * 0.3); }
   for (let i = 0; i < 9; i++) { const a = i * 0.7 + rng() * 0.4, d = r * (0.8 + rng() * 0.12), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; b.add(new THREE.IcosahedronGeometry(0.34, 0), i % 3 ? 0x8fb070 : 0x6a9a58, px, y + 0.2, pz, 0, i, 0, 1.2, 0.8, 1.1); if (i % 2) for (let q = 0; q < 3; q++) b.add(new THREE.IcosahedronGeometry(0.11, 0), i % 4 === 1 ? 0xe04a9a : 0xb88af0, px + Math.cos(q * 2.1) * 0.22, y + 0.44, pz + Math.sin(q * 2.1) * 0.22); }
@@ -3550,10 +3550,10 @@ const dinoGroundInto = (b, rng, clear) => {
     box(DECK_HALF, DECK_HALF + 46, 0, 3.6, AT_GRASS);
     for (let i = 0; i < 10; i++) b.cyl(0.2, 0.2, 3.9, i % 2 ? DINO.bark : 0x9a7650, X(DECK_HALF + 0.18), 0.04, -2 - i * 4, PI / 2, 0, 0, { seg: 7 }).cyl(0.15, 0.15, 0.04, 0xe8c898, X(DECK_HALF + 0.18), 0.04, -0.03 - i * 4, PI / 2, 0, 0, { seg: 7 });
     // a bare earth trail beside the boards, with somebody very big's footprints going along it
-    for (let i = 0; i < 14; i++) b.cyl(1, 1, 0.05, i % 2 ? 0xc89a68 : 0xc09260, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.022 + (i % 2) * 0.008, -1.4 - i * 2.86, 0, 0, 0, { seg: 11 }).add(new THREE.CircleGeometry(1, 11), i % 2 ? 0xd8ac78 : 0xd0a470, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.06 + (i % 2) * 0.008, -1.4 - i * 2.86, -PI / 2, 0, 0, 1.25, 1.75, 1);
+    for (let i = 0; i < 14; i++) b.cyl(1, 1, 0.05, i % 2 ? 0xc89a68 : 0xc09260, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.022 + (i % 2) * 0.008, -1.4 - i * 2.86, 0, 0, 0, { seg: 5 }).add(new THREE.CircleGeometry(1, 11), i % 2 ? 0xd8ac78 : 0xd0a470, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.06 + (i % 2) * 0.008, -1.4 - i * 2.86, -PI / 2, 0, 0, 1.25, 1.75, 1);
     for (let i = 0; i < 9; i++) { const x = X(6.95 + (i % 2 ? 0.42 : -0.42)), z = -2.4 - i * 4.4; b.cyl(0.42, 0.42, 0.03, 0x8a6240, x, 0.085, z, 0, 0, 0, { seg: 9 }); for (let q = -1; q <= 1; q++) b.cyl(0.15, 0.15, 0.03, 0x8a6240, x + q * 0.27, 0.085, z - 0.46 + Math.abs(q) * 0.09, 0, 0, 0, { seg: 6 }); }
     // moss, and pools of light and shade on the grass
-    for (let i = 0; i < 16; i++) b.sph(1, [AT_GRASS_L, AT_GRASS_D, 0xb0d070, 0x4f8a48][i % 4], X(DECK_HALF + 4.6 + rng() * 24), -0.04, -rng() * CHUNK, 1.4 + rng() * 2.4, 0.08, 1 + rng() * 2, { seg: 8 });
+    for (let i = 0; i < 11; i++) b.sph(1, [AT_GRASS_L, AT_GRASS_D, 0xb0d070, 0x4f8a48][i % 4], X(DECK_HALF + 4.6 + rng() * 24), -0.04, -rng() * CHUNK, 1.4 + rng() * 2.4, 0.08, 1 + rng() * 2, { seg: 8 });
     // between the logs and the trail: ferns, toadstools, pebbles and big pink flowers
     for (let i = 0; i < 20; i++) {
       const x = X(5.25 + rng() * 0.35), z = -1 - i * 2, t = i % 5;
@@ -3563,9 +3563,9 @@ const dinoGroundInto = (b, rng, clear) => {
       else { for (let q = 0; q < 6; q++) { const a = q * 1.047; b.cone(0.15, 0.42, q % 2 ? 0xff8fb8 : 0xffb8d4, x + Math.cos(a) * 0.17, 0.3, z + Math.sin(a) * 0.17, Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8, { seg: 4 }); } b.sph(0.1, DINO.yellow, x, 0.3, z, 1, 1, 1, { seg: 5 }); }
     }
     // the far side of the trail: tall horsetails in clumps, and the odd puddle
-    for (let i = 0; i < 6; i++) { const x = X(8.7 + rng() * 0.7), z = -3 - i * 6.6 - rng() * 2; if (clear(x, z)) continue; for (let q = 0; q < 4; q++) { const h = 1.0 + (q % 3) * 0.4, px = x + (q - 1.5) * 0.26, pz = z + (q % 2) * 0.34; b.cyl(0.05, 0.07, h, 0x8fc858, px, h / 2, pz, 0, 0, 0, { seg: 5 }); for (let w = 1; w < 3; w++) b.cone(0.2, 0.24, w % 2 ? 0x5fa84a : 0x7fc05a, px, h * w / 3 + 0.1, pz, 0, w, 0, { seg: 5 }); b.cone(0.07, 0.24, DINO.orange, px, h + 0.1, pz, 0, 0, 0, { seg: 5 }); } }
+    for (let i = 0; i < 4; i++) { const x = X(8.7 + rng() * 0.7), z = -3 - i * 9.6 - rng() * 2; if (clear(x, z)) continue; for (let q = 0; q < 4; q++) { const h = 1.0 + (q % 3) * 0.4, px = x + (q - 1.5) * 0.26, pz = z + (q % 2) * 0.34; b.cyl(0.05, 0.07, h, 0x8fc858, px, h / 2, pz, 0, 0, 0, { seg: 5 }); for (let w = 1; w < 3; w++) b.cone(0.2, 0.24, w % 2 ? 0x5fa84a : 0x7fc05a, px, h * w / 3 + 0.1, pz, 0, w, 0, { seg: 5 }); b.cone(0.07, 0.24, DINO.orange, px, h + 0.1, pz, 0, 0, 0, { seg: 5 }); } }
     b.cyl(1.5, 1.5, 0.05, 0xb08a5c, X(10.6), 0.03, -31, 0, 0, 0, { seg: 13 }).cyl(1.25, 1.25, 0.06, 0x6fc8e8, X(10.6), 0.04, -31, 0, 0, 0, { seg: 13 });
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 14; i++) {
       const x = sd * (DECK_HALF + 5.2 + rng() * 21), z = -rng() * CHUNK, t = rng(), s = rng();
       if (clear(x, z)) continue;
       if (Math.abs(x) < 11 || t < 0.3) { fernInto(b, x, 0, z, 0.9 + s * 0.8, 8); }
@@ -3666,7 +3666,7 @@ const dinoSet = (k) => prefab('dinoSet' + k, () => {
     // the trees the tyrannosaur is hiding behind (populate adds it)
     oldPineInto(b, 11.4, 0, -18.6, 1.3); cycadInto(b, 11, 0, -24.5, 1.5); oldPineInto(b, 12.6, 0, -27, 1.1);
   }
-  return b.build({ cast: true, receive: true });
+  return b.build({ cast: false, receive: true });
 });
 // A very big long-neck who leans over for a look as you go by (the part named 'neck' sways). It faces +x.
 const bigLongNeck = () => prefab('bigLongNeck', () => {
