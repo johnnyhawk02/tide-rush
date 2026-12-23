@@ -2708,7 +2708,8 @@ const dreamLantern = (v) => prefab('dreamLantern' + v, () => {
 });
 
 // ---------- Pixel Land ----------
-const PXGRASS = 0x5fbf4a, PXGRASS2 = 0x4fa540, PXEARTH = 0x8a5a3c, PXSTONE = 0x9aa6ae, PXSTONE2 = 0x7c8890;
+// (some of these are brighter than white paint would be: big flat blocks seen from the side come out dark otherwise)
+const PXGRASS = new THREE.Color(0.24, 0.85, 0.13), PXGRASS2 = new THREE.Color(0.16, 0.62, 0.13), PXEARTH = 0xb57a4c, PXSTONE = 0xc4d0d8, PXSTONE2 = 0x9aa8b4, PXLAWN = new THREE.Color(0.36, 1.05, 0.2);
 // A block island standing in the sea: grass on earth, with its top at y.
 // Blades of grass hanging over the edge of a block of earth, w by d, whose grass is at y (only the sides that show: the front and the two ends).
 const pxFringe = (b, x, y, z, w, d, c, st = 0.8) => {
@@ -2732,8 +2733,8 @@ const pxIsleInto = (b, x, z, w, d, y = -0.7) => {
   b.box(w, y - 0.5 - y0, d, PXEARTH, x, (y - 0.5 + y0) / 2, z, 0, 0, 0, { grad: 0.8 }).box(w + 0.4, 0.5, d + 0.4, PXGRASS, x, y - 0.25, z, 0, 0, 0, { grad: 1 });
   // a beach of sand round the foot, foam, a fringe of grass and a chequered lawn
   b.box(w + 2.0, 0.3, d + 2.0, 0xf2dca0, x, WATER_Y + 0.02, z, 0, 0, 0, { grad: 1 }).box(w + 2.8, 0.1, d + 2.8, 0xd8f6ff, x, WATER_Y + 0.02, z, 0, 0, 0, { grad: 1 });
-  pxFringe(b, x, y - 0.45, z, w + 0.3, d + 0.3, PXGRASS2); pxSpeckle(b, x, WATER_Y + 0.2, y - 0.6, z, w, d, [0x6f4630, 0xa87450, PXSTONE2]);
-  const n = Math.floor(w / 2), m = Math.floor(d / 2); for (let i = 0; i < n; i++) for (let j = (i % 2); j < m; j += 2) b.box(w / n, 0.06, d / m, 0x6fcf56, x - w / 2 + (i + 0.5) * w / n, y + 0.02, z - d / 2 + (j + 0.5) * d / m, 0, 0, 0, { grad: 1 });
+  pxFringe(b, x, y - 0.45, z, w + 0.3, d + 0.3, PXGRASS2); pxSpeckle(b, x, WATER_Y + 0.2, y - 0.6, z, w, d, [0x94603c, 0xcf9668, PXSTONE2]);
+  const n = Math.floor(w / 2), m = Math.floor(d / 2); for (let i = 0; i < n; i++) for (let j = (i % 2); j < m; j += 2) b.box(w / n, 0.06, d / m, PXLAWN, x - w / 2 + (i + 0.5) * w / n, y + 0.02, z - d / 2 + (j + 0.5) * d / m, 0, 0, 0, { grad: 1 });
   for (let i = 0; i < 6; i++) pxBloom(b, x + (((i * 37) % 11) / 11 - 0.5) * (w - 0.8), y, z + (((i * 53) % 13) / 13 - 0.5) * (d - 0.8), i % 4);
 };
 // A hill in steps, like a wedding cake: earth with grass on every step (or stone with snow on top). Returns where its top is.
@@ -2742,7 +2743,7 @@ const pxHillInto = (b, x, z, w, d, n, rng, snow = false) => {
   for (let i = 0; i < n; i++) {
     const k = 1 - (i / n) * 0.78, y0 = WATER_Y - 1 + i * h, W = w * k, D = d * k, g = snow ? (i >= n - 2 ? 0xffffff : PXSTONE2) : (i % 2 ? PXGRASS : PXGRASS2);
     b.box(W, h, D, snow ? PXSTONE : PXEARTH, cx, y0 + h / 2, cz, 0, 0, 0, { grad: 0.85 }).box(W + 0.5, 0.6, D + 0.5, g, cx, y0 + h + 0.3, cz, 0, 0, 0, { grad: 1 });
-    if (W > 4) { pxFringe(b, cx, y0 + h + 0.05, cz, W + 0.4, D + 0.4, g, 1.2); pxSpeckle(b, cx, y0 + 0.3, y0 + h - 0.4, cz, W, D, snow ? [0x7c8890, 0xb8c4d0] : [0x6f4630, 0xa87450]); }
+    if (W > 4) { pxFringe(b, cx, y0 + h + 0.05, cz, W + 0.4, D + 0.4, g, 1.2); pxSpeckle(b, cx, y0 + 0.3, y0 + h - 0.4, cz, W, D, snow ? [0x7c8890, 0xb8c4d0] : [0x94603c, 0xcf9668]); }
     if (i < n - 1) { cx += (rng() - 0.5) * w * 0.1; cz += (rng() - 0.5) * d * 0.1; }
   }
   return [cx, WATER_Y - 1 + n * h + 0.6, cz];
@@ -2758,7 +2759,7 @@ const pxShoreInto = (b, v) => {
   const rng = makeRng(2140 + v);
   for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) {
     const z = -4 - i * 10 - rng() * 2, w = 2.4 + rng() * 1.0, d = 4.0 + rng() * 2.6, x = sd * (5.3 + w / 2), k = (i + v + (sd > 0 ? 1 : 0)) % 3, y = [-1.5, -1.9, -1.2][k], top = [PXGRASS, 0xf2dca0, PXGRASS2][k];
-    b.box(w, y + 4, d, k === 1 ? 0xd8b878 : PXEARTH, x, (y - 4) / 2, z, 0, 0, 0, { grad: 0.85 }).box(w + 0.3, 0.4, d + 0.3, top, x, y - 0.1, z, 0, 0, 0, { grad: 1 }).box(w + 1.2, 0.12, d + 1.4, 0xd8f6ff, x, WATER_Y + 0.02, z, 0, 0, 0, { grad: 1 }).box(w * 0.55, 0.36, d * 0.5, k === 1 ? 0xffecb8 : 0x74d25c, x + sd * 0.3, y + 0.26, z + 0.6, 0, 0, 0, { grad: 1 });
+    b.box(w, y + 4, d, k === 1 ? 0xd8b878 : PXEARTH, x, (y - 4) / 2, z, 0, 0, 0, { grad: 0.85 }).box(w + 0.3, 0.4, d + 0.3, top, x, y - 0.1, z, 0, 0, 0, { grad: 1 }).box(w + 1.2, 0.12, d + 1.4, 0xd8f6ff, x, WATER_Y + 0.02, z, 0, 0, 0, { grad: 1 }).box(w * 0.55, 0.36, d * 0.5, k === 1 ? 0xffecb8 : PXLAWN, x + sd * 0.3, y + 0.26, z + 0.6, 0, 0, 0, { grad: 1 });
     if (k !== 1) { pxFringe(b, x, y - 0.25, z, w + 0.2, d + 0.2, top); for (let q = 0; q < 4; q++) pxBloom(b, x + (rng() - 0.5) * (w - 0.7), y + 0.1, z + (rng() - 0.5) * (d - 0.8), Math.floor(rng() * 4), 0.95); }
     else if (i % 2) { b.box(0.8, 0.3, 0.6, 0xf0564a, x, y + 0.3, z - 1.2).box(0.2, 0.3, 0.2, 0xf0564a, x - 0.45, y + 0.62, z - 1.0).box(0.2, 0.3, 0.2, 0xf0564a, x + 0.45, y + 0.62, z - 1.0); for (const s of [-1, 1]) b.box(0.12, 0.16, 0.12, 0xffffff, x + s * 0.18, y + 0.54, z - 1.0).box(0.06, 0.08, 0.04, 0x1b1f24, x + s * 0.18, y + 0.54, z - 0.93).box(0.3, 0.1, 0.12, 0xc43a34, x + s * 0.5, y + 0.16, z - 1.3); }      // a crab
     else { b.box(0.2, 1.8, 0.2, 0xffffff, x, y + 0.9, z - 1.2); for (let q = 0; q < 3; q++) b.box(2.0 - q * 0.6, 0.24, 2.0 - q * 0.6, q % 2 ? 0xffffff : 0xf04a4a, x, y + 1.7 + q * 0.24, z - 1.2); b.box(0.9, 0.08, 1.5, 0x5ad0e0, x + 0.3, y + 0.14, z - 1.2); }      // a sunshade and a towel
@@ -2767,7 +2768,7 @@ const pxShoreInto = (b, v) => {
 };
 // The lamp-post of Pixel Land: stacked blocks and two square lanterns. (The middle of each lantern is lit.)
 const pixelLamp = () => prefab('pixelLamp', () => squareEdges(() => {
-  const b = new Builder(0.86), S = 0x5a4ab8, SD = 0x3a2f80;
+  const b = new Builder(0.86), S = 0x8a78f0, SD = 0x6a58d0;
   b.box(0.5, 0.24, 0.5, SD, 0, 0.12, 0).box(0.36, 0.24, 0.36, S, 0, 0.36, 0); for (let i = 0; i < 8; i++) b.box(0.16, 0.36, 0.16, i % 2 ? 0xffffff : S, 0, 0.66 + i * 0.36, 0);
   b.box(1.36, 0.14, 0.14, SD, 0, 3.6, 0).box(0.34, 0.3, 0.34, S, 0, 3.6, 0);
   for (const [i, c] of [[-1, 0], [1, 0]]) b.box(0.08, 0.16, 0.08, SD, i * 0.6, 3.46, 0).box(0.44, 0.1, 0.44, SD, i * 0.6, 3.36, 0).box(0.32, 0.32, 0.32, 0xffe680, i * 0.6, 3.15, 0, 0, 0, 0, { glow: true, grad: 1 }).box(0.36, 0.08, 0.36, SD, i * 0.6, 2.96, 0);
@@ -2796,12 +2797,12 @@ const pixelMill = () => prefab('pixelMill', () => squareEdges(() => {
 }));
 // A castle built out of blocks, with flags.
 const pxCastleInto = (b) => {
-  b.box(6, 3.2, 5, PXSTONE, 0, 1.6, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 2.0, 0.2, 0x6f4630, 0, 1.0, 2.5).box(1.0, 0.5, 0.22, 0x6f4630, 0, 2.2, 2.5);
+  b.box(6, 3.2, 5, PXSTONE, 0, 1.6, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 2.0, 0.2, 0x94603c, 0, 1.0, 2.5).box(1.0, 0.5, 0.22, 0x94603c, 0, 2.2, 2.5);
   for (let i = -3; i <= 3; i += 2) b.box(0.7, 0.6, 0.7, PXSTONE2, i * 0.85, 3.5, 2.15);
   for (const [x, z, c] of [[-3, 2.5, 0xe5383b], [3, 2.5, 0x4f8fe0], [-3, -2.5, 0xffd23f], [3, -2.5, 0x7fe04a]]) {
     b.box(1.8, 5.4, 1.8, PXSTONE2, x, 2.7, z, 0, 0, 0, { grad: 0.9 }).box(2.2, 0.5, 2.2, PXSTONE, x, 5.65, z);
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(0.6, 0.6, 0.6, PXSTONE, x + dx * 0.8, 6.2, z + dz * 0.8);
-    b.box(0.5, 0.7, 0.1, 0x24262c, x, 3.8, z + (z > 0 ? 0.91 : -0.91)).box(0.12, 1.6, 0.12, 0x6f4630, x, 6.7, z).box(0.9, 0.5, 0.08, c, x + 0.5, 7.2, z);
+    b.box(0.5, 0.7, 0.1, 0x24262c, x, 3.8, z + (z > 0 ? 0.91 : -0.91)).box(0.12, 1.6, 0.12, 0x94603c, x, 6.7, z).box(0.9, 0.5, 0.08, c, x + 0.5, 7.2, z);
   }
   b.box(2.4, 3.6, 2.4, PXSTONE, 0, 4.8, -0.6, 0, 0, 0, { grad: 0.9 }).box(2.8, 0.5, 2.8, PXSTONE2, 0, 6.85, -0.6).box(0.6, 0.8, 0.1, 0xffd23f, 0, 5.4, 0.61, 0, 0, 0, { glow: true, grad: 1 });
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(0.7, 0.7, 0.7, PXSTONE, dx * 1.05, 7.45, -0.6 + dz * 1.05);
@@ -2814,7 +2815,7 @@ const pxFallInto = (b, x, z, d, n) => {
 // A picture board: pixel art standing on two posts, facing +z.
 const pxBoardInto = (b, art, s = 0.62) => {
   const w = PXART[art][0].length * s, h = PXART[art].length * s;
-  for (const sx of [-1, 1]) b.box(0.4, 2.4, 0.4, 0x6f4630, sx * w * 0.3, 1.2, -0.1);
+  for (const sx of [-1, 1]) b.box(0.4, 2.4, 0.4, 0x94603c, sx * w * 0.3, 1.2, -0.1);
   b.box(w + 1.0, h + 1.0, 0.3, 0x24323f, 0, 2.0 + h / 2 + 0.5, -0.2, 0, 0, 0, { grad: 0.9 }).box(w + 1.4, 0.4, 0.5, 0xffd23f, 0, 2.0 + h + 1.1, -0.2).box(w + 1.4, 0.4, 0.5, 0xffd23f, 0, 1.9, -0.2);
   pixelArtInto(b, PXART[art], 0, 2.5, 0.1, s, 0, 0.7);
 };
@@ -2848,7 +2849,7 @@ const pixelSet = (k) => prefab('pixelSet' + k, () => squareEdges(() => {
 }));
 // A rainbow over the pier, built out of blocks, with a heart on top and two stars hanging from it.
 const pixelArch = () => prefab('pixelArch', () => squareEdges(() => {
-  const b = new Builder(0.92), cols = [0x4f8fe0, 0x7fe04a, 0xffd23f, 0xe5383b], g = 0.6;
+  const b = new Builder(0.92), cols = [0x4f8fe0, 0x7fe04a, 0xffd23f, 0xf0463e].map((c) => new THREE.Color(c).multiplyScalar(2)), g = 0.6;
   for (let i = -13; i <= 13; i++) {
     // each column of blocks, joined up into runs of one colour
     let run = null; const x = i * g;
