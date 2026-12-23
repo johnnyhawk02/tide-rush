@@ -119,10 +119,10 @@ export const COAST = {
 // The colours of the boards (DECKS in index.js). Taking the brown out of the planks leaves them rather dark, so the pale ones are lifted above their own brightness.
 const lift = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 export const COAST_DECK = {
-  6: { grey: 0.8, tint: lift(0xf0b4a0, 1.25), seam: 0xe0803c },   // old ship's timbers, reddish in the lantern light, with copper strips
+  6: { grey: 0.75, tint: lift(0xf0b8a0, 1.4), seam: 0x2fc8b8 },   // old ship's timbers, warm in the lantern light, with sea-green strips, so the gold coins stand out
   7: { grey: 1, tint: lift(0xe0eeff, 1.45), seam: 0x3f7fe0 },     // boards white with frost, blue strips
   8: { grey: 1, tint: lift(0xb8c4d8, 1.3), seam: 0xe8622a },      // wet slate-grey duckboards, orange strips
   9: { grey: 1, tint: lift(0xb0a8f0, 1.15), seam: 0x3fe0ff },     // lilac deck plates, glowing blue strips
-  10: { grey: 0.8, tint: lift(0xd8a294, 1.1), seam: 0xe0342f },   // plum-pudding timbers, red strips
+  10: { grey: 1, tint: lift(0xb4bce8, 1.25), seam: 0xe0342f },    // boards in blue moonlight, so the red and green trams stand out, with red strips
   11: { grey: 1, tint: lift(0xb4f4d4, 1.6), seam: 0xff6fa8 },     // mint icing, pink strips
 };

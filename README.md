@@ -107,6 +107,8 @@ Version 44 made the game feel more finished to play, without changing the contro
 | `src/obstacles.js` | Obstacle, platform, pad, portal, shell, pearl, letter and power-up models, with pooling |
 | `src/scenery.js` | Scenery for the thirty-four levels |
 | `src/levels/` | Each level's set piece and board colours, in six files of neighbouring levels |
+| `src/street.js` | The street: finds room beside the boards for tall buildings, giant characters and strings of flags |
+| `src/streets/` | Each level's buildings, giant characters, trams and look, in six files; `index.js` says what a row holds, `tools.js` has shared faces, hats and animals |
 | `src/pets.js` | Izzi and Pixel: their models, their running, wagging and ear-flicking, and when they join and leave |
 | `src/invaders.js` | The alien invader waves: the marching formation and which one Robyn shoots next |
 | `src/izzihead.js` | Big Izzi and Big Pixel: the giant pet heads of Izzi World and Pixel World, their laser eyes, how each one aims, the beams, and when a beam reaches Robyn (her glow is `setGlow` in `src/robyn.js`) |
@@ -155,7 +157,7 @@ The sea and the tide are drawn by the same water code (`src/water.js`), so they 
 
 ## Light, colour and the night glow
 
-- **Colour**: the picture is tone mapped with three.js's Neutral curve (`main.js`, exposure 0.9, then the colour grade, see "The runner look"), which keeps the cartoon colours clean; ACES, used before, washed them out and turned them hazy. `LIGHT` in `sky.js` scales every level's sky light (0.85) and sunlight (1.15), so shadows have some depth without changing each level's palette.
+- **Colour**: the picture is tone mapped with three.js's Neutral curve (`main.js`, exposure 0.9, then the colour grade, see "The runner look"), which keeps the cartoon colours clean; ACES, used before, washed them out and turned them hazy. `LIGHT` in `sky.js` scales every level's sky light (1.12) and sunlight (1.0), and shadows are drawn at 0.62 strength: bright, flat colour with soft shadows, without changing each level's palette (Version 43 had 0.85 and 1.15, which left the street too dark).
 - **Finish on the scenery** (`FINISH` in `kit.js`): every plain (Lambert) material gets a soft contact shadow where walls, posts, benches and props meet the boards (anything within about half a metre of the deck that does not face up), and a faint sky-coloured light round the edges of things seen side-on. `FINISH.value` is (contact strength, edge strength); zero turns either off.
 - **Night glow** (`makeGlow` in `main.js`): after dark (and underground) `Sky` turns up the glowing parts of the models (`MAT.glow`) above white and `sky.glow` says how dark the level is; a bloom pass then gives lamps, windows and neon a soft halo. By day, in Pixel Land and in the Star Tunnel it is skipped altogether, so it costs nothing there. A level's palette can set `glow` to ask for more or less (Blackpool asks for 0.55). Phones never get it, and a device that struggles turns it off before it lowers the resolution.
 
@@ -266,12 +268,23 @@ Version 46 gave each of the thirty-four levels better models and its own way to 
 
 Version 45 set out to make Tide Rush look as polished as the best mobile lane runners, while keeping its own characters, worlds and art. Looking at the game afresh on an iPad screen, the gaps were that Robyn was small in the middle of a wide, empty floor, the three lanes could not be seen on the boards, the colours were a little soft and the shells got lost on the wood. So:
 
-- **Camera** (`VIEWS` in `src/camera.js`): Classic now sits closer behind Robyn (4.8 m back, 3.6 m up) and looks further down the track (10 m ahead, 2.1 m up), so she is big in the lower part of the picture and the lanes race away above her. On a landscape screen it glides to its `wide` numbers (5.2 m back, 3.2 m up, looking 8 m ahead and 0.35 m up), so she is never cut off at the bottom. `wideK` in `main.js` says how landscape the screen is.
+- **Camera** (`VIEWS` in `src/camera.js`): Classic now sits closer behind Robyn (4.5 m back, 4.1 m up since Version 47, through a slightly longer lens) and looks further down the track (9 m ahead, 1.25 m up), so she is big in the lower part of the picture and the lanes race away above her. On a landscape screen it glides to its `wide` numbers (5.2 m back, 3.5 m up, looking 8 m ahead and 0.45 m up), so she is never cut off at the bottom. `wideK` in `main.js` says how landscape the screen is.
 - **Robyn** is drawn 1.1 times her modelled size (`SIZE` in `src/robyn.js`). Collisions use her lane and height, not her model, so nothing about play changes.
-- **Three lanes on the boards** (`plankTexture` in `src/kit.js`): each lane has its own run of boards, with its own tones, knots and joints, and a painted pier-green iron strip with rivets runs down each lane seam. The four strips frame the three lanes and race to the horizon. The texture is now 1024 pixels, so it stays sharp close to the camera.
+- **Three lanes on the boards** (`plankTexture` in `src/kit.js`): broad flat boards with quiet lines between them, and a painted pier-green iron strip with rivets runs down each lane seam. The four strips frame the three lanes and race to the horizon. The texture is now 1024 pixels, so it stays sharp close to the camera.
 - **Colour grade** (`GRADE` in `src/main.js`): Neutral tone mapping, then a lift in colour (1.12) and a gentle S-curve (0.1), done as three.js's custom tone mapping so the night glow's OutputPass applies it too.
-- **Shells** (`buildShell` and `coinMat` in `src/obstacles.js`): drawn 1.18 times larger than they are collected, in a brighter yellow-gold with pale ribs, a deeper rim and a white glint, so they stand out on the wood.
+- **Shells** (`buildShell` and `coinMat` in `src/obstacles.js`): since Version 47 a shell is a chunky gold coin with a scallop shell stamped on it, drawn larger than it is collected, so it reads from far down the track.
 - **Curve**: the world bends away a little more strongly (`BEND_K` 0.0012, was 0.0008), so the horizon rolls away as she runs.
+
+## The street, the trams and the giant characters
+
+Version 47 set out to fill the picture the way the best lane runners do. Laid next to one, Tide Rush had a wide open floor under a lot of empty sky; now something tall, clean and brightly painted stands on both sides of the track and there is something to run on top of.
+
+- **The street** (`dressStreet` in `src/street.js`): once a chunk, after a level's own scenery is in place, it looks for room beside the boards and puts up buildings 6.5 to 15.5 m from the middle, stepping one back or leaving it out rather than standing it in something that is already there. Every other one carries a giant character on its roof, leaning out over the track, and strings of flags cross from side to side. Levels with a roof or a sea bed instead of a street use `dress` to add their own things.
+- **A row per level** (`src/streets/`): wall, roof and trim colours, window shape, its own buildings (`own`), who the giant characters are (`who`), flags, and trams. The contract is at the top of `src/streets/index.js`. Buildings use their own bright materials (`WALL`, `WINDOW`), because Robyn mostly sees their shady side and `MAT.glow` would dazzle at that size.
+- **Trams** (`tram{zone}-0` and `-1` in `src/obstacles.js`): the raised platforms are now two or three tram cars in the level's own style, with a chevron ramp up on to them or a jump from the boards. They come from 150 m into a run (it was 230) and about twice as often. Double-deckers (`decker{zone}-…`) are too tall to jump on and are steered round like any tall obstacle. The fair path works exactly as before.
+- **Score panel** (`index.html`): pause and camera at the top left with the powers under them; score, multiplier, shells, hearts and the ROBYN letters stacked at the top right.
+
+To check a change to a street: every level's draw calls and triangles matter most on an iPad (the busiest, Moo Town, draws about 670,000 triangles).
 
 ## The curved world
 

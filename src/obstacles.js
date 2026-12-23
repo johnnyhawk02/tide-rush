@@ -1,7 +1,9 @@
 // Obstacle, platform and pickup models. Each prefab is centred on its lane with its base at y = 0.
 // "low" obstacles can be jumped; "tall" ones are full height and must be dodged. Nothing needs ducking.
 import * as THREE from 'three';
-import { Builder, C, MAT, signMesh, BEND_GLSL, addTwist, squareEdges } from './kit.js';
+import { TRAMS, TRAM_LOOKS } from './streets/index.js';
+import { darker, hull, tramFace, wheels } from './streets/tools.js';
+import { quad, Builder, C, MAT, signMesh, BEND_GLSL, addTwist, squareEdges } from './kit.js';
 import { PLAT_H } from './config.js';
 
 const PI = Math.PI;
@@ -6459,6 +6461,38 @@ def('invLow', 'deco', 1.2, 1.1, 0.9, (b) => {
   hoverJet(b, 0x8dff5a);
 }, { mat: INV_MAT });
 
+// ---------- the pier tram ----------
+// Long, smooth, brightly painted tram cars that fill a lane. The single-deck cars are platforms: a clean ramp leads up onto their roofs,
+// where a row of coins runs along them. The double-deckers are tall obstacles to run beside. Every level has its own two colours (TRAMS).
+const CAR = 6;      // the length of a car
+function tramCar(name, c, square, look, i) {
+  def(name, 'plat', 2.1, PLAT_H, CAR, (b) => {
+    if (look && look.car) return look.car(b, c, i);
+    wheels(b);
+    hull(b, 2.08, PLAT_H - 0.22, 0.22, CAR - 0.12, c, 0.22, 0, { grad: 0.72 });
+    for (const s of [-1, 1]) { b.box(0.05, 0.42, CAR - 1, 0x22305a, s * 1.035, 0.93, 0); for (let i = 0; i < 4; i++) b.box(0.06, 0.36, 1.02, 0x8fdcf4, s * 1.045, 0.93, -1.8 + i * 1.2, 0, 0, 0, { grad: 0.85 }); b.box(0.06, 0.1, CAR - 0.5, C.cream, s * 1.04, 0.58, 0); }
+    // the roof: smooth, with two low hatches and a paler line down each side to run between
+    for (const z of [-1.5, 1.5]) b.box(0.86, 0.05, 1.3, darker(c, 0.84), 0, PLAT_H - 0.005, z).box(0.66, 0.05, 0.1, darker(c, 0.66), 0, PLAT_H + 0.012, z - 0.45);
+    for (const s of [-1, 1]) b.box(0.07, 0.03, CAR - 0.7, C.cream, s * 0.72, PLAT_H, 0);
+    tramFace(b, c, 0.42, CAR / 2 - 0.05);
+  }, { square });
+}
+function doubleDecker(name, c, square, look, i) {
+  def(name, 'tall', 2.0, 3.1, CAR, (b) => {
+    if (look && look.decker) return look.decker(b, c, i);
+    wheels(b);
+    hull(b, 2.0, 1.42, 0.1, CAR - 0.1, c, 0.22, 0, { grad: 0.75 }); hull(b, 2.0, 1.5, 0.34, CAR - 0.3, C.cream, 1.6, 0, { grad: 0.85 }); hull(b, 1.9, 0.22, 0.12, CAR - 0.6, c, 2.96);
+    for (const s of [-1, 1]) for (const y of [1.08, 2.25]) { b.box(0.05, 0.62, CAR - 0.9, 0x22305a, s * 0.995, y, 0); for (let i = 0; i < 4; i++) b.box(0.06, 0.54, 1.08, 0x8fdcf4, s * 1.005, y, -1.86 + i * 1.24, 0, 0, 0, { grad: 0.85 }); }
+    for (const s of [-1, 1]) b.box(0.07, 0.12, CAR - 0.4, 0xffc928, s * 0.99, 1.62, 0);
+    tramFace(b, c, 0.42, CAR / 2 - 0.03);
+    b.box(1.5, 0.62, 0.06, 0x22305a, 0, 2.3, CAR / 2 - 0.14); for (const s of [-1, 1]) b.box(0.66, 0.48, 0.05, 0x8fdcf4, s * 0.36, 2.3, CAR / 2 - 0.11, 0, 0, 0, { grad: 0.8 });
+    b.box(1.1, 0.24, 0.07, 0xffe9a8, 0, 2.78, CAR / 2 - 0.13, 0, 0, 0, { glow: true, grad: 1 });
+    for (const z of [-1.4, 1.4]) b.box(0.9, 0.06, 1.2, darker(c, 0.8), 0, 3.19, z);
+  }, { square });
+}
+for (const [z, cols] of Object.entries(TRAMS)) cols.forEach((c, i) => { tramCar(`tram${z}-${i}`, c, z === '21', TRAM_LOOKS[z], i); doubleDecker(`decker${z}-${i}`, c, z === '21', TRAM_LOOKS[z], i); });
+export const TRAM_LEN = CAR;
+
 // ---------- platform pieces ----------
 function platBlockDef(name, col, dark) {
   def(name, 'plat', 2.1, PLAT_H, 3.0, (b) => {
@@ -6474,16 +6508,12 @@ function platBlockDef(name, col, dark) {
   });
 }
 platBlockDef('platA', C.wood, C.woodDark); platBlockDef('platB', 0x9c7a55, C.woodDeep);
+// a smooth ramp with bright chevrons that point the way up
 def('ramp', 'plat', 2.1, PLAT_H, 3.2, (b) => {
-  const L = 3.2, a = Math.atan2(PLAT_H, L), hyp = Math.hypot(PLAT_H, L);
-  b.box(2.0, 0.08, hyp, C.woodLight, 0, PLAT_H / 2 - 0.04, 0, a, 0, 0, { grad: 1 });
-  for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9; b.box(1.9, 0.045, 0.07, C.woodDark, 0, PLAT_H * t + 0.02, L / 2 - L * t, a, 0, 0); }
-  for (const sx of [-1, 1]) {
-    b.box(0.09, 0.2, hyp, C.woodDark, sx * 1.0, PLAT_H / 2 - 0.1, 0, a, 0, 0);
-    for (const t of [0.4, 0.7, 0.97]) b.box(0.1, PLAT_H * t, 0.1, C.woodDark, sx * 0.98, PLAT_H * t / 2 - 0.05, L / 2 - L * t);
-    b.box(0.05, 0.05, hyp * 0.55, C.wood, sx * 0.98, PLAT_H * 0.36, -0.55, -0.5 + a, 0, 0);
-  }
-  b.box(1.9, 0.07, 0.07, C.woodDark, 0, PLAT_H * 0.35, L / 2 - L * 0.7).box(2.0, 0.03, 0.22, C.yellow, 0, 0.02, L / 2 - 0.1, a, 0, 0, { grad: 1 });
+  const L = 3.2, a = Math.atan2(PLAT_H, L), hyp = Math.hypot(PLAT_H, L), x = 1.02, h = PLAT_H - 0.05, z0 = L / 2, z1 = -L / 2;
+  b.flat([...quad([-x, 0, z0], [x, 0, z0], [x, h, z1], [-x, h, z1]), [[x, 0, z0], [x, 0, z1], [x, h, z1]], [[-x, 0, z0], [-x, h, z1], [-x, 0, z1]]], 0x3a4a78, 0, 0, 0, 0, 0, 0, { grad: 0.8 });
+  for (const s of [-1, 1]) b.box(0.13, 0.12, hyp, 0xffc928, s * 0.96, PLAT_H / 2, 0, a, 0, 0, { grad: 1 });
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const t = (i + 0.6) / 4.4; b.box(0.72, 0.03, 0.17, i % 2 ? 0xffffff : 0xffc928, s * 0.31, PLAT_H * t + 0.03, L / 2 - L * t, a, s * -0.55, 0, { grad: 1, sharp: true }); }
 });
 
 // Broken plank ends and a painted warning line at the near edge of a gap (the gap lies toward -z).
@@ -6509,18 +6539,17 @@ def('pad', 'deco', 1.7, 0.34, 1.7, (b) => {
 });
 
 // ---------- pickups ----------
-const coinMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.1, emissive: 0xffc414, emissiveIntensity: 0.5 });
+const coinMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffe9a0, shininess: 40, emissive: 0xff9a00, emissiveIntensity: 0.28 });
+// A chunky gold coin with a raised rim and a scallop shell stamped on both faces (still called a shell everywhere in the game).
 function buildShell() {
-  const b = new Builder(1);
-  // a golden scallop shell
-  // (drawn a little larger than it is collected, bright yellow-gold with pale ribs and a deep gold rim, so it stands out on the boards)
-  b.sph(0.3, 0xffd84f, 0, 0.02, 0, 1, 0.98, 0.2, { seg: 14 });
-  for (let i = -3; i <= 3; i++) { const a = i * 0.27; b.box(0.034, 0.46, 0.085, 0xfff2b8, Math.sin(a) * 0.13, 0.03 + Math.cos(a) * 0.02, 0, 0, 0, -a); }
-  b.box(0.26, 0.09, 0.09, 0xf0a400, 0, -0.26, 0).tor(0.3, 0.03, 0xf0a400, 0, 0.02, 0, 0, 0, 0, { seg: 18 });
-  b.sph(0.06, 0xffffff, -0.12, 0.16, 0.06, 1, 1, 0.5, { seg: 8 });      // a glint
-  const m = b.build({ material: coinMat, receive: false });
-  m.geometry.scale(1.18, 1.18, 1.18);
-  return m;
+  const b = new Builder(1), R = 0.4;
+  b.cyl(R, R, 0.13, 0xf09a08, 0, 0, 0, PI / 2, 0, 0, { seg: 22 });
+  for (const s of [-1, 1]) {
+    b.tor(R - 0.045, 0.05, 0xffd23a, 0, 0, s * 0.06, 0, 0, 0, { seg: 22 }).cyl(R - 0.07, R - 0.07, 0.02, 0xffb61a, 0, 0, s * 0.065, PI / 2, 0, 0, { seg: 20 });
+    for (let i = -2; i <= 2; i++) { const a = i * 0.42; b.cap(0.036, 0.2, 0xfff0a0, Math.sin(a) * 0.13, -0.1 + Math.cos(a) * 0.15, s * 0.08, 0, 0, -a, { seg: 6 }); }
+    b.box(0.2, 0.07, 0.05, 0xfff0a0, 0, -0.17, s * 0.08);
+  }
+  return b.build({ material: coinMat, receive: false });
 }
 const gemMat = (col, em) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.1, emissive: em ?? col, emissiveIntensity: 0.45 });
 function buildPower(type) {
@@ -6703,6 +6732,7 @@ export const TALL_TYPES = {
   32: ['scratchPost', 'pixelStatue', 'catnipTall', 'boxTower', 'fishTins', 'boxTower'],
   33: ['rockGiant', 'puppetBooth', 'iceCone', 'towerModel', 'lightPost', 'tramShelter', 'puppetBooth'],
 };
+for (const z in TALL_TYPES) TALL_TYPES[z].push(`decker${z}-0`, `decker${z}-1`, `decker${z}-0`);
 // the sewers and space have their own low obstacles in place of the seaside ones
 export const LOW_BY_ZONE = {
   0: ['chips', 'coneSplat', 'deckchair', 'crate', 'chips', 'barrier'],

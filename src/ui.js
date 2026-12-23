@@ -71,7 +71,7 @@ export class UI {
     const want = Math.floor(score), gap = want - (this.shown || 0);
     this.shown = gap <= 0 ? want : this.shown + Math.max(1, Math.ceil(gap * 0.16));
     const s = Math.floor(this.shown), d = Math.floor(dist);
-    if (s !== this.last.s) { $('score').textContent = fmt(s); this.last.s = s; }
+    if (s !== this.last.s) { $('score').textContent = String(s).padStart(5, '0'); this.last.s = s; }
     if (d !== this.last.d || level !== this.last.lv) { $('dist').textContent = `Level ${level} · ${fmt(d)} m`; this.last.d = d; this.last.lv = level; }
   }
   letters(got, done) {

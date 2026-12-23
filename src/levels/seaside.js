@@ -114,7 +114,7 @@ export const SEASIDE = {
 export const SEASIDE_DECK = {
   1: { tint: 0xb4dcf4, grey: 0.9, seam: 0xe0303c },      // sea-washed pale blue boards, red lines
   2: { tint: 0xb8c4d8, grey: 0.92, seam: 0xf2703a },      // old blue-grey timber, rust-orange lines
-  3: { tint: 0xc8b4f0, grey: 0.9, seam: 0xff4fa0 },      // violet boards, hot pink lines
+  3: { tint: 0xc8b4f0, grey: 0.9, seam: 0xffc928 },      // violet boards, gold lines
   4: { tint: 0x9fbccc, grey: 0.9, seam: 0xffb02a },       // wet slate-grey boards, amber lines
   5: { tint: 0xfff0dc, grey: 0.45, seam: 0x12a8b8 },      // bleached driftwood, lagoon-blue lines
 };

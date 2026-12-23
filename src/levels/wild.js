@@ -72,8 +72,9 @@ const scrumping = (track, { s, safe, rng, v, jt, zone }) => {
   track.coinsLine(p, at - 1, at + v * 0.4, 0.95, 1.8);
   // the apples: a stream of them down the far lane, and the cart they came from
   for (let k = 0; k < 6; k++) put(track, 'rollApple', far, s + v * 0.5 + (at - s) * k / 6, { mover: { type: 'roll', v: 4.5, on: false, range: 46 } });
-  put(track, 'appleCart', far, at + v * 0.25);
-  return { rows, extra: v * 0.35 };
+  // (her lane stays the safe one until the cart is behind her, so whatever comes next can't send her into the side of it)
+  const cart = at + v * 0.25; put(track, 'appleCart', far, cart); rows.push({ s: cart + 2.6, safe: p });
+  return { rows, extra: v * 0.1 };
 };
 
 // ---------- 26 Friendly Ghost World: peekaboo. Three big ghosts stand shoulder to shoulder; one can't keep it up, and floats away over her head ----------
@@ -189,10 +190,10 @@ export const WILD = {
 // The colours of the boards (DECKS in index.js). (A Color can be brighter than white, which takes the boards paler than the picture of them.)
 const pale = (r, g, b) => new Color(r, g, b);
 export const WILD_DECK = {
-  24: { tint: pale(1.12, 0.82, 0.8), grey: 0.62, seam: 0xfff0d0 },
+  24: { tint: pale(0.92, 1.36, 1.12), grey: 0.92, seam: 0xfff0d0 },
   25: { tint: pale(1.7, 1.66, 1.5), grey: 0.75, seam: 0x5a8a50 },
   26: { tint: pale(0.8, 0.72, 1.35), grey: 0.9, seam: 0x8ff0d8 },
   27: { tint: pale(0.98, 1.36, 1.8), grey: 0.9, seam: 0xffffff },
-  28: { tint: 0xc0a090, grey: 0.5, seam: 0xfff0d0 },
-  29: { tint: pale(1.34, 1.36, 1.66), grey: 0.92, seam: 0x1fa8a8 },
+  28: { tint: pale(1.02, 0.96, 1.26), grey: 0.92, seam: 0xfff0d0 },
+  29: { tint: pale(1.6, 1.16, 1.3), grey: 0.92, seam: 0xffffff },
 };

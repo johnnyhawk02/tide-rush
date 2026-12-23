@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Builder, C, makeRng, pick, plankTexture, sliceZ } from './kit.js';
 import { CHUNK, DECK_HALF, LANE_W, laneX, PLAT_H, ZONE_CHUNKS, ZONE_LEN, zoneOfLevel, IZZI, PIXW, JUMP_H, speedAt, diffAt, jumpTimeAt, lerp, clamp, ROOFED, GAPS } from './config.js';
 import { surveyOverhead } from './camera.js';
-import { obtain, release, obstacleDef, portalMat, LOW_TYPES, LOW_BY_ZONE, TALL_TYPES } from './obstacles.js';
+import { obtain, TRAM_LEN, release, obstacleDef, portalMat, LOW_TYPES, LOW_BY_ZONE, TALL_TYPES } from './obstacles.js';
 import { populate, animate } from './scenery.js';
 import { SETPIECES, DECKS } from './levels/index.js';
 
@@ -339,7 +339,7 @@ export class Track {
         breather: g.last === 'breather' ? 0 : 7,
         barrier: early || calm || g.last === 'barrier' || cl ? 0 : 7 + 6 * diff,
         gap: !GAPS || early || calm || s < this.noGapBefore || g.last === 'gap' || cl ? 0 : (9 + 5 * diff) * (zone === 4 || zone === 6 ? 1.3 : zone === 15 ? 0 : 1),     // (no holes in the floor of the Glass Tunnel)
-        platform: run < 230 || pieceDue || calm || nearWave || g.last === 'platform' || cl ? 0 : 9,
+        platform: run < 150 || pieceDue || calm || nearWave || g.last === 'platform' || cl ? 0 : 17,
         roller: (run < 290 && !inWave) || calm || g.last === 'gap' || g.last === 'roller' || cl ? 0 : (6 + 6 * diff) * (zone === 9 || (inWave && !wave.head) ? 3.5 : zone === 3 ? 1.3 : 1.8),
         trolley: run < 380 || calm || nearWave || g.last === 'trolley' || cl ? 0 : (5 + 4 * diff) * (zone === 8 ? 2 : 1.4),
         pad: run < 150 || calm || nearWave || g.last === 'pad' || g.last === 'gap' || cl ? 0 : zone === 3 || zone === 5 || zone === 11 ? 9 : 4.5,
@@ -424,12 +424,12 @@ export class Track {
       if (type === 'platform') {
         const opts = LANES.filter((l) => l !== prevSafe);
         const p = prevSafe === 0 ? pick(rng, opts) : (rng() < 0.4 ? 0 : -prevSafe);
-        const ramp = rng() < 0.72, n = 3 + Math.floor(rng() * 4);
-        const s0 = s, s1 = s + (ramp ? 3.2 : 0), s2 = s1 + n * 3;
+        const ramp = rng() < 0.72, n = 2 + Math.floor(rng() * 2);      // two or three tram cars, coupled together
+        const s0 = s, s1 = s + (ramp ? 3.2 : 0), s2 = s1 + n * TRAM_LEN, paint = rng() < 0.5 ? 0 : 1;
         const plat = { lane: p, x: laneX(p), s0, s1, s2, h: PLAT_H, meshes: [] };
         if (ramp) { const m = obtain('ramp'); m.position.set(plat.x, 0, -(s0 + 1.6)); this.group.add(m); plat.meshes.push(m); }
         else for (let k = 0; k < 3; k++) this.addCoin(plat.x, 1.3 + k * 0.75, s1 - 3.6 + k * 1.3);
-        for (let k = 0; k < n; k++) { const m = obtain(k % 2 ? 'platA' : 'platB'); m.position.set(plat.x, 0, -(s1 + 1.5 + k * 3)); this.group.add(m); plat.meshes.push(m); }
+        for (let k = 0; k < n; k++) { const m = obtain(`tram${zone}-${paint}`); m.position.set(plat.x, 0, -(s1 + (k + 0.5) * TRAM_LEN)); this.group.add(m); plat.meshes.push(m); }
         this.coinsLine(p, s1 + 1.2, s2 - 1.2, PLAT_H + 0.95);
         if (rng() < 0.3 && run > 250) this.addPower(this.pickPower(), plat.x, PLAT_H + 1.2, s2 - 2.2);
         this.platforms.push(plat); g.plat = plat;
