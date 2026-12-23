@@ -6,6 +6,7 @@ import { Builder, C, MAT, makeRng, pick, signMesh, puffTexture, brickTexture, hi
 import { CHUNK, DECK_HALF, WATER_Y, ZONE_CHUNKS, ZONE_LEN, HILLS, lerp } from './config.js';
 import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto } from './obstacles.js';
 import { seagullInto, puffinInto, scallopsInto, canopyInto, hullInto, barInto, starPt, starfishInto, turretSandInto, galloperInto } from './obstacles.js';      // the seaside levels'
+import { gemPrismInto, palFaceInto, parrotInto, goldHeapInto, seaChestInto, swirlLollyInto } from './obstacles.js';      // (the coast levels: Smugglers' Cove to Marshmallow Shore)
 
 const PI = Math.PI;
 const cache = new Map();
@@ -1145,9 +1146,61 @@ const shells20 = () => lite('shells20', () => {
 });
 
 // ---------- smugglers' cove ----------
-const CAVE = [0x2c3843, 0x36434f, 0x232d37, 0x414f5c];
+const CAVE = [0x46587a, 0x556a8c, 0x394868, 0x647a98];
 const XTAL = [0x4ff2ff, 0xff6fe0, 0x7dffb0, 0xb99bff];
-const xtal = (b, x, y, z, s, col, rx, rz) => b.add(new THREE.OctahedronGeometry(1), col, x, y, z, rx, 0, rz, s * 0.34, s * 1.3, s * 0.34, { glow: true, grad: 0.55 });
+const _xe = new THREE.Euler(), _xv = new THREE.Vector3();
+const xtal = (b, x, y, z, s, col, rx, rz) => { _xv.set(0, 1, 0).applyEuler(_xe.set(rx, 0, rz)); gemPrismInto(b, x - _xv.x * s * 1.1, y - _xv.y * s * 1.1, z - _xv.z * s * 1.1, s * 2.4, s * 0.34, col, rx, rz); };
+// A string of things hung along z from 0 to -20, dipping in the middle: hang(b, i, y, z) adds number i of n, at the height of the string there.
+function strung20(name, n, hang, rope = 0x5c4a3a, xs = [0]) {
+  return prefab(name, () => {
+    const b = new Builder(0.9), Y = (t) => -2 * t * (1 - t), M = 14;
+    for (const x of xs) b.at(x, 0, 0, 0, () => {
+    for (let i = 0; i < M; i++) { const t0 = i / M, t1 = (i + 1) / M, dy = Y(t1) - Y(t0); b.box(0.03, 0.03, Math.hypot(20 / M, dy), rope, 0, (Y(t0) + Y(t1)) / 2, -(t0 + t1) * 10, Math.atan2(dy, 20 / M), 0, 0, { sharp: true }); }
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; hang(b, i, Y(t), -20 * t); }
+    });
+    return b.build({ material: MAT.double, receive: false });
+  });
+}
+// The cove's lamp: a crooked ship's timber bound with rope, two iron lanterns, and crystals growing round its foot.
+const lanternInto = (b, x, y, z, s = 1, col = 0xffb84a) => b.at(x, y, z, 0, () => { b.tor(0.09, 0.018, C.iron, 0, 0.36, 0, 0, 0, 0, { seg: 8 }).cone(0.21, 0.17, C.iron, 0, 0.22, 0, 0, 0, 0, { seg: 6 }).cyl(0.15, 0.13, 0.32, col, 0, -0.02, 0, 0, 0, 0, { glow: true, grad: 0.75, seg: 6 }).cyl(0.17, 0.14, 0.06, C.iron, 0, -0.2, 0, 0, 0, 0, { seg: 6 }); for (let i = 0; i < 3; i++) b.box(0.025, 0.34, 0.025, C.iron, Math.cos(i * 2.094) * 0.15, -0.02, Math.sin(i * 2.094) * 0.15); }, s);
+const coveLamp = () => prefab('coveLamp', () => {
+  const b = new Builder(0.8), W = 0x8a6244, W2 = 0x6e4c34;
+  b.cyl(0.16, 0.21, 1.5, W2, 0.03, 0.75, 0, 0, 0, -0.05, { seg: 7 }).cyl(0.12, 0.16, 1.5, W, 0.05, 2.15, 0, 0, 0, 0.05, { seg: 7 }).cyl(0.09, 0.12, 1.5, W2, 0.0, 3.5, 0, 0, 0, 0.02, { seg: 7 });
+  for (const y of [1.36, 1.46, 1.56, 2.82, 2.92]) b.tor(0.165 - y * 0.008, 0.035, 0xdcc08a, 0.05, y, 0, PI / 2, 0, 0, { seg: 9, tseg: 5 });
+  b.cyl(0.065, 0.085, 1.5, W, 0, 3.86, 0, 0, 0, PI / 2 - 0.08, { seg: 6 }); for (const sx of [-1, 1]) { b.box(0.06, 0.06, 0.5, W2, sx * 0.24, 3.66, 0, 0, 0, 0).cyl(0.015, 0.015, 0.2, C.iron, sx * 0.6, 3.72 + sx * -0.04, 0, 0, 0, 0, { seg: 4 }); lanternInto(b, sx * 0.6, 3.32 - sx * 0.04, 0, 1.15); }
+  gemPrismInto(b, 0.2, 0.02, 0.18, 0.75, 0.11, 0x3fe6ff, 0.25, -0.3); gemPrismInto(b, -0.2, 0.02, 0.16, 0.55, 0.09, 0xff6fe0, 0.3, 0.4); gemPrismInto(b, 0.0, 0.02, 0.26, 0.42, 0.08, 0x6dffb4, 0.6, 0);
+  return b.build({ cast: true });
+});
+// ...and the lines of little lanterns and shells strung between them.
+const coveString = () => strung20('coveString', 9, (b, i, y, z) => { if (i % 2) lanternInto(b, 0, y - 0.4, z, 0.8, [0xffb84a, 0x3fe6ff, 0xff7fd8][(i >> 1) % 3]); else { b.cyl(0.012, 0.012, 0.2, 0xdcc08a, 0, y - 0.1, z, 0, 0, 0, { seg: 4 }).sph(0.14, 0xe8d8c8, 0, y - 0.3, z, 0.6, 1, 1, { seg: 7 }); for (let k = -1; k < 2; k++) b.box(0.19, 0.2, 0.02, 0xc98f86, 0, y - 0.32, z + k * 0.07, k * 0.35, 0, 0, { sharp: true }); } }, undefined, [-4.05, 4.05]);
+// A mole of the smugglers' crew sitting down, facing +z, about 1.3 s high; what is he up to? kind 0 a mug of ginger beer, 1 a map, 2 a concertina.
+const crewInto = (b, x, y, z, ry, s, kind) => b.at(x, y, z, ry, () => {
+  const F = 0x5a5468, P = 0xffa8b4, J = [0x2f5fa8, 0xc8402f, 0x2f8f6a][kind];
+  b.sph(0.36, J, 0, 0.42, 0, 1, 1.1, 0.9, { seg: 10 }).sph(0.3, F, 0, 0.98, 0.03, 1.05, 0.95, 0.95, { seg: 10 }).cone(0.13, 0.26, 0x7a7088, 0, 0.94, 0.34, PI / 2, 0, 0, { seg: 8 }).sph(0.07, P, 0, 0.95, 0.47, 1, 1, 1, { seg: 7 });
+  for (const sx of [-1, 1]) b.sph(0.075, 0xffffff, sx * 0.12, 1.07, 0.27, 1, 1.1, 0.5, { seg: 7, grad: 1 }).sph(0.04, 0x1b1f24, sx * 0.11, 1.07, 0.305, 1, 1, 0.5, { seg: 6, grad: 1 }).sph(0.13, F, sx * 0.18, 0.12, 0.34, 0.9, 0.7, 1.6, { seg: 7 }).cap(0.08, 0.24, J, sx * 0.34, 0.5, 0.18, 1.0, 0, sx * -0.4).sph(0.09, P, sx * 0.27, 0.44, 0.38, 1, 1, 1, { seg: 7 });
+  if (kind === 1) b.sph(0.29, 0xd8342f, 0, 1.12, -0.02, 1.08, 0.7, 1.02, { seg: 10 }).sph(0.08, 0xd8342f, 0.3, 1.08, -0.1, 1, 1, 1, { seg: 6 }).box(0.62, 0.42, 0.03, 0xf3e2bd, 0, 0.58, 0.5, -0.4, 0, 0).box(0.14, 0.04, 0.035, 0xd8342f, 0.12, 0.6, 0.5, -0.4, 0, 0.7).box(0.14, 0.04, 0.035, 0xd8342f, 0.12, 0.6, 0.5, -0.4, 0, -0.7);
+  else { b.cyl(0.34, 0.34, 0.05, 0x3a3248, 0, 1.2, 0, 0, 0, 0, { seg: 10 }).sph(0.22, 0x3a3248, 0, 1.22, 0, 1, 0.8, 1, { seg: 9 }).tor(0.22, 0.025, 0xe0a83a, 0, 1.24, 0, PI / 2, 0, 0, { seg: 10 }); }
+  if (kind === 0) b.cyl(0.11, 0.1, 0.24, 0xd9b27a, 0.28, 0.56, 0.44, 0, 0, 0, { seg: 8 }).sph(0.12, 0xfffaf0, 0.28, 0.7, 0.44, 1, 0.5, 1, { seg: 7 });
+  if (kind === 2) for (let k = 0; k < 5; k++) b.cyl(0.15, 0.15, 0.06, k % 2 ? 0xe0a83a : 0xc8402f, -0.18 + k * 0.09, 0.5, 0.46, 0, 0, PI / 2, { seg: 6 });
+}, s);
+// The smugglers' hideaway: a lamplit door in the rock, a plank stage, hammocks slung from driftwood, and the crew round a barrel. It faces -x (the pier).
+const smugDen = () => prefab('smugDen', () => {
+  const b = new Builder(0.8), W = 0x8a6244, W2 = 0x6e4c34;
+  b.at(0, 0, 0, -PI / 2, () => {
+    for (let i = 0; i < 9; i++) b.box(0.86, 0.14, 3.6, i % 2 ? W : 0x7c573c, -3.6 + i * 0.9, 0.2, 0.2, 0, 0, 0); b.box(8.2, 0.2, 0.2, W2, 0, 0.12, 1.95);
+    // the cave door, glowing from inside, framed in ship's timbers with a bent stove-pipe
+    b.add(new THREE.CylinderGeometry(1.5, 1.5, 0.3, 18, 1, false, PI / 2, PI), 0xffb04a, 0, 1.5, -1.5, PI / 2, 0, 0, 1, 1, 1, { glow: true, grad: 0.6 }).box(3.0, 1.5, 0.3, 0xe88a2e, 0, 0.85, -1.5, 0, 0, 0, { glow: true, grad: 0.7 });
+    for (const sx of [-1, 1]) b.box(0.32, 1.7, 0.6, W, sx * 1.62, 1.0, -1.35, 0, 0, sx * 0.05); for (let i = 0; i < 7; i++) { const a = (i / 6) * PI; b.box(0.86, 0.32, 0.6, i % 2 ? W : W2, Math.cos(a) * 1.62, 1.55 + Math.sin(a) * 1.62, -1.35, 0, 0, a + PI / 2); }
+    b.box(1.1, 1.0, 0.1, 0x3a2418, -0.5, 1.0, -1.28).box(1.2, 0.12, 0.3, W2, -0.5, 1.5, -1.2); for (let i = 0; i < 3; i++) b.cyl(0.1, 0.08, 0.3, [0x4fae8a, 0xc8402f, 0x5a7ac8][i], -0.85 + i * 0.35, 1.7, -1.2, 0, 0, 0, { seg: 7 });
+    b.sph(0.34, 0xfffaf0, 0, 3.65, -1.0, 1, 0.95, 0.4, { seg: 10 }).box(0.3, 0.13, 0.12, 0xfffaf0, 0, 3.34, -0.96); for (const sx of [-1, 1]) b.sph(0.09, 0x1b1f24, sx * 0.12, 3.66, -0.87, 1, 1.2, 0.4, { seg: 7 }).cap(0.06, 1.1, 0xfffaf0, 0, 3.4, -1.06, 0, 0, sx * 1.15);      // a jolly skull and crossbones
+    b.sph(0.03, 0x1b1f24, 0, 3.55, -0.86); b.tor(0.1, 0.016, 0x1b1f24, 0, 3.5, -0.85, 0, 0, PI, { arc: PI, seg: 7 });
+    // the crew
+    b.cyl(0.42, 0.36, 0.42, 0xa86640, 0.2, 0.72, 0.8, 0, 0, 0, { seg: 12 }).cyl(0.36, 0.42, 0.42, 0xa86640, 0.2, 0.42, 0.8, 0, 0, 0, { seg: 12 }).cyl(0.44, 0.44, 0.06, C.iron, 0.2, 0.6, 0.8, 0, 0, 0, { seg: 12 }).cyl(0.39, 0.39, 0.03, 0xf3e2bd, 0.2, 0.94, 0.8, 0, 0, 0, { seg: 12 }); lanternInto(b, 0.2, 1.17, 0.8, 0.9);
+    crewInto(b, -0.95, 0.27, 0.9, 0.5, 1.15, 0); crewInto(b, 1.35, 0.27, 0.9, -0.5, 1.15, 1); crewInto(b, -3.0, 0.75, 0.4, 0.2, 1.1, 2); b.at(-3.0, 0.27, 0.3, 0.1, () => crateInto(b, 1.0, 0.5, 0.8, 0x9a6a40, 0x5a3c26));
+    b.at(3.1, 0.27, -0.2, -0.25, () => { seaChestInto(b, 1.3, 0.6, 0.85, true); goldHeapInto(b, 0, 0.55, 0.02, 0.56, 0.32, 0.36, 18); }); parrotInto(b, 2.35, 1.95, -0.4, 1.0, -0.1); b.cyl(0.05, 0.07, 1.7, W2, 2.35, 1.1, -0.4, 0, 0, 0, { seg: 6 }).cyl(0.04, 0.04, 0.6, W2, 2.35, 1.95, -0.4, 0, 0, PI / 2, { seg: 5 });
+  });
+  return b.build({ cast: true });
+});
 const caveWall = (v) => prefab('cave' + v, () => {
   // local x = 0 is roughly the wall's face; the rock runs away to +x (mirror it for the seaward side)
   const b = new Builder(0.6), rng = makeRng(520 + v * 13);
@@ -1183,37 +1236,45 @@ const caveArch = (v) => prefab('arch' + v, () => {
   return b.build({ receive: false });
 });
 const coveLedge = (v) => prefab('ledge' + v, () => {
-  const b = new Builder(0.7), rng = makeRng(610 + v);
-  b.box(5.2, 3.7, CHUNK, 0x34414c, DECK_HALF + 2.6, -1.9, -CHUNK / 2);
-  for (let i = 0; i < 14; i++) b.add(new THREE.DodecahedronGeometry(1), pick(rng, CAVE), DECK_HALF + 1 + rng() * 3.6, 0, -rng() * CHUNK, rng() * 3, rng() * 3, 0, 0.5 + rng() * 0.7, 0.2 + rng() * 0.25, 0.5 + rng() * 0.7);
-  for (let i = 0; i < 5; i++) {   // crystal clusters along the ledge
-    const x = DECK_HALF + 1.6 + rng() * 2.6, z = -3 - i * 7.6 - rng() * 3, c = XTAL[(i + v) % 4];
-    xtal(b, x, 0.75, z, 0.7 + rng() * 0.4, c, 0, 0); xtal(b, x + 0.3, 0.5, z + 0.2, 0.45, c, 0.4, -0.5); xtal(b, x - 0.28, 0.45, z - 0.15, 0.4, XTAL[(i + v + 2) % 4], -0.4, 0.5);
+  // a shelf of rock beside the pier: a strip of pale sand with footprints, rock pools that glow, and boulders toward the wall
+  const b = new Builder(0.75), rng = makeRng(610 + v), X = DECK_HALF;
+  b.box(5.2, 3.7, CHUNK, 0x4a5c7c, X + 2.6, -1.9, -CHUNK / 2);
+  for (let i = 0; i < 10; i++) b.sph(1, i % 2 ? 0xd9c29a : 0xc7ad84, X + 1.7 + Math.sin(i * 1.3) * 0.35, -0.08, -2 - i * 4, 1.5 + (i % 3) * 0.2, 0.17, 2.7, { seg: 10 });
+  for (let i = 0; i < 14; i++) b.sph(0.1, 0xa88c64, X + 1.5 + (i % 2) * 0.3 + Math.sin(i * 0.8) * 0.3, 0.075, -1.5 - i * 2.8, 0.8, 0.25, 1.4, { seg: 5 });
+  for (let i = 0; i < 18; i++) { const near = i % 3 === 0; b.add(new THREE.DodecahedronGeometry(1), pick(rng, CAVE), X + (near ? 0.55 : 3.4 + rng() * 1.8), near ? -0.1 : 0.1, -rng() * CHUNK, rng() * 3, rng() * 3, 0, near ? 0.35 : 0.7 + rng() * 0.7, near ? 0.3 : 0.5 + rng() * 0.6, near ? 0.45 : 0.7 + rng() * 0.8); }
+  for (let i = 0; i < 3; i++) {   // rock pools
+    const z = -6 - i * 13 - rng() * 3, x = X + 2.9, rr = 0.8 + rng() * 0.3; b.cyl(rr, rr, 0.06, 0x2ce0d0, x, 0.1, z, 0, 0, 0, { seg: 12, glow: true, grad: 1 }).cyl(rr * 0.55, rr * 0.55, 0.07, 0x9ffff0, x + 0.15, 0.1, z - 0.1, 0, 0, 0, { seg: 10, glow: true, grad: 1 });
+    for (let k = 0; k < 9; k++) b.add(new THREE.DodecahedronGeometry(1), CAVE[(k + i) % 4], x + Math.cos(k * 0.7) * rr * 1.1, 0.08, z + Math.sin(k * 0.7) * rr * 1.1, k, k * 2, 0, 0.28, 0.2, 0.3);
+    for (let a = 0; a < 5; a++) b.cap(0.05, 0.2, 0xff8a4a, x - 1.35 + Math.cos(a * 1.257) * 0.15, 0.12, z + 1 + Math.sin(a * 1.257) * 0.15, PI / 2, 0, -a * 1.257 + PI / 2, { seg: 5 });   // a starfish
   }
-  for (let i = 0; i < 10; i++) b.cyl(0.09, 0.09, 0.03, 0xffd24a, DECK_HALF + 0.6 + rng() * 2.5, 0.05, -rng() * CHUNK, 0, 0, 0, { glow: true, grad: 0.8, seg: 8 });   // dropped coins
+  for (let i = 0; i < 5; i++) {   // crystals along the back
+    const x = X + 3.3 + rng() * 1.2, z = -3 - i * 7.6 - rng() * 3, c = XTAL[(i + v) % 4], k = 1.1 + rng() * 0.6;
+    gemPrismInto(b, x, 0, z, 2.1 * k, 0.27 * k, c, 0.05, 0.12); gemPrismInto(b, x - 0.2, 0, z + 0.25, 1.35 * k, 0.2 * k, c, 0.35, 0.4); gemPrismInto(b, x + 0.15, 0, z + 0.3, 1.1 * k, 0.18 * k, XTAL[(i + v + 1) % 4], 0.5, -0.35);
+  }
+  for (let i = 0; i < 10; i++) b.cyl(0.1, 0.1, 0.03, 0xffd24a, X + 0.9 + rng() * 1.8, 0.12, -rng() * CHUNK, 0.2, 0, 0.1, { glow: true, grad: 0.8, seg: 8 });   // dropped coins
   return b.build();
 });
 const treasurePile = (v) => prefab('tpile' + v, () => {
   const b = new Builder(0.85);
-  b.cone(1.5, 0.9, 0xffc93a, 0, 0.45, 0, 0, 0, 0, { glow: true, grad: 0.6, seg: 10 });                 // heap of gold
-  for (let i = 0; i < 14; i++) b.sph(0.1, i % 3 ? 0xffe27a : 0xfff3b8, Math.cos(i * 2.4) * (0.3 + (i % 5) * 0.22), 0.75 - (0.3 + (i % 5) * 0.22) * 0.5, Math.sin(i * 2.4) * (0.3 + (i % 5) * 0.22), 1, 0.5, 1, { glow: true, grad: 0.8, seg: 6 });
-  b.at(-0.2, 0.55, 0.1, 0.5, () => chestInto(b, 1.15, 0.6, 0.75, true));
-  b.at(1.5, 0, -0.5, -0.4, () => chestInto(b, 1.0, 0.55, 0.7, v === 0));
-  b.at(-1.5, 0, 0.6, 0.3, () => crateInto(b, 0.9, 0.9, 0.9, 0x7b5a3c, 0x4d3927));
-  b.cyl(0.36, 0.36, 0.95, 0x8a5a3c, -1.3, 0.48, -0.8, 0, 0, 0, { seg: 10 }).cyl(0.375, 0.375, 0.07, C.iron, -1.3, 0.75, -0.8, 0, 0, 0, { seg: 10 }).cyl(0.375, 0.375, 0.07, C.iron, -1.3, 0.22, -0.8, 0, 0, 0, { seg: 10 });
-  xtal(b, 0.5, 1.15, 0.1, 0.42, 0xff6fe0, 0.2, -0.3); xtal(b, 1.0, 0.3, 0.9, 0.36, 0x4ff2ff, 0.5, 0.4);
-  b.cyl(0.03, 0.03, 1.5, C.iron, 1.6, 0.75, 0.8).cyl(0.13, 0.13, 0.26, 0xffd27a, 1.6, 1.62, 0.8, 0, 0, 0, { glow: true, grad: 0.85, seg: 8 }).cone(0.19, 0.16, C.iron, 1.6, 1.84, 0.8, 0, 0, 0, { seg: 8 });
+  goldHeapInto(b, 0, 0, 0, 1.7, 0.95, 1.5, 46);
+  b.at(-0.25, 0.75, 0.0, 0.5, () => { seaChestInto(b, 1.25, 0.55, 0.8, true); goldHeapInto(b, 0, 0.5, 0.02, 0.54, 0.26, 0.33, 14); });
+  b.at(1.6, 0, -0.5, -0.4, () => seaChestInto(b, 1.15, 0.52, 0.75, v === 0)); if (v === 0) b.at(1.6, 0, -0.5, -0.4, () => goldHeapInto(b, 0, 0.48, 0.02, 0.5, 0.24, 0.3, 12));
+  b.at(-1.6, 0, 0.6, 0.3, () => crateInto(b, 0.9, 0.9, 0.9, 0x9a6a40, 0x5a3c26)); parrotInto(b, -1.6, 0.9, 0.6, 0.95, 0.4);
+  b.cyl(0.42, 0.36, 0.5, 0xa86640, -1.35, 0.75, -0.9, 0, 0, 0, { seg: 11 }).cyl(0.36, 0.42, 0.5, 0xa86640, -1.35, 0.25, -0.9, 0, 0, 0, { seg: 11 }).cyl(0.43, 0.43, 0.08, C.iron, -1.35, 0.5, -0.9, 0, 0, 0, { seg: 11 });
+  gemPrismInto(b, 0.75, 0.6, 0.5, 0.9, 0.15, 0xff6fe0, 0.3, -0.4); gemPrismInto(b, 0.5, 0.7, 0.65, 0.65, 0.12, 0x3fe6ff, 0.5, -0.1);
+  b.cyl(0.045, 0.045, 1.6, C.iron, 1.7, 0.8, 0.9); lanternInto(b, 1.7, 1.75, 0.9, 1.2);
   return b.build({ cast: true });
 });
 const lugger = () => prefab('lugger', () => {
   const b = new Builder(0.8);
-  b.dome(1, (x, y) => (y > -0.25 ? 0x3d2c22 : 0x241a15), 0, 1.5, 0, 0, 0, 0, 2.0, 2.0, 6.5, { t0: PI / 2, tl: PI / 2, seg: 14 });
+  b.dome(1, (x, y) => (y > 1.15 ? 0xd8a03a : y > 0.75 ? 0x2f7f88 : y > 0.35 ? 0xf0e0c0 : 0x7a4a34), 0, 1.5, 0, 0, 0, 0, 2.0, 2.0, 6.5, { t0: PI / 2, tl: PI / 2, seg: 18 });
+  for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) b.cyl(0.16, 0.16, 0.1, 0xffc860, sx * (1.72 - Math.abs(i - 1.5) * 0.1), 0.98, -2.6 + i * 1.7, 0, 0, PI / 2, { seg: 10, glow: true, grad: 0.9 });      // lit portholes
   b.add(new THREE.CylinderGeometry(1, 1, 0.1, 14), 0x6b4f37, 0, 1.4, 0, 0, 0, 0, 1.9, 1, 6.3).add(new THREE.TorusGeometry(1, 0.05, 5, 18), 0xd1a548, 0, 1.52, 0, PI / 2, 0, 0, 2.0, 6.5, 1.6);
   b.box(1.9, 0.9, 2.0, 0x4d3927, 0, 1.9, 4.0).box(2.1, 0.12, 2.2, 0x6b4f37, 0, 2.4, 4.0);
   for (const sx of [-1, 1]) b.box(0.06, 0.4, 0.5, 0xffd27a, sx * 0.96, 1.95, 4.0, 0, 0, 0, { glow: true, grad: 0.9 });
   for (const [z, h] of [[-1.6, 9], [2.0, 7]]) {
     b.cyl(0.11, 0.15, h, 0x4d3927, 0, 1.4 + h / 2, z, 0, 0, 0, { seg: 7 }).box(4.4, 0.12, 0.12, 0x4d3927, 0, h + 0.3, z, 0, 0, 0.08);
-    b.flat([[[-2.2, h + 0.1, z + 0.1], [2.2, h + 0.45, z + 0.1], [2.0, 3.0, z + 0.5]], [[-2.2, h + 0.1, z + 0.1], [2.0, 3.0, z + 0.5], [-2.0, 2.8, z + 0.5]]], z < 0 ? 0x8f2f2a : 0x7a2824);
+    b.flat([[[-2.2, h + 0.1, z + 0.1], [2.2, h + 0.45, z + 0.1], [2.0, 3.0, z + 0.5]], [[-2.2, h + 0.1, z + 0.1], [2.0, 3.0, z + 0.5], [-2.0, 2.8, z + 0.5]]], z < 0 ? 0xc8503a : 0xd8724a); b.box(0.8, 0.8, 0.03, 0xf0d8a8, -0.6, h - 1.6, z + 0.36, -0.06, 0, 0.15).box(0.6, 0.55, 0.03, 0x8fb0c0, 0.7, h - 3.0, z + 0.5, -0.06, 0, -0.2);
   }
   b.cyl(0.06, 0.06, 3.2, 0x4d3927, 0, 2.3, -6.6, -1.0, 0, 0);
   for (const [x, y, z] of [[0, 2.0, -6.0], [0.9, 2.2, 1.0], [-0.9, 2.9, 4.9]]) b.cyl(0.13, 0.13, 0.26, 0xffd27a, x, y, z, 0, 0, 0, { glow: true, grad: 0.85, seg: 8 }).cone(0.19, 0.16, C.iron, x, y + 0.2, z, 0, 0, 0, { seg: 8 });
@@ -1245,14 +1306,54 @@ function firInto(b, x, y, z, h, rng, lights) {
   }
   if (lights) b.add(new THREE.OctahedronGeometry(h * 0.045), 0xffe27a, x, y + h * 1.16, z, 0, 0.6, 0, 1, 1.3, 0.5, { glow: true, grad: 0.8 });
 }
+// Frosty Pier's lamp: a white post with a snowy cap, frosted lanterns, a snowflake on top, and a scarf somebody has knitted for it.
+const frostLamp = () => prefab('frostLamp', () => {
+  const b = new Builder(0.85), P = 0x4a86c8, W = 0xf6f9ff;
+  b.sph(0.42, W, 0, 0, 0, 1, 0.4, 1, { seg: 9 }).cyl(0.15, 0.21, 0.6, P, 0, 0.3, 0, 0, 0, 0, { seg: 8 }).cyl(0.065, 0.1, 3.3, 0xdce9f8, 0, 2.2, 0, 0, 0, 0, { seg: 8 }).tor(0.13, 0.04, P, 0, 0.66, 0, PI / 2, 0, 0, { seg: 9, tseg: 5 });
+  for (let i = 0; i < 4; i++) b.tor(0.13, 0.065, i % 2 ? 0xfff6e6 : 0xe0483a, 0, 2.02 + i * 0.1, 0, PI / 2, 0, 0, { seg: 10, tseg: 5 }); for (let i = 0; i < 4; i++) b.box(0.2, 0.17, 0.06, i % 2 ? 0xe0483a : 0xfff6e6, 0.05 + i * 0.03, 1.9 - i * 0.165, 0.19, 0, 0, 0.16);
+  b.box(1.36, 0.08, 0.08, P, 0, 3.84, 0).box(1.4, 0.07, 0.15, W, 0, 3.91, 0);
+  for (const sx of [-1, 1]) { b.tor(0.24, 0.028, P, sx * 0.3, 3.62, 0, 0, 0, 0, { arc: PI, seg: 8 }).cyl(0.17, 0.12, 0.36, 0xffe2a0, sx * 0.6, 3.5, 0, 0, 0, 0, { glow: true, grad: 0.85, seg: 6 }).cone(0.24, 0.18, P, sx * 0.6, 3.77, 0, 0, 0, 0, { seg: 6 }).sph(0.2, W, sx * 0.6, 3.83, 0, 1, 0.45, 1, { seg: 7 }).cyl(0.13, 0.08, 0.07, P, sx * 0.6, 3.29, 0, 0, 0, 0, { seg: 6 }); for (let i = 0; i < 3; i++) b.cone(0.03, 0.2 + i * 0.05, 0xc8f0ff, sx * (0.16 + i * 0.12), 3.72, 0.02, PI, 0, 0, { seg: 4 }); }
+  for (let i = 0; i < 3; i++) b.box(0.62, 0.06, 0.06, 0xbfefff, 0, 4.28, 0, 0, 0, i * PI / 3, { glow: true, grad: 1 }); for (let i = 0; i < 6; i++) b.add(new THREE.OctahedronGeometry(0.08), 0xe8fbff, Math.cos(i * PI / 3) * 0.32, 4.28 + Math.sin(i * PI / 3) * 0.32, 0, 0, 0, i * PI / 3, 1.2, 1, 0.6, { glow: true });
+  return b.build({ cast: true });
+});
+// A washing line of woollies: mittens, bobble hats and stockings, with fairy lights between.
+const woolly20 = () => strung20('woolly20', 17, (b, i, y, z) => {
+  const c = [0xe0483a, 0x2fb89a, 0x3f86e0, 0xff9a3a, 0x9a5fd8][(i >> 1) % 5], W = 0xfff6e6;
+  if (i % 2 === 0) { b.sph(0.08, FAIRY[(i >> 1) % 4], 0, y - 0.09, z, 1, 1.2, 1, { glow: true, seg: 5, grad: 1 }); return; }
+  const k = (i >> 1) % 3;
+  if (k === 0) for (const d of [-0.17, 0.17]) b.box(0.07, 0.1, 0.2, W, 0, y - 0.08, z + d).sph(0.15, c, 0, y - 0.28, z + d, 0.4, 1.1, 0.85, { seg: 7 }).sph(0.07, c, 0, y - 0.22, z + d * 1.0 + 0.14, 0.5, 1.2, 0.8, { seg: 5 });
+  else if (k === 1) b.sph(0.26, c, 0, y - 0.36, z, 0.5, 1, 1, { seg: 7 }).box(0.3, 0.13, 0.54, W, 0, y - 0.56, z).sph(0.09, W, 0, y - 0.1, z, 1, 1, 1, { seg: 6 });
+  else b.box(0.1, 0.12, 0.26, W, 0, y - 0.09, z).box(0.09, 0.4, 0.2, c, 0, y - 0.33, z).sph(0.13, c, 0, y - 0.53, z + 0.08, 0.5, 0.8, 1.5, { seg: 7 }).sph(0.07, W, 0, y - 0.53, z + 0.24, 0.7, 1, 1, { seg: 5 });
+}, 0x6b7a90);
 const snowGround = () => prefab('snowGround', () => {
-  const b = new Builder(0.85), rng = makeRng(88);
-  b.box(46, 3.6, CHUNK, SNOW, DECK_HALF + 23, -1.82, -CHUNK / 2);
-  b.box(0.36, 0.2, CHUNK, SNOW_D, DECK_HALF + 0.18, 0.02, -CHUNK / 2);
-  for (let i = 0; i < 10; i++) for (let k = 0; k < 3; k++) b.box(0.05, 0.9, 3.85, k % 2 ? 0x8b9bb0 : 0xa3b2c6, DECK_HALF - 0.01, -0.6 - k * 0.95, -2 - i * 4 + (k % 2) * 2 - 1, 0, 0, 0, { grad: 0.9 });
-  for (let i = 0; i < 22; i++) b.sph(1, i % 3 ? SNOW : SNOW_D, DECK_HALF + 1.6 + rng() * 20, -0.05, -rng() * CHUNK, 1.4 + rng() * 2.6, 0.2 + rng() * 0.4, 1.0 + rng() * 2, { seg: 7 });
-  for (let i = 0; i < 12; i++) b.sph(0.11, 0xc3d3e8, DECK_HALF + 1.1 + (i % 2) * 0.34, 0.0, -2 - i * 3.2, 0.8, 0.3, 1.3, { seg: 5 });   // footprints
+  // deep snow beside the pier: soft drifts with blue shadows, a ploughed bank along the edge, and somebody's tracks
+  const b = new Builder(0.85), rng = makeRng(88), X = DECK_HALF, SH = 0xb4cdec;
+  b.box(46, 3.6, CHUNK, SNOW, X + 23, -1.82, -CHUNK / 2);
+  for (let i = 0; i < 10; i++) for (let k = 0; k < 3; k++) b.box(0.05, 0.9, 3.85, k % 2 ? 0x8b9bb0 : 0xa3b2c6, X - 0.01, -0.6 - k * 0.95, -2 - i * 4 + (k % 2) * 2 - 1, 0, 0, 0, { grad: 0.9 });
+  for (let i = 0; i < 20; i++) { const z = -1 - i * 2; b.sph(1, i % 2 ? 0xffffff : SNOW, X + 0.62 + (i % 3) * 0.07, 0.0, z, 0.52 + (i % 4) * 0.05, 0.28 + ((i * 7) % 5) * 0.045, 1.25, { seg: 8 }); }      // the ploughed bank
+  for (let i = 0; i < 14; i++) { const x = X + 3.4 + rng() * 18, z = -rng() * CHUNK, w = 1.8 + rng() * 2.6, h = 0.3 + rng() * 0.45, d = 1.2 + rng() * 1.6; b.sph(1, SH, x + 0.35, -0.1, z + 0.45, w, h * 0.72, d, { seg: 9 }).sph(1, i % 3 ? 0xffffff : SNOW, x, -0.06, z - 0.1, w, h, d, { seg: 9 }); }
+  for (let i = 0; i < 15; i++) b.sph(0.13, SH, X + 2.0 + (i % 2) * 0.36 + Math.sin(i * 0.5) * 0.4, 0.0, -1.5 - i * 2.6, 0.8, 0.2, 1.4, { seg: 6 });   // footprints
+  for (let i = 0; i < 26; i++) b.add(new THREE.OctahedronGeometry(0.05), 0xe8fbff, X + 1.2 + rng() * 9, 0.05, -rng() * CHUNK, 0, rng() * 3, 0, 1, 0.5, 1, { glow: true, grad: 1 });      // glitter
   return b.build();
+});
+// An ice palace the penguins have built, with lamplit windows and a slide winding down the front for them to toboggan on. It faces -x (the pier).
+const icePalace = () => prefab('icePalace', () => {
+  const b = new Builder(0.8), A = 0x8fd8f4, B = 0xc4eefc, D = 0x5fb4e0;
+  const tower = (x, z, r, h, roof) => {
+    const g = new THREE.CylinderGeometry(r, r * 1.08, h, 10, Math.max(2, Math.round(h / 0.7))).toNonIndexed(); b.add(g, (px, py, pz, i) => [A, B, 0xa8e2f8][(Math.floor(i / 6) * 7 + (Math.floor(i / 60) % 2)) % 3], x, h / 2, z, 0, 0, 0, 1, 1, 1, { grad: 0.72 });
+    b.cyl(r * 1.16, r * 1.1, 0.34, 0xffffff, x, h, z, 0, 0, 0, { seg: 10 }); if (roof) b.cone(r * 1.2, r * 2.2, D, x, h + r * 1.25, z, 0, 0, 0, { seg: 10 }).cone(r * 0.72, r * 1.3, 0xffffff, x, h + r * 1.75, z, 0, 0, 0, { seg: 10 }).sph(0.14, 0xffe27a, x, h + r * 2.45, z, 1, 1, 1, { glow: true, seg: 6 }); else for (let k = 0; k < 7; k++) b.box(r * 0.5, 0.36, 0.3, 0xffffff, x + Math.sin(k * 0.9) * r, h + 0.32, z + Math.cos(k * 0.9) * r, 0, k * 0.9, 0);
+    b.box(0.12, 0.8, 0.5, 0xffd98a, x - r * 1.0, h * 0.66, z, 0, 0, 0, { glow: true, grad: 0.85 }).box(0.18, 0.1, 0.64, 0xffffff, x - r * 1.02, h * 0.66 - 0.46, z);
+  };
+  b.sph(1, SNOW, 0, 0, 0, 5.4, 0.45, 6.6, { seg: 14 });
+  b.box(3.4, 3.4, 6.4, A, 0.9, 1.7, 0, 0, 0, 0, { grad: 0.7 }).box(3.7, 0.3, 6.7, 0xffffff, 0.9, 3.45, 0); for (let i = 0; i < 6; i++) b.box(0.4, 0.4, 0.62, 0xffffff, -0.8, 3.75, -2.8 + i * 1.12);
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) b.box(0.08, 0.68, 0.94, (i + r) % 2 ? B : 0x9adcf6, -0.84, 0.55 + r * 0.76, -2.7 + i * 1.04 + (r % 2) * 0.3, 0, 0, 0, { grad: 0.85 });
+  tower(-0.3, -3.6, 1.25, 5.2, true); tower(-0.3, 3.6, 1.15, 4.3, false); tower(2.2, 0.4, 1.5, 7.2, true);
+  b.add(new THREE.CylinderGeometry(0.85, 0.85, 0.2, 14, 1, false, PI / 2, PI), 0xffc46b, -0.9, 1.3, 1.2, 0, -PI / 2, 0, 1, 1, 1, { glow: true }).box(0.2, 1.2, 1.7, 0xffc46b, -0.92, 0.7, 1.2, 0, 0, 0, { glow: true, grad: 0.7 }).tor(0.98, 0.2, 0xffffff, -0.96, 1.25, 1.2, 0, PI / 2, 0, { arc: PI, seg: 12 });
+  // the slide: from the round tower down the front in one long curve
+  for (let i = 0; i < 14; i++) { const t = i / 13, x = -1.9 - Math.sin(t * 2.6) * 1.1, z = 3.4 - t * 6.4, y = 3.9 * (1 - t) ** 1.35 + 0.35; b.box(1.1, 0.24, 0.66, B, x, y, z, 0.5 * (1 - t), Math.cos(t * 2.6) * 0.5, 0); for (const sx of [-1, 1]) b.sph(0.22, 0xffffff, x + sx * 0.58, y + 0.16, z, 0.8, 0.9, 1.6, { seg: 6 }); if (i % 4 === 1 && y > 1.2) b.cyl(0.14, 0.18, y, D, x, y / 2, z, 0, 0, 0, { seg: 6 }); }
+  penguinInto(b, -2.7, 2.7, 1.9, PI + 0.2, 1.15); penguinInto(b, -3.0, 1.1, -1.0, PI, 1.1); penguinInto(b, -0.3, 4.6, 3.5, -PI / 2, 1.1); penguinInto(b, -3.3, 0.35, -4.3, -PI / 2 - 0.4, 1.3); penguinInto(b, -3.0, 0.35, 4.6, -PI / 2 + 0.3, 1.2);
+  b.cyl(0.04, 0.04, 1.5, 0xffffff, -0.3, 5.2, 3.6).box(0.03, 0.5, 0.8, 0xe0483a, -0.3, 5.7, 3.2);
+  return b.build({ cast: true });
 });
 const snowHills = (v) => prefab('snowhills' + v, () => {
   const b = new Builder(0.85), rng = makeRng(830 + v);
@@ -1282,7 +1383,9 @@ const cabinStall = (col, text) => prefab('stall' + col + text, () => {
   for (const sx of [-1, 1]) for (let i = 0; i < 10; i++) b.cyl(0.13, 0.13, 2.5, i % 2 ? 0x8a5f3e : 0x7a5236, sx * 1.6, 0.33 + i * 0.25, 0, PI / 2, 0, 0, { seg: 6 });
   b.box(3.3, 1.0, 0.2, col, 0, 0.7, 1.15).box(3.5, 0.1, 0.6, 0xc9a26a, 0, 1.25, 1.3);
   b.box(3.1, 1.25, 0.08, 0xffd98a, 0, 1.95, -0.6, 0, 0, 0, { glow: true, grad: 0.8 });                // warm light inside
-  for (let i = 0; i < 3; i++) b.cyl(0.14, 0.11, 0.22, [C.red, C.white, C.teal][i], -0.9 + i * 0.5, 1.41, 1.3, 0, 0, 0, { seg: 8 });
+  for (let i = 0; i < 3; i++) b.cyl(0.14, 0.11, 0.22, [C.red, C.white, C.teal][i], -1.2 + i * 0.4, 1.41, 1.3, 0, 0, 0, { seg: 8 }).sph(0.14, 0xfffaf2, -1.2 + i * 0.4, 1.54, 1.3, 1, 0.6, 1, { seg: 7 });
+  penguinInto(b, 0.75, 1.02, 0.75, 0, 1.1); b.sph(0.26, col, 0.75, 2.12, 0.78, 1, 0.75, 1, { seg: 9 }).tor(0.24, 0.05, 0xfffaf2, 0.75, 2.05, 0.78, PI / 2, 0, 0, { seg: 10, tseg: 5 }).sph(0.09, 0xfffaf2, 0.75, 2.34, 0.78, 1, 1, 1, { seg: 6 });      // the stallholder
+  for (let i = 0; i < 7; i++) b.box(0.44, 0.34, 0.06, i % 2 ? 0xfffaf2 : col, -1.44 + i * 0.48, 2.5, 1.42, -0.25, 0, 0);      // a striped blind
   b.prism(3.3, 1.5, 4.3, 0x6b4a3a, 0, 2.75, 0.1, PI / 2).prism(3.5, 1.6, 4.5, SNOW, 0, 2.83, 0.1, PI / 2);
   for (let i = 0; i < 9; i++) b.cone(0.05, 0.22 + (i % 3) * 0.12, 0xdff2ff, -1.8 + i * 0.45, 2.72 - (i % 3) * 0.06, 1.82, PI, 0, 0, { seg: 5 });   // icicles
   for (let i = 0; i < 10; i++) b.sph(0.065, FAIRY[i % 4], -1.8 + i * 0.4, 2.6 + Math.abs((i % 2) - 0.5) * 0.08, 1.78, 1, 1, 1, { glow: true, seg: 6, grad: 1 });
@@ -1314,14 +1417,44 @@ const iceFloe = (v) => prefab('floe' + v, () => {
   return b.build({ receive: false });
 });
 const iceberg = (v) => prefab('berg' + v, () => {
-  const b = new Builder(0.75), rng = makeRng(950 + v);
-  for (let i = 0; i < 6; i++) b.add(new THREE.OctahedronGeometry(1), i % 2 ? 0xdff2ff : 0xa9d9f0, (rng() - 0.5) * 8, WATER_Y + 1 + rng() * 2, (rng() - 0.5) * 8, rng() * 0.3, rng() * 3, rng() * 0.3, 3 + rng() * 3, 4 + rng() * 6, 3 + rng() * 3);
+  // chiselled blue ice with snow lying on every shelf, and a waterline of foam
+  const b = new Builder(0.72), rng = makeRng(950 + v), Y = WATER_Y;
+  for (let i = 0; i < 6; i++) { const x = i ? (rng() - 0.5) * 9 : 0, z = i ? (rng() - 0.5) * 8 : 0, h = i ? 3 + rng() * 5 : 11 + v * 2, w = i ? 2.2 + rng() * 2 : 3.4; b.cyl(w * 0.42, w, h, [0x8fd0ee, 0xb4e4f8, 0x74bce4][i % 3], x, Y + h / 2 - 0.4, z, 0, rng() * 3, (rng() - 0.5) * 0.16, { seg: 6, sharp: true }).cone(w * 0.62, h * 0.3, 0xffffff, x, Y + h * 1.04 - 0.4, z, 0, rng() * 3, 0, { seg: 6 }).cyl(w * 0.86, w * 0.94, 0.4, 0xffffff, x + 0.3, Y + h * 0.3, z, 0, rng() * 3, 0, { seg: 6 }); }
+  b.cyl(8.0, 8.4, 0.3, 0xe2f8ff, 0, Y + 0.12, 0, 0, 0, 0, { seg: 11 }); penguinInto(b, 6.4, Y + 0.25, 2.2, 1.6, 1.6); penguinInto(b, 6.0, Y + 0.25, 0.8, 1.4, 1.3);
   return b.build({ receive: false });
 });
-
 // ---------- Christmas Pier ----------
 const XR = 0xd8342f, XG = 0x2f9d5c, XGOLD = 0xffd24a, GINGER = 0xb5713a, ICING = 0xfffaf0;
 const GIFTS = [[XR, XGOLD], [XG, 0xffffff], [0x2f6fd0, XGOLD], [0xff7ab8, 0xffffff], [0xf2c23a, XR], [0x8a4fd0, 0x9ff0e0]];
+// Christmas Pier's lamp: a candy cane with a lantern hanging from its crook, and a wreath with a bow half way up.
+const caneLamp = () => prefab('caneLamp', () => {
+  const b = new Builder(0.86), R = 0.32; b.detail = 0.65;
+  b.sph(0.44, SNOW, 0, 0, 0, 1, 0.42, 1, { seg: 9 }); for (let i = 0; i < 11; i++) b.cyl(0.115, 0.115, 0.335, i % 2 ? 0xffffff : XR, 0, 0.33 * (i + 0.5), 0, 0, 0, 0, { seg: 9, open: true });
+  for (const sx of [-1, 1]) { for (let k = 0; k < 4; k++) b.tor(R, 0.1, k % 2 ? 0xffffff : XR, sx * R, 3.62, 0, 0, sx > 0 ? 0 : PI, PI - (k + 1) * PI / 4, { arc: PI / 4 + 0.03, seg: 4, tseg: 8 }); b.cyl(0.02, 0.02, 0.16, XGOLD, sx * R * 2, 3.52, 0).cone(0.23, 0.18, XG, sx * R * 2, 3.38, 0, 0, 0, 0, { seg: 6 }).sph(0.18, SNOW, sx * R * 2, 3.45, 0, 1, 0.45, 1, { seg: 7 }).cyl(0.16, 0.11, 0.34, 0xffdc90, sx * R * 2, 3.13, 0, 0, 0, 0, { glow: true, grad: 0.85, seg: 6 }).cyl(0.12, 0.07, 0.07, XG, sx * R * 2, 2.94, 0, 0, 0, 0, { seg: 6 }); }
+  b.tor(0.3, 0.1, 0x2f8a52, 0, 2.1, 0.12, 0, 0, 0, { seg: 12, tseg: 6 }); for (let i = 0; i < 6; i++) b.sph(0.055, i % 2 ? XR : FAIRY[0], Math.cos(i * 1.05) * 0.3, 2.1 + Math.sin(i * 1.05) * 0.3, 0.22, 1, 1, 1, { seg: 5, glow: !(i % 2) }); for (const sx of [-1, 1]) b.sph(0.13, XR, sx * 0.12, 1.8, 0.24, 1.1, 0.65, 0.5, { seg: 7 }).box(0.08, 0.3, 0.03, XR, sx * 0.08, 1.62, 0.24, 0, 0, sx * 0.3); b.sph(0.06, XGOLD, 0, 1.8, 0.29, 1, 1, 1, { seg: 5 });
+  b.add(new THREE.OctahedronGeometry(0.17), 0xfff3b0, 0, 4.24, 0, 0, 0, 0, 1, 1.4, 0.5, { glow: true, grad: 0.85 }).add(new THREE.OctahedronGeometry(0.17), 0xfff3b0, 0, 4.24, 0, 0, 0, PI / 2, 1, 1.4, 0.5, { glow: true, grad: 0.85 });
+  return b.build({ cast: true });
+});
+// A swag of fir with fairy lights in it, and a red bow or a bauble here and there.
+const firSwag20 = () => strung20('firSwag20', 22, (b, i, y, z) => {
+  b.cone(0.17, 0.95, i % 2 ? 0x2f8a52 : 0x267344, 0, y, z, PI / 2 + (i % 2 ? 0.12 : -0.12), 0, 0, { seg: 5 }); b.sph(0.075, FAIRY[i % 4], i % 2 ? 0.13 : -0.13, y - 0.14, z, 1, 1, 1, { glow: true, seg: 4, grad: 1 });
+  if (i % 6 === 2) { for (const d of [-1, 1]) b.sph(0.17, XR, 0, y - 0.1, z + d * 0.16, 0.7, 0.7, 1, { seg: 7 }).box(0.04, 0.34, 0.1, XR, 0, y - 0.32, z + d * 0.1, d * -0.3, 0, 0); b.sph(0.08, XGOLD, 0, y - 0.1, z, 1.6, 1, 1, { seg: 6 }); }
+  else if (i % 6 === 5) b.sph(0.18, [XR, 0x3f7fe0, 0x9a5fd8][(i / 6) % 3 | 0], 0, y - 0.36, z, 1, 1, 1, { seg: 9 }).cyl(0.05, 0.05, 0.08, XGOLD, 0, y - 0.16, z, 0, 0, 0, { seg: 6 });
+}, 0x2f6a42);
+// The bandstand: three snowmen singing carols under a snowy striped roof. The front faces -x (the pier).
+const carolStand = () => prefab('carolStand', () => {
+  const b = new Builder(0.86);
+  b.cyl(3.3, 3.5, 0.7, 0xb8402f, 0, 0.35, 0, 0, 0, 0, { seg: 8 }).cyl(3.4, 3.4, 0.14, ICING, 0, 0.72, 0, 0, 0, 0, { seg: 8 }).sph(1, SNOW, 0, 0, 0, 4.8, 0.3, 4.8, { seg: 12 });
+  for (let i = 0; i < 8; i++) { const a = (i + 0.5) * PI / 4, x = Math.sin(a) * 2.95, z = Math.cos(a) * 2.95; for (let k = 0; k < 6; k++) b.cyl(0.11, 0.11, 0.46, k % 2 ? 0xffffff : XR, x, 1.0 + k * 0.455, z, 0, 0, 0, { seg: 7 }); b.sph(0.13, FAIRY[i % 4], x * 1.08, 3.62, z * 1.08, 1, 1, 1, { glow: true, seg: 6 }); for (let k = 1; k < 4; k++) { const a2 = a + k * PI / 16; b.sph(0.09, FAIRY[(i + k) % 4], Math.sin(a2) * 3.05, 3.5 - Math.sin(k * PI / 4) * 0.2, Math.cos(a2) * 3.05, 1, 1, 1, { glow: true, seg: 5 }); } }
+  const g = new THREE.ConeGeometry(3.8, 1.9, 16, 1).toNonIndexed(); b.add(g, (x, y, z, i) => (Math.floor(i / 3) % 2 ? XR : 0xfffaf0), 0, 4.65, 0).cone(2.3, 1.2, SNOW, 0, 5.1, 0, 0, 0, 0, { seg: 12 }).sph(0.24, XGOLD, 0, 5.85, 0, 1, 1, 1, { seg: 8, glow: true });
+  const singer = (x, z, s, scarf, hat) => b.at(x, 0.76, z, -PI / 2, () => {
+    b.sph(0.6, 0xf6f9ff, 0, 0.5, 0, 1, 0.92, 1, { seg: 12 }).sph(0.44, 0xf6f9ff, 0, 1.24, 0, 1, 0.95, 1, { seg: 12 }).sph(0.35, 0xf6f9ff, 0, 1.84, 0, 1, 1, 1, { seg: 12 }).cone(0.07, 0.34, 0xff8a2a, 0, 1.86, 0.48, PI / 2, 0, 0, { seg: 7 }).sph(0.11, 0x7a2a2a, 0, 1.67, 0.29, 0.9, 1.1, 0.5, { seg: 8 }); palFaceInto(b, 0, 1.98, 0.3, 0.8, 0.15, { smile: false, cheek: 0xffa0a8 });
+    b.tor(0.33, 0.1, scarf, 0, 1.52, 0, PI / 2, 0, 0, { seg: 13, tseg: 6 }).box(0.18, 0.46, 0.07, scarf, 0.2, 1.28, 0.42, 0, 0, 0.12).box(0.6, 0.42, 0.05, 0xfffaf0, 0, 1.12, 0.58, -0.45, 0, 0).box(0.05, 0.44, 0.06, XR, 0, 1.12, 0.58, -0.45, 0, 0);
+    if (hat) b.cyl(0.42, 0.42, 0.05, 0x20252e, 0, 2.14, 0, 0, 0, 0, { seg: 12 }).cyl(0.27, 0.25, 0.36, 0x20252e, 0, 2.32, 0, 0, 0, 0, { seg: 12 }).cyl(0.265, 0.265, 0.08, scarf, 0, 2.2, 0, 0, 0, 0, { seg: 12 }); else b.sph(0.34, scarf, 0, 2.02, -0.02, 1.02, 0.7, 1.02, { seg: 11 }).sph(0.12, 0xfffaf0, 0, 2.3, -0.02, 1, 1, 1, { seg: 7 });
+  }, s);
+  singer(-0.9, -1.35, 1.0, XG, true); singer(-1.2, 0.15, 0.82, 0x3f7fe0, false); singer(-0.8, 1.45, 0.94, 0x9a5fd8, true);
+  return b.build({ cast: true });
+});
 // A candy-cane arch over the whole pier, hung with fairy lights and a big star.
 const candyArch = () => prefab('candyarch', () => {
   const b = new Builder(0.88), RX = 4.5, Y0 = 4.6, N = 18;
@@ -1364,6 +1497,8 @@ const workshop = () => prefab('workshop', () => {
   for (const sx of [-1, 1]) b.box(0.3, 3.6, 0.3, ICING, sx * 3.45, 1.8, 2.45);
   b.prism(5.8, 2.3, 7.8, 0x6b4a3a, 0, 3.6, 0, PI / 2).prism(6.0, 2.4, 8.0, SNOW, 0, 3.7, 0, PI / 2);
   b.box(1.4, 2.3, 0.12, XG, 0, 1.15, 2.5).box(1.6, 0.14, 0.16, ICING, 0, 2.36, 2.52).sph(0.08, XGOLD, 0.45, 1.1, 2.6, 1, 1, 1, { seg: 6 });
+  // the end walls, which are what Robyn sees as she comes: timbers, a big lit window and a sledge leaning up
+  for (const sx of [-1, 1]) { for (const z of [-2.4, 0, 2.4]) b.box(0.14, 3.4, 0.26, 0x6b3a2a, sx * 3.54, 1.8, z); for (let i = 0; i < 8; i++) b.box(0.05, 0.03, 4.9, 0x8f2f26, sx * 3.52, 0.6 + i * 0.4, 0); for (const z of [-1.2, 1.2]) { b.box(0.1, 1.2, 1.3, 0xffd98a, sx * 3.54, 1.95, z, 0, 0, 0, { glow: true, grad: 0.8 }); for (const d of [-0.68, 0, 0.68]) b.box(0.16, 1.36, 0.09, ICING, sx * 3.55, 1.95, z + d); for (const y of [1.3, 1.95, 2.62]) b.box(0.18, 0.1, 1.5, ICING, sx * 3.56, y, z); b.box(0.34, 0.16, 1.5, XG, sx * 3.66, 1.12, z).sph(0.7, SNOW, sx * 3.66, 1.22, z, 0.26, 0.16, 1.05, { seg: 8 }); } b.prism(4.6, 1.9, 0.1, 0xa83a2c, sx * 3.5, 3.6, 0, PI / 2).cyl(0.42, 0.42, 0.12, 0xffd98a, sx * 3.58, 4.35, 0, 0, 0, PI / 2, { seg: 12, glow: true }).tor(0.46, 0.08, ICING, sx * 3.6, 4.35, 0, 0, PI / 2, 0, { seg: 14 }); }
   b.tor(0.34, 0.1, 0x286c45, 0, 1.75, 2.6, 0, 0, 0, { seg: 12 }).sph(0.1, XR, 0, 1.42, 2.66, 1.6, 1, 0.6, { seg: 6 });
   for (const sx of [-1, 1]) {
     b.box(1.5, 1.3, 0.08, 0xffd98a, sx * 2.2, 2.0, 2.5, 0, 0, 0, { glow: true, grad: 0.8 });
@@ -1435,21 +1570,62 @@ const floatBauble = (col) => prefab('fbauble' + col, () => {
 // ---------- Marshmallow Shore ----------
 const CREAM = 0xfff1dc, CREAM_D = 0xffdcc0, MP = 0xffb3d4, MW = 0xfff6ee, MINT = 0xb8f0d0, CHOCO = 0x6b3a22;
 const SWEETS = [0xff5a8a, 0x5ac8ff, 0xffe24a, 0x7be07b, 0xb07bff, 0xffb347];
+// Marshmallow Shore's lamp: a swirl lolly as tall as a house, with two jelly-bean lamps under its bow.
+const lollyLamp = () => prefab('lollyLamp', () => {
+  const b = new Builder(0.88), c1 = 0xff4f86; b.detail = 0.65;
+  b.sph(0.36, 0xffffff, 0, 0, 0, 1, 0.5, 1, { seg: 10 }); for (let i = 0; i < 6; i++) b.sph(0.1, SWEETS[i], Math.cos(i * 1.047) * 0.34, 0.09, Math.sin(i * 1.047) * 0.34, 1, 1, 1, { seg: 7 }); swirlLollyInto(b, 0, 0, 0, 3.75, 0.66, c1, 0xffffff, 0, 3);
+  for (const sx of [-1, 1]) b.sph(0.2, 0x8fe0c4, sx * 0.19, 3.0, 0.03, 1.1, 0.65, 0.5, { seg: 9 }).tor(0.2, 0.03, 0xffffff, sx * 0.3, 2.76, 0, 0, 0, 0, { arc: PI, seg: 8, tseg: 5 }).cap(0.12, 0.16, sx > 0 ? 0xffe27a : 0xffb0e0, sx * 0.5, 2.56, 0, 0, 0, 0, { seg: 8, glow: true, grad: 0.85 }); b.sph(0.09, 0x5fc0a0, 0, 3.0, 0.08, 1, 1, 1, { seg: 7 });
+  return b.build({ cast: true });
+});
+// Sweets in twists of paper, and gummy hearts, on a liquorice lace.
+const sweetString20 = () => strung20('sweetString20', 11, (b, i, y, z) => {
+  const c = SWEETS[i % 6]; if (i % 2) { b.sph(0.19, c, 0, y - 0.24, z, 0.85, 0.95, 1.15, { seg: 7 }).cyl(0.186, 0.186, 0.1, 0xffffff, 0, y - 0.24, z, PI / 2, 0, 0, { seg: 7, sharp: true }); for (const d of [-1, 1]) b.cone(0.16, 0.2, c, 0, y - 0.24, z + d * 0.29, d * -PI / 2, 0, 0, { seg: 6 }); }
+  else { for (const d of [-1, 1]) b.sph(0.13, c, 0, y - 0.2, z + d * 0.1, 0.6, 1, 1, { seg: 7 }); b.cone(0.2, 0.3, c, 0, y - 0.36, z, PI, 0, 0, { seg: 4 }); }
+}, 0x4a2a38);
 // Ground of smooth icing, scattered with sprinkles, with a wafer kerb along the pier.
 const sweetGround = () => prefab('sweetGround', () => {
-  const b = new Builder(0.86), rng = makeRng(1111);
-  b.box(46, 3.6, CHUNK, CREAM, DECK_HALF + 23, -1.82, -CHUNK / 2);
-  for (let i = 0; i < 20; i++) b.box(0.3, 0.2, 1.94, i % 2 ? 0xe9c27a : 0xd9ad62, DECK_HALF + 0.15, 0.04, -1 - i * 2);      // wafer kerb
-  for (let i = 0; i < 16; i++) b.sph(1, i % 2 ? CREAM_D : 0xffffff, DECK_HALF + 2.2 + rng() * 20, -0.03, -rng() * CHUNK, 1.2 + rng() * 2.4, 0.08 + rng() * 0.14, 0.8 + rng() * 1.6, { seg: 7 });
-  for (let i = 0; i < 70; i++) b.box(0.09, 0.07, 0.34, SWEETS[i % 6], DECK_HALF + 0.9 + rng() * 14, 0.03, -rng() * CHUNK, 0, rng() * 3, 0, { grad: 1 });
+  // smooth icing poured over the land in thick waves, a wafer kerb with a piped cream edge, and hundreds and thousands
+  const b = new Builder(0.86), rng = makeRng(1111), X = DECK_HALF; b.detail = 0.85;
+  b.box(46, 3.6, CHUNK, 0xffe6ee, X + 23, -1.82, -CHUNK / 2);
+  for (let i = 0; i < 20; i++) b.box(0.44, 0.24, 1.94, i % 2 ? 0xe0a860 : 0xc98d48, X + 0.22, 0.04, -1 - i * 2);      // wafer kerb
+  for (let i = 0; i < 28; i++) b.sph(0.36, i % 2 ? 0xffffff : 0xfff0f6, X + 0.82, 0.03, -0.71 - i * 1.4286, 1, 0.9, 2.1, { seg: 6 });   // piped cream
+  for (let i = 0; i < 9; i++) { const z = -2 - i * 4.4; b.sph(1, [0xffb8d4, 0xb8f0d8, 0xfff6e6][i % 3], X + 4.6 + (i % 2) * 1.4, -0.12, z, 3.1, 0.34, 1.7, { seg: 12 }); for (let k = 0; k < 3; k++) b.sph(0.13, SWEETS[(i + k * 2) % 6], X + 3.2 + k * 1.3, 0.2, z + (k - 1) * 0.5, 1, 0.8, 1, { seg: 7 }); }
+  for (let i = 0; i < 12; i++) b.sph(1, i % 2 ? 0xffd0e0 : 0xffffff, X + 9 + rng() * 13, -0.03, -rng() * CHUNK, 1.6 + rng() * 2.4, 0.16 + rng() * 0.2, 1.0 + rng() * 1.6, { seg: 8 });
+  for (let i = 0; i < 64; i++) b.box(0.1, 0.08, 0.36, SWEETS[i % 6], X + 1.4 + rng() * 12, 0.05, -rng() * CHUNK, 0, rng() * 3, 0, { grad: 1, sharp: true });
   return b.build();
+});
+// A giant bubble-gum machine, with a face, and the gum it has just dropped. It faces -x (the pier).
+const gumMachine = () => prefab('gumMachine', () => {
+  const b = new Builder(0.86), R = 0xff4f7a, Y = 4.7;
+  b.at(0, 0, 0, -PI / 2, () => {
+    b.cyl(1.9, 2.2, 0.5, R, 0, 0.25, 0, 0, 0, 0, { seg: 20 }).cyl(1.25, 1.75, 2.1, R, 0, 1.5, 0, 0, 0, 0, { seg: 20 }).cyl(1.75, 1.35, 0.4, 0xffffff, 0, 2.65, 0, 0, 0, 0, { seg: 20 }).tor(1.83, 0.12, 0x8fe0c4, 0, 0.5, 0, PI / 2, 0, 0, { seg: 24, tseg: 6 });
+    b.sph(1.9, 0xdff4ff, 0, Y, 0, 1, 1, 1, { seg: 20 });
+    for (let i = 0; i < 120; i++) { const u = Math.acos(1 - 2 * (i + 0.5) / 120), a = i * 2.39996, y = Math.cos(u); if (y > 0.72) continue; b.sph(0.32, SWEETS[(i * 7) % 6], Math.cos(a) * Math.sin(u) * 1.74, Y + y * 1.74, Math.sin(a) * Math.sin(u) * 1.74, 1, 1, 1, { seg: 5 }); }
+    b.tor(1.45, 0.07, 0xffffff, 0, Y, 1.2, 0, 0, 1.9, { arc: 0.9, seg: 9, tseg: 5 }).tor(1.45, 0.06, 0xffffff, 0, Y, 1.2, 0, 0, 3.0, { arc: 0.25, seg: 5, tseg: 5 });
+    b.cyl(0.9, 1.3, 0.5, R, 0, 6.7, 0, 0, 0, 0, { seg: 18 }).sph(0.42, 0xffe27a, 0, 7.15, 0, 1, 1, 1, { seg: 11 });
+    palFaceInto(b, 0, 2.0, 1.5, 3.0, 0.16, { cheek: 0xffb0c8 }); b.box(1.0, 0.62, 0.3, 0xffffff, 0, 0.85, 1.72).box(0.78, 0.42, 0.32, 0x5a2a40, 0, 0.85, 1.74).sph(0.24, 0x5ac8ff, 0.1, 0.78, 1.95, 1, 1, 1, { seg: 9 });
+    b.sph(0.55, 0xffe24a, 2.4, 0.5, 1.7, 1, 1, 1, { seg: 12 }).sph(0.5, 0x7be07b, -2.2, 0.46, 2.2, 1, 1, 1, { seg: 12 }).sph(0.5, 0xb07bff, -2.9, 0.46, 1.1, 1, 1, 1, { seg: 12 });
+  });
+  return b.build({ cast: true });
+});
+// A sweet stall: jars as big as Robyn under a scalloped blind, with a sign. The counter faces +z like the kiosks.
+const jarStall = (col, text) => prefab('jarStall' + col + text, () => {
+  const b = new Builder(0.86);
+  b.box(3.6, 0.24, 2.4, 0xc98d48, 0, 0.12, 0).box(3.3, 0.95, 0.2, 0xffffff, 0, 0.7, 1.0).box(3.6, 0.13, 0.9, 0xe0a860, 0, 1.22, 0.85).box(3.3, 2.7, 0.14, 0xffd0e0, 0, 1.5, -1.05);
+  for (let i = 0; i < 4; i++) { const x = -1.26 + i * 0.84; b.cyl(0.3, 0.3, 0.66, 0xe6f8ff, x, 1.62, 0.8, 0, 0, 0, { seg: 12 }).cyl(0.33, 0.33, 0.12, col, x, 1.99, 0.8, 0, 0, 0, { seg: 12 }).sph(0.08, 0xffffff, x, 2.1, 0.8, 1, 1, 1, { seg: 6 }); for (let k = 0; k < 14; k++) b.sph(0.09, SWEETS[(i + (k % 2) * 3) % 6], x + Math.sin(k * 0.95 - 1.4) * 0.27, 1.4 + (k % 4) * 0.14, 0.8 + Math.cos(k * 0.95 - 1.4) * 0.27, 1, 1, 1, { seg: 5 }); }
+  for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) b.cyl(0.1, 0.1, 0.46, k % 2 ? 0xffffff : col, sx * 1.68, 0.45 + k * 0.45, 1.05, 0, 0, 0, { seg: 7 }); for (let i = 0; i < 8; i++) b.box(0.48, 0.08, 1.5, i % 2 ? 0xffffff : col, -1.68 + i * 0.48, 3.02, 0.75, 0.34, 0, 0).sph(0.24, i % 2 ? 0xffffff : col, -1.68 + i * 0.48, 2.77, 1.45, 1, 0.9, 0.25, { seg: 7 }); b.box(3.7, 0.12, 1.4, 0xffd0e0, 0, 3.2, -0.5);
+  mallowInto(b, 0.34, 0.42, 0xffb3d4, -1.2, 3.26, -0.4); swirlLollyInto(b, 1.3, 3.2, -0.4, 1.1, 0.42, col, 0xffffff, 0, 2);
+  const g = new THREE.Group(); g.add(b.build({ cast: true })); const s = signMesh(text, 2.7, 0.5, '#fff6fb', '#b8327e', '#ff8fc0'); s.position.set(0, 0.72, 1.115); g.add(s);
+  return g;
 });
 // Far hills of pink, white and mint marshmallow, each with icing on top and a cherry.
 const mallowHills = (v) => prefab('mallowhills' + v, () => {
   const b = new Builder(0.84), rng = makeRng(1120 + v);
   for (let i = 0; i < 8; i++) {
     const cx = 27 + rng() * 16, cz = -rng() * CHUNK, sx = 7 + rng() * 5, sy = 3 + rng() * 4 + (cx - 27) * 0.25, sz = 6 + rng() * 5, col = [MP, MW, MINT][i % 3];
-    b.sph(1, col, cx, 0, cz, sx, sy, sz, { seg: 10 }).sph(1, 0xffffff, cx, sy * 0.72, cz, sx * 0.62, sy * 0.32, sz * 0.62, { seg: 9 });
+    b.sph(1, col, cx, 0, cz, sx, sy, sz, { seg: 12 }).sph(1, 0xffffff, cx, sy * 0.72, cz, sx * 0.62, sy * 0.32, sz * 0.62, { seg: 9 });
+    for (let k = 0; k < 8; k++) { const a = k * 0.785, d = 0.62 + (k % 3) * 0.05; b.sph(1.1, 0xffffff, cx + Math.cos(a) * sx * d, sy * (0.74 - (k % 3) * 0.06), cz + Math.sin(a) * sz * d, 1, 0.8 + (k % 3) * 0.35, 1, { seg: 5 }); }      // icing running down
+    for (let k = 0; k < 7; k++) { const a = 2.2 + k * 0.33, u = 0.4 + (k % 3) * 0.12; b.sph(0.34, SWEETS[(k + i) % 6], cx + Math.cos(a) * sx * Math.cos(u), sy * Math.sin(u), cz + Math.sin(a) * sz * Math.cos(u), 1, 1, 1, { seg: 5 }); }
     b.sph(0.7, 0xe5283b, cx, sy * 1.04 + 0.5, cz, 1, 1, 1, { seg: 8 });
   }
   for (let i = 0; i < 3; i++) { const x = 20 + rng() * 6, z = -4 - i * 13 - rng() * 5, h = 1.6 + rng() * 0.5; mallowInto(b, 1.7, h, i % 2 ? MW : MP, x, 0, z); mallowInto(b, 1.5, h, i % 2 ? MP : MW, x + 0.2, h * 0.97, z + 0.1); }
@@ -1467,7 +1643,7 @@ const mallowPile = (v) => prefab('mallowpile' + v, () => {
 const lollyTree = (v) => prefab('lollytree' + v, () => {
   const b = new Builder(0.86);
   b.sph(1, CREAM_D, 0, 0, 0, 1.0, 0.2, 1.0, { seg: 8 });
-  if (v < 3) lollyInto(b, 0, 0, 0, 4.6 + v * 0.7, 1.45 - v * 0.15, SWEETS[v], 0xffffff, 0);
+  if (v < 3) swirlLollyInto(b, 0, 0, 0, 4.6 + v * 0.7, 1.45 - v * 0.15, [0xff4f86, 0x3fb4f0, 0xff9a3a][v], 0xffffff, 0, v === 1 ? 2 : 3);
   else {
     // candyfloss: a paper cone and a big soft puff
     const col = v === 3 ? 0xff9fd0 : 0x9fd8ff;
@@ -1874,8 +2050,8 @@ const sewerRibs = () => prefab('sewerRibs', () => {
 const sewerSide = (v) => prefab('sewerSide' + v, () => {
   // everything along the right-hand wall (mirror it for the left)
   const b = new Builder(0.75), rng = makeRng(1200 + v * 17), X = SEW_W;
-  b.cyl(0.36, 0.36, CHUNK, 0x9a5a36, X - 0.55, 3.4, -CHUNK / 2, PI / 2, 0, 0, { seg: 10 });
-  b.cyl(0.17, 0.17, CHUNK, 0x4f8a5c, X - 0.32, 4.5, -CHUNK / 2, PI / 2, 0, 0, { seg: 8 });
+  b.cyl(0.36, 0.36, CHUNK, 0xd2743a, X - 0.55, 3.4, -CHUNK / 2, PI / 2, 0, 0, { seg: 10 });
+  b.cyl(0.17, 0.17, CHUNK, 0x3fa89a, X - 0.32, 4.5, -CHUNK / 2, PI / 2, 0, 0, { seg: 8 });
   b.cyl(0.11, 0.11, CHUNK, 0x8f9bb0, X - 0.26, 2.4, -CHUNK / 2, PI / 2, 0, 0, { seg: 6 });
   for (let i = 0; i < 8; i++) {
     const z = -2.5 - i * 5;
@@ -1891,11 +2067,19 @@ const sewerSide = (v) => prefab('sewerSide' + v, () => {
     b.box(0.22, 3.4, 1.0, SLIME, X - 1.27, -1.0, z, 0, 0, 0.05, { glow: true, grad: 0.5 }).box(0.26, 3.4, 0.3, 0xd6ffb0, X - 1.3, -1.0, z + 0.2, 0, 0, 0.05, { glow: true, grad: 0.6 });
     b.sph(0.9, 0xc8ff9a, X - 1.5, WATER_Y + 0.1, z, 1.1, 0.3, 1.3, { glow: true, seg: 8, grad: 0.7 }).sph(0.3, SLIME, X - 1.1, 0.22, z, 1, 0.5, 2.2, { glow: true, seg: 7, grad: 0.8 });
   }
+  // old glazed tiles along the foot of the wall, cream with a teal edge, and the rats' front doors and lit windows set into them
+  for (let i = 0; i < 20; i++) b.box(0.08, 1.02, 1.94, i % 3 ? 0xf0e4c4 : 0xe2d2ac, X - 0.04, 1.42, -1 - i * 2, 0, 0, 0, { grad: 0.9, sharp: true }).box(0.1, 0.2, 1.94, i % 2 ? 0x2f9a94 : 0x3fb0a4, X - 0.05, 2.06, -1 - i * 2, 0, 0, 0, { grad: 0.9, sharp: true }).box(0.1, 0.2, 1.94, i % 2 ? 0x3fb0a4 : 0x2f9a94, X - 0.05, 0.8, -1 - i * 2, 0, 0, 0, { grad: 0.9, sharp: true });
+  for (const [i, z] of (v ? [-5.5, -16.5, -26] : [-3, -13, -33.5]).entries()) {
+    const c = [0xe0483a, 0x3f7fd0, 0x8a5fc8][(i + v) % 3];
+    b.box(0.5, 0.1, 2.3, 0x9a7048, X - 0.26, 0.66, z - 0.35).box(0.12, 0.72, 0.62, c, X - 0.1, 1.06, z).cyl(0.31, 0.31, 0.12, c, X - 0.1, 1.42, z, 0, 0, PI / 2, { seg: 12 }).tor(0.34, 0.05, 0xfff0d0, X - 0.15, 1.42, z, 0, PI / 2, 0, { arc: PI, seg: 10, tseg: 5 }).sph(0.045, 0xffd24a, X - 0.18, 1.06, z + 0.18, 1, 1, 1, { seg: 5 });
+    b.cyl(0.26, 0.26, 0.1, 0xffd27a, X - 0.08, 1.4, z - 0.95, 0, 0, PI / 2, { seg: 10, glow: true, grad: 0.9 }).tor(0.27, 0.05, c, X - 0.13, 1.4, z - 0.95, 0, PI / 2, 0, { seg: 12, tseg: 5 }).box(0.12, 0.52, 0.035, c, X - 0.09, 1.4, z - 0.95).box(0.12, 0.035, 0.52, c, X - 0.09, 1.4, z - 0.95);
+    b.cyl(0.12, 0.09, 0.2, 0xc8623a, X - 0.34, 0.8, z + 0.55, 0, 0, 0, { seg: 7 }).sph(0.15, 0xff7fb0, X - 0.34, 1.02, z + 0.55, 1, 0.9, 1, { seg: 6 }).sph(0.05, 0xffe27a, X - 0.47, 1.05, z + 0.55, 1, 1, 1, { seg: 5 });
+  }
   const ez = v ? -21 : -18;   // a barred side tunnel with eyes in the dark
   b.box(0.2, 2.6, 2.4, 0x101314, X - 0.06, 1.7, ez, 0, 0, 0, { grad: 1 }).box(0.3, 0.3, 2.9, 0x868170, X - 0.1, 3.1, ez).box(0.3, 0.2, 2.9, 0x868170, X - 0.1, 0.35, ez);
   for (let k = 0; k < 6; k++) b.cyl(0.05, 0.05, 2.6, C.iron, X - 0.22, 1.7, ez - 1.0 + k * 0.4, 0, 0, 0, { seg: 6 });
   for (const [dy, dz] of [[1.3, -0.5], [2.2, 0.45], [0.9, 0.6]]) for (const e of [-0.09, 0.09]) b.sph(0.045, 0xffe27a, X - 0.17, dy, ez + dz + e, 1, 1, 1, { glow: true, seg: 5, grad: 1 });
-  ratInto(b, false, 0.36, X - 0.55, 3.76, -10 - v * 7, -PI / 2); ratInto(b, true, 0.32, X - 0.55, 3.76, -31 + v * 4, -PI / 2 + 0.4);   // rats on the pipe
+  b.detail = 0.6; ratInto(b, !!v, 0.42, X - 0.55, 3.76, -10 - v * 21, -PI / 2); b.detail = 0.8;   // a rat on the pipe
   for (let i = 0; i < 7; i++) b.sph(0.5 + rng() * 0.4, i % 2 ? 0x3f6a3a : 0x4f7f3f, X - 0.1, WATER_Y + 0.3 + rng() * 1.2, -rng() * CHUNK, 0.3, 0.6, 1.4, { seg: 6 });   // moss at the waterline
   b.cyl(0.04, 0.04, 0.5, C.iron, X - 0.75, 3.4, -20.5, 0, 0, PI / 2, { seg: 6 }).tor(0.3, 0.045, C.red, X - 1.0, 3.4, -20.5, 0, PI / 2, 0, { seg: 12 });
   for (let k = 0; k < 8; k++) b.box(0.08, 0.05, 0.5, C.iron, X - 0.14, -2.4 + k * 0.45, -37);          // ladder
@@ -1919,57 +2103,132 @@ const rubberDuck = () => prefab('duck', () => {
   for (const sx of [-1, 1]) b.sph(0.05, 0x1b1f24, sx * 0.17, 1.0, -0.68, 1, 1, 1, { seg: 6 }).sph(0.3, 0xffc21a, sx * 0.48, 0.36, 0.1, 0.4, 0.6, 1, { seg: 8 });
   return b.build({ receive: false });
 });
-const SEWER_SIGNS = ['MIND THE RATS', 'NO SWIMMING', 'RAT RUN', 'TO THE SEASIDE'];
+// The sewer's lamp: a post made out of copper pipe and taps, with green glass bulbs in cages.
+const pipeLamp = () => prefab('pipeLamp', () => {
+  const b = new Builder(0.8), CU = 0xd2743a, CU2 = 0x9a5226, IR = 0x55626e;
+  b.cyl(0.26, 0.3, 0.14, IR, 0, 0.07, 0, 0, 0, 0, { seg: 10 }).cyl(0.1, 0.1, 3.7, CU, 0, 1.9, 0, 0, 0, 0, { seg: 9 }); for (const y of [0.45, 1.5, 2.7]) b.cyl(0.15, 0.15, 0.12, CU2, 0, y, 0, 0, 0, 0, { seg: 9 });
+  b.tor(0.19, 0.035, 0xd8342f, 0, 1.5, 0.22, 0, 0, 0, { seg: 12 }).box(0.36, 0.035, 0.03, 0xd8342f, 0, 1.5, 0.22).box(0.035, 0.36, 0.03, 0xd8342f, 0, 1.5, 0.22);
+  b.cyl(0.085, 0.085, 1.2, CU, 0, 3.75, 0, 0, 0, PI / 2, { seg: 8 }).sph(0.14, CU2, 0, 3.75, 0, 1, 1, 1, { seg: 8 });
+  for (const sx of [-1, 1]) { b.sph(0.12, CU2, sx * 0.6, 3.75, 0, 1, 1, 1, { seg: 8 }).cyl(0.07, 0.07, 0.2, CU, sx * 0.6, 3.6, 0, 0, 0, 0, { seg: 8 }).cone(0.25, 0.15, IR, sx * 0.6, 3.48, 0, 0, 0, 0, { seg: 9 }).sph(0.155, 0xffe08a, sx * 0.6, 3.27, 0, 1, 1.25, 1, { glow: true, seg: 9, grad: 0.85 }); for (const r of [0, PI / 2]) b.tor(0.19, 0.016, IR, sx * 0.6, 3.27, 0, 0, r, 0, { seg: 10, tseg: 4 }); }
+  return b.build({ cast: true });
+});
+// The rats' washing line: every odd sock that ever went down a plughole.
+const sockLine = () => strung20('sockLine', 11, (b, i, y, z) => {
+  const c = [0xe0483a, 0x3fa8e8, 0xff9a3a, 0xb06ae8, 0xff7ab0, 0x5fd08a][(i * 5) % 6], W = 0xfff6e6; const Q = { sharp: true };
+  b.box(0.08, 0.13, 0.27, W, 0, y - 0.1, z, 0, 0, 0, Q).box(0.075, 0.44, 0.22, c, 0, y - 0.36, z, 0, 0, 0, Q).box(0.085, 0.09, 0.23, W, 0, y - 0.3, z, 0, 0, 0, Q).box(0.085, 0.06, 0.23, W, 0, y - 0.45, z, 0, 0, 0, Q).sph(0.14, c, 0, y - 0.6, z + 0.1, 0.45, 0.8, 1.6, { seg: 7 }).sph(0.08, W, 0, y - 0.61, z + 0.27, 0.6, 1, 1, { seg: 6 });
+}, undefined, [-4.05, 4.05]);
+// Rat Street: along the wall on a jetty of old planks, the rats have set up house in what people throw away. It faces -x (the boards).
+// 0: a giant welly with a front door, and a teapot; 1: a cheese shop in a biscuit tin, and a cuckoo clock without a cuckoo.
+const ratStreet = (v) => prefab('ratStreet' + v, () => {
+  const b = new Builder(0.8); b.detail = 0.65; const GL = { glow: true, grad: 0.85 };
+  b.at(0, 0, 0, -PI / 2, () => {
+    for (let i = 0; i < 9; i++) b.box(0.92, 0.12, 2.3, i % 2 ? 0x9a7048 : 0x85603e, -4 + i, -0.02, -0.1, 0, 0, 0); for (const x of [-4, -1.4, 1.4, 4]) b.cyl(0.12, 0.14, 3.2, 0x5f4630, x, -1.6, 0.85, 0, 0, 0, { seg: 7 }); b.box(9, 0.18, 0.14, 0x5f4630, 0, -0.16, 1.02);
+    const door = (x, y, z, c, h = 0.9) => b.box(0.56, h, 0.08, c, x, y + h / 2, z).cyl(0.28, 0.28, 0.08, c, x, y + h, z, PI / 2, 0, 0, { seg: 12 }).sph(0.04, 0xffd24a, x + 0.17, y + h * 0.55, z + 0.06, 1, 1, 1, { seg: 5 }), win = (x, y, z, r = 0.2) => b.cyl(r, r, 0.08, 0xffd27a, x, y, z, PI / 2, 0, 0, { seg: 10, ...GL }).tor(r, 0.045, 0xfff0d0, x, y, z + 0.04, 0, 0, 0, { seg: 12, tseg: 5 }).box(r * 2, 0.03, 0.1, 0xfff0d0, x, y, z + 0.02).box(0.03, r * 2, 0.1, 0xfff0d0, x, y, z + 0.02);
+    if (v === 0) {
+      const R = 0xe0483a;   // the welly
+      b.cyl(0.72, 0.66, 2.1, R, -2.4, 1.5, -0.35, 0, 0, 0, { seg: 16 }).sph(0.72, R, -2.4, 0.55, -0.2, 1, 0.85, 1.1, { seg: 14 }).sph(0.66, R, -1.65, 0.45, -0.15, 1.35, 0.72, 1.0, { seg: 14 }).box(2.3, 0.18, 1.3, 0x2f343a, -2.05, 0.12, -0.2).cyl(0.78, 0.78, 0.24, 0xf6efe2, -2.4, 2.5, -0.35, 0, 0, 0, { seg: 16 }).cone(1.0, 0.8, 0x5a8a4a, -2.4, 3.02, -0.35, 0, 0, 0, { seg: 12 }).cyl(0.12, 0.12, 0.6, 0x8a5a3c, -2.0, 3.1, -0.5, 0, 0, 0, { seg: 7 });
+      door(-2.45, 0.22, 0.42, 0x2f7f88); win(-2.7, 1.75, 0.34); win(-2.1, 2.1, 0.32, 0.15); win(-1.35, 0.72, 0.42, 0.15);
+      const T = 0x6fb8e8;   // the teapot
+      b.sph(1.02, T, 1.9, 0.95, -0.25, 1.05, 0.92, 0.95, { seg: 18 }).add(new THREE.CylinderGeometry(1.065, 1.065, 0.26, 20, 1, true), (x, y, z) => (Math.floor((Math.atan2(z - 0.25, x - 1.9) + PI) * 3.2) % 2 ? 0xffffff : 0xff7ab0), 1.9, 1.02, -0.25, 0, 0, 0, 1, 1, 0.92).cyl(0.52, 0.6, 0.12, 0xffffff, 1.9, 1.82, -0.25, 0, 0, 0, { seg: 14 }).sph(0.5, T, 1.9, 1.86, -0.25, 1, 0.4, 1, { seg: 12 }).sph(0.14, 0xffd24a, 1.9, 2.12, -0.25, 1, 1, 1, { seg: 8 }).cyl(0.12, 0.26, 1.1, T, 3.05, 1.2, -0.25, 0, 0, -0.75, { seg: 9 }).tor(0.46, 0.1, T, 0.82, 1.0, -0.25, 0, 0, PI / 2, { arc: PI, seg: 12, tseg: 7 });
+      door(1.9, 0.02, 0.68, 0xd8743a, 0.7); win(1.2, 0.7, 0.55, 0.17); win(2.6, 0.7, 0.55, 0.17); for (let i = 0; i < 3; i++) b.sph(0.13 + i * 0.05, 0xf0f6f4, 3.5 + i * 0.12, 1.85 + i * 0.36, -0.25, 1, 0.9, 1, { seg: 7 });
+      ratInto(b, true, 0.62, 0.15, 0.05, 0.35, 0.1); ratInto(b, true, 0.46, -3.6, 0.05, 0.3, 0.2); b.box(0.5, 0.05, 0.3, 0x9a7048, -0.55, 0.42, 0.4).box(0.05, 0.4, 0.26, 0x7a5236, -0.75, 0.2, 0.4).box(0.05, 0.4, 0.26, 0x7a5236, -0.35, 0.2, 0.4).cyl(0.08, 0.06, 0.12, 0xffffff, -0.55, 0.51, 0.4, 0, 0, 0, { seg: 7 });
+    } else {
+      b.box(2.7, 1.75, 1.5, 0x3f6fc0, -2.0, 0.92, -0.35).box(2.78, 0.16, 1.58, 0xffd24a, -2.0, 0.12, -0.35).box(2.9, 0.34, 1.7, 0x2f57a0, -2.0, 1.92, -0.35).box(2.96, 0.08, 1.76, 0xffd24a, -2.0, 1.78, -0.35);   // the biscuit tin
+      b.box(1.5, 0.75, 0.1, 0xffc46b, -1.7, 1.1, 0.38, 0, 0, 0, GL).box(1.7, 0.1, 0.34, 0xfff0d0, -1.7, 0.68, 0.5); door(-3.0, 0.2, 0.42, 0xd8342f, 0.8); for (let i = 0; i < 8; i++) b.box(0.24, 0.06, 0.6, i % 2 ? 0xffffff : 0xe0483a, -2.54 + i * 0.24, 1.6, 0.66, 0.4, 0, 0);
+      for (let i = 0; i < 3; i++) b.cyl(0.2, 0.2, 0.2, [0xff9d3a, 0xffd98a, 0xe8622a][i], -2.2 + i * 0.5, 0.84, 0.5, 0, 0, 0, { seg: 12 }); b.box(1.9, 0.44, 0.1, 0xfff0d0, -2.0, 2.36, 0.2).prism(0.7, 0.36, 0.14, 0xff9d3a, -2.6, 2.18, 0.26); for (let i = 0; i < 4; i++) b.box(0.18, 0.2, 0.05, 0x3a2a20, -2.0 + i * 0.27, 2.36, 0.26);
+      ratInto(b, true, 0.5, -1.7, 0.62, 0.1, 0); 
+      b.box(1.5, 1.7, 1.1, 0x9a5a34, 1.8, 1.4, -0.3).prism(1.9, 0.95, 1.4, 0x5a8a4a, 1.8, 2.25, -0.3).box(1.66, 0.14, 1.2, 0x6e4028, 1.8, 0.56, -0.3).box(0.6, 0.5, 0.6, 0x6e4028, 1.8, 0.28, -0.3).cyl(0.52, 0.52, 0.08, 0xfffaf0, 1.8, 1.5, 0.28, PI / 2, 0, 0, { seg: 18 }).tor(0.53, 0.07, 0xffd24a, 1.8, 1.5, 0.31, 0, 0, 0, { seg: 18, tseg: 6 });   // the clock
+      for (let i = 0; i < 12; i++) b.box(0.05, 0.1, 0.03, 0x3a2a20, 1.8 + Math.sin(i * PI / 6) * 0.42, 1.5 + Math.cos(i * PI / 6) * 0.42, 0.33, 0, 0, -i * PI / 6); b.box(0.05, 0.34, 0.03, 0x1b1f24, 1.8, 1.66, 0.35).box(0.05, 0.24, 0.03, 0x1b1f24, 1.89, 1.45, 0.35, 0, 0, 1.0); b.box(0.42, 0.36, 0.08, 0xffc46b, 1.8, 2.48, 0.4, 0, 0, 0, GL); ratInto(b, false, 0.42, 1.8, 2.3, 0.45, 0);
+      for (const sx of [-1, 1]) b.cyl(0.015, 0.015, 0.7, 0xffd24a, 1.8 + sx * 0.3, 0.6, 0.34, 0, 0, 0, { seg: 4 }).cone(0.1, 0.26, 0x8a5a34, 1.8 + sx * 0.3, 0.2 + (sx > 0 ? 0.1 : 0), 0.34, PI, 0, 0, { seg: 7 });
+      ratInto(b, true, 0.55, 0.1, 0.05, 0.4, -0.2); ratInto(b, true, 0.48, 3.4, 0.05, 0.4, 0.3);
+    }
+  });
+  return b.build({ receive: false });
+});
+const SEWER_SIGNS = ['MIND THE RATS', 'NO SWIMMING', 'RAT STREET', 'TO THE SEASIDE'];
 
 // ---------- space pier ----------
 const MOON = 0xbdb9d2, MOON_D = 0x9a96b2, MOON_DD = 0x7a7694;
+// Space Pier's lamp: a white mast with a little ringed planet glowing on top, and two moons on its arms.
+const planetLamp = () => prefab('planetLamp', () => {
+  const b = new Builder(0.85), W = 0xeef0ff, V = 0x7a6ff0; b.detail = 0.75;
+  b.cyl(0.24, 0.32, 0.2, V, 0, 0.1, 0, 0, 0, 0, { seg: 10 }).cyl(0.06, 0.15, 3.5, W, 0, 1.95, 0, 0, 0, 0, { seg: 9 }); for (const y of [0.5, 0.66, 2.6]) b.tor(0.17 - y * 0.02, 0.04, 0x58e6ff, 0, y, 0, PI / 2, 0, 0, { seg: 12, tseg: 5, glow: true });
+  b.sph(0.36, 0xffa24a, 0, 4.02, 0, 1, 1, 1, { seg: 14, glow: true, grad: 0.7 }).tor(0.56, 0.05, 0xff8fe0, 0, 4.02, 0, PI / 2 - 0.35, 0.3, 0, { seg: 22, tseg: 5, glow: true }).tor(0.3, 0.05, 0xffd08a, 0, 4.1, 0, PI / 2, 0, 0, { seg: 16, tseg: 5, glow: true });
+  for (const sx of [-1, 1]) b.tor(0.3, 0.035, W, sx * 0.3, 3.3, 0, 0, 0, PI, { arc: PI, seg: 9, tseg: 6 }).sph(0.16, sx > 0 ? 0x7dffd0 : 0x7fc8ff, sx * 0.6, 3.46, 0, 1, 1, 1, { seg: 10, glow: true, grad: 0.75 }).cyl(0.1, 0.07, 0.08, V, sx * 0.6, 3.3, 0, 0, 0, 0, { seg: 8 });
+  return b.build({ cast: true });
+});
+// Stars, moons and little planets on a string.
+const starString20 = () => strung20('starString20', 13, (b, i, y, z) => {
+  const c = [0xffe27a, 0x7fd8ff, 0xff8fe0, 0x7dffd0][i % 4], G = { glow: true, grad: 0.75, seg: 8 };
+  if (i % 3 === 0) for (const r of [0, PI / 2]) b.add(new THREE.OctahedronGeometry(0.2), c, 0, y - 0.24, z, r, 0, 0, 0.4, 1.3, 0.55, G); else if (i % 3 === 1) b.sph(0.17, c, 0, y - 0.24, z, 1, 1, 1, G).tor(0.27, 0.03, 0xffffff, 0, y - 0.24, z, PI / 2 - 0.3, 0, 0, { seg: 14, tseg: 4, glow: true }); else b.tor(0.17, 0.06, c, 0, y - 0.24, z, 0, PI / 2, 0.6, { arc: PI * 1.2, seg: 10, tseg: 5, glow: true });
+}, 0x8a80d8);
 const moonGround = () => prefab('moonGround', () => {
-  const b = new Builder(0.85), rng = makeRng(990);
-  b.box(46, 3.6, CHUNK, MOON, DECK_HALF + 23, -1.82, -CHUNK / 2);
-  b.box(0.36, 0.2, CHUNK, MOON_D, DECK_HALF + 0.18, 0.02, -CHUNK / 2);
-  for (let i = 0; i < 10; i++) for (let k = 0; k < 3; k++) b.box(0.05, 0.9, 3.85, k % 2 ? 0x5b6770 : 0x6c7983, DECK_HALF - 0.01, -0.6 - k * 0.95, -2 - i * 4 + (k % 2) * 2 - 1, 0, 0, 0, { grad: 0.9 });
-  for (let i = 0; i < 14; i++) {   // craters
-    const x = DECK_HALF + 2.2 + rng() * 22, z = -rng() * CHUNK, r = 0.6 + rng() * 1.8;
-    b.cyl(r, r * 0.85, 0.05, MOON_DD, x, 0.0, z, 0, 0, 0, { seg: 10 }).tor(r, r * 0.14, MOON_D, x, 0.02, z, PI / 2, 0, 0, { seg: 12, tseg: 5 });
+  // moon dust raked into soft ridges, craters with bright rims (a few of them glow), and landing lights along the edge
+  const b = new Builder(0.85), rng = makeRng(990), X = DECK_HALF;
+  b.box(46, 3.6, CHUNK, MOON, X + 23, -1.82, -CHUNK / 2);
+  for (let i = 0; i < 10; i++) for (let k = 0; k < 3; k++) b.box(0.05, 0.9, 3.85, k % 2 ? 0x5b6770 : 0x6c7983, X - 0.01, -0.6 - k * 0.95, -2 - i * 4 + (k % 2) * 2 - 1, 0, 0, 0, { grad: 0.9 });
+  for (let i = 0; i < 20; i++) b.box(0.5, 0.22, 1.9, i % 2 ? 0x8a84c4 : 0x9c96d4, X + 0.24, 0.03, -1 - i * 2); for (let i = 0; i < 10; i++) b.sph(0.13, i % 2 ? 0x58e6ff : 0xff7ad9, X + 0.24, 0.17, -2 - i * 4, 1, 0.7, 1, { glow: true, seg: 7, grad: 0.9 });
+  for (let i = 0; i < 16; i++) { const x = X + 2.6 + rng() * 19, z = -rng() * CHUNK; b.sph(1, i % 2 ? 0xd2cdec : MOON_D, x, -0.1, z, 1.8 + rng() * 2.4, 0.24 + rng() * 0.3, 1.0 + rng() * 1.6, { seg: 9 }); }
+  for (let i = 0; i < 11; i++) {   // craters
+    const x = X + 2.0 + (i < 4 ? rng() * 3 : rng() * 20), z = -2 - i * 3.5 - rng() * 1.5, q = 0.7 + rng() * 1.0, lit = i % 4 === 1;
+    b.tor(q, q * 0.24, 0xd8d3f0, x, 0.03, z, PI / 2, 0, 0, { seg: 16, tseg: 6 }).cyl(q * 0.88, q * 0.7, 0.05, lit ? 0x6a5ff0 : MOON_DD, x, 0.09, z, 0, 0, 0, { seg: 14, glow: lit, grad: 1 }); if (lit) for (let k = 0; k < 3; k++) gemPrismInto(b, x + (k - 1) * q * 0.3, 0.05, z, 0.9 + (k % 2) * 0.6, 0.16, [0x58e6ff, 0xff7ad9, 0xb99bff][k], 0.15, (1 - k) * 0.35);
   }
-  for (let i = 0; i < 12; i++) b.add(new THREE.DodecahedronGeometry(1), i % 2 ? MOON_D : MOON_DD, DECK_HALF + 1.5 + rng() * 24, 0.1, -rng() * CHUNK, rng() * 3, rng() * 3, 0, 0.2 + rng() * 0.4, 0.15 + rng() * 0.25, 0.2 + rng() * 0.4);
+  for (let i = 0; i < 12; i++) b.add(new THREE.DodecahedronGeometry(1), i % 2 ? MOON_D : MOON_DD, X + 1.8 + rng() * 22, 0.1, -rng() * CHUNK, rng() * 3, rng() * 3, 0, 0.25 + rng() * 0.45, 0.2 + rng() * 0.3, 0.25 + rng() * 0.45);
+  for (let i = 0; i < 12; i++) b.sph(0.13, MOON_DD, X + 1.5 + (i % 2) * 0.35, 0.02, -1.5 - i * 3.1, 0.8, 0.2, 1.4, { seg: 5 });      // moon-boot prints
   return b.build();
 });
 const moonHills = (v) => prefab('moonHills' + v, () => {
-  const b = new Builder(0.8), rng = makeRng(1010 + v);
-  for (let i = 0; i < 8; i++) { const x = 29 + rng() * 15; b.sph(1, i % 2 ? MOON : MOON_D, x, 0, -rng() * CHUNK, 8 + rng() * 6, 3 + rng() * 5 + (x - 29) * 0.3, 7 + rng() * 6, { seg: 9 }); }
-  for (let i = 0; i < 3; i++) b.cone(4 + rng() * 3, 11 + rng() * 9, MOON_DD, 40 + rng() * 9, 5, -6 - i * 13 - rng() * 5, 0, rng() * 3, 0, { seg: 5 });
+  const b = new Builder(0.78), rng = makeRng(1010 + v);
+  for (let i = 0; i < 8; i++) { const x = 29 + rng() * 15, z = -rng() * CHUNK, sx = 8 + rng() * 6, sy = 3 + rng() * 5 + (x - 29) * 0.3, sz = 7 + rng() * 6; b.sph(1, i % 2 ? MOON : MOON_D, x, 0, z, sx, sy, sz, { seg: 12 }); for (let k = 0; k < 2; k++) { const u = 0.5 + k * 0.42, w = (k - 0.5) * 0.7, n = [-Math.cos(u) * Math.cos(w), Math.sin(u), Math.sin(w) * Math.cos(u)], q = 1.0 + rng() * 0.7; b.tor(q, q * 0.2, 0xd8d3f0, x + n[0] * sx, n[1] * sy, z + n[2] * sz, PI / 2, 0, 0.6 + u * 0.3, { seg: 12, tseg: 5 }).sph(q * 0.86, MOON_DD, x + n[0] * sx, n[1] * sy, z + n[2] * sz, 1, 0.24, 1, { seg: 8 }); } }
+  for (let i = 0; i < 3; i++) { const x = 40 + rng() * 9, z = -6 - i * 13 - rng() * 5, h = 11 + rng() * 9; b.cone(4 + rng() * 3, h, MOON_DD, x, 5, z, 0, rng() * 3, 0, { seg: 6 }); gemPrismInto(b, x - 3, 2, z + 2, 7, 0.9, [0x58e6ff, 0xb99bff, 0xff7ad9][i], 0.1, 0.25); }
   return b.build({ receive: false });
 });
 const habDome = () => prefab('habDome', () => {
+  // a greenhouse under glass: you can see the giant space carrots and sunflowers growing inside
   const b = new Builder(0.85);
-  b.cyl(3.3, 3.5, 0.7, 0xd9dee8, 0, 0.35, 0, 0, 0, 0, { seg: 18 }).dome(3.1, 0x8fd0ee, 0, 0.7, 0, 0, 0, 0, 1, 0.9, 1, { seg: 18 });
-  for (let a = 0; a < 3; a++) b.tor(3.12, 0.08, 0xf4f6fa, 0, 0.7, 0, 0, a * 1.047, 0, { arc: PI, seg: 18 });
-  b.tor(3.3, 0.1, 0x7a4fd0, 0, 0.72, 0, PI / 2, 0, 0, { seg: 20 });
-  for (let a = 0; a < 10; a++) b.box(0.5, 0.26, 0.06, 0xffe27a, Math.sin(a * 0.628) * 3.42, 0.36, Math.cos(a * 0.628) * 3.42, 0, a * 0.628, 0, { glow: true, grad: 1 });
-  b.box(1.5, 1.9, 1.3, 0xd9dee8, -3.4, 0.95, 0).box(0.08, 1.4, 0.8, 0x58e6ff, -4.07, 0.85, 0, 0, 0, 0, { glow: true, grad: 0.8 });   // airlock facing the pier
-  b.cyl(0.04, 0.04, 1.6, C.steel, 0, 4.2, 0).sph(0.12, 0xff5a5a, 0, 5.05, 0, 1, 1, 1, { glow: true, seg: 6, grad: 1 });
+  b.cyl(3.3, 3.6, 0.7, 0xe6e8fb, 0, 0.35, 0, 0, 0, 0, { seg: 20 }).cyl(3.38, 3.38, 0.12, 0x7a5ff0, 0, 0.7, 0, 0, 0, 0, { seg: 20 }).cyl(3.0, 3.0, 0.1, 0x6a4a3a, 0, 0.76, 0, 0, 0, 0, { seg: 18 });
+  const back = new THREE.SphereGeometry(3.05, 20, 8, 0, PI * 2, 0, PI / 2).scale(-1, 0.95, 1); b.add(back, (x, y, z, i) => [0x3f8fc0, 0x4a9fd0][Math.floor(i / 3) % 2], 0, 0.72, 0, 0, 0, 0, 1, 1, 1, { grad: 0.7 });
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.6 + (i % 3) * 0.75, x = Math.cos(a) * q, z = Math.sin(a) * q, h = 1.0 + (i % 4) * 0.35; if (i % 3 === 0) { b.cyl(0.05, 0.05, h, 0x4fae5a, x, 0.8 + h / 2, z).cyl(0.34, 0.34, 0.08, 0xffb02e, x - 0.05, 0.85 + h, z, 0, 0, PI / 2 - 0.3, { seg: 10 }).cyl(0.18, 0.18, 0.12, 0x6b3a22, x - 0.07, 0.86 + h, z, 0, 0, PI / 2 - 0.3, { seg: 9 }); } else if (i % 3 === 1) { b.cone(0.3, 0.7, 0xff8a3c, x, 0.95, z, PI, 0, 0, { seg: 9 }).sph(0.3, 0xff8a3c, x, 1.28, z, 1, 0.5, 1, { seg: 9 }); for (let k = -1; k < 2; k++) b.cone(0.1, 0.8, 0x5fc85a, x, 1.7, z + k * 0.13, k * 0.4, 0, 0, { seg: 5 }); } else for (let k = 0; k < 3; k++) b.sph(0.36 - k * 0.07, k % 2 ? 0x6fd86a : 0x4fae5a, x, 1.0 + k * 0.36, z, 1, 0.8, 1, { seg: 8 }); }
+  for (let a = 0; a < 4; a++) b.tor(3.08, 0.07, 0xffffff, 0, 0.74, 0, 0, a * PI / 4, 0, { arc: PI, seg: 20, tseg: 5 }); b.tor(2.42, 0.06, 0xffffff, 0, 2.6, 0, PI / 2, 0, 0, { seg: 24, tseg: 5 }).cyl(0.5, 0.6, 0.24, 0xffffff, 0, 3.72, 0, 0, 0, 0, { seg: 12 });
+  for (let a = 0; a < 12; a++) b.box(0.46, 0.24, 0.06, 0xffe27a, Math.sin(a * 0.5236) * 3.5, 0.36, Math.cos(a * 0.5236) * 3.5, 0, a * 0.5236, 0, { glow: true, grad: 1 });
+  b.cyl(0.95, 0.95, 1.8, 0xe6e8fb, -3.5, 1.0, 0, 0, 0, PI / 2, { seg: 14 }).cyl(0.72, 0.72, 0.1, 0x7ff0ff, -4.4, 1.0, 0, 0, 0, PI / 2, { seg: 14, glow: true, grad: 0.8 }).tor(0.8, 0.12, 0x7a5ff0, -4.42, 1.0, 0, 0, PI / 2, 0, { seg: 16 });   // airlock facing the pier
+  b.cyl(0.04, 0.04, 1.2, C.steel, 0, 4.4, 0).sph(0.16, 0xff5a8a, 0, 5.05, 0, 1, 1, 1, { glow: true, seg: 7, grad: 1 });
   return b.build({ cast: true });
 });
+// The Flying Saucer Cafe: a big parked UFO with a ring of portholes, a ramp, a sign, and aliens queueing for chips. The front faces -x (the pier).
+const saucerCafe = () => prefab('saucerCafe', () => {
+  const b = new Builder(0.84), W = 0xdfe2fa, V = 0x7a5ff0;
+  for (let a = 0; a < 3; a++) { const an = a * 2.094 + PI / 3; b.cyl(0.14, 0.18, 2.2, 0x8a96b3, Math.cos(an) * 2.3, 1.0, Math.sin(an) * 2.3, 0, 0, 0, { seg: 7 }).cyl(0.42, 0.5, 0.18, V, Math.cos(an) * 2.3, 0.09, Math.sin(an) * 2.3, 0, 0, 0, { seg: 10 }); }
+  const prof = [[0.01, 1.35], [1.8, 1.4], [3.3, 1.9], [4.2, 2.35], [4.15, 2.55], [3.2, 2.95], [2.1, 3.3], [1.9, 3.35]].map((q) => new THREE.Vector2(q[0], q[1])); b.add(new THREE.LatheGeometry(prof, 28), (x, y) => (y > 2.3 && y < 2.62 ? V : y > 3.0 ? 0xc6caf0 : W), 0, 0, 0, 0, 0, 0, 1, 1, 1, { grad: 0.8 });
+  b.sph(1.95, 0x3fc8e8, 0, 3.25, 0, 1, 0.8, 1, { seg: 18, glow: true, grad: 0.55 }).tor(1.98, 0.13, 0xffffff, 0, 3.34, 0, PI / 2, 0, 0, { seg: 26, tseg: 6 }).tor(1.3, 0.05, 0xffffff, 0, 4.35, 0, PI / 2, 0, 0, { seg: 20, tseg: 5 });
+  for (let a = 0; a < 14; a++) b.sph(0.21, [0xffe27a, 0xff7ad9, 0x7dffd0][a % 3], Math.cos(a * 0.4488) * 4.2, 2.45, Math.sin(a * 0.4488) * 4.2, 1, 0.8, 1, { seg: 8, glow: true, grad: 0.85 });
+  for (let i = 0; i < 7; i++) b.box(0.44, 0.1, 1.7, i % 2 ? 0x9c96d4 : 0xffffff, -2.6 - i * 0.4, 1.45 - i * 0.21, 0, 0, 0, 0.45); b.box(0.12, 1.4, 1.4, 0xffc46b, -2.55, 2.1, 0, 0, 0, -0.5, { glow: true, grad: 0.8 });
+  alienInto(b, -5.9, 0, 0.3, -PI / 2, 1.35, true); alienInto(b, -5.3, 0, 1.7, -PI / 2 + 0.4, 1.1, false); alienInto(b, -5.6, 0, -1.4, -PI / 2 - 0.3, 1.0, false); b.cone(0.13, 0.4, 0xffffff, -6.3, 0.75, 1.55, PI, 0, 0.2, { seg: 7 }); for (let i = 0; i < 4; i++) b.box(0.04, 0.24, 0.04, 0xffc43a, -6.3 + (i - 1.5) * 0.05, 1.02, 1.55 + (i % 2) * 0.05, 0, 0, (i - 1.5) * 0.12);
+  b.cyl(0.05, 0.05, 1.2, 0xffffff, 0, 5.3, 0); const g = new THREE.Group(); g.add(b.build({ cast: true, material: MAT.double }));
+  const s = signMesh('SPACE CHIPS', 3.6, 0.8, '#2a1a6a', '#7dffd0', '#ff7ad9'); s.position.set(-0.12, 5.7, 0); s.rotation.y = -PI / 2 + 0.55; g.add(s);
+  return g;
+});
 const bigRocket = (v) => prefab('bigRocket' + v, () => {
-  const b = new Builder(0.85), col = v ? 0x2f6fd0 : C.red;
-  b.cyl(3.4, 3.8, 0.5, 0x5b6770, 0, 0.25, 0, 0, 0, 0, { seg: 8 });
-  b.cyl(1.25, 1.1, 5.2, 0xf4f1ea, 0, 4.4, 0, 0, 0, 0, { seg: 16 }).cyl(1.1, 1.25, 0.9, 0xf4f1ea, 0, 7.45, 0, 0, 0, 0, { seg: 16 }).cone(1.1, 2.4, col, 0, 9.1, 0, 0, 0, 0, { seg: 16 }).sph(0.16, C.gold, 0, 10.35, 0);
-  b.cyl(1.27, 1.27, 0.4, col, 0, 3.0, 0, 0, 0, 0, { seg: 16 }).cyl(1.26, 1.26, 0.3, col, 0, 6.6, 0, 0, 0, 0, { seg: 16 });
-  for (let a = 0; a < 3; a++) b.at(0, 0, 0, a * 2.094, () => b.flat([[[0, 4.2, 1.05], [0, 0.6, 2.5], [0, 2.2, 1.05]], [[0, 0.6, 2.5], [0, 1.2, 1.05], [0, 2.2, 1.05]]], col));
-  for (const [y, a] of [[5.6, -PI / 2], [4.2, -PI / 2]]) b.at(0, 0, 0, a, () => b.cyl(0.42, 0.42, 0.14, C.gold, 0, y, 1.2, PI / 2, 0, 0, { seg: 12 }).cyl(0.32, 0.32, 0.16, 0x8ff0ff, 0, y, 1.21, PI / 2, 0, 0, { seg: 12, glow: true, grad: 0.8 }));
-  b.cyl(0.8, 1.0, 0.8, C.iron, 0, 1.5, 0, 0, 0, 0, { seg: 12 });
+  // a fat storybook rocket on its pad, with big round windows, four fins and steam curling from underneath
+  const b = new Builder(0.85), col = v ? 0x3f7ff0 : 0xff4f6a, W = 0xf6f3ff;
+  b.cyl(3.4, 3.8, 0.5, 0x6a669a, 0, 0.25, 0, 0, 0, 0, { seg: 10 }); for (let i = 0; i < 10; i++) b.box(0.9, 0.06, 0.4, i % 2 ? 0xffb02e : 0x2c2a4a, Math.cos(i * 0.628) * 2.9, 0.52, Math.sin(i * 0.628) * 2.9, 0, PI / 2 - i * 0.628, 0);
+  const prof = [[0.85, 1.7], [1.45, 2.5], [1.8, 3.8], [1.75, 5.4], [1.4, 7.1], [0.85, 8.8], [0.3, 10.0], [0.02, 10.5]].map((q) => new THREE.Vector2(q[0], q[1])); b.add(new THREE.LatheGeometry(prof, 24), (x, y) => (y > 8 ? col : y > 7.75 ? 0xffd24a : y < 2.6 ? col : Math.abs(y - 3.3) < 0.14 ? 0xffd24a : W), 0, 0, 0, 0, 0, 0, 1, 1, 1, { grad: 0.86 });
+  b.sph(0.22, 0xffe27a, 0, 10.6, 0, 1, 1, 1, { seg: 8, glow: true }).cyl(0.7, 1.0, 0.7, 0x4a4668, 0, 1.4, 0, 0, 0, 0, { seg: 14 });
+  for (let a = 0; a < 4; a++) b.at(0, 0, 0, a * PI / 2 + PI / 4, () => { const q = new THREE.Shape(); q.moveTo(1.3, 4.6); q.quadraticCurveTo(2.8, 3.8, 3.0, 0.5); q.lineTo(2.4, 0.5); q.quadraticCurveTo(2.0, 2.0, 1.1, 2.2); q.closePath(); b.add(new THREE.ExtrudeGeometry(q, { depth: 0.3, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -0.15), col, 0, 0, 0, 0, 0, 0); });
+  for (const [y, q, rr] of [[6.5, 1.5, 0.42], [5.0, 1.78, 0.6]]) b.at(0, 0, 0, PI / 2, () => b.cyl(rr, rr, 0.16, 0x7ff0ff, 0, y, q - 0.02, PI / 2 - (y > 6 ? 0.2 : 0), 0, 0, { seg: 16, glow: true, grad: 0.8 }).tor(rr, 0.11, 0xffd24a, 0, y, q + 0.05, y > 6 ? -0.2 : 0, 0, 0, { seg: 20, tseg: 7 })); b.at(0, 0, 0, PI / 2, () => { b.sph(0.34, 0x7be07a, 0, 4.92, 1.78, 1.1, 0.9, 0.4, { seg: 11 }); palFaceInto(b, 0, 5.0, 1.92, 1.15, 0.13); });
+  for (const [x, z, q] of [[1.6, 1.4, 0.8], [-1.6, 1.2, 0.7], [1.2, -1.7, 0.75], [-1.5, -1.4, 0.85], [2.6, 0, 0.6], [-2.7, 0.1, 0.55]]) b.sph(q, 0xe6e2ff, x, 0.75, z, 1.2, 0.75, 1.1, { seg: 9 });
   // launch tower
-  for (const [x, z] of [[2.6, -0.6], [2.6, 0.6], [3.6, -0.6], [3.6, 0.6]]) b.box(0.12, 8.6, 0.12, 0xc94f3a, x, 4.8, z);
-  for (let k = 0; k < 5; k++) b.box(1.1, 0.1, 1.3, 0xc94f3a, 3.1, 1.3 + k * 1.9, 0).box(1.5, 0.08, 0.08, 0xc94f3a, 3.1, 2.2 + k * 1.9, 0.6, 0, 0, 0.9);
-  b.box(1.6, 0.14, 0.5, C.steel, 1.9, 6.6, 0).sph(0.14, 0xff5a5a, 3.1, 9.3, 0, 1, 1, 1, { glow: true, seg: 6, grad: 1 });
+  for (const [x, z] of [[2.9, -0.6], [2.9, 0.6], [3.9, -0.6], [3.9, 0.6]]) b.box(0.14, 8.6, 0.14, 0xff8a4a, x, 4.8, z);
+  for (let k = 0; k < 5; k++) b.box(1.1, 0.12, 1.3, 0xd9662a, 3.4, 1.3 + k * 1.9, 0).box(1.7, 0.09, 0.09, 0xff8a4a, 3.4, 2.2 + k * 1.9, 0.6, 0, 0, 1.0).box(1.7, 0.09, 0.09, 0xff8a4a, 3.4, 2.2 + k * 1.9, -0.6, 0, 0, -1.0);
+  b.box(1.7, 0.16, 0.6, 0xd9dcf4, 2.3, 6.6, 0).sph(0.2, 0xff5a5a, 3.4, 9.4, 0, 1, 1, 1, { glow: true, seg: 7, grad: 1 });
   return b.build({ cast: true, material: MAT.double });
 });
 const radar = () => prefab('radar', () => {
-  const b = new Builder(0.85);
-  b.cyl(1.0, 1.2, 0.5, 0x5b6770, 0, 0.25, 0, 0, 0, 0, { seg: 10 }).cyl(0.22, 0.3, 2.6, 0xd9dee8, 0, 1.8, 0, 0, 0, 0, { seg: 8 }).sph(0.34, C.iron, 0, 3.2, 0);
-  b.dome(1.9, 0xe9eef5, 0, 4.3, 0.9, PI * 0.72, 0, 0, 1, 0.5, 1, { seg: 16 });
-  b.cyl(0.04, 0.04, 1.7, C.steel, 0, 4.3, 0.9, -PI * 0.28, 0, 0, { seg: 5 }).sph(0.16, 0xff5a5a, 0, 4.9, 1.55, 1, 1, 1, { glow: true, seg: 6, grad: 1 });
+  // a great listening dish on a lattice stand
+  const b = new Builder(0.85), V = 0x7a5ff0, T = 0.85, dy = 3.9, dz = 0.2;
+  b.cyl(1.2, 1.4, 0.4, 0x6a669a, 0, 0.2, 0, 0, 0, 0, { seg: 10 }); for (let a = 0; a < 4; a++) { const an = a * PI / 2 + PI / 4; b.cyl(0.09, 0.11, 3.2, 0xe6e8fb, Math.cos(an) * 0.55, 1.9, Math.sin(an) * 0.55, -Math.sin(an) * 0.16, 0, Math.cos(an) * 0.16, { seg: 6 }); } for (const y of [1.1, 2.1]) b.tor(0.72 - y * 0.12, 0.06, V, 0, y, 0, PI / 2, 0, 0, { seg: 12, tseg: 5 }); b.sph(0.45, V, 0, 3.5, 0, 1, 1, 1, { seg: 11 });
+  const prof = [[0, 0], [0.7, 0.1], [1.35, 0.38], [1.9, 0.85], [2.1, 1.15]].map((q) => new THREE.Vector2(q[0], q[1])); b.add(new THREE.LatheGeometry(prof, 24), (x, y, z, i) => 0xf0f2ff, 0, dy, dz, T, 0, 0);
+  const at = (h) => [0, dy + Math.cos(T) * h, dz + Math.sin(T) * h]; b.tor(2.1, 0.09, V, ...at(1.14), T + PI / 2, 0, 0, { seg: 28, tseg: 6 }).tor(1.3, 0.035, 0xb0a8f8, ...at(0.4), T + PI / 2, 0, 0, { seg: 24, tseg: 5 }).cyl(0.06, 0.06, 1.7, V, ...at(0.85), T, 0, 0, { seg: 6 }).sph(0.27, 0xff5a8a, ...at(1.8), 1, 1, 1, { glow: true, seg: 9, grad: 0.85 });
   return b.build({ cast: true, material: MAT.double });
 });
 const alienGroup = (v) => prefab('aliens' + v, () => {
@@ -4575,12 +4834,12 @@ const LAMPS = {
   3: lampStar,
   4: lampGale,
   5: lampBucket,
-  6: null,
-  7: null,
-  8: null,
-  9: null,
-  10: null,
-  11: null,
+  6: coveLamp,
+  7: frostLamp,
+  8: pipeLamp,
+  9: planetLamp,
+  10: caneLamp,
+  11: lollyLamp,
   12: null,
   13: null,
   14: null,
@@ -4611,12 +4870,12 @@ const GARLANDS = {
   3: lanterns20,
   4: null,
   5: shells20,
-  6: null,
-  7: null,
-  8: null,
-  9: null,
-  10: null,
-  11: null,
+  6: coveString,
+  7: woolly20,
+  8: sockLine,
+  9: starString20,
+  10: firSwag20,
+  11: sweetString20,
   12: null,
   13: null,
   14: null,
@@ -4741,10 +5000,12 @@ export function populate(group, rawIndex, zone, anim) {
     if (rng() < 0.5) anim.push({ o: place(group, buoy(pick(rng, [C.red, C.green])), -14 - rng() * 10, WATER_Y, -rng() * CHUNK), kind: 'bob', p: rng() * 6 });
   } else if (zone === 6) {
     place(group, coveLedge(index % 2), 0, 0, 0);
+    for (const z of [-10, -30]) place(group, coveString(), 0, 4.86, z);      // (roofed levels get no garlands of their own: see above)
+    if (index % 2) place(group, smugDen(), DECK_HALF + 3.6, 0, -21);
     place(group, caveWall(index % 3), DECK_HALF + 4.6, 0, 0);
     const lw = place(group, caveWall((index + 1) % 3), -17, 0, 0); lw.scale.x = -1;
     place(group, caveArch(index % 2), 0, 0, -20 + (index % 2) * 6);
-    place(group, treasurePile(index % 2), DECK_HALF + 2.5, 0, -8 - rng() * 24, rng() * 6);
+    if (!(index % 2)) place(group, treasurePile((index >> 1) % 2), DECK_HALF + 2.5, 0, -10 - rng() * 20, -PI / 2 + (rng() - 0.5) * 0.8);
     for (const z of [-10, -30]) place(group, tealPool(), DECK_HALF + 2.6, 0.06, z + rng() * 6);
     if (index % 3 === 1) anim.push({ o: place(group, lugger(), -10.5, WATER_Y - 0.9, -20, (rng() - 0.5) * 0.2), kind: 'bob', p: rng() * 6, amp: 0.5 });
     else if (rng() < 0.8) anim.push({ o: place(group, rowBoat(pick(rng, [C.red, C.teal, C.blue])), -7.5 - rng() * 4, WATER_Y, -rng() * CHUNK, rng() * 6), kind: 'bob', p: rng() * 6 });
@@ -4753,10 +5014,10 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, snowGround(), 0, 0, 0);
     place(group, snowHills(index % 2), 0, 0, 0);
     const k = index % 3;
-    if (k === 0) { place(group, cabinStall(C.red, 'HOT CHOCOLATE'), DECK_HALF + 3.5, 0, -11, -PI / 2); place(group, igloo(), 12.5, 0, -29, -PI / 2 - 0.4); }
+    if (k === 0) { place(group, cabinStall(C.red, 'HOT CHOCOLATE'), DECK_HALF + 3.5, 0, -8, -PI / 2); place(group, icePalace(), DECK_HALF + 8.4, 0, -25); }
     else if (k === 1) { place(group, frozenPond(), 11, 0, -12, rng() * 6); place(group, cabinStall(C.teal, 'MINCE PIES'), DECK_HALF + 3.5, 0, -30, -PI / 2); }
     else { place(group, cabinStall(C.blue, 'SKATE HIRE'), DECK_HALF + 3.5, 0, -20, -PI / 2); place(group, igloo(), 14, 0, -5, -PI / 2 + 0.5); place(group, frozenPond(), 15, 0, -34, rng() * 6, 0.8); }
-    for (const z of [-3, -16, -26, -37]) if (rng() < 0.7) place(group, fir(rng() < 0.5 ? 1 : 0), 6.6 + rng() * 1.2 + (rng() < 0.3 ? 10 : 0), 0, z + rng() * 2, rng() * 6);
+    for (const z of [-3, -16, -36]) if (rng() < 0.7) place(group, fir(rng() < 0.5 ? 1 : 0), 6.6 + rng() * 1.2 + (rng() < 0.3 ? 10 : 0), 0, z + rng() * 2, rng() * 6);
     for (let i = 0; i < 2; i++) anim.push({ o: place(group, iceFloe((index + i) % 2), -8 - rng() * 12, WATER_Y, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 0.6 });
     if (index % 2) place(group, iceberg(index % 4 === 1 ? 0 : 1), -32 - rng() * 12, 0, -rng() * CHUNK, rng() * 6);
     if (rng() < 0.5) anim.push({ o: place(group, buoy(pick(rng, [C.red, C.green])), -16 - rng() * 10, WATER_Y, -rng() * CHUNK), kind: 'bob', p: rng() * 6 });
@@ -4767,28 +5028,28 @@ export function populate(group, rawIndex, zone, anim) {
     const k = index % 3;
     if (k === 0) {
       place(group, workshop(), DECK_HALF + 6.2, 0, -13, -PI / 2);
-      place(group, reindeer(1), 7.4, 0, -27, -PI / 2 - 0.5); place(group, reindeer(0), 9.2, 0, -30.5, -PI / 2 + 0.2, 0.92); place(group, reindeer(0), 7.0, 0, -34, -PI / 2 - 0.2, 1.05);
-      place(group, presentPile(0), 13, 0, -33, rng() * 6);
+      place(group, reindeer(1), 7.4, 0, -27, -PI / 2 - 0.5); place(group, reindeer(0), 9.2, 0, -30.5, -PI / 2 + 0.2, 0.92);
+      place(group, presentPile(0), 11, 0, -35, rng() * 6);
     } else if (k === 1) {
       place(group, giantTree(), 12.5, 0, -20, rng() * 6);
       place(group, cabinStall(XG, 'GINGERBREAD'), DECK_HALF + 3.5, 0, -6, -PI / 2);
       place(group, presentPile(1), 7.4, 0, -34, rng() * 6, 0.8);
     } else {
       place(group, gingerHouse(), DECK_HALF + 5.4, 0, -27, -PI / 2);
-      place(group, cabinStall(XR, 'ROAST CHESTNUTS'), DECK_HALF + 3.5, 0, -9, -PI / 2);
-      place(group, reindeer(0), 12.5, 0, -14, -PI / 2 + 0.6);
+      place(group, carolStand(), DECK_HALF + 5.2, 0, -9.5);
+      place(group, reindeer(0), 7.0, 0, -17.5, -PI / 2 + 0.6);
     }
-    for (const z of [-3, -17, -37]) if (rng() < 0.75) place(group, fir(1), 16 + rng() * 6, 0, z + rng() * 2, rng() * 6, 0.8 + rng() * 0.5);
-    for (let i = 0; i < 2; i++) anim.push({ o: place(group, iceFloe((index + i) % 2), -8 - rng() * 12, WATER_Y, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 0.6 });
+    if (k !== 1) place(group, fir(1), 16 + rng() * 6, 0, -3 - k * 12 + rng() * 2, rng() * 6, 0.8 + rng() * 0.5);
+    anim.push({ o: place(group, iceFloe(index % 2), -8 - rng() * 12, WATER_Y, -5 - rng() * 28, rng() * 6), kind: 'bob', p: rng() * 6, amp: 0.6 });
     if (rng() < 0.75) anim.push({ o: place(group, floatBauble(pick(rng, [XR, XG, 0x2f6fd0, 0x8a4fd0])), -14 - rng() * 14, WATER_Y, -rng() * CHUNK, rng() * 6), kind: 'bob', p: rng() * 6, amp: 1.2 });
     if (index % 2) place(group, iceberg(index % 4 === 1 ? 0 : 1), -34 - rng() * 12, 0, -rng() * CHUNK, rng() * 6);
   } else if (zone === 11) {
     place(group, sweetGround(), 0, 0, 0);
     place(group, mallowHills(index % 2), 0, 0, 0);
     place(group, rainbowArch(), 0, 0, -20);
-    const k = index % 3, stall = (z) => place(group, kiosk(pick(rng, [C.rose, C.teal, C.blue, C.red]), pick(rng, ['FUDGE', 'CANDY FLOSS', 'TOFFEE', 'SHERBET', 'JELLY BEANS'])), DECK_HALF + 2.6, 0, z, -PI / 2);
+    const k = index % 3, stall = (z) => place(group, jarStall(pick(rng, [0xff5a8a, 0x3fb4f0, 0x9a6fe8]), pick(rng, ['FUDGE', 'CANDY FLOSS', 'TOFFEE', 'SHERBET', 'JELLY BEANS'])), DECK_HALF + 2.6, 0, z, -PI / 2);
     if (k === 0) { place(group, cupcakeHouse(), DECK_HALF + 7.5, 0, -13, -PI / 2); place(group, mallowPile(0), 9.5, 0, -31, rng() * 6); }
-    else if (k === 1) { stall(-8); place(group, jellyCastle(), 12.5, 0, -24, rng() * 6); place(group, mallowPile(1), 17, 0, -6, rng() * 6, 0.9); }
+    else if (k === 1) { stall(-8); place(group, jellyCastle(), 12.5, 0, -24, rng() * 6); place(group, mallowPile(1), 17, 0, -6, rng() * 6, 0.9); place(group, gumMachine(), 7.6, 0, -35); }
     else { place(group, droppedIce(), 11, 0, -12, rng() * 6); stall(-30); place(group, mallowPile(1), 14.5, 0, -33, rng() * 6); }
     for (const z of [-3, -16, -27, -38]) if (rng() < 0.75) place(group, lollyTree(Math.floor(rng() * 5)), 6.3 + rng() * 1.2 + (rng() < 0.3 ? 12 : 0), 0, z + rng() * 2, -PI / 2 + (rng() - 0.5) * 0.8, 0.85 + rng() * 0.3);
     for (let i = 0; i < 2; i++) anim.push({ o: place(group, floatSweet((index + i) % 3), -9 - rng() * 14, WATER_Y + 0.2, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 1.2 });
@@ -5044,6 +5305,8 @@ export function populate(group, rawIndex, zone, anim) {
   } else if (zone === 8) {
     place(group, sewerShell(), 0, 0, 0);
     place(group, sewerSide(index % 2), 0, 0, 0);
+    for (const z of [-10, -30]) { for (const x of [-4.05, 4.05]) place(group, pipeLamp(), x, 0, z, 0, 1.1); place(group, sockLine(), 0, 4.24, z); }
+    { const sd = index % 2 ? 1 : -1, st = place(group, ratStreet((index >> 1) % 2), sd * (SEW_W - 1.25), 0, sd > 0 ? -22.5 : -19.5, sd > 0 ? 0 : PI); st.position.y = 0.02; }
     const ls = place(group, sewerSide((index + 1) % 2), 0, 0, 0); ls.scale.x = -1;
     for (const z of [-0.6, -20.6]) place(group, sewerRibs(), 0, 0, z);
     place(group, sewerGrate(), index % 2 ? -2.2 : 2.2, 0, -10 - (index % 3) * 9);
@@ -5057,9 +5320,9 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, moonGround(), 0, 0, 0);
     place(group, moonHills(index % 2), 0, 0, 0);
     const k = index % 3;
-    if (k === 0) { place(group, habDome(), 11.5, 0, -12); place(group, alienGroup(0), 7.2, 0, -27, -PI / 2 - 0.3); place(group, radar(), 17, 0, -33, rng() * 6); }
+    if (k === 0) { place(group, habDome(), 11.5, 0, -12); place(group, alienGroup(0), 7.2, 0, -27, -PI / 2 - 0.3); place(group, radar(), 17, 0, -33, -0.8); }
     else if (k === 1) { place(group, bigRocket(index % 2), 12.5, 0, -20, PI); place(group, alienGroup(1), 6.9, 0, -8, -PI / 2 + 0.3); }
-    else { place(group, habDome(), 14, 0, -28, 0, 0.8); place(group, radar(), 8.6, 0, -9, rng() * 6); place(group, alienGroup(0), 7.5, 0, -36, -PI / 2); }
+    else { place(group, saucerCafe(), 12.6, 0, -23); place(group, radar(), 8.6, 0, -7, -0.9); place(group, alienGroup(0), 7.5, 0, -36, -PI / 2); }
     for (let i = 0; i < 3; i++) anim.push({ o: place(group, asteroidFloat((index + i) % 3), -9 - rng() * 22, 1 + rng() * 11, -3 - i * 13 - rng() * 8, rng() * 6, 0.7 + rng() * 0.9), kind: 'bob', p: rng() * 6, amp: 1.6 });
     if (rng() < 0.7) anim.push({ o: place(group, asteroidFloat(index % 3), 16 + rng() * 14, 11 + rng() * 8, -rng() * CHUNK, rng() * 6, 1 + rng()), kind: 'bob', p: rng() * 6, amp: 1.6 });
   } else {
