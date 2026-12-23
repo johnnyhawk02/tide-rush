@@ -130,7 +130,32 @@ const snowballs = {
   },
 };
 
+// ---------- Rollercoaster World ----------
+// Robyn's own rollercoaster: three springboards in a row throw her over three great humps of shells, one after another, while a train full of people rides the same humps in the next lane.
+const bigDipper = {
+  name: 'Big Dipper!', secs: 5,
+  make(track, { s, safe, rng, v, jt }) {
+    const fl = v * jt * 1.55, rest = Math.max(4.5, v * 0.34), peak = 2 * 1.55 * 1.55 * 0.92, pads = [0, 1, 2].map((i) => s + i * (fl + rest)), rows = [];
+    const tall = ['rdBigDuck', 'rdCups', 'ticketBooth', 'striker'], side = safe === 0 ? (rng() < 0.5 ? -1 : 1) : 0, k = Math.floor(rng() * 4);
+    pads.forEach((q, i) => {
+      track.addPad(safe, q);
+      track.coinsArc(safe, q - 0.5 + fl / 2, fl * 0.9, 0, peak, 2 * clamp(Math.round(fl / 4.4), 3, 6)); track.addCoin(laneX(safe), 0.95 + peak, q - 0.5 + fl / 2, true);
+      const mid = q + fl * 0.5; rows.push({ s: q, safe, needJump: false }, { s: mid, safe, needJump: i === 0 });
+      if (i === 0) track.spawnObstacle('coasterCar', safe, mid).mesh.rotation.y = 0;      // the first hump goes over a parked car (a plain jump clears it too)
+      others(safe).forEach((l, j) => { if (l === side) track.spawnObstacle('duckTub', l, mid); else track.spawnObstacle(tall[(k + i + j) % 4], l, mid); });
+    });
+    const end = pads[2] + fl, hump = (q) => { for (const p of pads) if (q > p && q < p + fl) { const u = (q - p) / fl; return 4 * u * (1 - u) * peak; } return 0; };
+    ['rdTrainC', 'rdTrainB', 'rdTrainA'].forEach((name, i) => showpiece(track, name, laneX(side), 0, s - 2 + i * 1.75, (o, dt, t, dist) => {
+      const q = Math.min(end + 26, Math.max(s - 2, dist + 7 + v * 0.1)) + i * 1.75; if (dist < end + 30) o.s = q;
+      const y = hump(o.s), sl = (hump(o.s + 0.6) - hump(o.s - 0.6)) / 1.2;
+      o.mesh.position.set(laneX(side), y, -o.s); o.mesh.rotation.set(Math.atan(sl), Math.PI, 0);
+    }));
+    return { rows, extra: fl * 0.5 + 4 };
+  },
+};
+
 export const RIDES = {
+  14: bigDipper,
   13: snowballs,
   12: corkscrew,
   17: mooParade,
@@ -141,6 +166,7 @@ export const RIDES = {
 // The colours of the boards (DECKS in index.js). The picture of the planks is mid-brown, so pale boards need a tint brighter than white.
 const glow = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 export const RIDES_DECK = {
+  14: { tint: glow(0x8cb8f4, 1.75), grey: 0.9, seam: 0xffffff },
   13: { tint: glow(0xd8c4ae, 1.45), grey: 0.8, seam: 0xe0402f },
   12: { tint: glow(0xcdb6ff, 1.9), grey: 0.9, seam: 0xff4fa8 },
   17: { tint: glow(0xee9c84, 1.4), grey: 0.75, seam: 0xfff3dc },

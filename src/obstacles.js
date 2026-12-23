@@ -950,17 +950,23 @@ def('eagle', 'deco', 3.0, 1.0, 1.7, (b) => {
 
 // ---------- Rollercoaster World ----------
 const RC_RED = 0xe5383b, RC_YEL = 0xffc928, RC_BLUE = 0x2f7fe0, RC_WHITE = 0xf4f6fa, RC_NAVY = 0x22365c, RC_TEAL = 0x18a7a0, RC_PINK = 0xff6fae;
-// A rollercoaster car facing +z, standing at (x, y, z): a scooped body with a grinning front, headlamps, a lap bar and wheels.
+// A rollercoaster car facing +z, standing at (x, y, z): a round bullet nose with a big grin, bright eyes for headlamps, padded seats, a lap bar and wheels.
 export function carInto(b, x, y, z, col, s = 1, ry = 0, riders = false) {
   b.at(x, y, z, ry, () => {
-    b.box(1.15, 0.5, 1.5, col, 0, 0.47, 0).box(1.15, 0.32, 0.14, col, 0, 0.86, -0.68).box(1.0, 0.3, 0.5, col, 0, 0.74, 0.56, -0.5, 0, 0);
-    b.box(1.19, 0.1, 1.54, RC_YEL, 0, 0.28, 0).box(0.9, 0.06, 0.06, 0xdfe6ee, 0, 0.92, 0.1);
+    const trim = col === RC_YEL ? RC_RED : RC_YEL, K = 0x232a3a;
+    b.box(1.14, 0.46, 1.1, col, 0, 0.5, -0.18).sph(0.57, col, 0, 0.5, 0.36, 1, 0.74, 0.86, { seg: 16 }).box(1.02, 0.5, 0.2, col, 0, 0.84, -0.66).sph(0.5, col, 0, 0.98, -0.66, 1.0, 0.36, 0.24, { seg: 12 });
+    b.box(1.2, 0.1, 1.2, trim, 0, 0.3, -0.16).tor(0.585, 0.055, trim, 0, 0.3, 0.4, PI / 2, 0, 0, { arc: PI, seg: 14, tseg: 6 }).box(0.86, 0.1, 0.62, K, 0, 0.71, -0.2).box(0.8, 0.34, 0.1, K, 0, 0.88, -0.54);
+    b.cyl(0.035, 0.035, 0.9, 0xe8eef4, 0, 0.9, 0.06, 0, 0, PI / 2, { seg: 7 }); for (const sx of [-1, 1]) b.cyl(0.03, 0.03, 0.24, 0xe8eef4, sx * 0.43, 0.79, 0.06, 0, 0, 0, { seg: 5 });
     for (const sx of [-1, 1]) {
-      b.sph(0.11, 0xfff6c8, sx * 0.36, 0.56, 0.76, 1, 1, 0.5, { seg: 8, glow: true, grad: 1 });
-      for (const sz of [-1, 1]) b.cyl(0.16, 0.16, 0.1, 0x2a2f36, sx * 0.6, 0.16, sz * 0.48, 0, 0, PI / 2, { seg: 10 }).cyl(0.07, 0.07, 0.12, 0xdfe6ee, sx * 0.6, 0.16, sz * 0.48, 0, 0, PI / 2, { seg: 6 });
+      b.sph(0.14, 0xffffff, sx * 0.23, 0.66, 0.72, 1, 1.1, 0.5, { seg: 10, glow: true, grad: 1 }).sph(0.066, K, sx * 0.21, 0.65, 0.785, 1, 1.15, 0.4, { seg: 7, grad: 1 }).sph(0.024, 0xffffff, sx * 0.21 + 0.02, 0.69, 0.81, 1, 1, 0.5, { seg: 5, grad: 1 });
+      b.add(...rdTube([[sx * 0.6, 0.58, 0.3], [sx * 0.61, 0.62, 0], [sx * 0.6, 0.7, -0.5]], (t) => 0.035 + t * 0.045, 5, [trim]));
+      for (const sz of [-0.5, 0.3]) b.cyl(0.18, 0.18, 0.12, K, sx * 0.6, 0.18, sz, 0, 0, PI / 2, { seg: 12 }).cyl(0.09, 0.09, 0.14, trim, sx * 0.6, 0.18, sz, 0, 0, PI / 2, { seg: 8 });
     }
-    b.tor(0.2, 0.035, 0xffffff, 0, 0.5, 0.762, 0, 0, PI, { arc: PI, seg: 9 });                              // a grin on the front
-    if (riders) for (const sx of [-1, 1]) b.sph(0.17, 0xf2c49a, sx * 0.27, 1.12, -0.1, 1, 1, 1, { seg: 7 }).cap(0.14, 0.12, sx > 0 ? RC_TEAL : RC_PINK, sx * 0.27, 0.86, -0.1).cyl(0.04, 0.04, 0.36, 0xf2c49a, sx * 0.42, 1.3, -0.08, 0, 0, sx * -0.5, { seg: 5 });
+    b.sph(0.27, 0x7a1f30, 0, 0.42, 0.68, 1, 0.5, 0.65, { seg: 12, grad: 1 }).box(0.4, 0.07, 0.05, 0xffffff, 0, 0.485, 0.82, -0.2, 0, 0, { sharp: true }).sph(0.13, 0xff7a8a, 0, 0.345, 0.77, 1.1, 0.4, 0.6, { seg: 8, grad: 1 });
+    if (riders) for (const sx of [-1, 1]) {
+      const h = sx > 0 ? 0x5a3420 : 0xf0b84a; b.cap(0.15, 0.14, sx > 0 ? RC_TEAL : RC_PINK, sx * 0.26, 0.9, -0.24, 0, 0, 0, { seg: 8 }).sph(0.18, 0xf2c49a, sx * 0.26, 1.2, -0.22, 1, 1, 1, { seg: 10 }).sph(0.19, h, sx * 0.26, 1.25, -0.27, 1.05, 0.95, 1, { seg: 9 }).sph(0.055, 0x7a1f30, sx * 0.26, 1.13, -0.05, 1, 1.1, 0.5, { seg: 6, grad: 1 });
+      for (const k of [-1, 1]) b.sph(0.026, K, sx * 0.26 + k * 0.065, 1.23, -0.045, 1, 1.2, 0.6, { seg: 5, grad: 1 }).cyl(0.042, 0.042, 0.4, 0xf2c49a, sx * 0.26 + k * 0.19, 1.4, -0.22, 0, 0, k * -0.35, { seg: 6 }).sph(0.06, 0xf2c49a, sx * 0.26 + k * 0.26, 1.61, -0.22, 1, 1, 1, { seg: 6 });
+    }
   }, s);
 }
 // A bunch of balloons on strings, tied at (x, y, z).
@@ -972,7 +978,18 @@ export function balloonsInto(b, x, y, z, n = 5, h = 1.6, r = 0.3) {
     b.sph(r, cols[i % 6], x + dx, y + hy + r * 0.9, z + dz, 1, 1.18, 1, { seg: 9 }).cone(r * 0.2, r * 0.22, cols[i % 6], x + dx, y + hy - r * 0.15, z + dz, 0, 0, 0, { seg: 5 });
   }
 }
-def('coasterCar', 'low', 1.4, 0.98, 1.5, (b) => carInto(b, 0, 0, 0, RC_RED, 1.0, 0.12));
+def('coasterCar', 'low', 1.4, 1.0, 1.5, (b) => carInto(b, 0, 0, 0, RC_RED, 0.98, 0.12));
+for (const [k, c] of [['A', 0xe5383b], ['B', 0x2f7fe0], ['C', 0xff6fae]]) def('rdTrain' + k, 'deco', 1.4, 1.6, 1.6, (b) => { b.detail = 1; carInto(b, 0, 0, 0, c, 1, 0, true); });
+def('rdPopTub', 'low', 1.6, 1.0, 1.1, (b) => {
+  // a giant tub of popcorn, tipped over and very pleased with itself
+  const P = [0xfff3c8, 0xffe08a, 0xffffff];
+  b.at(-0.12, 0.44, 0, 0.35, () => {
+    b.add(...((q) => [q[0].rotateZ(-PI / 2), q[1]])(rdPole(new THREE.CylinderGeometry(0.43, 0.32, 0.9, 16, 1), RC_RED, 0xffffff, 16, 0)), -0.1, 0, 0).tor(0.43, 0.05, 0xffffff, 0.35, 0, 0, 0, PI / 2, 0, { seg: 16, tseg: 6 });
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.06 + (i / 9) * 0.3; b.sph(0.14, P[i % 3], 0.4 + (i % 2) * 0.05, Math.sin(a) * r, Math.cos(a) * r, 1, 1, 1, { seg: 6 }); }
+  });
+  rdFaceInto(b, -0.12, 0.46, 0.44, 0.95);
+  for (let i = 0; i < 11; i++) { const x = 0.42 + (i % 4) * 0.12, z = -0.36 + (i * 0.37) % 0.85; b.sph(0.1, P[i % 3], x, 0.08 + (i % 3) * 0.05, z, 1.1, 0.9, 1, { seg: 6 }); rdDot(b, 0.07, P[(i + 1) % 3], x + 0.07, 0.15 + (i % 3) * 0.05, z + 0.05); }
+});
 def('turnstile', 'low', 1.7, 1.0, 0.8, (b) => {
   for (const sx of [-1, 1]) b.box(0.3, 0.96, 0.6, RC_BLUE, sx * 0.68, 0.48, 0).box(0.34, 0.08, 0.64, RC_YEL, sx * 0.68, 0.98, 0).sph(0.07, 0x6fd06a, sx * 0.68, 0.8, 0.31, 1, 1, 0.5, { seg: 6, glow: true, grad: 1 });
   b.cyl(0.09, 0.09, 0.3, 0xdfe6ee, 0, 0.62, 0, 0, 0, PI / 2, { seg: 8 });
@@ -983,13 +1000,15 @@ def('duckTub', 'low', 1.5, 0.92, 1.5, (b) => {
   b.cyl(0.72, 0.62, 0.62, RC_RED, 0, 0.31, 0, 0, 0, 0, { seg: 16 }).cyl(0.74, 0.74, 0.07, RC_YEL, 0, 0.63, 0, 0, 0, 0, { seg: 16 }).cyl(0.66, 0.66, 0.02, 0x6fd0f0, 0, 0.66, 0, 0, 0, 0, { seg: 16, grad: 1 });
   for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4, x = Math.cos(a) * 0.36, z = Math.sin(a) * 0.36; b.sph(0.13, 0xffd23f, x, 0.74, z, 1.2, 0.9, 1, { seg: 8 }).sph(0.085, 0xffd23f, x + 0.1, 0.87, z, 1, 1, 1, { seg: 7 }).cone(0.04, 0.09, 0xff8a3c, x + 0.2, 0.86, z, 0, 0, -PI / 2, { seg: 5 }); }
 });
-def('striker', 'tall', 1.5, 3.3, 1.0, (b) => {
+def('striker', 'tall', 1.7, 3.3, 1.1, (b) => {
   // test your strength: hit the pad and ring the bell
-  b.box(1.3, 0.2, 0.9, RC_NAVY, 0, 0.1, 0).box(0.5, 0.16, 0.4, RC_RED, 0.3, 0.28, 0.2);
-  b.add(new THREE.BoxGeometry(0.5, 2.6, 0.12, 1, 10, 1), (x, y) => [0x6fd06a, 0x6fd06a, RC_YEL, RC_YEL, 0xff8a3c, RC_RED][Math.max(0, Math.min(5, Math.floor((y - 0.2) / 0.44)))], -0.2, 1.5, -0.1, 0, 0, 0, 1, 1, 1, { grad: 1 });
-  b.box(0.62, 2.72, 0.08, RC_WHITE, -0.2, 1.5, -0.17).box(0.06, 2.5, 0.04, 0x2a2f36, -0.2, 1.5, -0.03);
-  b.sph(0.22, RC_YEL, -0.2, 3.0, -0.1, 1, 0.8, 1, { seg: 10 }).cyl(0.03, 0.03, 0.12, 0x2a2f36, -0.2, 2.82, -0.1, 0, 0, 0, { seg: 5 }).sph(0.07, RC_RED, -0.2, 1.9, 0.0, 1, 1, 1, { seg: 6 });
-  b.cyl(0.035, 0.035, 0.9, 0x8a5a36, 0.42, 0.72, 0.2, 0, 0, -0.35, { seg: 6 }).box(0.34, 0.2, 0.2, 0x5a5f66, 0.58, 1.14, 0.2, 0, 0, -0.35);   // the mallet
+  b.box(1.5, 0.24, 1.0, RC_NAVY, 0, 0.12, 0).cyl(0.3, 0.34, 0.16, RC_RED, 0.42, 0.32, 0.18, 0, 0, 0, { seg: 14 }).cyl(0.22, 0.22, 0.05, 0xffffff, 0.42, 0.42, 0.18, 0, 0, 0, { seg: 12 });
+  b.box(0.74, 2.5, 0.2, RC_WHITE, -0.2, 1.45, -0.14); const cs = [0x5fc86a, 0x9ad84a, RC_YEL, 0xffa03c, 0xff6a3c, RC_RED];
+  for (let i = 0; i < 6; i++) b.box(0.58, 0.34, 0.08, cs[i], -0.2, 0.5 + i * 0.385, -0.01).box(0.1, 0.34, 0.03, 0x232a3a, -0.2, 0.5 + i * 0.385, 0.04, 0, 0, 0, { sharp: true });
+  for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) rdDot(b, 0.055, i % 2 ? 0xffffff : 0xffe08a, -0.2 + sx * 0.35, 0.42 + i * 0.42, 0.0, 1, 1, 1, { glow: true, grad: 1 });
+  b.sph(0.1, RC_PINK, -0.2, 1.95, 0.08, 1, 1, 0.7, { seg: 9 });
+  b.sph(0.4, RC_YEL, -0.2, 2.86, -0.08, 1, 0.92, 0.7, { seg: 16 }).tor(0.36, 0.06, 0xe8a010, -0.2, 2.62, -0.08, PI / 2, 0, 0, { seg: 14, tseg: 6 }).sph(0.09, RC_RED, -0.2, 2.55, -0.02, 1, 1, 1, { seg: 7 }); rdFaceInto(b, -0.2, 2.88, 0.18, 0.9);
+  b.cyl(0.05, 0.05, 1.1, 0xb07a4a, 0.56, 0.92, 0.2, 0, 0, -0.22, { seg: 8 }).cyl(0.19, 0.19, 0.5, 0x8a4a2a, 0.69, 1.5, 0.2, 0, 0, PI / 2 - 0.22, { seg: 12 }); for (const sx of [-1, 1]) b.cyl(0.21, 0.21, 0.08, RC_YEL, 0.69 + sx * 0.2, 1.5 - sx * 0.045, 0.2, 0, 0, PI / 2 - 0.22, { seg: 12 });
 });
 def('balloonCart', 'tall', 1.6, 3.3, 1.2, (b) => {
   b.box(1.2, 0.6, 0.8, RC_PINK, 0, 0.7, 0).box(1.28, 0.08, 0.88, RC_WHITE, 0, 1.03, 0);
@@ -997,14 +1016,38 @@ def('balloonCart', 'tall', 1.6, 3.3, 1.2, (b) => {
   b.cyl(0.03, 0.03, 0.7, 0xdfe6ee, 0, 0.5, 0.62, 1.1, 0, 0, { seg: 5 });
   balloonsInto(b, 0, 1.05, 0, 7, 1.3, 0.34);
 });
-def('ticketBooth', 'tall', 1.7, 3.2, 1.5, (b) => {
-  b.add(...painted(new THREE.BoxGeometry(1.4, 2.2, 1.3, 8, 1, 1), (x) => (((Math.floor((x + 0.7) / 0.175) % 2) + 2) % 2 ? RC_RED : RC_WHITE)), 0, 1.1, 0);
-  b.box(0.9, 0.7, 0.06, 0x8fd8ff, 0, 1.5, 0.66, 0, 0, 0, { grad: 1 }).box(1.1, 0.1, 0.3, RC_YEL, 0, 1.1, 0.76).box(1.0, 0.3, 0.06, RC_NAVY, 0, 2.0, 0.67);
-  b.add(new THREE.ConeGeometry(1.2, 0.9, 4, 1), RC_BLUE, 0, 2.65, 0, 0, PI / 4, 0).sph(0.12, RC_YEL, 0, 3.14, 0, 1, 1, 1, { seg: 7 });
-  b.sph(0.2, 0xf2c49a, 0, 1.52, 0.5, 1, 1, 1, { seg: 8 }).sph(0.22, RC_RED, 0, 1.64, 0.48, 1.05, 0.5, 1.05, { seg: 8 });     // the ticket seller in a cap
+def('ticketBooth', 'tall', 1.8, 3.25, 1.6, (b) => {
+  // a round ticket booth like a little big top, with the seller leaning out
+  b.cyl(0.84, 0.88, 0.14, RC_NAVY, 0, 0.07, 0, 0, 0, 0, { seg: 18 }).add(...rdPole(new THREE.CylinderGeometry(0.76, 0.76, 0.95, 16, 1), RC_RED, 0xffffff, 16, 0), 0, 0.6, 0).tor(0.79, 0.07, RC_YEL, 0, 1.1, 0, PI / 2, 0, 0, { seg: 18, tseg: 6 }).cyl(0.6, 0.6, 1.0, 0x5a3a6a, 0, 1.6, -0.12, 0, 0, 0, { seg: 14 });
+  for (let i = 0; i < 5; i++) { const a = PI * (0.2 + i * 0.4) + PI / 2; b.cyl(0.05, 0.05, 1.15, RC_YEL, Math.cos(a) * 0.72, 1.62, Math.sin(a) * 0.72, 0, 0, 0, { seg: 7 }); }
+  b.add(...rdPole(new THREE.ConeGeometry(1.0, 0.85, 16, 1), RC_RED, 0xffffff, 16, 0), 0, 2.62, 0); for (let i = 0; i < 16; i++) { const a = (i + 0.5) * PI / 8; b.sph(0.14, i % 2 ? RC_YEL : RC_BLUE, Math.sin(a) * 0.93, 2.17, Math.cos(a) * 0.93, 1, 0.8, 1, { seg: 6 }); }
+  b.sph(0.12, RC_YEL, 0, 3.08, 0, 1, 1, 1, { seg: 8 });
+  b.cap(0.22, 0.2, RC_TEAL, 0, 1.28, 0.42, 0, 0, 0, { seg: 10 }).sph(0.25, 0xf2c49a, 0, 1.68, 0.5, 1, 1, 0.95, { seg: 12 }).sph(0.26, RC_NAVY, 0, 1.78, 0.46, 1.03, 0.62, 1.03, { seg: 12 }).cyl(0.2, 0.2, 0.04, RC_NAVY, 0, 1.76, 0.68, 0.2, 0, 0, { seg: 10 }); rdFaceInto(b, 0, 1.63, 0.72, 0.62);
+  b.box(0.5, 0.24, 0.02, 0xffe9a8, 0.36, 1.2, 0.86, -0.3, 0.2, 0.15).box(0.02, 0.2, 0.03, RC_RED, 0.36, 1.2, 0.87, -0.3, 0.2, 0.15, { sharp: true });
+});
+def('rdCups', 'tall', 1.8, 3.2, 1.5, (b) => {
+  // teacups from the teacup ride, stacked up for the washing
+  b.detail = 0.95;
+  const cup = (x, y, z, c, c2, t, o) => b.at(x, y, z, o, () => {
+    b.cyl(0.74, 0.5, 0.07, c2, 0, 0.04, 0, 0, 0, 0, { seg: 18 }).add(new THREE.LatheGeometry([[0.3, 0.07], [0.42, 0.14], [0.57, 0.36], [0.63, 0.66], [0.66, 0.78], [0.6, 0.78], [0.55, 0.62]].map(([u, w]) => new THREE.Vector2(u, w)), 18), c, 0, 0, 0).tor(0.64, 0.045, c2, 0, 0.78, 0, PI / 2, 0, 0, { seg: 18, tseg: 6 }).cyl(0.58, 0.58, 0.02, 0xb8703a, 0, 0.68, 0, 0, 0, 0, { seg: 16, grad: 1 });
+    b.tor(0.2, 0.06, c2, 0.72, 0.46, 0, 0, 0, 0, { seg: 12, tseg: 6 }); for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.9; if (i !== 6) b.sph(0.085, c2, Math.sin(a) * 0.585, 0.42, Math.cos(a) * 0.585, 1, 1, 0.5, { seg: 6 }); }
+    if (t) rdFaceInto(b, 0, 0.45, 0.6, 1);
+  });
+  b.box(1.5, 0.14, 1.3, RC_NAVY, 0, 0.07, 0);
+  cup(0, 0.14, 0, RC_PINK, 0xffffff, true, 0.1); cup(0.06, 0.94, 0, 0x6fc8f0, RC_YEL, false, -0.5); cup(-0.05, 1.74, 0, 0xffffff, RC_RED, true, 0.2);
+  b.cyl(0.04, 0.04, 0.75, 0xe8eef4, 0.2, 2.72, 0, 0, 0, -0.35, { seg: 6 }).sph(0.13, 0xe8eef4, 0.34, 3.08, 0, 0.8, 1.2, 0.5, { seg: 8 });
+});
+def('rdBigDuck', 'tall', 1.8, 3.1, 1.5, (b) => {
+  // the top prize on the hook-a-duck stall: a cuddly duck bigger than the person who won it
+  const Y = 0xffd23f, YD = 0xf5b820;
+  b.sph(0.82, Y, 0, 0.86, 0, 1, 0.98, 0.86, { seg: 18 }).sph(0.56, 0xfff0b0, 0, 0.8, 0.32, 1, 1, 0.75, { seg: 14 }).sph(0.6, Y, 0, 2.1, 0.02, 1.05, 0.98, 0.98, { seg: 18 });
+  b.sph(0.27, 0xff8a3c, 0, 1.98, 0.6, 1.25, 0.42, 0.95, { seg: 12 }).sph(0.2, 0xe06a20, 0, 1.92, 0.58, 1.1, 0.35, 0.9, { seg: 10 });
+  for (const sx of [-1, 1]) b.sph(0.13, 0x1b1f2a, sx * 0.25, 2.26, 0.5, 1, 1.2, 0.5, { seg: 10, grad: 1 }).sph(0.045, 0xffffff, sx * 0.25 + 0.04, 2.32, 0.565, 1, 1, 0.5, { seg: 6, grad: 1 }).sph(0.12, 0xff9f8a, sx * 0.42, 2.02, 0.44, 1, 0.7, 0.4, { seg: 7, grad: 1 }).sph(0.34, YD, sx * 0.78, 0.98, 0.1, 0.42, 1.15, 0.85, { seg: 10 }).sph(0.3, 0xff8a3c, sx * 0.42, 0.12, 0.42, 0.95, 0.42, 1.25, { seg: 10 }).sph(0.23, RC_RED, sx * 0.24, 1.52, 0.52, 1.15, 0.75, 0.5, { seg: 9 });
+  b.sph(0.12, 0xc02a30, 0, 1.52, 0.6, 1, 1, 0.7, { seg: 8 }); for (let i = 0; i < 3; i++) b.cone(0.09, 0.36, YD, (i - 1) * 0.13, 2.76, 0, 0, 0, (1 - i) * 0.45, { seg: 6 }); b.cyl(0.46, 0.46, 0.05, RC_BLUE, 0.52, 0.5, 0.62, PI / 2, 0, -0.1, { seg: 16 }).box(0.09, 0.42, 0.03, 0xffffff, 0.52, 0.5, 0.66, 0, 0, 0, { sharp: true });
 });
 def('carStack', 'tall', 1.6, 3.0, 1.6, (b) => {
   // spare cars waiting their turn, one on top of another
+  b.detail = 0.95;
   carInto(b, 0, 0, 0, RC_BLUE, 1.0, 0.1); carInto(b, 0.03, 0.98, 0, RC_YEL, 0.98, -0.2); carInto(b, -0.02, 1.94, 0, RC_RED, 0.96, 0.25);
 });
 def('bumperCar', 'low', 1.3, 1.0, 1.5, (b) => {
@@ -1015,7 +1058,7 @@ def('bumperCar', 'low', 1.3, 1.0, 1.5, (b) => {
   for (const sz of [-1, 1]) b.sph(0.09, 0xfff6c8, 0.62, 0.5, sz * 0.28, 0.6, 1, 1, { seg: 7, glow: true, grad: 1 });
   b.box(0.5, 0.05, 0.9, RC_YEL, 0.3, 0.63, 0, 0, 0, -0.3);
 });
-def('runawayCar', 'low', 1.25, 0.95, 1.5, (b) => carInto(b, 0, 0, 0, RC_YEL, 0.9, 0, true));
+def('runawayCar', 'low', 1.25, 0.95, 1.5, (b) => { b.detail = 1.05; carInto(b, 0, 0, 0, RC_YEL, 0.9, 0, true); });
 def('waterBalloon', 'low', 1.0, 1.0, 1.0, (b) => {
   // what the balloon bandits drop: a wobbly balloon full of water
   b.sph(0.44, 0x4fb6f0, 0, 0, 0, 1.05, 0.92, 1.05, { seg: 14 }).sph(0.16, 0xdff4ff, -0.16, 0.2, 0.2, 1, 0.8, 0.5, { seg: 6 }).cone(0.09, 0.14, 0x4fb6f0, 0, 0.46, 0, 0, 0, 0, { seg: 6 });
@@ -4905,7 +4948,7 @@ export const TALL_TYPES = {
   11: ['mallowTower', 'lollyBig', 'cupcakeOb', 'jellyOb', 'sundae', 'mallowTower'],
   12: ['hypnoWheel', 'twistPole', 'jackBox', 'rdWhippy', 'miniHelter', 'rdCurl', 'shellTower'],
   13: ['pineOb', 'rdYeti', 'cairn', 'rdCuckoo', 'fingerpost', 'woodShed'],
-  14: ['striker', 'balloonCart', 'ticketBooth', 'carStack', 'popcorn', 'striker'],
+  14: ['striker', 'balloonCart', 'ticketBooth', 'carStack', 'rdCups', 'rdBigDuck'],
   15: ['rdCoral', 'divingSuit', 'miniSub', 'rdJelly', 'fishTank', 'rdAnchor', 'rdJellyPink'],
   16: ['rdFountain', 'chocBunny', 'rdEgg', 'rdBiscuits', 'cakeSlice', 'rdEgg'],
   17: ['rdMilky', 'rdHayNap', 'rdScareCow', 'milkFloat', 'rdShake', 'rdHayNap'],
@@ -4934,7 +4977,7 @@ export const LOW_BY_ZONE = {
   11: ['mallow', 'donut', 'jellyLow', 'toffees', 'chocBar', 'mallow'],
   12: ['snail', 'springLow', 'rdSwirlShell', 'whelk', 'snail', 'rdSwirlShell'],
   13: ['log', 'boulder', 'cheese', 'rdSledge', 'hay', 'boulder'],
-  14: ['coasterCar', 'turnstile', 'duckTub', 'coasterCar', 'barrier', 'duckTub'],
+  14: ['coasterCar', 'turnstile', 'duckTub', 'coasterCar', 'rdPopTub', 'rdPopTub'],
   15: ['rdClam', 'rdHermit', 'rdStarfish'],
   16: ['rdChocBar', 'truffleBox', 'cocoaMug', 'cookies', 'rdChocBar', 'cocoaMug'],
   17: ['churns', 'rdHayHop', 'milkCrate', 'rdCowBath', 'cheese', 'rdCowBath'],

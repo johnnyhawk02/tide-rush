@@ -1520,11 +1520,13 @@ const coasterFrame = () => prefab('coasterframe', () => {
     for (let i = 0; i < 16; i++) b.cyl(0.05, 0.05, 0.5, RC_W, sx * 4.58, 0.26, -1.25 - i * 2.5, 0, 0, 0, { seg: 5 });
     for (let i = 0; i < 8; i++) b.sph(0.1, BULBS[i % 4], sx * 4.58, 0.7, -2.5 - i * 5, 1, 1, 1, { glow: true, seg: 6, grad: 1 });
   }
+  // a painted side board between the two rails, with arrows that point the way
+  for (const sx of [-1, 1]) for (let i = 0; i < 20; i++) { const z = -1 - i * 2, x = sx * 4.56; b.box(0.05, 0.2, 2, i % 2 ? RC_B : 0x4f9af0, x, 0.33, z, 0, 0, 0, { sharp: true }); if (i % 2) b.flat([[[x - sx * 0.04, 0.42, z + 0.3], [x - sx * 0.04, 0.24, z + 0.3], [x - sx * 0.04, 0.33, z - 0.45]]], 0xffffff, 0, 0, 0, 0, 0, 0, { grad: 1 }); }
   b.box(0.3, 0.4, CHUNK, RC_W, 0, -1.0, -CHUNK / 2);
   for (let i = 0; i < 20; i++) b.box(8.9, 0.14, 0.22, RC_N, 0, -0.5, -1 - i * 2);
   for (let i = 0; i < 10; i++) b.box(4.4, 0.1, 0.1, RC_W, 2.1, -0.85, -2 - i * 4, 0, 0.4, 0).box(4.4, 0.1, 0.1, RC_W, -2.1, -0.85, -2 - i * 4, 0, -0.4, 0);
   for (const z of [-10, -30]) legsInto(b, 4.25, -0.75, z);
-  return b.build({ receive: false });
+  return b.build({ receive: false, material: MAT.double });
 });
 // A loop-the-loop that goes right round the pier, with a train whizzing round it (the moving part is called "whirl").
 const loopGate = (v) => prefab('loopgate' + v, () => {
@@ -1582,6 +1584,54 @@ const balloonBunch = (v) => prefab('balloonbunch' + v, () => {
   const b = new Builder(0.9);
   balloonsInto(b, 0, 0.5, 0, 5 + v, 2.2 + v * 0.5, 0.36);
   return b.build({ receive: false });
+});
+
+// The teacup ride: six painted cups on a turning table (the whole thing turns), with people in them and a teapot in the middle.
+const rdCupRide = () => prefab('rdcupride', () => {
+  const b = new Builder(0.86), cs = [0xff6fae, 0x6fc8f0, 0xffffff, 0x8adf8a, 0xffb347, 0xc79bff];
+  b.cyl(5.3, 5.5, 0.4, RC_N, 0, 0.2, 0, 0, 0, 0, { seg: 26 }).add(...rdPole(new THREE.CylinderGeometry(5.1, 5.1, 0.1, 24, 1), RC_W, 0xffc4d8, 12, 0), 0, 0.44, 0);
+  for (let i = 0; i < 24; i++) rdDot(b, 0.15, i % 2 ? 0xffffff : RC_Y, Math.cos(i * PI / 12) * 5.42, 0.28, Math.sin(i * PI / 12) * 5.42, 1, 1, 1, { glow: true, grad: 1 });
+  for (let i = 0; i < 6; i++) b.at(Math.cos(i * PI / 3) * 3.4, 0.5, Math.sin(i * PI / 3) * 3.4, i * 1.9, () => {
+    b.cyl(1.3, 0.9, 0.12, RC_Y, 0, 0.06, 0, 0, 0, 0, { seg: 16 }).add(new THREE.LatheGeometry([[0.5, 0.1], [0.85, 0.3], [1.1, 0.8], [1.2, 1.3], [1.08, 1.3], [0.98, 0.8], [0.4, 0.5]].map(([u, w]) => new THREE.Vector2(u, w)), 16), cs[i], 0, 0, 0).tor(1.15, 0.08, RC_R, 0, 1.3, 0, PI / 2, 0, 0, { seg: 16, tseg: 5 }).tor(0.36, 0.1, RC_R, 1.3, 0.78, 0, 0, 0, 0, { seg: 10, tseg: 5 });
+    for (let k = 0; k < 6; k++) b.sph(0.17, RC_R, Math.cos(k * 1.05 + 0.5) * 1.06, 0.75, Math.sin(k * 1.05 + 0.5) * 1.06, 1, 1, 1, { seg: 6 });
+    for (const sx of [-1, 1]) b.cap(0.24, 0.3, sx > 0 ? RC_B : RC_Y, sx * 0.45, 1.15, 0, 0, 0, 0, { seg: 7 }).sph(0.29, C.skin, sx * 0.45, 1.72, 0, 1, 1, 1, { seg: 8 }).sph(0.31, sx > 0 ? 0x5a3420 : 0xd8642a, sx * 0.45, 1.8, -0.06, 1, 0.9, 1, { seg: 7 });
+  });
+  b.sph(1.15, RC_R, 0, 1.6, 0, 1.1, 0.95, 1.1, { seg: 16 }).cyl(0.5, 0.7, 0.3, RC_W, 0, 0.6, 0, 0, 0, 0, { seg: 12 }).sph(0.6, RC_W, 0, 2.55, 0, 1.1, 0.35, 1.1, { seg: 12 }).sph(0.22, RC_Y, 0, 2.86, 0, 1, 1, 1, { seg: 8 });
+  b.add(...rdTube([[1.0, 1.3, 0], [1.6, 1.5, 0], [1.8, 2.1, 0], [2.15, 2.4, 0]], [0.32, 0.24, 0.18, 0.14], 8, [RC_R])).tor(0.6, 0.12, RC_W, -1.35, 1.65, 0, 0, 0, 0, { seg: 14, tseg: 6 });
+  return b.build({ cast: true });
+});
+// The sign over the track: WHEEE! in lights, held up by two striped columns with stars on top.
+const rdWheeeArch = (v) => prefab('rdwheeearch' + v, () => {
+  const g = new THREE.Group(), b = new Builder(0.88);
+  for (const sx of [-1, 1]) {
+    b.add(...rdPole(new THREE.CylinderGeometry(0.24, 0.28, 8.2, 12, 20), v ? RC_B : RC_R, RC_W, 4, 0.9), sx * 5.35, 3.9, 0).cyl(0.42, 0.42, 0.3, RC_Y, sx * 5.35, 8.1, 0, 0, 0, 0, { seg: 12 }).box(0.9, 0.3, 0.9, RC_N, sx * 5.0, -0.1, 0);
+    const P = []; for (let k = 0; k < 10; k++) { const a = PI / 2 + k * PI / 5, r = k % 2 ? 0.36 : 0.82; P.push([Math.cos(a) * r, Math.sin(a) * r]); } const st = new THREE.ExtrudeGeometry(new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.2, bevelEnabled: false }); b.add(st, 0xffe27a, sx * 5.35, 9.0, -0.1, 0, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+  }
+  const top = [], bot = []; for (let i = 0; i <= 16; i++) { const u = i / 8 - 1; top.push([u * 5.2, 7.9 + (1 - u * u) * 1.5, 0]); bot.push([u * 5.2, 5.9 + (1 - u * u) * 0.9, 0]); }
+  b.add(...rdTube(top, () => 0.15, 7, [RC_Y])).add(...rdTube(bot, () => 0.13, 7, [RC_Y]));
+  for (let i = 0; i < 16; i++) { const [x0, y0] = top[i], [x1, y1] = top[i + 1], [, y2] = bot[i], [, y3] = bot[i + 1]; b.flat([[[x0, y0, 0], [x0, y2, 0], [x1, y3, 0]], [[x0, y0, 0], [x1, y3, 0], [x1, y1, 0]]], v ? RC_R : RC_B, 0, 0, 0, 0, 0, 0, { grad: 1 }); rdDot(b, 0.13, i % 2 ? 0xffffff : 0xffe27a, x0, y0 + 0.08, 0.16, 1, 1, 1, { glow: true, grad: 1 }); rdDot(b, 0.13, i % 2 ? 0xffe27a : 0xffffff, x0, y2 - 0.05, 0.16, 1, 1, 1, { glow: true, grad: 1 }); }
+  g.add(b.build({ receive: false, material: MAT.double }));
+  const s = signMesh(v ? 'HOLD TIGHT!' : 'WHEEEE!', v ? 6.6 : 6, 1.75, v ? '#e5383b' : '#2f7fe0', '#ffffff'); s.position.set(0, 7.65, 0.06); g.add(s);
+  return g;
+});
+// The ride's lamp-post: a chequered mast with two arms of bulbs, a glowing globe on each, and a star on top.
+const rdRideLamp = () => prefab('rdridelamp', () => {
+  const b = new Builder(0.86), w = new THREE.CylinderGeometry(0.1, 0.13, 3.7, 8, 12).toNonIndexed();
+  b.cyl(0.27, 0.36, 0.34, RC_R, 0, 0.17, 0, 0, 0, 0, { seg: 12 }).tor(0.27, 0.05, RC_Y, 0, 0.35, 0, PI / 2, 0, 0, { seg: 12, tseg: 5 });
+  b.add(...painted(w, (x, y, z) => ((Math.floor((y + 1.85) / 0.3083) + Math.floor((Math.atan2(z, x) / (PI * 2)) * 8 + 8.02)) % 2 ? 0x2a3040 : RC_W)), 0, 2.15, 0);
+  for (const sx of [-1, 1]) { b.add(...rdTube([[0, 3.95, 0], [sx * 0.3, 4.12, 0], [sx * 0.58, 4.0, 0], [sx * 0.64, 3.74, 0]], () => 0.05, 6, [RC_R])).sph(0.19, 0xfff2c0, sx * 0.64, 3.48, 0, 1, 1, 1, { seg: 10, glow: true, grad: 1 }).cyl(0.09, 0.15, 0.12, RC_Y, sx * 0.64, 3.69, 0, 0, 0, 0, { seg: 9 }); for (let i = 0; i < 3; i++) rdDot(b, 0.055, [0xff8a8a, 0x8affc0, 0x8ac8ff][i], sx * (0.14 + i * 0.17), 4.14 - Math.abs(i - 1) * 0.04, 0.05, 1, 1, 1, { glow: true, grad: 1 }); }
+  const P = []; for (let k = 0; k < 10; k++) { const a = PI / 2 + k * PI / 5, r = k % 2 ? 0.14 : 0.32; P.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r)); } b.add(new THREE.ExtrudeGeometry(new THREE.Shape(P), { depth: 0.1, bevelEnabled: false }), 0xffe27a, 0, 4.42, -0.05, 0, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+  return b.build({ cast: true });
+});
+// Coloured bulbs, stars and chequered flags on a string.
+const rdRideString = () => prefab('rdridestring', () => {
+  const b = new Builder(1), N = 16, Y = (t) => -2 * t * (1 - t), cs = [0xff7a7a, 0xffe27a, 0x7ad8ff, 0x8aff9a];
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, m = (t0 + t1) / 2, z = -m * 20, y = Y(m); b.box(0.02, 0.02, 20 / N, 0x2a3040, 0, y, z, Math.atan2(Y(t1) - Y(t0), 20 / N), 0, 0, { sharp: true });
+    if (i % 2) { const F = []; for (let u = 0; u < 4; u++) for (let w = 0; w < 3; w++) if ((u + w) % 2) { const z0 = z + 0.34 - u * 0.17, y0 = y - 0.02 - w * 0.17; F.push([[0.004, y0, z0], [0.004, y0 - 0.17, z0], [0.004, y0 - 0.17, z0 - 0.17]], [[0.004, y0, z0], [0.004, y0 - 0.17, z0 - 0.17], [0.004, y0, z0 - 0.17]]); } b.box(0.004, 0.51, 0.68, RC_W, 0, y - 0.275, z, 0, 0, 0, { sharp: true, grad: 1 }).flat(F, 0x2a3040, 0, 0, 0, 0, 0, 0, { grad: 1 }).flat(F, 0x2a3040, -0.008, 0, 0, 0, 0, 0, { grad: 1 }); }
+    else { rdDot(b, 0.15, cs[(i >> 1) % 4], 0, y - 0.2, z, 1, 1.25, 1, { glow: true, grad: 1 }); b.cyl(0.05, 0.05, 0.1, 0x2a3040, 0, y - 0.05, z, 0, 0, 0, { seg: 5, sharp: true }); }
+  }
+  return b.build({ material: MAT.double, receive: false });
 });
 
 // ---------- the sewers ----------
@@ -4576,7 +4626,7 @@ const LAMPS = {
   11: null,
   12: rdCrookLamp,
   13: rdSkiLamp,
-  14: null,
+  14: rdRideLamp,
   15: null,
   16: rdChocLamp,
   17: rdCowLamp,
@@ -4612,7 +4662,7 @@ const GARLANDS = {
   11: null,
   12: rdWhirlString,
   13: rdWoolString,
-  14: null,
+  14: rdRideString,
   15: null,
   16: rdSweetString,
   17: rdMooBunting,
@@ -4996,13 +5046,14 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, coasterFrame(), 0, 0, 0);
     const k = index % ZONE_CHUNKS, side = index % 2 ? 1 : -1, kind = index % 4;
     if (k % 2 === 1) anim.push({ o: place(group, loopGate(k % 4 === 1 ? 0 : 1), 0, 0, -1), kind: 'whirl', v: k % 4 === 1 ? 2.1 : -2.1 });
+    else if (k !== 6) place(group, rdWheeeArch((k >> 1) % 2), 0, 0, -20);
     const plat = place(group, sidePlatform(), 0, 0, -20), st = place(group, stilts(), 0, 0, -20);
     if (side < 0) { plat.scale.x = -1; st.scale.x = -1; }
     const cx = side * (DECK_HALF + 6.5);
     if (kind === 0) { const f = place(group, ferris(), cx + side * 1, 0, -20, 0); anim.push({ o: f, kind: 'wheel' }); }
     else if (kind === 1) anim.push({ o: place(group, dropTower(), cx, 0, -20), kind: 'drop', p: rng() });
     else if (kind === 2) { const c = place(group, swingRide(), cx, 0, -20); anim.push({ o: c, kind: 'spin', v: 1.1 }); }
-    else { const c = place(group, carousel(), cx, 0, -20); anim.push({ o: c, kind: 'spin' }); }
+    else { const c = place(group, rdCupRide(), cx + side * 0.6, 0, -20); anim.push({ o: c, kind: 'spin' }); }
     place(group, kiosk(pick(rng, [C.red, C.teal, C.blue, C.rose]), pick(rng, ['TICKETS', 'RIDE PHOTOS', 'CANDY FLOSS', 'HOT DOGS', 'FAST PASS'])), side * (DECK_HALF + 2.2), 0, -20 + (rng() < 0.5 ? -6 : 6), side > 0 ? -PI / 2 : PI / 2);
     const co = place(group, coaster(), -side * (DECK_HALF + 8.5), 0, 0); anim.push({ o: co, kind: 'train' });
     place(group, coasterStilts(), -side * (DECK_HALF + 8.5), 0, 0);
