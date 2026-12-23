@@ -103,6 +103,8 @@ const ATTACKER = {
 };
 // What crosses all three lanes in each level (levels left out get a luggage trolley, or a crab or penguin: see genRow).
 const CROSSER = {
+  2: 'lobster',
+  4: 'brolly',
   8: 'ratRun',
   9: 'rover',
   10: 'toyTrain',

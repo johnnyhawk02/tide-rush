@@ -31,16 +31,16 @@ const pierLamp = () => lite('lamp', () => {
   b.cyl(0.055, 0.08, 3.1, G, 0, 2.4, 0, 0, 0, 0, { seg: 8 }).cyl(0.085, 0.085, 0.07, C.gold, 0, 2.05, 0).sph(0.1, C.gold, 0, 4.0, 0, 1, 0.8, 1, { seg: 10 });
   b.box(1.36, 0.06, 0.06, G, 0, 3.92, 0).cone(0.07, 0.3, G, 0, 4.2, 0).sph(0.05, C.gold, 0, 4.36, 0, 1, 1, 1, { seg: 7 });
   for (const sx of [-1, 1]) {
-    b.tor(0.19, 0.024, G, sx * 0.3, 3.72, 0, 0, 0, 0, { arc: PI * 1.5, seg: 8, tseg: 4 }).sph(0.07, C.gold, sx * 0.3, 3.72, 0, 1, 1, 0.5, { seg: 6 }).sph(0.055, C.gold, sx * 0.69, 3.92, 0, 1, 1, 1, { seg: 5 });
+    b.tor(0.19, 0.024, G, sx * 0.3, 3.72, 0, 0, 0, 0, { arc: PI * 1.5, seg: 8, tseg: 4 }).sph(0.07, C.gold, sx * 0.3, 3.72, 0, 1, 1, 0.5, { seg: 5 });
     b.cyl(0.015, 0.015, 0.14, G, sx * 0.6, 3.84, 0);
     b.cone(0.2, 0.15, G, sx * 0.6, 3.75, 0, 0, 0, 0, { seg: 6 }).cyl(0.215, 0.215, 0.03, C.gold, sx * 0.6, 3.68, 0, 0, 0, 0, { seg: 6 }).cyl(0.16, 0.1, 0.32, 0xfff1c2, sx * 0.6, 3.52, 0, 0, 0, 0, { glow: true, grad: 0.85, seg: 6 });
     for (let i = 0; i < 3; i++) { const a = i * PI * 2 / 3; b.box(0.018, 0.33, 0.018, G, sx * 0.6 + Math.sin(a) * 0.135, 3.52, Math.cos(a) * 0.135, Math.cos(a) * 0.18, 0, Math.sin(a) * -0.18, { sharp: true }); }
     b.cyl(0.11, 0.06, 0.07, G, sx * 0.6, 3.33, 0, 0, 0, 0, { seg: 6 });
   }
   // a full hanging basket, trailing over its rim
-  b.dome(0.27, 0x7a5434, 0, 2.52, 0.34, PI, 0, 0, 1, 0.85, 1, { seg: 10 }).cyl(0.012, 0.012, 0.42, C.iron, 0, 2.78, 0.34).box(0.03, 0.03, 0.36, G, 0, 3.0, 0.17);
+  b.dome(0.27, 0x7a5434, 0, 2.52, 0.34, PI, 0, 0, 1, 0.85, 1, { seg: 7 }).cyl(0.012, 0.012, 0.42, C.iron, 0, 2.78, 0.34).box(0.03, 0.03, 0.36, G, 0, 3.0, 0.17);
   for (let i = 0; i < 5; i++) b.sph(0.11, i % 2 ? C.leaf : 0x5cb85a, Math.cos(i * 1.257) * 0.2, 2.5, 0.34 + Math.sin(i * 1.257) * 0.2, 1, 1.2 + (i % 3) * 0.4, 1, { seg: 5 });
-  for (let i = 0; i < 9; i++) b.sph(0.125, [C.pink, 0xff4f7a, C.yellow, 0xffffff, 0xc77dff][i % 5], Math.cos(i * 2.4) * 0.1 * Math.sqrt(i), 2.76 - i * 0.012, 0.34 + Math.sin(i * 2.4) * 0.1 * Math.sqrt(i), 1, 0.8, 1, { seg: 5 });
+  for (let i = 0; i < 7; i++) b.sph(0.14, [C.pink, 0xff4f7a, C.yellow, 0xffffff, 0xc77dff][i % 5], Math.cos(i * 2.4) * 0.1 * Math.sqrt(i), 2.76 - i * 0.012, 0.34 + Math.sin(i * 2.4) * 0.1 * Math.sqrt(i), 1, 0.8, 1, { seg: 5 });
   return b.build({ cast: true });
 });
 
@@ -472,7 +472,7 @@ const pierDeck = (fun) => lite('pierDeck' + (fun ? 1 : 0), () => {
   for (const ix of [1.5, 6.5, 11.5]) for (const iz of [-6.5, 0, 6.5]) b.cyl(0.24, 0.28, 4.4, 0x4a5a5a, x0 + ix, -2.5, iz, 0, 0, 0, { seg: 8 });
   for (const iz of [-6.5, 6.5]) for (const [a, c] of [[1.5, 6.5], [6.5, 11.5]]) barInto(b, [x0 + a, -0.5, iz], [x0 + c, -2.6, iz], 0.12, 0x4a5a5a);
   const seg = (xa, za, xb, zb) => { const L = Math.hypot(xb - xa, zb - za), n = Math.round(L / 1.6), ry = -Math.atan2(zb - za, xb - xa); b.box(L, 0.1, 0.16, ac, (xa + xb) / 2, 1.12, (za + zb) / 2, 0, ry, 0).box(L, 0.06, 0.06, rail, (xa + xb) / 2, 0.2, (za + zb) / 2, 0, ry, 0).box(L, 0.05, 0.05, rail, (xa + xb) / 2, 0.86, (za + zb) / 2, 0, ry, 0);
-    for (let i = 0; i <= n; i++) { const t = i / n, x = xa + (xb - xa) * t, z = za + (zb - za) * t; b.box(0.12, 1.2, 0.12, rail, x, 0.6, z).sph(0.11, C.gold, x, 1.28, z, 1, 1, 1, { seg: 6 }); if (i < n) b.at(xa + (xb - xa) * (t + 0.5 / n), 0.5, za + (zb - za) * (t + 0.5 / n), ry, () => { b.tor(0.32, 0.03, rail, 0, 0.04, 0, 0, 0, 0, { seg: 12, tseg: 4 }).box(1.4, 0.03, 0.03, rail, 0, 0.04, 0, 0, 0, 0.42, { sharp: true }).box(1.4, 0.03, 0.03, rail, 0, 0.04, 0, 0, 0, -0.42, { sharp: true }); }); } };
+    for (let i = 0; i <= n; i++) { const t = i / n, x = xa + (xb - xa) * t, z = za + (zb - za) * t; b.box(0.12, 1.2, 0.12, rail, x, 0.6, z).box(0.2, 0.14, 0.2, C.gold, x, 1.25, z); if (i < n) b.at(xa + (xb - xa) * (t + 0.5 / n), 0.5, za + (zb - za) * (t + 0.5 / n), ry, () => { b.tor(0.32, 0.03, rail, 0, 0.04, 0, 0, 0, 0, { seg: 8, tseg: 3 }).box(1.4, 0.03, 0.03, rail, 0, 0.04, 0, 0, 0, 0.42, { sharp: true }).box(1.4, 0.03, 0.03, rail, 0, 0.04, 0, 0, 0, -0.42, { sharp: true }); }); } };
   seg(x0 + 0.6, -D / 2 + 0.1, x0 + W - 0.1, -D / 2 + 0.1); seg(x0 + 0.6, D / 2 - 0.1, x0 + W - 0.1, D / 2 - 0.1); seg(x0 + W - 0.1, -D / 2 + 0.1, x0 + W - 0.1, D / 2 - 0.1);
   return b.build({ cast: false, material: MAT.double });
 });
@@ -761,8 +761,7 @@ function swingRide() {
 }
 // Roller coaster: one 40 m section that tiles from chunk to chunk. The train is animated in animate().
 export const coasterY = (z) => 7.2 + 3.4 * Math.sin((z * PI) / 20) + 1.3 * Math.sin((z * PI) / 10 + 1.0);
-function coaster() {
-  const key = 'coaster';
+function coaster(key = 'coaster') {
   if (!cache.has(key)) {
     const g = new THREE.Group(), b = new Builder(0.85), N = 40, L = CHUNK / N;
     for (let i = 0; i < N; i++) {
@@ -792,6 +791,7 @@ function coaster() {
   }
   return cache.get(key).clone();
 }
+const nightCoaster = () => squareEdges(() => coaster('nightcoaster'));      // (the funfair's, with plain edges: it is far off and there are many of them)
 // warm pool of light under a lamp (night level)
 const poolMat = new THREE.MeshBasicMaterial({ map: puffTexture(), color: 0xffc56e, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
 const poolGeo = new THREE.PlaneGeometry(7, 7).rotateX(-PI / 2);
@@ -1091,8 +1091,8 @@ const lampStar = () => lite('lampStar', () => {
   const b = new Builder(0.88), P = 0x7a3ad0, W = 0xffe9f4; b.detail = 0.8;
   b.cyl(0.24, 0.3, 0.2, P, 0, 0.1, 0, 0, 0, 0, { seg: 10 }).cyl(0.15, 0.22, 0.4, C.gold, 0, 0.38, 0, 0, 0, 0, { seg: 10 }).sph(0.15, 0xff4f9a, 0, 0.64, 0, 1, 0.7, 1, { seg: 10 });
   for (let i = 0; i < 13; i++) b.cyl(0.085, 0.085, 0.19, i % 2 ? W : P, 0, 0.8 + i * 0.187, 0, 0, 0, 0, { seg: 8, sharp: true, grad: 1 });
-  b.tor(0.52, 0.055, C.gold, 0, 3.72, 0, 0, 0, 0, { seg: 22 }).tor(0.4, 0.03, 0xff4f9a, 0, 3.72, 0, 0, 0, 0, { seg: 18 });
-  for (let i = 0; i < 12; i++) b.sph(0.07, BULBS[i % 4], Math.cos(i * PI / 6) * 0.52, 3.72 + Math.sin(i * PI / 6) * 0.52, 0.06, 1, 1, 1, { seg: 5, glow: true, grad: 1 });
+  b.tor(0.52, 0.055, C.gold, 0, 3.72, 0, 0, 0, 0, { seg: 20, tseg: 4 }).tor(0.4, 0.03, 0xff4f9a, 0, 3.72, 0, 0, 0, 0, { seg: 16, tseg: 3 });
+  for (let i = 0; i < 8; i++) b.sph(0.08, BULBS[i % 4], Math.cos(i * PI / 4) * 0.52, 3.72 + Math.sin(i * PI / 4) * 0.52, 0.06, 1, 1, 1, { seg: 5, glow: true, grad: 1 });
   starPt(b, 0, 3.72, 0.04, 0.34, 0xfff1b0); 
   for (const sx of [-1, 1]) b.cyl(0.012, 0.012, 0.16, C.gold, sx * 0.62, 3.58, 0).sph(0.17, sx > 0 ? 0xff8ab8 : 0x7fe6ff, sx * 0.62, 3.36, 0, 1, 1.1, 1, { seg: 9, glow: true, grad: 0.8 }).cyl(0.07, 0.07, 0.05, C.gold, sx * 0.62, 3.53, 0, 0, 0, 0, { seg: 7 }).cone(0.05, 0.14, C.gold, sx * 0.62, 3.14, 0, PI, 0, 0, { seg: 6 });
   b.sph(0.09, C.gold, 0, 4.3, 0, 1, 1, 1, { seg: 8 }).flat([[[0, 4.72, 0], [0, 4.4, 0], [0.46, 4.56, 0]]], 0xff4f9a).cyl(0.018, 0.018, 0.4, C.gold, 0, 4.52, 0, 0, 0, 0, { seg: 5 });
@@ -1100,11 +1100,11 @@ const lampStar = () => lite('lampStar', () => {
 });
 // paper lanterns and fat coloured bulbs
 const lanterns20 = () => lite('lanterns20', () => {
-  const b = new Builder(1), N = 20, y = (t) => -2 * t * (1 - t), L = [0xff7ab0, 0x7fe0ff, 0xffd86a, 0xa8f09a, 0xc79bff];
+  const b = new Builder(1), N = 16, y = (t) => -2 * t * (1 - t), L = [0xff7ab0, 0x7fe0ff, 0xffd86a, 0xa8f09a, 0xc79bff];
   for (let i = 0; i < N; i++) {
     const t0 = i / N, t1 = (i + 1) / N, z = -t0 * 20;
-    b.box(0.016, 0.016, 20 / N + 0.02, 0x2a1a44, 0, (y(t0) + y(t1)) / 2, z - 10 / N, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, { sharp: true });
-    if (i % 4 === 2) b.sph(0.24, L[(i >> 2) % 5], 0, y(t0) - 0.3, z, 1, 0.92, 1, { seg: 9, glow: true, grad: 0.7 }).cyl(0.1, 0.1, 0.05, 0x2a1a44, 0, y(t0) - 0.07, z, 0, 0, 0, { seg: 7 }).cyl(0.08, 0.08, 0.05, 0x2a1a44, 0, y(t0) - 0.53, z, 0, 0, 0, { seg: 7 }).cone(0.05, 0.16, C.gold, 0, y(t0) - 0.62, z, PI, 0, 0, { seg: 5 });
+    b.box(0.016, 0.016, 20 / N + 0.02, 0x2a1a44, 0, (y(t0) + y(t1)) / 2, z - 10 / N, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, { sharp: true, glow: true, grad: 1 });
+    if (i % 4 === 2) b.sph(0.24, L[(i >> 2) % 5], 0, y(t0) - 0.3, z, 1, 0.92, 1, { seg: 9, glow: true, grad: 0.7 }).cyl(0.1, 0.1, 0.05, 0x2a1a44, 0, y(t0) - 0.07, z, 0, 0, 0, { seg: 7, glow: true, grad: 1 }).cyl(0.08, 0.08, 0.05, 0x2a1a44, 0, y(t0) - 0.53, z, 0, 0, 0, { seg: 7, glow: true, grad: 1 }).cone(0.05, 0.16, C.gold, 0, y(t0) - 0.62, z, PI, 0, 0, { seg: 5, glow: true, grad: 1 });
     else b.sph(0.085, BULBS[i % 4], 0, y(t0) - 0.1, z, 1, 1.25, 1, { seg: 5, glow: true, grad: 1 });
   }
   return b.build({ cast: false, receive: false });
@@ -4712,7 +4712,7 @@ export function populate(group, rawIndex, zone, anim) {
     else if (kind === 2) { const c = place(group, swingRide(), cx, 0, -20); anim.push({ o: c, kind: 'spin', v: 1.1 }); }
     else { const c = place(group, gallopers(1), cx, 0, -20); anim.push({ o: c, kind: 'spin' }); }
     place(group, prizeStall(index % 3), side * (DECK_HALF + 2.4), 0, -20 + (rng() < 0.5 ? -6.2 : 6.2), side > 0 ? -PI / 2 : PI / 2);
-    const co = place(group, coaster(), -side * (DECK_HALF + 8.5), 0, 0);
+    const co = place(group, nightCoaster(), -side * (DECK_HALF + 8.5), 0, 0);
     anim.push({ o: co, kind: 'train' });
     for (const z of fz) { const r = rng(); if (r < 0.35) place(group, bench(), 3.95, 0, z, 0); else if (r < 0.55) place(group, planter(), 3.95, 0, z, PI / 2); }
   } else if (zone === 4) {

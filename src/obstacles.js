@@ -483,7 +483,7 @@ function bigConeDef(name, f1, f2, f3, sauce) {
     b.cyl(0.055, 0.055, 0.9, 0x7a4526, 0.42, 2.72, -0.16, 0, 0, -0.42, { seg: 9 });
     for (const sx of [-1, 1]) { eyeInto(b, sx * 0.22, 1.98, 0.64, 0.13, sx * -0.08); b.sph(0.1, 0xff6a8a, sx * 0.42, 1.8, 0.58, 1, 0.7, 0.4, { seg: 8 }); }
     b.tor(0.13, 0.03, INK, 0, 1.84, 0.7, -0.1, 0, PI, { arc: PI, seg: 10 }).sph(0.07, 0xff5a7a, 0, 1.73, 0.7, 1, 0.8, 0.5, { seg: 7 });
-    for (let i = 0; i < 16; i++) { const a = i * 2.4, y = 2.2 + (i % 5) * 0.08, r = 0.56 - (y - 2.2) * 0.5; b.cap(0.022, 0.07, [0x5ac8ff, 0xffe24a, 0x7be07b, 0xffffff, 0xff5a8a][i % 5], Math.cos(a) * r, y, Math.sin(a) * r, i, i * 2, 1); }
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, y = 2.2 + (i % 5) * 0.08, r = 0.56 - (y - 2.2) * 0.5; b.cap(0.022, 0.07, [0x5ac8ff, 0xffe24a, 0x7be07b, 0xffffff, 0xff5a8a][i % 5], Math.cos(a) * r, y, Math.sin(a) * r, i, i * 2, 1); }
   });
 }
 bigConeDef('bigConeA', 0xff9ac4, 0xfff6e0, 0xff9ac4, 0x7a4526); bigConeDef('bigConeB', 0x9fe8cf, 0xfff6e0, 0x9fe8cf, 0xe5383b); bigConeDef('bigConeC', 0xc4a8f4, 0xffe9a8, 0xc4a8f4, 0xff7a5c);
@@ -615,7 +615,7 @@ export function galloperInto(b, x, y, z, s = 1, ry = 0, coat = 0xfffaf2, trim = 
     b.sph(0.09, MANE, 0, 1.68, 0.72, 1, 0.7, 1, { seg: 7 }); for (let i = 0; i < 4; i++) b.sph(0.13 - i * 0.015, MANE, 0, 0.98 - i * 0.15, -0.78 - Math.sin(i * 0.9) * 0.14, 0.8, 1.1, 0.8, { seg: 7 });
     b.box(0.6, 0.08, 0.5, trim, 0, 1.12, -0.05).sph(0.2, 0x8a4fd0, 0, 1.15, -0.05, 1.2, 0.5, 1.2, { seg: 9 }).box(0.2, 0.14, 0.08, BRASS, 0, 1.22, -0.26).tor(0.31, 0.04, trim, 0, 0.92, 0.36, 0.35, 0, 0, { seg: 14 });
     b.tor(0.15, 0.022, trim, 0, 1.4, 0.82, 0.4, 0, 0, { seg: 10 });
-    if (pole) { b.cyl(0.05, 0.05, pole, BRASS, 0, pole / 2, -0.05, 0, 0, 0, { seg: 8 }); for (let i = 0; i < Math.round(pole * 4); i++) if (i * 0.25 > 1.2 || i * 0.25 < 0.4) b.tor(0.055, 0.018, 0xffe9a0, 0, 0.12 + i * 0.25, -0.05, PI / 2 + 0.5, 0, 0, { seg: 7 }); }
+    if (pole) { b.cyl(0.05, 0.05, pole, BRASS, 0, pole / 2, -0.05, 0, 0, 0, { seg: 8 }); for (let i = 0; i < Math.round(pole * 2); i++) if (i * 0.5 > 1.2 || i * 0.5 < 0.4) b.tor(0.055, 0.022, 0xffe9a0, 0, 0.12 + i * 0.5, -0.05, PI / 2 + 0.5, 0, 0, { seg: 7, tseg: 4 }); }
   }, s);
 }
 // the same horse with far fewer triangles, for the roundabouts beside the boards
@@ -723,6 +723,10 @@ def('sandGate', 'tall', 2.0, 3.6, 1.9, (b) => {
   b.box(0.7, 0.9, 0.04, 0xff5a6a, 0, 0.75, 0.9).flat([[[-0.35, 0.3, 0.9], [0, 0.1, 0.9], [0.35, 0.3, 0.9]]], 0xff5a6a); starfishInto(b, 0, 0.82, 0.95, 0.2, 0xffe27a, false);
   for (let i = 0; i < 10; i++) { const a = i * 0.36 - 0.05; b.sph(0.1, [0xff8fb8, 0xffffff, 0x7ad8e8][i % 3], Math.cos(a) * 0.92, 0.12, Math.sin(a) * 0.86, 1, 0.6, 1, { seg: 6 }); }
 });
+
+// (the busiest of these need no extra sides on their round parts)
+for (const [k, l] of [[1, ['puppets', 'fortune', 'photoBoard', 'popcorn', 'cart', 'boat', 'hutA', 'hutB', 'hutC', 'potStack', 'bandTuba', 'bandTrumpet', 'bandCymbal', 'castleOb', 'sandGate', 'sandWall', 'breaker', 'puffinRock', 'buoyBig', 'anchorOb', 'lobster', 'containerA', 'containerB', 'containerC', 'teacup', 'bassDrum', 'chips', 'bucketPies', 'duckRing', 'brolly']], [0.78, ['gallopA', 'gallopB', 'gallopC', 'rockHorse', 'bigConeA', 'bigConeB', 'bigConeC']]]) for (const n of l) { const f = DEF[n].fn; DEF[n].fn = (b) => { b.detail = k; f(b); }; }
+for (const n of ['gallopA', 'gallopB', 'gallopC', 'rockHorse', 'puppets', 'containerA', 'containerB', 'containerC', 'popcorn', 'fortune', 'bandTuba', 'bandTrumpet', 'bandCymbal', 'anchorOb', 'sandWall']) DEF[n].square = true;
 
 // smugglers' cove: a cluster of glowing crystals and a pile of treasure
 function crystalInto(b, x, y, z, s, col, lean = 0, ry = 0) {
