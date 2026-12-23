@@ -151,12 +151,37 @@ const dinoRide = (track, { s, safe, rng, v }) => {
   [['babyTrike', 0.3], ['eggNest', 0.55], ['babyTrike', 0.8]].forEach(([n, f]) => { const at = s + (end - s) * f, l = LANES.find((q) => !used.some(([a, a0, a1]) => a === q && at > a0 - 5 && at < a1 + 5)); if (l != null) put(track, n, l, at); });
   return { rows, extra: v * 0.35 };
 };
+
+// ---------- 29 Ancient Egypt: the mummies' maze. Zigzag between painted walls, while the cases at the corners open and somebody waves ----------
+const mummyMaze = (track, { s, safe, rng, v }) => {
+  const rows = [], n = Math.max(1, Math.round(v * 0.3 / 4)), L = n * 4, turn = Math.max(v * 0.86, 12); let p = safe, at = s;
+  for (let k = 0; k < 4; k++) {
+    if (k) p = step(rng, p);
+    const walls = LANES.filter((l) => l !== p), home = walls[k % 2];
+    walls.forEach((l, i) => {
+      for (let q = 0; q < n; q++) put(track, (i + k) % 2 ? 'mazeWallA' : 'mazeWallB', l, at + 2 + q * 4);
+    });
+    // the case stands at the corner of one wall. The lid is hinged on the side away from the way through
+    const c = at - 0.55, x = laneX(home), hs = p > home ? -1 : 1, front = -(c - 0.36); put(track, 'mummyCase', home, c);
+    const lid = show(track, 'caseLid', x + hs * 0.76, 0.2, c - 0.36, 0), pal = show(track, 'mummyPal', x, 0.2, c); lid.scale.x = -hs;
+    const far = Math.max(v * 1.7, 26), near = Math.max(v * 0.9, 13);
+    direct(track, c, (t, dt, dist) => {
+      const u = smooth((far - (c - dist)) / (far - near));
+      lid.rotation.y = hs * u * 1.9; pal.position.set(x, 0.2 + Math.abs(Math.sin(t * 6)) * 0.1 * u, -c + u * 0.22); pal.rotation.z = Math.sin(t * 6) * 0.1 * u; void front;
+    });
+    track.coinsLine(p, at - 1.5, at + L + 1, 0.95, 1.8);
+    if (k < 3) { rows.push({ s: at - 0.8, safe: p }, { s: at + L, safe: p }); at += L + turn; } else rows.push({ s: at - 0.8, safe: p }, { s: at + L, safe: p });
+  }
+  track.addCoin(laneX(p), 1.2, at + L + 3, true);
+  return { rows, extra: 2 };
+};
 export const WILD = {
   24: { name: 'Under the giraffes', make: underGiraffes, secs: 5 },
   25: { name: 'Scrumping', make: scrumping, secs: 5.5 },
   26: { name: 'Peekaboo', make: peekaboo, secs: 5 },
   27: { name: 'The tortoise and the hare', make: greatRace, secs: 5.2 },
   28: { name: 'Dinosaur ride', make: dinoRide, secs: 5.2 },
+  29: { name: "The mummies' maze", make: mummyMaze, secs: 5.2 },
 };
 
 // The colours of the boards (DECKS in index.js). (A Color can be brighter than white, which takes the boards paler than the picture of them.)
@@ -167,5 +192,5 @@ export const WILD_DECK = {
   26: { tint: pale(0.8, 0.72, 1.35), grey: 0.9, seam: 0x8ff0d8 },
   27: { tint: pale(0.98, 1.36, 1.8), grey: 0.9, seam: 0xffffff },
   28: { tint: 0xb88f76, grey: 0.3, seam: 0xfff0d0 },
-  29: { tint: pale(1.75, 1.45, 1.2), grey: 0.6, seam: 0x1fa8a8 },
+  29: { tint: pale(1.34, 1.36, 1.66), grey: 0.92, seam: 0x1fa8a8 },
 };

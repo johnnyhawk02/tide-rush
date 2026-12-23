@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Builder, C, MAT, makeRng, pick, signMesh, puffTexture, brickTexture, hillHeight, BEND_GLSL, squareEdges } from './kit.js';
 import { CHUNK, DECK_HALF, WATER_Y, ZONE_CHUNKS, ZONE_LEN, HILLS, lerp } from './config.js';
-import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, savTuftInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto } from './obstacles.js';
+import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, taperInto, savTuftInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto } from './obstacles.js';
 
 const PI = Math.PI;
 const cache = new Map();
@@ -3717,8 +3717,13 @@ const papyrusInto = (b, x, y, z, s = 1, n = 4) => {
 // A sandy island in the river, with papyrus growing round its edge.
 const egIsleInto = (b, x, z, r, rng, reeds = 5) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.25, y - y0, EG_SAND_D, x, (y + y0) / 2, z, 0, 0, 0, { seg: 12, grad: 0.8 }).cyl(r * 0.96, r, 0.14, EG_SAND, x, y + 0.02, z, 0, 0, 0, { seg: 12, grad: 1 });
-  for (let i = 0; i < reeds; i++) { const a = rng() * 6.28; papyrusInto(b, x + Math.cos(a) * (r * 1.2 + 0.5), WATER_Y - 0.1, z + Math.sin(a) * (r * 1.2 + 0.5), 0.8 + rng() * 0.4, 4); }
+  // red-gold banks in steps, a rim of green where the water is, and a sandy top with ripples in it
+  b.cyl(r * 1.0, r * 1.05, 0.6, 0xf2d08c, x, y - 0.3, z, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(r * 1.07, r * 1.14, 0.8, 0xd89a5c, x, y - 0.98, z, 0, 0.2, 0, { seg: 13, grad: 0.88 }).cyl(r * 1.17, r * 1.27, y - 1.35 - y0, 0xb8784a, x, (y - 1.35 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.85 });
+  b.cyl(r * 0.99, r * 1.02, 0.2, 0xfbe3ac, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.24, r * 1.28, 0.16, 0x86c050, x, WATER_Y + 0.06, z, 0, 0, 0, { seg: 14 });
+  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * rng() * 0.62; b.sph(1, [0xf0cc88, 0xe8bc78, 0xa8cc68][i % 3], x + Math.cos(a) * d, y + 0.09, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.1 + rng() * 0.1), { seg: 8 }); }
+  for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = r * (0.94 + rng() * 0.22); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0xf2d8a8 : 0xc89060, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.45, 0.3 + rng() * 0.25, 0.4 + rng() * 0.3); }
+  for (let i = 0; i < 9; i++) { const a = rng() * 6.28, d = r * (0.72 + rng() * 0.2), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; savTuftInto(b, px, y + 0.06, pz, 1.0 + rng() * 0.6, i % 2 ? 0x7ab850 : 0xb8d068, 4); if (i % 3 === 0) b.sph(0.13, i % 2 ? EGY.red : 0xffc0d8, px + 0.2, y + 0.3, pz, 1, 0.8, 1, { seg: 5 }); }
+  for (let i = 0; i < reeds + 2; i++) { const a = rng() * 6.28; papyrusInto(b, x + Math.cos(a) * (r * 1.2 + 0.3), WATER_Y - 0.1, z + Math.sin(a) * (r * 1.2 + 0.3), 0.8 + rng() * 0.4, 4); }
 };
 // One bank of the Nile: a green strip by the water, date palms and papyrus, and dunes behind. sd is the side it lies on.
 const nileBankInto = (b, rng, sd, x0 = 30) => {
@@ -3729,18 +3734,24 @@ const nileBankInto = (b, rng, sd, x0 = 30) => {
 };
 // The great cat of the desert: a lion's body lying down, a striped headcloth and a cat's smile. It faces +x and is about 4.7 high.
 const sphinxCatInto = (b) => {
-  const S = EGY.stone, D = EGY.stoneD;
-  b.box(7.8, 0.5, 3.3, D, -0.1, 0.25, 0, 0, 0, 0, { grad: 0.9 });
-  b.sph(1, S, -0.8, 1.35, 0, 2.5, 0.9, 1.1, { seg: 11, grad: 0.85 }).sph(1, S, 1.2, 2.0, 0, 0.95, 1.35, 1.0, { seg: 10 });
-  b.sph(0.92, EGY.blue, 1.4, 3.62, 0, 0.9, 1.0, 1.12, { seg: 10 }).sph(0.82, S, 1.6, 3.5, 0, 1, 1, 1, { seg: 10 }).box(0.3, 0.2, 1.5, EGY.gold, 2.02, 4.14, 0, 0, 0, 0.5);
+  const Z = 0xf6d898, D = 0xe0b470, B = EGY.blue, G = EGY.gold;
+  b.box(8.0, 0.5, 3.6, D, -0.1, 0.25, 0, 0, 0, 0, { grad: 0.9 }).box(8.1, 0.14, 3.7, EGY.teal, -0.1, 0.5, 0); for (let i = 0; i < 9; i++) for (const sz of [-1, 1]) b.box(0.4, 0.26, 0.05, i % 2 ? EGY.red : B, -3.7 + i * 0.9, 0.22, sz * 1.81);
+  b.sph(1, Z, -0.8, 1.45, 0, 2.6, 0.95, 1.15, { seg: 13, grad: 0.82 }).sph(1, Z, 1.2, 2.0, 0, 0.98, 1.4, 1.05, { seg: 12 });
+  // the headcloth: a hood in stripes, falling either side of a round cat's face
+  b.sph(1.12, B, 1.25, 3.7, 0, 0.92, 1.0, 1.18, { seg: 13 }); for (let i = 0; i < 4; i++) b.tor(1.12, 0.06, G, 1.3 - i * 0.26, 3.72 + i * 0.05, 0, 0, PI / 2, 0, { seg: 16, tseg: 4 });
+  b.sph(0.94, Z, 1.6, 3.56, 0, 1, 0.96, 1.06, { seg: 13 }).sph(0.5, 0xfff0cc, 2.28, 3.3, 0, 0.6, 0.7, 1.15, { seg: 10 }).box(0.26, 0.26, 1.7, G, 2.12, 4.26, 0, 0, 0, 0.5).sph(0.2, EGY.teal, 2.3, 4.4, 0, 0.7, 1.3, 1, { seg: 7 });
   for (const sz of [-1, 1]) {
-    b.sph(0.95, S, -2.3, 1.3, sz * 0.85, 1.15, 0.95, 0.6, { seg: 8 }).box(2.6, 0.55, 0.62, S, 2.3, 0.78, sz * 0.7).sph(0.36, S, 3.6, 0.78, sz * 0.7, 1, 0.76, 0.88, { seg: 6 }).box(0.9, 0.4, 0.5, S, -1.5, 0.7, sz * 1.25);
-    for (let i = 0; i < 5; i++) b.box(0.36, 0.3, 0.5, i % 2 ? EGY.gold : EGY.blue, 1.78, 3.25 - i * 0.3, sz * 0.8);
-    b.cone(0.26, 0.56, S, 1.45, 4.5, sz * 0.5, 0, 0, 0, { seg: 4 });
-    b.sph(0.17, 0xffffff, 2.32, 3.62, sz * 0.3, 0.5, 1.1, 1, { seg: 6 }).sph(0.09, EGY.eye, 2.4, 3.62, sz * 0.3, 0.5, 1.2, 0.8, { seg: 5 }).sph(0.15, EGY.cheek, 2.2, 3.24, sz * 0.5, 0.5, 0.7, 1, { seg: 5 });
-    b.tor(0.14, 0.03, EGY.eye, 2.4, 3.22, sz * 0.14, 0, PI / 2, PI, { arc: PI, seg: 6, tseg: 3 });
+    b.sph(1.0, Z, -2.3, 1.35, sz * 0.9, 1.15, 0.98, 0.6, { seg: 10 }).box(2.8, 0.62, 0.7, Z, 2.4, 0.86, sz * 0.8).sph(0.44, Z, 3.85, 0.86, sz * 0.8, 1, 0.8, 0.92, { seg: 9 }).box(0.9, 0.4, 0.5, Z, -1.5, 0.75, sz * 1.35).box(0.24, 0.68, 0.76, G, 3.1, 0.86, sz * 0.8);
+    for (let q = -1; q <= 1; q++) b.sph(0.1, D, 4.18, 0.76, sz * 0.8 + q * 0.2, 1, 1.1, 0.8, { seg: 5 });
+    for (let i = 0; i < 6; i++) b.box(0.42, 0.3, 0.6, i % 2 ? G : B, 1.86, 3.3 - i * 0.29, sz * 0.98, 0, 0, 0);
+    b.cone(0.34, 0.74, Z, 1.4, 4.72, sz * 0.58, sz * 0.12, 0, 0, { seg: 5 }).cone(0.2, 0.5, EGY.cheek, 1.55, 4.7, sz * 0.58, sz * 0.12, 0, 0.1, { seg: 5 });
+    b.sph(0.25, 0xffffff, 2.38, 3.72, sz * 0.36, 0.5, 1.12, 1, { seg: 9 }).sph(0.14, 0x3f9a6a, 2.48, 3.72, sz * 0.35, 0.5, 1.15, 1, { seg: 8 }).sph(0.08, EGY.eye, 2.53, 3.72, sz * 0.35, 0.5, 1.5, 0.7, { seg: 6 }).sph(0.18, EGY.cheek, 2.36, 3.3, sz * 0.62, 0.5, 0.7, 1, { seg: 7 }).box(0.06, 0.07, 0.5, B, 2.42, 4.04, sz * 0.4, sz * 0.2, 0, 0);
+    b.tor(0.15, 0.035, EGY.eye, 2.58, 3.24, sz * 0.15, 0, PI / 2, PI, { arc: PI, seg: 7, tseg: 3 }); for (let w = 0; w < 2; w++) b.box(0.02, 0.03, 0.5, 0xffffff, 2.5, 3.34 - w * 0.12, sz * 0.7, sz * (0.1 - w * 0.2), 0, 0);
   }
-  b.sph(0.1, EGY.cheek, 2.43, 3.38, 0, 0.6, 0.7, 1, { seg: 5 }).tor(0.8, 0.14, S, -3.0, 0.7, 1.0, PI / 2, 0, 0, { arc: PI * 1.1, seg: 9, tseg: 4 });
+  b.sph(0.12, 0xe87a8a, 2.6, 3.42, 0, 0.6, 0.7, 1.1, { seg: 6 });
+  // a wide jewelled collar, and a tail curled round
+  for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4; b.sph(0.2, [EGY.red, EGY.teal, G][i % 3], 1.24 + Math.cos(a) * 0.98, 2.42 - Math.cos(a) * 0.12, Math.sin(a) * 1.06, 0.6, 1.1, 1, { seg: 6 }); }
+  taperInto(b, [[-3.0, 1.2, 0.4, 0.2], [-3.7, 0.8, 0.9, 0.18], [-3.2, 0.72, 1.6, 0.17], [-2.2, 0.72, 1.62, 0.16]], Z, 9, 7); b.sph(0.26, D, -2.1, 0.74, 1.62, 1.3, 1, 1, { seg: 7 });
 };
 // A winged sun: a golden disc with striped feathers either side, lying flat against a wall that faces +z.
 const wingSunInto = (b, x, y, z, s = 1) => {
@@ -3750,7 +3761,7 @@ const wingSunInto = (b, x, y, z, s = 1) => {
 // A temple by the river: two leaning towers with a doorway between them, a hall of painted pillars behind, flags, and two cats on guard. It faces +z.
 const nileTempleInto = (b) => {
   for (const sx of [-1, 1]) {
-    b.cyl(1.7, 2.2, 6.5, EGY.stone, sx * 2.9, 3.25, 0, 0, PI / 4, 0, { seg: 4, grad: 0.85 }).box(3.2, 0.36, 3.2, EGY.gold, sx * 2.9, 6.66, 0).box(3.0, 0.2, 3.0, EGY.blue, sx * 2.9, 6.94, 0);
+    b.cyl(1.7, 2.2, 6.5, 0xf8e0ac, sx * 2.9, 3.25, 0, 0, PI / 4, 0, { seg: 4, grad: 0.8 }).box(3.1, 0.34, 3.1, EGY.teal, sx * 2.9, 0.4, 0).box(2.78, 0.2, 2.78, EGY.red, sx * 2.9, 2.0, 0).box(2.72, 0.12, 2.72, EGY.gold, sx * 2.9, 2.2, 0).box(2.5, 0.2, 2.5, EGY.teal, sx * 2.9, 5.5, 0).box(3.2, 0.36, 3.2, EGY.gold, sx * 2.9, 6.66, 0).box(3.0, 0.2, 3.0, EGY.blue, sx * 2.9, 6.94, 0);
     for (let i = 0; i < 4; i++) b.box(0.42, 0.42, 0.06, [EGY.blue, EGY.red, EGY.teal, EGY.gold][i], sx * 2.9 - 0.75 + i * 0.5, 1.4, 1.5);
     b.sph(0.36, 0xffffff, sx * 2.9, 4.2, 1.33, 1.5, 0.8, 0.12, { seg: 7 }).sph(0.18, EGY.blue, sx * 2.9, 4.2, 1.36, 1, 1, 0.14, { seg: 6 }).box(1.2, 0.08, 0.05, EGY.black, sx * 2.9, 4.52, 1.3);
     b.cyl(0.06, 0.06, 8.6, EGY.bark, sx * 2.9, 4.3, 1.8, 0, 0, 0, { seg: 5 }).box(0.9, 0.5, 0.04, EGY.red, sx * 2.9 + 0.48, 8.3, 1.8);
@@ -3760,7 +3771,7 @@ const nileTempleInto = (b) => {
   }
   b.box(2.8, 4.5, 1.7, EGY.stoneD, 0, 2.25, 0, 0, 0, 0, { grad: 0.9 }).box(1.5, 3.3, 0.1, 0x3a302a, 0, 1.65, 0.84).box(1.0, 2.6, 0.06, 0xffb060, 0, 1.4, 0.9, 0, 0, 0, { glow: true, grad: 0.7 }).box(3.0, 0.34, 1.9, EGY.gold, 0, 4.66, 0);
   wingSunInto(b, 0, 3.9, 0.9, 0.5);
-  b.box(6.6, 4.4, 6.4, EGY.stoneD, 0, 2.2, -4.4, 0, 0, 0, { grad: 0.85 }).box(8.4, 0.4, 7.4, EGY.stone, 0, 4.75, -4.4);
+  b.box(6.6, 4.4, 6.4, 0xf0d094, 0, 2.2, -4.4, 0, 0, 0, { grad: 0.8 }).box(8.4, 0.4, 7.4, 0xf8e0ac, 0, 4.75, -4.4).box(8.5, 0.16, 7.5, EGY.blue, 0, 5.0, -4.4);
 };
 // A market under the palms: a striped tent, a cat who keeps the stall, rugs, pots, melons and two camels having a rest.
 const oasisInto = (b) => {
@@ -3776,6 +3787,36 @@ const oasisInto = (b) => {
   datePalmInto(b, -2.6, 0, -3.2, 2.0, 0.4); datePalmInto(b, 2.4, 0, -3.6, 2.3, 2.6); datePalmInto(b, 5.2, 0, 2.6, 1.6, 4.4);
   b.cyl(1.5, 1.5, 0.06, 0x5ab8e0, -4.6, 0.04, 2.6, 0, 0, 0, { seg: 12 }).tor(1.5, 0.14, EGY.stone, -4.6, 0.06, 2.6, PI / 2, 0, 0, { seg: 12, tseg: 4 });
 };
+// The lamp-posts are papyrus columns: painted bands up the stem, an open flower at the top and two golden bowls of fire on a winged sun.
+const nileLamp = () => prefab('nileLamp', () => {
+  const b = new Builder(0.86), Z = 0xfff0cc, G = EGY.gold;
+  b.cyl(0.28, 0.33, 0.14, EGY.stoneD, 0, 0.07, 0, 0, 0, 0, { seg: 10 }).cyl(0.22, 0.26, 0.12, EGY.blue, 0, 0.2, 0, 0, 0, 0, { seg: 10 }).cyl(0.105, 0.15, 2.9, Z, 0, 1.7, 0, 0, 0, 0, { seg: 10, grad: 0.9 });
+  for (let i = 0; i < 6; i++) b.cone(0.075, 0.42, i % 2 ? EGY.teal : EGY.palm, Math.cos(i * 1.047) * 0.14, 0.46, Math.sin(i * 1.047) * 0.14, 0, 0, 0, { seg: 4 });
+  [[0.95, EGY.red], [1.07, G], [1.19, EGY.blue], [1.9, EGY.teal], [2.02, G], [2.14, EGY.red], [2.86, EGY.blue], [2.98, G]].forEach(([y, c]) => b.cyl(0.155 - y * 0.013, 0.155 - y * 0.013, 0.1, c, 0, y, 0, 0, 0, 0, { seg: 10 }));
+  b.cyl(0.3, 0.11, 0.36, EGY.teal, 0, 3.3, 0, 0, 0, 0, { seg: 10 }); for (let i = 0; i < 7; i++) b.at(0, 3.3, 0, i * 0.898, () => b.box(0.09, 0.32, 0.03, i % 2 ? G : EGY.red, 0, 0, 0.22, 0.49, 0, 0)); b.cyl(0.31, 0.31, 0.06, G, 0, 3.5, 0, 0, 0, 0, { seg: 10 });
+  // the winged sun, with a bowl hanging from each wing
+  b.cyl(0.19, 0.19, 0.1, 0xf0622a, 0, 3.78, 0, PI / 2, 0, 0, { seg: 12 }).tor(0.2, 0.03, G, 0, 3.78, 0, 0, 0, 0, { seg: 12, tseg: 4 });
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i < 3; i++) b.box(0.26, 0.2 - i * 0.03, 0.06, [EGY.blue, EGY.teal, EGY.red][i], sx * (0.3 + i * 0.2), 3.8 + i * 0.03, 0, 0, 0, sx * 0.1);
+    b.cyl(0.013, 0.013, 0.26, G, sx * 0.66 - 0.1, 3.6, 0, 0, 0, -0.45, { seg: 3 }).cyl(0.013, 0.013, 0.26, G, sx * 0.66 + 0.1, 3.6, 0, 0, 0, 0.45, { seg: 3 });
+    b.cyl(0.24, 0.1, 0.18, G, sx * 0.66, 3.32, 0, 0, 0, 0, { seg: 10 }).cyl(0.25, 0.25, 0.045, EGY.blue, sx * 0.66, 3.41, 0, 0, 0, 0, { seg: 10 }).cone(0.18, 0.38, 0xffa030, sx * 0.66, 3.58, 0, 0, 0, 0, { seg: 7, glow: true, grad: 0.75 }).cone(0.1, 0.22, 0xfff0a0, sx * 0.66 + 0.04, 3.52, 0.09, 0, 0, 0.1, { seg: 5, glow: true, grad: 1 });
+  }
+  return b.build({ cast: false });
+});
+// Square-ended flags in turquoise, red and gold with a sun, an eye or a wave on them, and a blue flower between each.
+const nileSwag = () => prefab('nileSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 17, 0xd8b060, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 2) { for (let q = 0; q < 3; q++) b.add(new THREE.OctahedronGeometry(0.11, 0), q === 1 ? 0xffffff : 0x5a8ae8, 0, y - 0.2, z + (q - 1) * 0.085, (1 - q) * 0.3, 0, 0, 0.6, 1.8, 0.7); b.add(new THREE.OctahedronGeometry(0.06, 0), EGY.gold, 0, y - 0.04, z); return; }
+    const c = [0x2fc0b0, 0xe0583a, 0xf2b838][(i >> 1) % 3], k = (i >> 1) % 3;
+    b.box(0.03, 0.56, 0.7, c, 0, y - 0.32, z).box(0.036, 0.07, 0.7, EGY.gold, 0, y - 0.08, z); for (let q = 0; q < 4; q++) b.box(0.03, 0.1, 0.11, q % 2 ? EGY.gold : EGY.blue, 0, y - 0.65, z + (q - 1.5) * 0.19);
+    if (k === 0) b.cyl(0.14, 0.14, 0.05, 0xffd84a, 0, y - 0.34, z, 0, 0, PI / 2, { seg: 10 });
+    else if (k === 1) b.cyl(0.13, 0.13, 0.05, 0xffffff, 0, y - 0.34, z, 0, 0, PI / 2, { seg: 9 }).cyl(0.07, 0.07, 0.07, EGY.blue, 0, y - 0.34, z, 0, 0, PI / 2, { seg: 7 });
+    else for (let q = 0; q < 4; q++) b.box(0.05, 0.06, 0.16, EGY.blue, 0, y - 0.34, z + (q - 1.5) * 0.12, q % 2 ? 0.7 : -0.7, 0, 0);
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of Ancient Egypt, as one model.
 const egyptSet = (k) => prefab('egyptSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2910 + k);
@@ -3801,7 +3842,7 @@ const egyptSet = (k) => prefab('egyptSet' + k, () => {
     for (let i = 0; i < 5; i++) b.box(22 - i * 4, 2.8, 22 - i * 4, i % 2 ? EG_SAND_D : EGY.stone, -47, -0.4 + i * 2.8, -20, 0, 0, 0, { grad: 0.88 });
     b.cone(1.4, 1.6, EGY.gold, -47, 13.2, -20, 0, PI / 4, 0, { seg: 4 });
   }
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 // A river boat built of reeds: a tall striped sail with a golden sun on it, curled ends, oars and a ginger cat for a captain. The bow is at -z.
 const felucca = () => prefab('felucca', () => {
@@ -4494,7 +4535,7 @@ const LAMPS = {
   26: ghostPost,
   27: greekLamp,
   28: boneLamp,
-  29: null,
+  29: nileLamp,
   30: null,
   31: null,
   32: null,
@@ -4530,7 +4571,7 @@ const GARLANDS = {
   26: ghostSwag,
   27: greekSwag,
   28: boneSwag,
-  29: null,
+  29: nileSwag,
   30: null,
   31: null,
   32: null,

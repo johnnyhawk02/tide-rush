@@ -3230,10 +3230,13 @@ export function pyramidInto(b, x, y, z, r, h, c = EGY.stone) {
 // A date palm about 3.6 s high, leaning a little, with bunches of dates.
 export function datePalmInto(b, x, y, z, s = 1, a0 = 0) {
   b.at(x, y, z, a0, () => {
-    for (let i = 0; i < 4; i++) b.cyl(0.13 - i * 0.012, 0.16 - i * 0.012, 0.74, i % 2 ? EGY.bark : 0x8a6a40, i * i * 0.035, 0.35 + i * 0.68, 0, 0, 0, -0.05 - i * 0.07, { seg: 6 });
-    const tx = 0.42, ty = 2.74;
-    for (let i = 0; i < 9; i++) { const a = i * 0.698, lean = i % 3 === 0 ? 0.7 : 1.35, l = 1.5; b.cone(0.2, l, i % 2 ? EGY.palm : EGY.palmD, tx + Math.cos(a) * Math.sin(lean) * l * 0.5, ty + Math.cos(lean) * l * 0.5, Math.sin(a) * Math.sin(lean) * l * 0.5, Math.sin(a) * lean, 0, -Math.cos(a) * lean, { seg: 4 }); }
-    for (const sz of [-1, 1]) for (let q = 0; q < 5; q++) b.sph(0.07, 0xd8843a, tx + (q % 2) * 0.08 - 0.04, ty - 0.14 - q * 0.07, sz * 0.2 + (q % 3) * 0.03, 1, 1.2, 1, { seg: 4 });
+    taperInto(b, [[0, 0, 0, 0.21], [0.05, 0.9, 0, 0.15], [0.2, 1.9, 0, 0.13], [0.42, 2.78, 0, 0.14]], EGY.bark, 7, 7, { grad: 0.85 });
+    for (let i = 0; i < 6; i++) b.cyl(0.18 - i * 0.006, 0.145 - i * 0.004, 0.13, i % 2 ? 0xb8905a : 0x86663c, [0.01, 0.04, 0.09, 0.17, 0.26, 0.36][i], 0.32 + i * 0.44, 0, 0, 0, -0.06 - i * 0.05, { seg: 7 });
+    // fronds that go up, out and over, in two greens
+    const tx = 0.42, ty = 2.8;
+    for (let i = 0; i < 9; i++) { const c = i % 2 ? EGY.palm : 0x6fbc58; b.at(tx, ty, 0, i * 0.698, () => b.add(new THREE.IcosahedronGeometry(1, 0), c, 0.42, 0.2, 0, 0, 0, 0.32, 0.52, 0.09, 0.22).add(new THREE.IcosahedronGeometry(1, 0), i % 2 ? EGY.palmD : EGY.palm, 1.05, 0.05, 0, 0, 0, -0.7, 0.56, 0.08, 0.17)); }
+    b.cone(0.13, 0.5, 0x8fd068, tx, ty + 0.3, 0, 0, 0, 0, { seg: 5 });
+    for (const sz of [-1, 1]) for (let q = 0; q < 5; q++) b.add(new THREE.IcosahedronGeometry(0.09, 0), 0xe0843a, tx + (q % 2) * 0.1 - 0.05, ty - 0.12 - q * 0.075, sz * 0.2 + (q % 3) * 0.04);
   }, s);
 }
 // A cat sitting up very straight, like a statue, facing +z: about 1.15 s high, with a golden collar and an earring.
@@ -3254,25 +3257,33 @@ export function camelInto(b, x, y, z, s = 1, ry = 0) {
   b.at(x, y, z, ry, () => {
     b.sph(0.5, c, 0, 1.3, 0, 1.5, 0.85, 0.9, { seg: 10 }).sph(0.36, c, -0.05, 1.72, 0, 1.1, 0.9, 0.85, { seg: 8 });
     for (const sx of [-0.5, 0.5]) for (const sz of [-0.22, 0.22]) b.cyl(0.11, 0.1, 0.95, c, sx, 0.52, sz, 0, 0, 0, { seg: 6 }).sph(0.13, d, sx + 0.02, 0.05, sz, 1.2, 0.5, 1, { seg: 5 });
-    for (let i = 0; i < 5; i++) b.sph(0.17 - i * 0.012, c, 0.72 + i * 0.1, 1.42 + i * 0.17, 0, 1, 1.1, 0.9, { seg: 6 });
-    b.sph(0.18, c, 1.24, 2.16, 0, 1.3, 0.85, 0.9, { seg: 8 }).sph(0.12, c, 1.44, 2.1, 0, 1.2, 0.8, 0.9, { seg: 6 }).cyl(0.02, 0.03, 0.5, d, -0.8, 1.15, 0, 0, 0, -0.3, { seg: 4 }).sph(0.05, d, -0.88, 0.9, 0, 1, 1.4, 1, { seg: 4 });
-    for (const sz of [-1, 1]) b.sph(0.05, 0xffffff, 1.3, 2.22, sz * 0.14, 1, 1, 0.6, { seg: 5 }).sph(0.028, EGY.eye, 1.32, 2.21, sz * 0.165, 1, 1, 0.6, { seg: 4 }).sph(0.04, EGY.cheek, 1.4, 2.1, sz * 0.1, 1, 0.7, 0.5, { seg: 4 }).sph(0.06, c, 1.14, 2.3, sz * 0.12, 0.6, 1.2, 0.5, { seg: 4 });
+    taperInto(b, [[0.5, 1.4, 0, 0.27], [0.86, 1.32, 0, 0.19], [1.06, 1.7, 0, 0.14], [1.16, 2.12, 0, 0.14]], c, 7, 8, { grad: 0.9 });
+    b.sph(0.2, c, 1.22, 2.18, 0, 1.25, 0.9, 0.9, { seg: 9 }).sph(0.1, d, 1.14, 2.34, 0, 1.3, 0.8, 1.1, { seg: 6 }).sph(0.12, c, 1.44, 2.1, 0, 1.2, 0.8, 0.9, { seg: 6 }).cyl(0.02, 0.03, 0.5, d, -0.8, 1.15, 0, 0, 0, -0.3, { seg: 4 }).sph(0.05, d, -0.88, 0.9, 0, 1, 1.4, 1, { seg: 4 });
+    for (const sz of [-1, 1]) b.sph(0.065, 0xffffff, 1.32, 2.24, sz * 0.145, 1, 1.1, 0.6, { seg: 7 }).sph(0.038, EGY.eye, 1.35, 2.235, sz * 0.175, 1, 1.1, 0.6, { seg: 5 }).sph(0.04, EGY.cheek, 1.4, 2.1, sz * 0.1, 1, 0.7, 0.5, { seg: 4 }).sph(0.06, c, 1.14, 2.3, sz * 0.12, 0.6, 1.2, 0.5, { seg: 4 });
+    b.tor(0.2, 0.035, EGY.teal, 0.98, 1.5, 0, 0, PI / 2, 0, { seg: 9, tseg: 4 }).tor(0.045, 0.012, EGY.eye, 1.53, 2.08, 0, 0, PI / 2, PI, { arc: PI, seg: 6, tseg: 3 });
     b.sph(0.4, EGY.red, -0.05, 1.72, 0, 1.04, 0.92, 0.9, { seg: 9 }).sph(0.41, EGY.gold, -0.05, 1.72, 0, 0.26, 0.92, 0.9, { seg: 9 });
     for (const sz of [-1, 1]) for (let i = 0; i < 3; i++) b.sph(0.05, i % 2 ? EGY.gold : EGY.teal, -0.25 + i * 0.2, 1.5, sz * 0.36, 1, 1.5, 1, { seg: 4 });
   }, s);
 }
 // An obelisk h high with a golden tip and a few painted signs down the front (+z).
 export function obeliskInto(b, x, y, z, h, w = 0.36) {
-  b.cyl(w * 0.78, w * 1.1, h * 0.88, EGY.stone, x, y + h * 0.44, z, 0, PI / 4, 0, { seg: 4, grad: 0.85 }).cone(w * 0.78, h * 0.12, EGY.gold, x, y + h * 0.94, z, 0, PI / 4, 0, { seg: 4 });
-  const cols = [EGY.blue, EGY.red, EGY.teal, EGY.black];
-  for (let i = 0; i < 5; i++) { const yy = y + h * (0.2 + i * 0.13), zz = z + w * (0.76 - i * 0.03); if (i % 2) b.cyl(w * 0.2, w * 0.2, 0.03, cols[i % 4], x, yy, zz, PI / 2, 0, 0, { seg: 7 }); else b.box(w * 0.5, w * 0.16, 0.03, cols[i % 4], x, yy, zz); }
+  b.cyl(w * 0.78, w * 1.1, h * 0.86, 0xf4e2b8, x, y + h * 0.43, z, 0, PI / 4, 0, { seg: 4, grad: 0.82 }).cone(w * 0.84, h * 0.14, EGY.gold, x, y + h * 0.93, z, 0, PI / 4, 0, { seg: 4 }).box(w * 1.66, h * 0.05, w * 1.66, EGY.blue, x, y + h * 0.03, z);
+  // a sun, an eye, a wave, a bird and a leaf, one above another in a blue frame
+  const at = (u) => [y + h * u, z + w * (0.79 - u * 0.24)], cols = [EGY.blue, EGY.red, EGY.teal, 0xe08a2a], k = w;
+  let [yy, zz] = at(0.76); b.cyl(k * 0.24, k * 0.24, 0.05, EGY.red, x, yy, zz, PI / 2, 0, 0, { seg: 10 });
+  [yy, zz] = at(0.62); b.sph(k * 0.26, 0xffffff, x, yy, zz, 1.3, 0.75, 0.14, { seg: 8 }).sph(k * 0.13, EGY.blue, x, yy, zz + 0.02, 1, 1, 0.2, { seg: 6 }).box(k * 0.76, k * 0.12, 0.04, EGY.black, x, yy + k * 0.26, zz);
+  [yy, zz] = at(0.48); for (let i = 0; i < 4; i++) b.box(k * 0.26, k * 0.11, 0.05, EGY.teal, x + (i - 1.5) * k * 0.2, yy, zz, 0, 0, i % 2 ? 0.7 : -0.7);
+  [yy, zz] = at(0.35); b.sph(k * 0.26, cols[3], x, yy, zz, 1.2, 0.7, 0.16, { seg: 7 }).sph(k * 0.14, cols[3], x + k * 0.26, yy + k * 0.22, zz, 1, 1, 0.2, { seg: 6 }).cone(k * 0.08, k * 0.2, EGY.red, x + k * 0.46, yy + k * 0.22, zz, 0, 0, -PI / 2, { seg: 3 });
+  [yy, zz] = at(0.21); for (const sx of [-1, 1]) b.sph(k * 0.2, EGY.palm, x + sx * k * 0.18, yy, zz, 0.6, 1.5, 0.16, { seg: 6 });
 }
-def('miniPyramid', 'low', 1.5, 0.95, 1.3, (b) => {
-  // a little step pyramid of sandstone blocks, with a golden top and a beetle climbing it
-  for (let i = 0; i < 3; i++) b.box(1.3 - i * 0.4, 0.27, 1.1 - i * 0.34, i % 2 ? EGY.stoneD : EGY.stone, 0, 0.135 + i * 0.27, 0, 0, 0, 0, { grad: 0.92 });
-  b.cone(0.16, 0.14, EGY.gold, 0, 0.88, 0, 0, PI / 4, 0, { seg: 4 });
-  for (let i = 0; i < 3; i++) for (let q = 0; q < 3 - i; q++) b.box(0.01, 0.27, 0.02, EGY.sandD, -0.4 + i * 0.2 + q * 0.42, 0.135 + i * 0.27, 0.56 - i * 0.17);
-  b.sph(0.08, EGY.teal, 0.36, 0.33, 0.44, 1, 0.6, 1.3, { seg: 6 }).sph(0.045, EGY.gold, 0.36, 0.33, 0.54, 1, 0.7, 1, { seg: 5 });
+def('miniPyramid', 'low', 1.6, 1.0, 1.35, (b) => {
+  // a little step pyramid with a golden top, a painted stair up the front, a door with a light in it, and a beetle on his way up
+  const C = [0xf6e4b8, 0xe8c888, 0xf6e4b8];
+  for (let i = 0; i < 3; i++) { const w = 1.46 - i * 0.42, d = 1.2 - i * 0.34; b.box(w, 0.25, d, C[i], 0, 0.13 + i * 0.27, 0, 0, 0, 0, { grad: 0.88 }).box(w + 0.05, 0.05, d + 0.05, i % 2 ? EGY.red : EGY.teal, 0, 0.26 + i * 0.27, 0); }
+  b.cone(0.26, 0.24, EGY.gold, 0, 0.92, 0, 0, PI / 4, 0, { seg: 4 });
+  for (let i = 0; i < 3; i++) b.box(0.32, 0.09, 0.22, EGY.blue, 0.26, 0.05 + i * 0.27, 0.68 - i * 0.17).box(0.32, 0.1, 0.12, EGY.white, 0.26, 0.14 + i * 0.27, 0.64 - i * 0.17);
+  b.box(0.3, 0.24, 0.06, EGY.blue, -0.3, 0.13, 0.61).box(0.2, 0.19, 0.08, 0xffc060, -0.3, 0.11, 0.61, 0, 0, 0, { glow: true, grad: 0.8 });
+  b.sph(0.13, EGY.teal, -0.36, 0.4, 0.5, 1, 0.75, 1.3, { seg: 8 }).sph(0.075, EGY.blue, -0.36, 0.4, 0.66, 1, 0.8, 0.9, { seg: 6 }); for (const sx of [-1, 1]) b.sph(0.024, 0xffffff, -0.36 + sx * 0.035, 0.44, 0.715, 1, 1, 0.6, { seg: 4 }).sph(0.04, EGY.gold, -0.36 + sx * 0.055, 0.485, 0.48, 1, 0.5, 1.4, { seg: 5 });
 });
 def('catStatue', 'low', 1.4, 0.98, 1.0, (b) => {
   // a black cat who sits so still she might be a statue, between two pots of lotus flowers
@@ -3303,40 +3314,82 @@ def('lotusPond', 'low', 1.4, 0.8, 1.2, (b) => {
   b.sph(0.09, 0x6fbf5a, 0.24, 0.44, 0.34, 1.1, 0.8, 1.2, { seg: 7 });
   for (const sx of [-1, 1]) b.sph(0.04, 0x6fbf5a, 0.24 + sx * 0.06, 0.52, 0.4, 1, 1, 1, { seg: 5 }).sph(0.02, EGY.eye, 0.24 + sx * 0.06, 0.53, 0.435, 1, 1, 0.5, { seg: 4 });
 });
-def('scribeDesk', 'low', 1.4, 0.92, 1.0, (b) => {
-  // a scribe's things: a stone tablet of picture writing, scrolls, and ink with a reed pen
-  b.box(0.8, 0.84, 0.12, EGY.stone, -0.22, 0.44, -0.1, -0.18, 0.1, 0, { grad: 0.9 });
-  const z = 0.02, cols = [EGY.blue, EGY.red, EGY.black, EGY.teal];
-  b.sph(0.1, 0xffffff, -0.36, 0.66, z + 0.03, 1.5, 0.8, 0.2, { seg: 6 }).sph(0.05, EGY.blue, -0.36, 0.66, z + 0.045, 1, 1, 0.3, { seg: 5 }).box(0.3, 0.025, 0.02, EGY.black, -0.36, 0.74, z + 0.04);
-  b.sph(0.08, EGY.gold, -0.04, 0.68, z + 0.03, 1, 1, 0.3, { seg: 6 }).cone(0.05, 0.1, cols[1], 0.06, 0.66, z + 0.03, 0, 0, -PI / 2, { seg: 3 });
-  for (let i = 0; i < 4; i++) b.box(0.1, 0.04, 0.02, cols[i], -0.46 + i * 0.16, 0.48 - (i % 2) * 0.03, z + 0.07, 0, 0, (i % 2 ? 0.5 : -0.5));
-  for (let i = 0; i < 3; i++) b.sph(0.045, cols[(i + 1) % 4], -0.4 + i * 0.18, 0.3, z + 0.1, 1, 1, 0.3, { seg: 5 });
-  for (let i = 0; i < 3; i++) b.cyl(0.07, 0.07, 0.5, EGY.white, 0.42 + (i % 2) * 0.08, 0.07 + i * 0.12, 0.1, PI / 2, 0.3 * (i - 1), 0, { seg: 7 }).cyl(0.074, 0.074, 0.06, EGY.red, 0.42 + (i % 2) * 0.08, 0.07 + i * 0.12, 0.1, PI / 2, 0.3 * (i - 1), 0, { seg: 7 });
-  b.cyl(0.08, 0.06, 0.1, EGY.black, 0.1, 0.05, 0.4, 0, 0, 0, { seg: 7 }).cyl(0.012, 0.012, 0.34, EGY.palmD, 0.14, 0.22, 0.4, 0, 0, -0.35, { seg: 3 });
+def('scribeDesk', 'low', 1.5, 0.98, 1.0, (b) => {
+  // a big tablet of picture writing on a stand, with a pot of brushes, three paints and a mouse who has just signed it
+  b.box(1.1, 0.12, 0.6, EGY.bark, -0.1, 0.06, -0.04).box(1.04, 0.84, 0.13, EGY.blue, -0.1, 0.52, -0.1, -0.16, 0, 0).box(0.92, 0.72, 0.13, 0xfaebc8, -0.1, 0.52, -0.075, -0.16, 0, 0);
+  b.at(-0.1, 0.52, -0.005, 0, () => {
+    b.sph(0.13, 0xffffff, -0.2, 0.18, 0.0, 1.5, 0.8, 0.16, { seg: 8 }).sph(0.07, EGY.blue, -0.2, 0.18, 0.02, 1, 1, 0.24, { seg: 6 }).box(0.42, 0.045, 0.03, EGY.black, -0.2, 0.3, -0.02);
+    b.cyl(0.11, 0.11, 0.04, 0xf08a2a, 0.24, 0.2, -0.02, PI / 2, 0, 0, { seg: 10 }); for (let i = 0; i < 5; i++) b.box(0.13, 0.055, 0.03, EGY.teal, -0.32 + i * 0.105, -0.04, 0.02, 0, 0, i % 2 ? 0.7 : -0.7);
+    b.sph(0.09, EGY.red, 0.28, -0.05, 0.02, 1.2, 0.8, 0.16, { seg: 6 }).cone(0.05, 0.1, EGY.red, 0.4, 0.0, 0.02, 0, 0, -PI / 2, { seg: 3 }); for (let i = 0; i < 4; i++) b.box(0.13, 0.13, 0.03, [EGY.red, EGY.blue, EGY.gold, EGY.teal][i], -0.3 + i * 0.2, -0.22, 0.05, 0, 0, i % 2 ? PI / 4 : 0);
+  });
+  b.cyl(0.13, 0.1, 0.24, EGY.red, 0.6, 0.12, 0.08, 0, 0, 0, { seg: 9 }).tor(0.13, 0.022, EGY.gold, 0.6, 0.24, 0.08, PI / 2, 0, 0, { seg: 9, tseg: 4 }); for (let i = 0; i < 3; i++) b.cyl(0.02, 0.02, 0.42, EGY.bark, 0.6 + (i - 1) * 0.06, 0.38, 0.08, 0, 0, (1 - i) * 0.22, { seg: 4 }).sph(0.04, [EGY.blue, EGY.red, EGY.teal][i], 0.6 + (i - 1) * 0.105, 0.6, 0.08, 1, 1.6, 1, { seg: 5 });
+  for (let i = 0; i < 3; i++) b.cyl(0.09, 0.075, 0.1, EGY.white, -0.42 + i * 0.22, 0.05, 0.4, 0, 0, 0, { seg: 8 }).cyl(0.075, 0.075, 0.03, [EGY.blue, EGY.red, EGY.gold][i], -0.42 + i * 0.22, 0.1, 0.4, 0, 0, 0, { seg: 8 });
+  b.sph(0.11, 0xb8a898, 0.34, 0.1, 0.42, 1, 0.95, 1.1, { seg: 7 }).sph(0.08, 0xb8a898, 0.34, 0.2, 0.48, 1, 0.9, 1.1, { seg: 7 }); for (const sx of [-1, 1]) b.sph(0.05, EGY.cheek, 0.34 + sx * 0.07, 0.27, 0.45, 1, 1, 0.4, { seg: 6 }).sph(0.016, EGY.eye, 0.34 + sx * 0.032, 0.22, 0.555, 1, 1, 0.6, { seg: 4 });
 });
-def('obelisk', 'tall', 1.4, 2.85, 1.0, (b) => {
-  // a pointed stone with a golden tip, and a cat keeping it company
-  b.box(0.9, 0.2, 0.9, EGY.stoneD, 0, 0.1, 0);
-  obeliskInto(b, 0, 0.2, 0, 2.6, 0.34);
-  sitCatInto(b, 0.5, 0, 0.3, 0.5, 0xe8a040, -0.3);
+def('obelisk', 'tall', 1.6, 2.9, 1.1, (b) => {
+  // a pointed stone covered in bright signs, with a golden tip, and a ginger cat and her kitten keeping it company
+  b.box(1.16, 0.16, 1.0, EGY.stoneD, 0, 0.08, -0.05).box(0.94, 0.14, 0.84, EGY.teal, 0, 0.23, -0.05);
+  obeliskInto(b, 0, 0.3, -0.05, 2.58, 0.44);
+  sitCatInto(b, 0.54, 0, 0.36, 0.64, 0xe8a040, -0.3); sitCatInto(b, -0.52, 0, 0.4, 0.42, EGY.black, 0.3);
 });
 def('camelCalf', 'tall', 1.6, 2.7, 1.6, (b) => {
   // a young camel in her best blanket
   camelInto(b, -0.05, 0, -0.25, 1.12, -PI / 2 + 0.4);
 });
-def('potPalm', 'tall', 1.6, 2.9, 1.6, (b) => {
-  // a date palm in a painted pot
-  b.cyl(0.36, 0.26, 0.44, EGY.blue, 0, 0.22, 0, 0, 0, 0, { seg: 10 }).tor(0.36, 0.035, EGY.gold, 0, 0.44, 0, PI / 2, 0, 0, { seg: 10, tseg: 4 }).tor(0.315, 0.03, EGY.gold, 0, 0.22, 0, PI / 2, 0, 0, { seg: 10, tseg: 3 });
-  datePalmInto(b, -0.08, 0.3, 0, 0.72, 0.5);
+def('potPalm', 'tall', 1.6, 2.95, 1.6, (b) => {
+  // a date palm in a big painted pot, with a small monkey after the dates
+  b.cyl(0.5, 0.34, 0.6, EGY.blue, 0, 0.3, 0, 0, 0, 0, { seg: 12, grad: 0.85 }).tor(0.5, 0.055, EGY.gold, 0, 0.6, 0, PI / 2, 0, 0, { seg: 12, tseg: 5 }).cyl(0.44, 0.44, 0.04, 0x8a5a34, 0, 0.58, 0, 0, 0, 0, { seg: 11 });
+  for (let i = 0; i < 8; i++) b.at(0, 0.32, 0, i * 0.785, () => b.box(0.19, 0.19, 0.05, i % 2 ? EGY.red : EGY.gold, 0, 0, 0.42, 0.26, 0, PI / 4));
+  datePalmInto(b, -0.12, 0.45, 0, 0.73, 0.4);
+  b.at(0.02, 1.36, 0.2, 0.1, () => { const M = 0xa8703c, L = 0xf6d8b0; b.sph(0.16, M, 0, 0, 0, 1, 1.2, 0.9, { seg: 8 }).sph(0.15, M, 0, 0.26, 0.05, 1, 0.95, 0.95, { seg: 9 }).sph(0.11, L, 0, 0.24, 0.13, 1.05, 0.85, 0.7, { seg: 8 }); for (const s of [-1, 1]) b.sph(0.06, L, s * 0.16, 0.28, 0.03, 0.6, 1, 0.8, { seg: 6 }).sph(0.024, EGY.eye, s * 0.05, 0.29, 0.195, 1, 1.2, 0.6, { seg: 5 }).cap(0.04, 0.2, M, s * 0.15, s > 0 ? 0.2 : -0.02, 0.0, 0.2, 0, s > 0 ? -0.5 : 1.0, { seg: 5 }).cap(0.045, 0.14, M, s * 0.13, -0.18, 0.02, 0.5, 0, s * 0.7, { seg: 5 }); b.tor(0.035, 0.01, EGY.eye, 0, 0.21, 0.2, 0, 0, PI, { arc: PI, seg: 6, tseg: 3 }); taperInto(b, [[0, -0.12, -0.1, 0.03], [0.14, -0.34, -0.12, 0.028], [0.3, -0.24, -0.08, 0.026], [0.26, -0.1, -0.06, 0.024]], M, 6, 5); });
 });
-def('falconStatue', 'tall', 1.4, 2.8, 1.0, (b) => {
-  // a golden falcon in a crown, on a painted stand
-  b.box(0.9, 1.0, 0.8, EGY.stone, 0, 0.5, 0, 0, 0, 0, { grad: 0.88 }).box(1.0, 0.1, 0.9, EGY.gold, 0, 1.05, 0);
-  for (let i = 0; i < 4; i++) b.box(0.14, 0.5, 0.02, [EGY.blue, EGY.red, EGY.teal, EGY.blue][i], -0.3 + i * 0.2, 0.5, 0.41);
-  b.sph(0.36, EGY.gold, 0, 1.56, 0, 1, 1.25, 0.95, { seg: 10 }).sph(0.26, EGY.white, 0, 1.5, 0.16, 1, 1.2, 0.7, { seg: 8 }).sph(0.26, EGY.gold, 0, 2.14, 0.02, 1, 0.95, 0.95, { seg: 9 });
-  for (const sx of [-1, 1]) b.sph(0.16, EGY.blue, sx * 0.34, 1.54, -0.02, 0.5, 1.6, 1, { seg: 6 }).sph(0.06, 0xffffff, sx * 0.1, 2.18, 0.22, 1, 1, 0.6, { seg: 5 }).sph(0.034, EGY.eye, sx * 0.1, 2.18, 0.25, 1, 1, 0.6, { seg: 4 }).sph(0.07, 0xffb347, sx * 0.12, 1.12, 0.14, 1, 0.5, 1.5, { seg: 5 });
-  b.cone(0.06, 0.16, 0xffb347, 0, 2.1, 0.3, PI * 0.65, 0, 0, { seg: 5 });
-  b.cyl(0.2, 0.24, 0.22, EGY.red, 0, 2.44, 0, 0, 0, 0, { seg: 9 }).cyl(0.13, 0.19, 0.24, EGY.white, 0, 2.62, -0.02, 0, 0, 0, { seg: 8 }).sph(0.05, EGY.gold, 0, 2.5, 0.22, 1, 1.4, 1, { seg: 5 });
+def('falconStatue', 'tall', 1.6, 2.9, 1.1, (b) => {
+  // a plump golden falcon with folded wings of blue and red and a tall double crown, on a painted stand
+  const G = EGY.gold;
+  b.box(1.16, 0.14, 0.94, EGY.stoneD, 0, 0.07, 0).box(1.0, 0.66, 0.8, 0xf6e4b8, 0, 0.47, 0, 0, 0, 0, { grad: 0.86 }).box(1.12, 0.12, 0.92, EGY.teal, 0, 0.84, 0);
+  for (let i = 0; i < 5; i++) b.box(0.13, 0.44, 0.04, [EGY.blue, EGY.red, G, EGY.red, EGY.blue][i], -0.36 + i * 0.18, 0.46, 0.41);
+  b.sph(0.46, G, 0, 1.36, -0.02, 1, 1.12, 0.92, { seg: 12 }).sph(0.35, EGY.white, 0, 1.3, 0.2, 0.95, 1.08, 0.66, { seg: 10 });
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 3 - (r % 2); i++) b.sph(0.055, 0xe8a040, (i - (2 - (r % 2)) / 2) * 0.17, 1.14 + r * 0.15, 0.405 - Math.abs(r - 1) * 0.02, 1, 0.7, 0.5, { seg: 5 });
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i < 3; i++) b.sph(0.26 - i * 0.03, [EGY.blue, EGY.teal, EGY.red][i], sx * (0.43 + i * 0.02), 1.5 - i * 0.2, -0.04 - i * 0.1, 0.42, 1.25, 1.0, { seg: 8 });
+    b.sph(0.13, 0xf09030, sx * 0.17, 0.94, 0.3, 1, 0.5, 1.5, { seg: 7 });
+    b.sph(0.1, 0xffffff, sx * 0.14, 1.98, 0.27, 1, 1.05, 0.6, { seg: 8 }).sph(0.055, EGY.eye, sx * 0.135, 1.975, 0.33, 1, 1.15, 0.5, { seg: 6 }).box(0.24, 0.045, 0.05, EGY.blue, sx * 0.17, 2.1, 0.28, 0, 0, sx * -0.12).sph(0.06, EGY.cheek, sx * 0.24, 1.86, 0.25, 1, 0.7, 0.5, { seg: 5 });
+  }
+  b.sph(0.34, G, 0, 1.94, 0.02, 1, 0.92, 0.95, { seg: 11 }).cone(0.1, 0.22, 0xf09030, 0, 1.86, 0.4, PI * 0.62, 0, 0, { seg: 6 });
+  b.cyl(0.27, 0.32, 0.28, EGY.red, 0, 2.3, -0.02, 0, 0, 0, { seg: 11 }).cyl(0.29, 0.29, 0.06, G, 0, 2.2, -0.02, 0, 0, 0, { seg: 11 }).cyl(0.13, 0.23, 0.34, 0xffffff, 0, 2.58, -0.04, 0, 0, 0, { seg: 10 }).sph(0.13, 0xffffff, 0, 2.77, -0.04, 1, 0.9, 1, { seg: 8 }).tor(0.09, 0.028, G, 0, 2.42, 0.26, 0, 0, 0, { seg: 8, tseg: 4 });
+});
+// For the mummies' maze: painted walls to run between, a case with its lid and the friendly mummy who lives in it.
+[['A', EGY.blue], ['B', EGY.red]].forEach(([n, c]) => def('mazeWall' + n, 'tall', 2.0, 2.3, 4.0, (b) => {
+  const St = 0xf6e4b8, D = 0xe0c080;
+  b.box(1.9, 2.0, 3.98, St, 0, 1.02, 0, 0, 0, 0, { grad: 0.84 }).box(1.98, 0.22, 4.0, c, 0, 0.13, 0).box(2.0, 0.16, 4.0, EGY.teal, 0, 1.96, 0).box(2.06, 0.14, 4.0, EGY.gold, 0, 2.1, 0);
+  for (let i = 0; i < 5; i++) b.box(1.7, 0.16, 0.5, i % 2 ? St : D, 0, 2.23, -1.6 + i * 0.8);
+  // the pictures along both sides, and a big one on the end
+  for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) { const z = -1.6 + i * 0.8, k = i % 3; b.box(0.03, 0.05, 0.66, c, sx * 0.96, 0.44, z); if (k === 0) b.cyl(0.24, 0.24, 0.04, 0xf08a2a, sx * 0.96, 1.2, z, 0, 0, PI / 2, { seg: 10 }); else if (k === 1) b.sph(0.27, 0xffffff, sx * 0.96, 1.25, z, 0.08, 0.7, 1.1, { seg: 8 }).sph(0.13, EGY.blue, sx * 0.97, 1.25, z, 0.14, 1, 1, { seg: 6 }).box(0.04, 0.07, 0.6, EGY.black, sx * 0.96, 1.5, z); else for (let q = 0; q < 3; q++) b.box(0.04, 0.08, 0.3, EGY.teal, sx * 0.96, 1.0 + q * 0.22, z, 0.5, 0, 0); }
+  b.box(1.5, 1.2, 0.05, 0xfff4d8, 0, 1.12, 2.0).box(1.6, 0.07, 0.07, c, 0, 1.74, 2.0).box(1.6, 0.07, 0.07, c, 0, 0.5, 2.0);
+  if (n === 'A') b.sph(0.48, 0xffffff, 0, 1.12, 2.02, 1.25, 0.62, 0.07, { seg: 12 }).sph(0.24, EGY.blue, 0, 1.12, 2.04, 1, 1, 0.12, { seg: 10 }).sph(0.1, EGY.eye, 0, 1.12, 2.07, 1, 1, 0.12, { seg: 7 }).box(1.24, 0.09, 0.05, EGY.black, 0, 1.52, 2.03).box(0.09, 0.32, 0.05, EGY.black, 0.3, 0.76, 2.03, 0, 0, 0.3);
+  else { b.sph(0.27, EGY.black, 0, 0.88, 2.03, 1, 1.2, 0.1, { seg: 9 }).sph(0.23, EGY.black, 0, 1.32, 2.04, 1.1, 0.9, 0.12, { seg: 9 }); for (const s of [-1, 1]) b.cone(0.09, 0.2, EGY.black, s * 0.15, 1.56, 2.03, 0, 0, s * -0.15, { seg: 3 }).sph(0.05, EGY.gold, s * 0.09, 1.34, 2.07, 1, 1.1, 0.3, { seg: 5 }); b.box(0.4, 0.07, 0.05, EGY.gold, 0, 1.12, 2.06).cyl(0.13, 0.13, 0.04, 0xf08a2a, 0.52, 1.42, 2.03, PI / 2, 0, 0, { seg: 9 }).cyl(0.13, 0.13, 0.04, 0xf08a2a, -0.52, 1.42, 2.03, PI / 2, 0, 0, { seg: 9 }); }
+}));
+def('mummyCase', 'tall', 1.8, 2.9, 1.0, (b) => {
+  // the case, open at the front: gold outside and midnight blue with stars inside
+  b.box(1.7, 0.2, 1.0, EGY.stoneD, 0, 0.1, 0).box(1.5, 2.3, 0.16, EGY.gold, 0, 1.4, -0.4).box(1.3, 2.1, 0.05, 0x24348a, 0, 1.36, -0.3).cyl(0.75, 0.75, 0.16, EGY.gold, 0, 2.3, -0.4, PI / 2, 0, 0, { seg: 14 }).cyl(0.62, 0.62, 0.05, 0x24348a, 0, 2.28, -0.3, PI / 2, 0, 0, { seg: 13 });
+  for (const sx of [-1, 1]) { b.box(0.14, 2.2, 0.76, EGY.gold, sx * 0.74, 1.3, -0.08); for (let i = 0; i < 5; i++) b.box(0.17, 0.16, 0.78, [EGY.blue, EGY.red, EGY.teal][i % 3], sx * 0.74, 0.5 + i * 0.42, -0.08); }
+  for (let i = 0; i < 7; i++) b.add(new THREE.OctahedronGeometry(0.06, 0), 0xffe680, Math.cos(i * 2.4) * 0.48, 1.0 + i * 0.24, -0.26);
+});
+def('caseLid', 'deco', 1.6, 2.6, 0.3, (b) => {
+  // its hinge is at the origin and it reaches to +x; the face on it is having a snooze
+  const x = 0.76;
+  b.box(1.44, 1.7, 0.16, EGY.gold, x, 1.05, 0).cyl(0.72, 0.72, 0.16, EGY.gold, x, 1.9, 0, PI / 2, 0, 0, { seg: 14 });
+  for (let i = 0; i < 4; i++) b.box(1.3 - i * 0.06, 0.16, 0.2, [EGY.blue, EGY.red, EGY.teal, EGY.blue][i], x, 0.4 + i * 0.28, 0);
+  b.sph(0.52, EGY.blue, x, 1.86, 0.06, 1.1, 1.05, 0.3, { seg: 12 }).sph(0.36, 0xf2c98a, x, 1.8, 0.14, 1, 1.05, 0.4, { seg: 11 }); for (const s of [-1, 1]) { b.tor(0.075, 0.02, EGY.eye, x + s * 0.14, 1.86, 0.28, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 }).sph(0.05, EGY.cheek, x + s * 0.22, 1.72, 0.25, 1, 0.7, 0.4, { seg: 5 }); for (let i = 0; i < 3; i++) b.box(0.17, 0.08, 0.1, EGY.gold, x + s * 0.47, 1.6 + i * 0.2, 0.17); }
+  b.tor(0.09, 0.02, 0x8a3a2a, x, 1.7, 0.28, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 });
+});
+def('mummyPal', 'deco', 1.2, 2.2, 0.8, (b) => {
+  // a round, cheerful mummy in untidy bandages, waving with both hands
+  const M = 0xfff6e4, D = 0xe6d6b4;
+  b.sph(0.42, M, 0, 0.86, 0, 1, 1.25, 0.8, { seg: 11 }).sph(0.4, M, 0, 1.6, 0.02, 1.02, 0.95, 0.9, { seg: 12 });
+  for (let i = 0; i < 7; i++) { const y = 0.46 + i * 0.22, r = i < 4 ? 0.42 * Math.sqrt(Math.max(0.2, 1 - ((y - 0.86) / 0.56) ** 2)) : 0.42 * Math.sqrt(Math.max(0.2, 1 - ((y - 1.6) / 0.42) ** 2)); if (i === 5) continue; b.tor(r * (i === 6 ? 0.9 : 1), 0.035, D, 0, y, 0, PI / 2 + (i % 2 ? 0.1 : -0.1), 0, 0, { seg: 13, tseg: 4 }); }
+  b.sph(0.34, 0x5a4a6a, 0, 1.63, 0.13, 1, 0.42, 0.72, { seg: 10 }); for (const s of [-1, 1]) b.sph(0.12, 0xffffff, s * 0.145, 1.64, 0.32, 1, 1.1, 0.6, { seg: 8 }).sph(0.062, EGY.eye, s * 0.135, 1.64, 0.385, 1, 1.15, 0.5, { seg: 6 }).sph(0.06, EGY.cheek, s * 0.25, 1.44, 0.29, 1, 0.7, 0.4, { seg: 5 }).cap(0.1, 0.36, M, s * 0.56, 1.32, 0.06, 0, 0, s * -0.75, { seg: 7 }).sph(0.13, M, s * 0.75, 1.56, 0.08, 1, 1, 1, { seg: 7 }).cyl(0.14, 0.13, 0.4, M, s * 0.18, 0.24, 0, 0, 0, 0, { seg: 8 }).sph(0.16, M, s * 0.18, 0.08, 0.08, 1, 0.6, 1.3, { seg: 7 }).box(0.09, 0.34, 0.025, D, s * 0.8, 1.32, 0.08, 0, 0, s * 0.2);
+  b.tor(0.1, 0.022, 0x7a4a5a, 0, 1.45, 0.36, 0.1, 0, PI, { arc: PI, seg: 8, tseg: 3 }).sph(0.08, EGY.red, 0.0, 1.16, 0.36, 1, 1, 0.6, { seg: 6 }); for (const s of [-1, 1]) b.cone(0.1, 0.2, EGY.red, s * 0.14, 1.16, 0.34, 0, 0, s * PI / 2, { seg: 5 });
 });
 def('lotusColumn', 'tall', 1.4, 2.8, 1.0, (b) => {
   // a painted pillar that opens at the top like a flower
