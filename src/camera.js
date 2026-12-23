@@ -13,7 +13,8 @@ import * as THREE from 'three';
 //   clear             1 if the camera flies high enough to meet arches and roofs, and so has to keep clear of them (Headroom, below)
 // Classic is the main camera. Since Version 45 it sits closer behind Robyn and a little higher, looking further down the
 // track, so that she is big in the lower part of the picture with the three lanes racing away above her (it used to be
-// back 6.3, up 3.45, ahead 7.5, aim 1.25, which left her small in the middle of a wide floor).
+// back 6.3, up 3.45, ahead 7.5, aim 1.25, which left her small in the middle of a wide floor). Version 47 brought it closer
+// again, higher and through a longer lens (zoom 0.82), which stands the street up tall on both sides.
 // `wide` holds the numbers a view uses on a wide screen (an iPad held sideways), where the picture is short: the view glides
 // towards them as the screen gets wider than it is tall (wideView, below), so that Robyn is never cut off at the bottom.
 export const VIEWS = [

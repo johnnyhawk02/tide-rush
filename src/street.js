@@ -45,9 +45,9 @@ function building(zone, v, side) {
           else b.box(1.7, 0.2, 0.42, trim, x, y - 0.85, 0.16);
         }
       }
-      // the end wall, which is what Robyn sees first: more windows, and a painted band
-      for (let r = -1; r < rows; r++) for (const z of [-1.5, -3.6]) {
-        const y = y0 + r * 2.4 - (r < 0 ? 0.6 : 0), x = side * (w / 2), on = !lit || (r + v + (z < -2 ? 1 : 0)) % 3 !== 0, gc = lit ? (on ? 0xffcf70 : 0x3a3f70) : 0x4f86b0, g = { grad: 1, glow: lit && on, sharp: true };
+      // the end wall, which is what Robyn sees first: more windows, and a painted band (on the promenade the far end has them too, because the title screen looks back along the street)
+      for (const e of zone === 0 ? [side, -side] : [side]) for (let r = -1; r < rows; r++) for (const z of [-1.5, -3.6]) {
+        const y = y0 + r * 2.4 - (r < 0 ? 0.6 : 0), x = e * (w / 2), on = !lit || (r + v + (z < -2 ? 1 : 0)) % 3 !== 0, gc = lit ? (on ? 0xffcf70 : 0x3a3f70) : 0x4f86b0, g = { grad: 1, glow: lit && on, sharp: true };
         if (T.win === 'round') b.cyl(0.74, 0.74, 0.16, trim, x, y, z, 0, 0, PI / 2, { seg: 12 }).cyl(0.56, 0.56, 0.24, gc, x, y, z, 0, 0, PI / 2, { ...g, seg: 12 });
         else { b.box(0.16, 1.6, 1.4, trim, x, y, z).box(0.26, 1.3, 1.06, gc, x, y, z, 0, 0, 0, g); if (T.win === 'arch') b.cyl(0.7, 0.7, 0.16, trim, x, y + 0.75, z, 0, 0, PI / 2, { seg: 12 }).cyl(0.53, 0.53, 0.26, gc, x, y + 0.65, z, 0, 0, PI / 2, { ...g, seg: 12 }); }
       }
@@ -129,7 +129,7 @@ export function dressStreet(group, index, zone) {
   const T = STREET[zone]; if (!T) return;
   const rng = makeRng(index * 5077 + 91), free = standing(group), put = (o, x, z, ry = 0, y = 0) => { o.position.set(x, y, z); o.rotation.y = ry; group.add(o); };
   if (T.dress) return T.dress(group, index, put, rng);
-  let v = (index * 3) % 8;
+  let v = (index * 4) % 8;      // (so that no building stands next to its twin where two chunks meet)
   for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
     const z = -(k + 0.5) * CHUNK / 4; v = (v + 1) % 8;
     if (rng() > (s < 0 ? T.left : T.right)) continue;

@@ -72,8 +72,9 @@ const scrumping = (track, { s, safe, rng, v, jt, zone }) => {
   track.coinsLine(p, at - 1, at + v * 0.4, 0.95, 1.8);
   // the apples: a stream of them down the far lane, and the cart they came from
   for (let k = 0; k < 6; k++) put(track, 'rollApple', far, s + v * 0.5 + (at - s) * k / 6, { mover: { type: 'roll', v: 4.5, on: false, range: 46 } });
-  put(track, 'appleCart', far, at + v * 0.25);
-  return { rows, extra: v * 0.35 };
+  // (her lane stays the safe one until the cart is behind her, so whatever comes next can't send her into the side of it)
+  const cart = at + v * 0.25; put(track, 'appleCart', far, cart); rows.push({ s: cart + 2.6, safe: p });
+  return { rows, extra: v * 0.1 };
 };
 
 // ---------- 26 Friendly Ghost World: peekaboo. Three big ghosts stand shoulder to shoulder; one can't keep it up, and floats away over her head ----------
