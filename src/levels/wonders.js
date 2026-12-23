@@ -98,7 +98,7 @@ function blockDrop(tr, { s, safe, rng, v, jumpLen }) {
   for (let i = 0; i < n; i++) {
     const q = s + i * g; if (i || !l) l = l ? 0 : i > 1 ? -rows[i - 2].safe || sideOf(rng) : sideOf(rng);
     let k = 0; for (const o of [-1, 0, 1]) if (o !== l) drop(tr, DROPS[c++ % 4], o, q, v, 0.12 * k++);
-    rows.push({ s: q, safe: l }); tr.coinsLine(l, q - 2, q + 3, 0.95, 1.7);
+    rows.push({ s: q + 0.6, safe: l }); tr.coinsLine(l, q - 2, q + 3, 0.95, 1.7);
   }
   const q = s + n * g + v * 0.12;
   for (const o of [-1, 0, 1]) drop(tr, 'dropBrick', o, q, v, 0.1);
@@ -106,7 +106,31 @@ function blockDrop(tr, { s, safe, rng, v, jumpLen }) {
   return { rows, extra: 3 };
 }
 
+// ---------- Disco Land: Dance-Off ----------
+// The boards turn into a dance floor and two lines of dancers strut their stuff with a lane left clear between them. Hop, hop on the beat,
+// slide across when the line changes sides, and hop, hop again.
+const DANCERS = ['grooveRon', 'grooveBev', 'grooveSid', 'grooveDot'];
+const BEAT = PI * 2 * 0.9;
+function groove(o, dt, t) {
+  const a = t * BEAT + o.mover.p, m = o.mesh;
+  m.position.y = Math.abs(Math.sin(a)) * 0.16; m.rotation.z = Math.sin(a) * 0.09; m.rotation.y = Math.sin(a * 0.5) * 0.55;
+}
+function tiles(o, dt, t) { o.mesh.visible = (Math.floor(t * 1.8) % 2 === 0) === (o.mover.p === 0); }
+function danceOff(tr, { s, safe, rng, v, jumpLen }) {
+  const g = Math.max(11, v * 0.84), e = safe ? 0 : sideOf(rng), L = [safe, safe, e, e, e], hop = [1, 1, 0, 1, 1], rows = [], low = rng() < 0.5 ? ['cassette', 'boomBox'] : ['boomBox', 'cassette'];
+  let c = Math.floor(rng() * 4);
+  for (let q = s - 3; q < s + g * 4 + 6; q += 6) for (const p of [0, 1]) prop(tr, 'danceTiles' + p, 0, q, 0, { mover: { type: 'custom', update: tiles, p } });
+  L.forEach((l, i) => {
+    const q = s + i * g;
+    for (const o of [-1, 0, 1]) if (o !== l) tr.spawnObstacle(DANCERS[c++ % 4], o, q, { mover: { type: 'custom', update: groove, p: 0 } });
+    if (hop[i]) { tr.spawnObstacle(low[i % 2], l, q).mesh.rotation.y = 0; tr.coinsArc(l, q, jumpLen * 0.85); } else tr.coinsLine(l, q - 2, q + 2, 0.95, 2);
+    rows.push({ s: q, safe: l, needJump: !!hop[i] });
+  });
+  return { rows, extra: 3 };
+}
+
 export const WONDERS = {
+  22: { name: 'Dance-Off', make: danceOff, secs: 5 },
   21: { name: 'Block Drop', make: blockDrop, secs: 5 },
   20: { name: 'Bedtime Bounce', make: bedtimeBounce, secs: 5 },
   19: { name: 'Dino Dash', make: dinoDash, secs: 5 },
@@ -116,6 +140,7 @@ export const WONDERS = {
 // The colours of the boards (DECKS in index.js).
 const bright = (r, g, b) => new THREE.Color(r, g, b);      // (a tint may be brighter than white: the greyed planks are dark)
 export const WONDERS_DECK = {
+  22: { tint: bright(0.42, 0.34, 0.8), grey: 0.9, seam: 0xff3fa4 },
   21: { tint: bright(1.75, 1.8, 2.0), grey: 0.9, seam: 0x4fc85a },
   20: { tint: bright(1.05, 0.95, 1.85), grey: 1, seam: 0xffb0dc },
   19: { tint: bright(1.2, 0.17, 0.25), grey: 1, seam: 0xe8b040 },      // (a red carpet)

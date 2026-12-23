@@ -2867,8 +2867,8 @@ const pixelArch = () => prefab('pixelArch', () => squareEdges(() => {
 }));
 // A square cloud (it bobs), three sizes.
 const pixelCloud = (v) => prefab('pixelCloud' + v, () => squareEdges(() => {
-  const b = new Builder(1), s = 1 + v * 0.35;
-  b.box(5 * s, 1.2 * s, 2.4 * s, 0xffffff, 0, 0, 0, 0, 0, 0, { grad: 0.92 }).box(2.6 * s, 1.0 * s, 2.0 * s, 0xffffff, -0.5 * s, 1.0 * s, 0, 0, 0, 0, { grad: 0.92 }).box(1.4 * s, 0.8 * s, 1.6 * s, 0xf0f6ff, 1.6 * s, 0.8 * s, 0.1, 0, 0, 0, { grad: 0.92 }).box(1.6 * s, 0.6 * s, 1.8 * s, 0xf0f6ff, -2.6 * s, -0.5 * s, 0, 0, 0, 0, { grad: 0.92 });
+  const b = new Builder(1), s = 1 + v * 0.35, W = new THREE.Color(1.9, 1.95, 2.05);
+  b.box(5 * s, 1.2 * s, 2.4 * s, W, 0, 0, 0, 0, 0, 0, { grad: 0.92 }).box(2.6 * s, 1.0 * s, 2.0 * s, W, -0.5 * s, 1.0 * s, 0, 0, 0, 0, { grad: 0.92 }).box(1.4 * s, 0.8 * s, 1.6 * s, W, 1.6 * s, 0.8 * s, 0.1, 0, 0, 0, { grad: 0.92 }).box(1.6 * s, 0.6 * s, 1.8 * s, W, -2.6 * s, -0.5 * s, 0, 0, 0, 0, { grad: 0.92 });
   return b.build({ cast: false, receive: false });
 }));
 // A duck made of blocks, paddling about (it bobs on the sea); it faces +x.
@@ -3003,7 +3003,6 @@ const neonFloat = (v) => prefab('neonFloat' + v, () => {
   else starInto(b, 0, 0, 0, 2.2, NEON.pink, DGLOW);
   return b.build({ cast: false, receive: false });
 });
-// Everything that stands still in one stretch of Disco Land, as one model: the town all lit up for the night, and a few big things nearer by.
 const discoSet = (k) => prefab('discoSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2210 + k);
   for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) {

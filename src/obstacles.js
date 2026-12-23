@@ -2038,13 +2038,13 @@ def('heartSign', 'tall', 1.7, 2.95, 1.0, (b) => {
   for (const sx of [-1, 1]) { b.box(0.08, 0.6, 0.08, 0xffd23f, sx * 0.62, 0.5, 0); pixelArtInto(b, PXART.heart, sx * 0.62, 0.7, 0.05, 0.055, 0, 2.4); }
 });
 // The pieces of the set piece (see src/levels/wonders.js): blocks that drop out of the sky into the lanes, and the square on the boards that says where.
-const dropBlock = (name, c, mouth) => def(name, 'tall', 1.9, 2.0, 1.9, (b) => {
+const dropBlock = (name, c, mouth) => def(name, 'tall', 1.9, 2.0, 1.3, (b) => {
   const T = (k) => tone(c, k);
-  b.box(1.96, 1.96, 1.96, T(-0.34), 0, 0.98, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 1.6, 2.0, c, 0, 0.98, 0, 0, 0, 0, { grad: 0.92 }).box(2.0, 1.6, 1.6, T(-0.1), 0, 0.98, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 2.0, 1.6, T(0.3), 0, 0.98, 0, 0, 0, 0, { grad: 1 });
-  b.box(0.3, 0.3, 2.02, T(0.55), -0.58, 1.56, 0).box(0.16, 0.16, 2.02, T(0.55), -0.3, 1.63, 0).box(0.16, 0.16, 2.02, T(0.55), -0.65, 1.24, 0);
-  for (const sx of [-1, 1]) for (const sy of [0.18, 1.78]) b.box(0.16, 0.16, 2.0, T(0.5), sx * 0.8, sy, 0);
-  pxEyes(b, 0, 1.12, 1.01, 0.3, 0.34); for (const sx of [-1, 1]) b.box(0.24, 0.14, 0.02, 0xffb0c0, sx * 0.62, 0.76, 1.01);
-  if (mouth) b.box(0.3, 0.26, 0.03, 0x1b1f24, 0, 0.6, 1.01).box(0.18, 0.1, 0.03, 0xff7a94, 0, 0.53, 1.02); else b.box(0.4, 0.09, 0.03, 0x1b1f24, 0, 0.58, 1.01).box(0.09, 0.09, 0.03, 0x1b1f24, -0.24, 0.67, 1.01).box(0.09, 0.09, 0.03, 0x1b1f24, 0.24, 0.67, 1.01);
+  b.box(1.96, 1.96, 1.36, T(-0.34), 0, 0.98, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 1.6, 1.4, c, 0, 0.98, 0, 0, 0, 0, { grad: 0.92 }).box(2.0, 1.6, 1.0, T(-0.1), 0, 0.98, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 2.0, 1.0, T(0.3), 0, 0.98, 0, 0, 0, 0, { grad: 1 });
+  b.box(0.3, 0.3, 1.42, T(0.55), -0.58, 1.56, 0).box(0.16, 0.16, 1.42, T(0.55), -0.3, 1.63, 0).box(0.16, 0.16, 1.42, T(0.55), -0.65, 1.24, 0);
+  for (const sx of [-1, 1]) for (const sy of [0.18, 1.78]) b.box(0.16, 0.16, 1.4, T(0.5), sx * 0.8, sy, 0);
+  pxEyes(b, 0, 1.12, 0.71, 0.3, 0.34); for (const sx of [-1, 1]) b.box(0.24, 0.14, 0.02, 0xffb0c0, sx * 0.62, 0.76, 0.71);
+  if (mouth) b.box(0.3, 0.26, 0.03, 0x1b1f24, 0, 0.6, 0.71).box(0.18, 0.1, 0.03, 0xff7a94, 0, 0.53, 0.72); else b.box(0.4, 0.09, 0.03, 0x1b1f24, 0, 0.58, 0.71).box(0.09, 0.09, 0.03, 0x1b1f24, -0.24, 0.67, 0.71).box(0.09, 0.09, 0.03, 0x1b1f24, 0.24, 0.67, 0.71);
 }, { square: true });
 dropBlock('dropRed', 0xf0564a, 1); dropBlock('dropBlue', 0x4f9cf0, 0); dropBlock('dropGreen', 0x62c84e, 1); dropBlock('dropPink', 0xff86c0, 0);
 def('dropBrick', 'low', 2.0, 0.94, 1.0, (b) => {
@@ -2054,7 +2054,7 @@ def('dropBrick', 'low', 2.0, 0.94, 1.0, (b) => {
 }, { square: true });
 def('dropMark', 'deco', 0.5, 0.03, 3.0, (b) => {
   const o = { glow: true, grad: 1, sharp: true };
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.7, 0.03, 0.18, 0xff5a5a, sx * 0.64, 0.045, sz * 0.9, 0, 0, 0, o).box(0.18, 0.03, 0.7, 0xff5a5a, sx * 0.9, 0.045, sz * 0.64, 0, 0, 0, o);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.7, 0.03, 0.18, 0xff5a5a, sx * 0.64, 0.045, sz * 0.66, 0, 0, 0, o).box(0.18, 0.03, 0.7, 0xff5a5a, sx * 0.9, 0.045, sz * 0.4, 0, 0, 0, o);
   b.box(0.5, 0.03, 0.18, 0xffffff, 0, 0.045, 0, 0, 0, 0, o).box(0.18, 0.031, 0.5, 0xffffff, 0, 0.045, 0, 0, 0, 0, o);
 }, { square: true });
 def('rollCube', 'low', 1.1, 1.0, 1.0, (b) => {
@@ -2098,7 +2098,7 @@ export function discoBallInto(b, r, x, y, z) {
 }
 // A loudspeaker, w wide, h high and d deep, standing on (x, y, z) and facing +z.
 export function speakerInto(b, x, y, z, w, h, d, col = NEON.pink) {
-  b.box(w, h, d, 0x24202c, x, y + h / 2, z, 0, 0, 0, { grad: 0.85 }).box(w * 0.9, h * 0.94, 0.04, 0x3a3444, x, y + h / 2, z + d / 2);
+  b.box(w, h, d, 0x5a4a96, x, y + h / 2, z, 0, 0, 0, { grad: 0.85 }).box(w * 0.9, h * 0.94, 0.04, 0x3a2f68, x, y + h / 2, z + d / 2);
   const R = Math.min(w, h * 0.6) * 0.36, f = z + d / 2 + 0.03;
   b.cyl(R, R, 0.05, 0x15121a, x, y + h * 0.36, f, PI / 2, 0, 0, { seg: 14 }).tor(R, 0.035, col, x, y + h * 0.36, f + 0.02, 0, 0, 0, { seg: 16, tseg: 4, ...GLOW }).sph(R * 0.4, 0x4a4456, x, y + h * 0.36, f, 1, 1, 0.5, { seg: 8 });
   b.cyl(R * 0.45, R * 0.45, 0.05, 0x15121a, x, y + h * 0.8, f, PI / 2, 0, 0, { seg: 10 }).sph(R * 0.2, 0xd8d0e8, x, y + h * 0.8, f, 1, 1, 0.5, { seg: 6 });
@@ -4664,7 +4664,7 @@ export const TALL_TYPES = {
   19: ['statueBust', 'bigVase', 'armour', 'easel', 'mummyCase', 'bigVase'],
   20: ['dreamClock', 'pillowTower', 'bigTeddy', 'moonLamp', 'wardrobe', 'pillowTower'],
   21: ['arcade', 'pxTree', 'blockTower', 'boxRobot', 'heartSign', 'blockTower'],
-  22: ['speakerStack', 'lavaLamp', 'jukebox', 'neonNote', 'ballStand', 'speakerStack'],
+  22: ['speakerStack', 'lavaLamp', 'jukebox', 'grooveBev', 'ballStand', 'neonNote', 'grooveRon'],
   23: ['upTree', 'upLamp', 'upHut', 'headTeddy', 'upBrolly', 'upTree'],
   24: ['youngGiraffe', 'acaciaTree', 'tallDoor', 'topiary', 'heightChart', 'youngGiraffe'],
   25: ['stepLadder', 'sapling', 'beeHives', 'scareFriend', 'juiceBarrels', 'sapling'],
@@ -4693,7 +4693,7 @@ export const LOW_BY_ZONE = {
   19: ['ropeBarrier', 'displayCase', 'dinoEggs', 'noTouch', 'artCrate', 'ropeBarrier'],
   20: ['pillowPile', 'sleepyTeddy', 'slippers', 'nightLight', 'toyBlocks', 'pillowPile'],
   21: ['pxCrate', 'cubeJelly', 'retroTV', 'joystick', 'pxBush', 'cubeJelly'],
-  22: ['recordStack', 'boomBox', 'platformShoes', 'floorLights', 'miniBall', 'boomBox'],
+  22: ['recordStack', 'boomBox', 'platformShoes', 'floorLights', 'cassette', 'boomBox'],
   23: ['upCone', 'upBoat', 'upTable', 'upBucket', 'upHat', 'upCone'],
   24: ['calfNap', 'leafBasket', 'hoofBoots', 'scarfPile', 'antHill', 'calfNap'],
   25: ['fruitCrate', 'fruitBaskets', 'wheelbarrow', 'wormApple', 'wateringCan', 'fruitCrate'],
