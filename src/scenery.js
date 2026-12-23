@@ -2878,6 +2878,7 @@ const giraffeHouseInto = (b) => {
     b.box(0.56, 0.72, 0.08, 0xffe9a0, sx * 0.95, y, 1.36, 0, 0, 0, { glow: true, grad: 1 }).box(0.06, 0.72, 0.12, 0xffffff, sx * 0.95, y, 1.38).box(0.56, 0.06, 0.12, 0xffffff, sx * 0.95, y, 1.38);
     if (y > 2) b.box(0.6, 0.18, 0.26, SH, sx * 0.95, y - 0.48, 1.48).sph(0.14, 0xff6f9f, sx * 0.95 - 0.16, y - 0.34, 1.5, 1, 0.8, 1, { seg: 5 }).sph(0.14, 0xffffff, sx * 0.95 + 0.14, y - 0.34, 1.5, 1, 0.8, 1, { seg: 5 });
   }
+  for (const sd of [-1, 1]) for (const y of [1.4, 3.1, 4.75]) for (const dz of [-0.6, 0.6]) b.box(0.08, 0.72, 0.56, 0xffe9a0, sd * 1.37, y, dz, 0, 0, 0, { glow: true, grad: 1 }).box(0.12, 0.72, 0.06, 0xffffff, sd * 1.38, y, dz).box(0.1, 0.78, 0.16, SH, sd * 1.39, y, dz - 0.38).box(0.1, 0.78, 0.16, SH, sd * 1.39, y, dz + 0.38).box(0.24, 0.16, 0.66, 0xe5583a, sd * 1.46, y - 0.46, dz);
   b.box(1.0, 0.1, 0.7, T, 0, 4.1, 1.66).box(1.0, 0.44, 0.06, 0xffffff, 0, 4.36, 1.98); b.box(0.7, 1.0, 0.06, SH, 0, 4.65, 1.38);
   b.cyl(0.55, 0.62, 1.3, 0xb5553c, 0.6, 6.5, -0.3, 0, 0, 0, { seg: 9 }).cyl(0.68, 0.68, 0.18, 0xd87a58, 0.6, 7.15, -0.3, 0, 0, 0, { seg: 9 });
   b.at(0.6, 6.9, -0.3, 0.3, () => { giraffeNeckInto(b, 2.0, 0.16); b.tor(0.26, 0.09, 0x2f8fd8, 0, 0.7, 0.1, PI / 2, 0, 0, { seg: 10, tseg: 5 }); }, 1.25);
@@ -2983,49 +2984,97 @@ const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
 // ---------- Orchard Land ----------
 const OGRASS = 0x7cc850, OGRASS_L = 0x98d868, OGRASS_D = 0x62b040;
 const ORCH_ROWS = [[0, 5, 1, 2, 6], [1, 2, 6, 3, 4]];   // what grows in each row, counting out from the boards: right side, then left (see orchTreeInto)
-// Grass either side of the boards with daisies in it, and rows and rows of fruit trees. clear(side, row, z) is true where a tree is
-// left out to make room for something else.
-const orchRowsInto = (b, rng, clear) => {
+// The ground either side of the boards: a border of lavender, tulips and daisies in dark earth, a gravel path with stepping stones, then
+// grass mown in stripes with a round bed of earth under every tree. The top of the grass is at y = 0.
+const orchGroundInto = (b, rng) => {
   for (const sd of [-1, 1]) {
-    b.box(46, 3.6, CHUNK, OGRASS, sd * (DECK_HALF + 23), -1.82, -CHUNK / 2);
-    for (let i = 0; i < 20; i++) b.box(0.34, 0.18, 1.9, i % 2 ? 0xd9d2c4 : 0xc4bcae, sd * (DECK_HALF + 0.17), 0.03, -1 - i * 2);
-    for (let i = 0; i < 9; i++) b.sph(1, i % 2 ? OGRASS_L : OGRASS_D, sd * (DECK_HALF + 2.5 + rng() * 24), -0.04, -rng() * CHUNK, 1.5 + rng() * 2.6, 0.07, 1 + rng() * 2, { seg: 7 });
-    for (let i = 0; i < 30; i++) { const x = sd * (DECK_HALF + 0.9 + rng() * 14), z = -rng() * CHUNK; b.sph(0.08, [0xffffff, 0xffd23f, ORCH.blossom][i % 3], x, 0.1, z, 1, 0.5, 1, { seg: 5 }); }
-    for (let row = 0; row < 5; row++) for (let j = 0; j < 5; j++) {
-      const x = sd * (9 + row * 6.5), z = -4 - j * 8;
-      if (clear(sd, row, z)) continue;
-      const kind = ORCH_ROWS[sd > 0 ? 0 : 1][row], s = 0.95 + rng() * 0.25;
-      orchTreeInto(b, x + (rng() - 0.5) * 0.6, 0, z + (rng() - 0.5) * 0.6, s, kind, rng() * 6);
-      // windfalls under the trees in the front rows
-      if (row < 2 && kind < 5) for (let q = 0; q < 2; q++) fruitInto(b, kind, x + (rng() - 0.5) * 2.4, 0.1, z + (rng() - 0.5) * 2.4, 0.11, 5);
+    const X = (x) => sd * x, box = (x0, x1, y, h, c) => b.box(x1 - x0, h, CHUNK, c, X((x0 + x1) / 2), y - h / 2, -CHUNK / 2, 0, 0, 0, { grad: 1 });
+    box(DECK_HALF, DECK_HALF + 46, 0, 3.6, 0x82b858);
+    box(DECK_HALF + 0.3, 6.35, 0.05, 0.1, 0x6a4a34);                                                       // the border's earth
+    for (let i = 0; i < 20; i++) b.add(new THREE.BoxGeometry(0.3, 0.2, 1.86), i % 3 ? 0xd8d0c0 : 0xb8b0a0, X(DECK_HALF + 0.17), 0.05, -1 - i * 2, 0, (rng() - 0.5) * 0.04, 0);
+    box(6.45, 7.75, 0.035, 0.08, 0xe6d4a8); box(6.35, 6.47, 0.06, 0.1, 0xa8d070); box(7.73, 7.86, 0.06, 0.1, 0xa8d070);      // the path and its edges
+    for (let i = 0; i < 13; i++) b.cyl(0.36 + rng() * 0.14, 0.42, 0.06, i % 2 ? 0xc8bca4 : 0xb4a890, X(7.1 + (i % 2 ? 0.16 : -0.16)), 0.06, -1.5 - i * 3.05, 0, rng() * 3, 0, { seg: 7 });
+    for (let i = 0; i < 7; i++) box(11.6 + i * 6.5, 14.0 + i * 6.5, 0.02, 0.05, i % 2 ? 0x96c868 : 0x9ed070);                 // mown stripes between the rows of trees
+    // the flowers: long drifts of one kind after another
+    for (let i = 0; i < 32; i++) {
+      const z = -0.6 - i * 1.25, drift = Math.floor((i + (sd > 0 ? 2 : 0)) / 4) % 4, x = 5.15 + rng() * 0.25, x2 = 5.85 + rng() * 0.2;
+      for (const [px, pz] of i % 3 ? [[x, z], [x2, z - 0.55]] : [[(x + x2) / 2, z - 0.2]]) {
+        if (drift === 0) { b.add(new THREE.IcosahedronGeometry(0.3, 0), 0x7a9a5a, X(px), 0.12, pz, 0, i, 0, 1, 0.8, 1); for (let q = 0; q < 4; q++) b.cone(0.07, 0.42, q % 2 ? 0x9a6fe0 : 0xb48af0, X(px) + (q - 1.5) * 0.11, 0.42, pz + (q % 2 - 0.5) * 0.16, 0, 0, (1.5 - q) * 0.2, { seg: 3 }); }      // lavender
+        else if (drift === 1) { for (let q = 0; q < 2; q++) { const qx = X(px) + (q - 0.5) * 0.26, qz = pz + (q - 0.5) * 0.2; b.cone(0.1, 0.36, 0x5f9f48, qx, 0.2, qz, 0, 0, 0, { seg: 3 }).add(new THREE.IcosahedronGeometry(0.11, 0), i % 2 ? 0xe5383b : 0xff7a9a, qx, 0.46, qz, 0, q, 0, 1, 1.3, 1); } }      // tulips
+        else if (drift === 2) { b.add(new THREE.IcosahedronGeometry(0.27, 0), 0x5f9f48, X(px), 0.06, pz, 0, i, 0, 1.1, 0.7, 1.1); for (let q = 0; q < 3; q++) b.cone(0.11, 0.05, 0xffffff, X(px) + Math.cos(q * 2.1) * 0.15, 0.3, pz + Math.sin(q * 2.1) * 0.15, 0.2, 0, 0, { seg: 6 }).add(new THREE.OctahedronGeometry(0.05, 0), 0xffb347, X(px) + Math.cos(q * 2.1) * 0.15, 0.33, pz + Math.sin(q * 2.1) * 0.15 + 0.01); }      // daisies
+        else { b.add(new THREE.IcosahedronGeometry(0.36, 0), i % 2 ? 0x6fae50 : 0x5f9f48, X(px), 0.12, pz, 0, i, 0, 1, 0.85, 1); for (let q = 0; q < 3; q++) b.add(new THREE.IcosahedronGeometry(0.075, 0), 0xffb0d0, X(px) + (q - 1) * 0.15, 0.36 - (q % 2 ? 0 : 0.06), pz + 0.1); }      // a clipped bush with pink buds
+      }
     }
-    // green hills beyond the last row
-    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? OGRASS_D : 0x6cb848, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 9, grad: 0.75 });
+    // tufts and a few buttercups out on the grass
+    for (let i = 0; i < 26; i++) { const x = X(8.2 + rng() * 15), z = -rng() * CHUNK, s = 0.8 + rng() * 0.6; for (let q = 0; q < 3; q++) b.cone(0.06 * s, 0.4 * s, q % 2 ? 0x6aa044 : 0xa8d878, x + (q - 1) * 0.1, 0.16 * s, z + (q % 2) * 0.08, 0, 0, (1 - q) * 0.35, { seg: 3 }); if (i % 3 === 0) b.add(new THREE.IcosahedronGeometry(0.09, 0), [0xffffff, 0xffe27a, 0xffb0d0][(i / 3 | 0) % 3], x + 0.24, 0.2, z); }
+  }
+};
+// (true where a tree is left out to make room for something else, in each of the three stretches)
+const ORCH_CLEAR = [
+  (sd, row, z) => sd > 0 && row === 0 && z === -12,
+  (sd, row, z) => (sd < 0 && row === 0 && z === -12) || (sd > 0 && row < 2 && (z === -28 || (row === 0 && z === -20))),
+  (sd, row, z) => (sd > 0 && row < 2 && (z === -20 || z === -28)) || (sd < 0 && row === 0 && (z === -12 || z === -20)),
+];
+const orchGround = (k) => prefab('orchGround' + k, () => { const b = new Builder(0.86); orchGroundInto(b, makeRng(2520 + k)); orchRowsInto(b, makeRng(2540 + k), ORCH_CLEAR[k], 1, 5); if (k === 2) { b.at(11.5, 0, -24, -PI / 2, () => appleHouseInto(b)); b.at(-10.0, 0, -13, 0.32, () => tractorInto(b)); } return b.build({ cast: false, receive: true }); });
+// Rows and rows of fruit trees either side of the boards, and the hills beyond. clear(side, row, z) is true where a tree is
+// left out to make room for something else.
+const orchRowsInto = (b, rng, clear, r0, r1) => {
+  for (const sd of [-1, 1]) {
+    for (let row = r0; row < r1; row++) for (let j = 0; j < 5; j++) {
+      const x = sd * (9.6 + row * 6.5), z = -4 - j * 8;
+      if (clear(sd, row, z)) continue;
+      const kind = ORCH_ROWS[sd > 0 ? 0 : 1][row], s = (row < 2 ? 1.05 : 0.95) + rng() * 0.22, px = x + (rng() - 0.5) * 0.6, pz = z + (rng() - 0.5) * 0.6;
+      if (row < 3) b.cyl(1.25, 1.3, 0.05, kind >= 5 ? 0xf0b8cc : 0x8a6a48, px, 0.04, pz, 0, rng() * 3, 0, { seg: 9 });
+      orchTreeInto(b, px, 0, pz, s, kind, rng() * 6, row < 1 ? true : row < 3 ? false : null);
+      if (row < 2 && kind < 5) for (let q = 0; q < 4; q++) b.add(new THREE.IcosahedronGeometry(0.14, 0), [ORCH.apple, ORCH.pear, ORCH.orange, ORCH.plum, ORCH.cherry][kind], px + Math.cos(q * 1.8) * (0.7 + q * 0.16), 0.14, pz + Math.sin(q * 1.8) * (0.7 + q * 0.16));
+    }
+    if (r1 > 3) for (let i = 0; i < 2; i++) { const hx = sd * (56 + rng() * 8), hz = -8 - i * 20 - rng() * 6, r = 15 + rng() * 5; b.sph(r, i % 2 ? 0x74ac50 : 0x8cc060, hx, -2, hz, 1.2, 0.4 + rng() * 0.15, 1, { seg: 11, grad: 0.75 }); for (let q = 0; q < 5; q++) b.add(new THREE.IcosahedronGeometry(1.5, 0), q % 2 ? 0x4f9438 : 0xffc0d8, hx - sd * (6 + q * 1.4), r * 0.42 - 2 - Math.abs(q - 2) * 0.5, hz + (q - 2) * 3.4, 0, q, 0, 1, 1, 1, { grad: 0.7 }); }
   }
 };
 // A stall selling what the orchard grows (the sign is added by fruitStall). It faces +z.
 const stallInto = (b) => {
-  b.box(3.6, 1.0, 1.3, 0xc8964a, 0, 0.5, 0, 0, 0, 0, { grad: 0.85 }).box(3.8, 0.1, 1.5, 0xa87a3a, 0, 1.05, 0);
-  for (const sx of [-1, 1]) b.box(0.12, 3.0, 0.12, 0xfff3d6, sx * 1.8, 1.5, -0.6).box(0.12, 2.5, 0.12, 0xfff3d6, sx * 1.8, 1.25, 0.66);
-  for (let i = 0; i < 8; i++) b.box(0.5, 0.08, 1.8, i % 2 ? 0xffffff : 0xe5383b, -1.75 + i * 0.5, 2.78, 0.05, 0.36, 0, 0);
-  for (let i = 0; i < 4; i++) fruitCrateInto(b, -1.35 + i * 0.9, 1.1, 0.1, 0.8, [0, 1, 2, 3][i]);
-  fruitCrateInto(b, -2.6, 0, 0.5, 1.0, 4, 0.3); fruitCrateInto(b, 2.7, 0, 0.4, 1.0, 0, -0.2);
-  for (let i = 0; i < 3; i++) b.cyl(0.12, 0.1, 0.34, [0xffb347, 0xe5383b, 0xd8d04a][i], 0.9 + i * 0.3, 1.27, 0.55, 0, 0, 0, { seg: 7 });
+  b.box(4.6, 0.14, 2.6, 0xb8845a, 0, 0.07, 0.3); for (let i = 0; i < 6; i++) b.box(0.05, 0.16, 2.6, 0x8a5a34, -1.9 + i * 0.76, 0.075, 0.3);
+  // the counter, planked, with a red and white cloth along the front
+  b.box(3.8, 0.95, 1.2, 0xc8864a, 0, 0.6, 0, 0, 0, 0, { grad: 0.8 }).box(4.0, 0.12, 1.5, 0xf0c888, 0, 1.12, 0);
+  for (let i = 0; i < 10; i++) b.box(0.4, 0.4, 0.06, i % 2 ? 0xffffff : 0xe5383b, -1.8 + i * 0.4, 0.92, 0.76).cone(0.2, 0.2, i % 2 ? 0xffffff : 0xe5383b, -1.8 + i * 0.4, 0.64, 0.76, PI, PI / 4, 0, { seg: 4 });
+  for (const sx of [-1, 1]) b.cyl(0.09, 0.09, 3.7, 0xffffff, sx * 1.95, 1.9, -0.75, 0, 0, 0, { seg: 7 }).cyl(0.09, 0.09, 3.0, 0xffffff, sx * 1.95, 1.55, 0.95, 0, 0, 0, { seg: 7 }).sph(0.15, 0xe5383b, sx * 1.95, 3.1, 0.95, 1, 1, 1, { seg: 7 });
+  for (let i = 0; i < 9; i++) { const c = i % 2 ? 0xffffff : 0xe5383b, x = -2.0 + i * 0.5; b.box(0.5, 0.09, 2.5, c, x, 3.42, 0.1, 0.32, 0, 0).cyl(0.25, 0.25, 0.09, c, x, 3.0, 1.3, PI / 2 + 0.1, 0, 0, { seg: 9 }); }
+  for (let i = 0; i < 4; i++) b.at(-1.42 + i * 0.95, 1.18, 0.1, 0, () => fruitCrateInto(b, 0, 0, 0, 0.88, [0, 1, 2, 3][i]));
+  fruitCrateInto(b, -2.6, 0.1, 1.1, 1.1, 4, 0.3); fruitCrateInto(b, 2.6, 0.1, 1.0, 1.1, 0, -0.2); fruitCrateInto(b, 2.5, 0.68, 1.0, 0.9, 1, 0.15);
+  // the hedgehog's scales, some jam, and a pumpkin-sized apple on the roof
+  for (let i = 0; i < 4; i++) b.cyl(0.13, 0.12, 0.28, [0xffb347, 0xe5383b, 0x8a4fb0, 0xd8d04a][i], -1.7 + i * 0.32, 1.32, 0.6, 0, 0, 0, { seg: 8 }).cyl(0.14, 0.14, 0.06, i % 2 ? 0xffffff : 0xff8fb0, -1.7 + i * 0.32, 1.48, 0.6, 0, 0, 0, { seg: 8 });
+  fruitInto(b, 0, 0, 4.3, -0.3, 0.75, 12);
 };
 const fruitStall = () => prefab('fruitStall', () => {
   const b = new Builder(0.88), g = new THREE.Group();
-  stallInto(b); g.add(b.build({ cast: true, receive: false }));
-  const s = signMesh('FRESH FRUIT', 3.2, 0.56, '#fff3d6', '#2f7a34', '#e5383b'); s.position.set(0, 2.2, 0.98); s.rotation.x = -0.2; g.add(s);
+  stallInto(b); g.add(b.build({ cast: false, receive: false }));
+  const s = signMesh('FRESH FRUIT', 3.0, 0.56, '#fff3d6', '#2f7a34', '#e5383b'); s.position.set(0, 2.62, 1.22); s.rotation.x = -0.1; g.add(s);
   return g;
 });
 // A tractor with a trailer piled with apples, parked between the rows. It faces +z.
 const tractorInto = (b) => {
-  b.box(1.5, 0.9, 2.4, 0xe5383b, 0, 1.25, 0.4, 0, 0, 0, { grad: 0.85 }).box(1.4, 0.7, 1.4, 0xc22a2e, 0, 1.2, 1.9).box(1.5, 1.3, 1.3, 0x3a4252, 0, 2.3, -0.2, 0, 0, 0, { grad: 0.9 }).box(1.7, 0.1, 1.5, 0xe5383b, 0, 3.0, -0.2);
-  for (const sx of [-1, 1]) { b.cyl(0.95, 0.95, 0.5, 0x24262c, sx * 1.0, 0.95, -0.3, 0, 0, PI / 2, { seg: 14 }).cyl(0.45, 0.45, 0.54, 0xffd23f, sx * 1.0, 0.95, -0.3, 0, 0, PI / 2, { seg: 8 }); b.cyl(0.5, 0.5, 0.36, 0x24262c, sx * 0.85, 0.5, 2.0, 0, 0, PI / 2, { seg: 12 }).cyl(0.22, 0.22, 0.4, 0xffd23f, sx * 0.85, 0.5, 2.0, 0, 0, PI / 2, { seg: 7 }); b.sph(0.14, 0xfff3c0, sx * 0.45, 1.3, 2.62, 1, 1, 0.5, { seg: 6, glow: true, grad: 1 }); }
-  b.cyl(0.07, 0.07, 1.0, 0x3a4252, 0.5, 2.0, 2.2, 0, 0, 0, { seg: 6 });
-  b.box(2.0, 0.8, 3.0, 0x4f8f4a, 0, 1.0, -3.4, 0, 0, 0, { grad: 0.85 }).box(0.1, 0.1, 1.2, 0x3a4252, 0, 0.8, -1.5);
-  for (const sx of [-1, 1]) b.cyl(0.5, 0.5, 0.3, 0x24262c, sx * 1.1, 0.5, -3.6, 0, 0, PI / 2, { seg: 12 });
-  for (let i = 0; i < 26; i++) { const u = i / 26; b.sph(0.22, i % 5 ? ORCH.apple : 0x9acd32, -0.7 + ((i * 7) % 5) * 0.35, 1.46 + (i % 3) * 0.2 * (1 - Math.abs(u - 0.5)), -4.6 + u * 2.4, 1, 0.94, 1, { seg: 6 }); }
+  // round shouldered and friendly, with big round headlamp eyes, a grille for a smile and a dog driving
+  const R = 0xe5483b, D = 0xb8302c, K = 0x2a2c34, Y = 0xffd23f;
+  b.box(1.3, 0.9, 2.3, R, 0, 1.35, 1.3, 0, 0, 0, { grad: 0.8 }).cyl(0.65, 0.65, 2.3, R, 0, 1.75, 1.3, PI / 2, 0, 0, { seg: 12 }).cyl(0.66, 0.66, 0.16, 0xffffff, 0, 1.75, 1.9, PI / 2, 0, 0, { seg: 12 }).box(1.1, 0.8, 0.1, 0xfff0d8, 0, 1.4, 2.46);
+  for (let i = 0; i < 5; i++) b.box(0.1, 0.55, 0.06, K, -0.36 + i * 0.18, 1.32, 2.52);
+  b.box(1.5, 0.2, 0.2, 0xd8dde4, 0, 0.8, 2.6);
+  for (const sx of [-1, 1]) {
+    b.sph(0.24, 0xffffff, sx * 0.42, 1.95, 2.42, 1, 1, 0.6, { seg: 9 }).sph(0.12, K, sx * 0.4, 1.95, 2.55, 1, 1.1, 0.5, { seg: 7 });
+    b.cyl(1.12, 1.12, 0.6, K, sx * 1.05, 1.12, -0.5, 0, 0, PI / 2, { seg: 16 }).cyl(0.62, 0.62, 0.64, Y, sx * 1.05, 1.12, -0.5, 0, 0, PI / 2, { seg: 12 }).cyl(0.2, 0.2, 0.7, R, sx * 1.05, 1.12, -0.5, 0, 0, PI / 2, { seg: 8 });
+    for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.box(0.62, 0.2, 0.14, 0x3e404a, sx * 1.05, 1.12 + Math.cos(a) * 1.12, -0.5 + Math.sin(a) * 1.12, a, 0, 0); }
+    b.cyl(0.56, 0.56, 0.4, K, sx * 0.9, 0.56, 1.95, 0, 0, PI / 2, { seg: 13 }).cyl(0.3, 0.3, 0.44, Y, sx * 0.9, 0.56, 1.95, 0, 0, PI / 2, { seg: 10 });
+    b.cyl(1.3, 1.3, 0.62, R, sx * 1.05, 1.2, -0.5, 0, 0, PI / 2, { seg: 9, open: true });
+    b.cyl(0.06, 0.06, 1.5, D, sx * 0.66, 2.75, -0.95, 0, 0, 0, { seg: 5 }).cyl(0.06, 0.06, 1.5, D, sx * 0.66, 2.75, 0.25, 0, 0, 0, { seg: 5 });
+  }
+  b.box(1.4, 0.8, 1.3, D, 0, 1.5, -0.4).box(1.7, 0.14, 1.7, R, 0, 3.55, -0.35).box(1.3, 0.1, 1.3, 0xffffff, 0, 3.65, -0.35).cyl(0.09, 0.09, 1.1, K, 0.36, 2.8, 1.7, 0, 0, 0, { seg: 7 }).cyl(0.14, 0.1, 0.2, K, 0.36, 3.4, 1.7, 0, 0, 0, { seg: 7 });
+  for (let i = 0; i < 3; i++) b.sph(0.2 + i * 0.09, 0xffffff, 0.42 + i * 0.16, 3.8 + i * 0.42, 1.6 - i * 0.2, 1, 0.9, 1, { seg: 7 });
+  // the driver
+  b.sph(0.36, 0xc88a4a, 0, 2.2, -0.4, 1, 1.2, 0.9, { seg: 9 }).sph(0.32, 0xc88a4a, 0, 2.78, -0.3, 1, 0.95, 1, { seg: 10 }).sph(0.18, 0xfff0d8, 0, 2.68, -0.04, 1, 0.8, 1, { seg: 8 }).sph(0.07, K, 0, 2.74, 0.13, 1, 0.8, 0.8, { seg: 6 }).cyl(0.42, 0.44, 0.05, ORCH.straw, 0, 3.0, -0.3, 0, 0, 0, { seg: 12 }).cyl(0.2, 0.26, 0.2, ORCH.straw, 0, 3.12, -0.3, 0, 0, 0, { seg: 9 });
+  for (const sx of [-1, 1]) b.sph(0.05, K, sx * 0.13, 2.86, -0.02, 1, 1.2, 0.6, { seg: 5 }).sph(0.15, 0x9a6230, sx * 0.32, 2.74, -0.3, 0.5, 1.4, 0.8, { seg: 7 });
+  // the trailer, heaped with apples
+  b.box(2.2, 0.14, 3.2, 0x8a5a34, 0, 0.92, -3.6).box(0.12, 0.12, 1.5, K, 0, 0.8, -1.5);
+  for (const sx of [-1, 1]) { for (let i = 0; i < 2; i++) b.box(0.1, 0.3, 3.2, i ? 0x5fb858 : 0x4a9a48, sx * 1.08, 1.14 + i * 0.34, -3.6); b.cyl(0.6, 0.6, 0.34, K, sx * 1.2, 0.6, -3.8, 0, 0, PI / 2, { seg: 13 }).cyl(0.32, 0.32, 0.38, Y, sx * 1.2, 0.6, -3.8, 0, 0, PI / 2, { seg: 9 }); for (let i = 0; i < 2; i++) b.box(2.2, 0.3, 0.1, i ? 0x5fb858 : 0x4a9a48, 0, 1.14 + i * 0.34, -3.6 + sx * 1.58); }
+  for (let i = 0; i < 34; i++) { const top = i > 24, x = -0.8 + (i % 5) * 0.4 + (top ? 0.2 : 0), z = -4.9 + Math.floor((top ? i - 25 : i) / 5) * 0.62 + (top ? 0.4 : 0); b.add(new THREE.IcosahedronGeometry(0.28, top ? 1 : 0), i % 7 === 3 ? 0x9acd32 : i % 2 ? ORCH.apple : 0xd02a30, x * (top ? 0.7 : 1), top ? 1.98 : 1.62, z); }
 };
 // A cottage that is a giant apple: door, round window, a chimney for a stalk. It faces +z.
 const appleHouseInto = (b) => {
@@ -3039,21 +3088,17 @@ const appleHouseInto = (b) => {
 // Everything that stands still in one stretch of Orchard Land, as one model.
 const orchSet = (k) => prefab('orchSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2510 + k);
-  const clear = k === 0 ? (sd, row, z) => sd > 0 && row === 0 && z === -12
-    : k === 1 ? (sd, row, z) => (sd < 0 && row === 0 && z === -12) || (sd > 0 && row < 2 && (z === -28 || (row === 0 && z === -20)))
-      : (sd, row, z) => (sd > 0 && row < 2 && (z === -20 || z === -28)) || (sd < 0 && row === 0 && (z === -12 || z === -20));
-  orchRowsInto(b, rng, clear);
+  orchRowsInto(b, rng, ORCH_CLEAR[k], 0, 1);
   if (k === 0) {
     // a picker's ladder against a tree, and what has been picked so far
-    for (const sx of [-1, 1]) b.box(0.07, 3.2, 0.07, 0xc8964a, -7.6, 1.5, -28 + sx * 0.3, 0, 0, 0.3);
-    for (let i = 0; i < 8; i++) b.box(0.06, 0.05, 0.6, 0xc8964a, -7.14 - i * 0.115, 0.3 + i * 0.37, -28);
-    fruitCrateInto(b, -6.6, 0, -26.4, 1.0, 1, 0.5); fruitCrateInto(b, -6.9, 0, -29.8, 1.0, 1, -0.3);
+    for (const sx of [-1, 1]) b.box(0.11, 3.4, 0.11, 0xe0a860, -8.3, 1.6, -28 + sx * 0.32, 0, 0, 0.3);
+    for (let i = 0; i < 8; i++) b.box(0.12, 0.07, 0.64, 0xf0c080, -7.92 - i * 0.115, 0.36 + i * 0.37, -28);
+    fruitCrateInto(b, -7.2, 0.04, -26.2, 1.1, 1, 0.5); fruitCrateInto(b, -7.3, 0.04, -29.8, 1.1, 1, -0.3); fruitCrateInto(b, -7.3, 0.6, -29.8, 0.95, 1, 0.2);
   } else if (k === 1) {
     // beehives in a row (the bees are added by populate)
     for (let i = 0; i < 3; i++) { const z = -10 - i * 1.9; b.box(0.9, 0.3, 0.8, 0x8a5a3c, -9, 0.15, z).box(0.86, 0.5, 0.76, [0xfff3d6, 0xffe27a, 0xa8dcf0][i], -9, 0.55, z).box(0.86, 0.5, 0.76, [0xffe27a, 0xa8dcf0, 0xfff3d6][i], -9, 1.06, z).prism(1.0, 0.3, 0.9, 0xc94a3a, -9, 1.31, z, 0).box(0.04, 0.05, 0.24, 0x24262c, -8.56, 0.4, z); }
   } else {
-    b.at(11.5, 0, -24, -PI / 2, () => appleHouseInto(b));
-    b.at(-9.5, 0, -14, 0.25, () => tractorInto(b));
+    // (the apple house and the tractor are in orchGround, as they cast no shadow)
   }
   return b.build({ cast: true, receive: true });
 });
@@ -3068,9 +3113,9 @@ const oldTree = () => prefab('oldTree', () => {
   b.box(2.2, 0.14, 1.8, 0xc8964a, -0.2, 3.3, 1.0).box(1.7, 1.3, 1.3, 0xfff3d6, -0.2, 4.0, 0.9, 0, 0, 0, { grad: 0.9 }).prism(2.0, 0.7, 1.6, 0xc94a3a, -0.2, 4.65, 0.9, 0).box(0.45, 0.8, 0.05, 0x7a4a2e, -0.5, 3.78, 1.56).box(0.4, 0.4, 0.05, 0xffe9a0, 0.3, 4.1, 1.56, 0, 0, 0, { glow: true, grad: 1 });
   for (const sx of [-1, 1]) b.cyl(0.02, 0.02, 3.3, 0xe8d8a0, 0.7 + sx * 0.22, 1.65, 1.86, 0, 0, 0, { seg: 3 });
   for (let i = 0; i < 8; i++) b.box(0.5, 0.04, 0.06, 0xc8964a, 0.7, 0.3 + i * 0.4, 1.86);
-  g.add(b.build({ cast: true, receive: false }));
+  g.add(b.build({ cast: false, receive: false }));
   const f = new Builder(0.9); fruitInto(f, 0, 0, 0, 0, 0.24, 7);
-  const m = f.build({ cast: true, receive: false }); m.name = 'fall'; m.position.set(2.6, 4.2, 1.6); g.add(m);
+  const m = f.build({ cast: false, receive: false }); m.name = 'fall'; m.position.set(2.6, 4.2, 1.6); g.add(m);
   return g;
 });
 // Things that fly round and round (the part named 'spin' turns): 0 bees, 1 butterflies.
@@ -3094,6 +3139,29 @@ const appleWorm = () => prefab('appleWorm', () => {
   b.tor(0.08, 0.016, 0x1b1f24, 0.2, 1.17, 0.63, 0.2, 0, PI, { arc: PI, seg: 7, tseg: 3 }).cone(0.2, 0.3, 0xe5383b, 0.22, 1.56, 0.4, 0, 0, -0.2, { seg: 8 }).sph(0.06, 0xffffff, 0.27, 1.72, 0.4, 1, 1, 1, { seg: 5 });
   return b.build({ cast: false, receive: false });
 });
+// The lamp-posts: a white post with a red ribbon wound round it, and an apple of coloured glass hanging from a leafy branch on either side.
+const appleLamp = () => prefab('appleLamp', () => {
+  const b = new Builder(0.84);
+  b.cyl(0.26, 0.3, 0.3, 0x8a5a34, 0, 0.15, 0, 0, 0, 0, { seg: 9 }).cyl(0.28, 0.28, 0.06, 0x4a4a58, 0, 0.2, 0, 0, 0, 0, { seg: 9 }).cyl(0.075, 0.1, 3.6, 0xffffff, 0, 2.0, 0, 0, 0, 0, { seg: 8, grad: 0.92 });
+  for (let i = 0; i < 9; i++) b.cyl(0.093, 0.097, 0.13, 0xe5383b, 0, 0.55 + i * 0.4, 0, 0.35, 0, 0.35, { seg: 7 });
+  for (let i = 0; i < 6; i++) b.add(new THREE.IcosahedronGeometry(0.13, 0), [0xffffff, 0xffb0d0, 0x6fae50][i % 3], Math.cos(i * 1.05) * 0.22, 0.34, Math.sin(i * 1.05) * 0.22);
+  b.add(new THREE.IcosahedronGeometry(0.32, 1), ORCH.leaf, 0, 3.98, 0, 0, 0, 0, 1.2, 0.8, 1).add(new THREE.IcosahedronGeometry(0.2, 0), 0x86cc50, 0.06, 4.2, 0.03, 0, 1, 0, 1.2, 0.8, 1);
+  for (const sx of [-1, 1]) {
+    b.cyl(0.03, 0.05, 0.66, ORCH.bark, sx * 0.3, 3.86, 0, 0, 0, sx * -1.4, { seg: 5 }).sph(0.13, ORCH.leafD, sx * 0.42, 4.0, 0.03, 1.3, 0.35, 0.8, { seg: 5 }).cyl(0.014, 0.014, 0.16, ORCH.bark, sx * 0.62, 3.84, 0, 0, 0, 0, { seg: 3 });
+    b.sph(0.22, sx > 0 ? 0xff8a6a : 0xffd890, sx * 0.62, 3.56, 0, 1, 0.94, 1, { seg: 9, glow: true, grad: 0.8 }).sph(0.1, ORCH.leaf, sx * 0.62 + 0.1, 3.79, 0, 1.5, 0.3, 0.8, { seg: 5 });
+  }
+  return b.build({ cast: false });
+});
+const appleSwag = () => prefab('appleSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 21, 0x6fae50, (b, i, t, y) => {
+    const z = -t * 20, k = i % 3;
+    if (k === 0) { b.sph(0.15, ORCH.leaf, 0, y - 0.04, z + 0.12, 0.6, 0.4, 1.4, { seg: 5 }).sph(0.15, ORCH.leafD, 0, y - 0.05, z - 0.14, 0.6, 0.4, 1.4, { seg: 5 }).sph(0.15, i % 2 ? 0xe5383b : 0xffc84a, 0, y - 0.24, z, 1, 0.94, 1, { seg: 7 }); return; }
+    const c = [0xe5383b, 0xffffff, 0xff8fb0, 0x5fae3c][(i * 5) % 4];
+    pennant(b, y, z, 0.84, 0.54, c); b.box(0.02, 0.09, 0.84, c === 0xffffff ? 0xe5383b : 0xffffff, 0, y - 0.1, z);
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // An arbour over the boards, covered in blossom, with fruit hanging from it.
 const orchArch = () => prefab('orchArch', () => {
   const b = new Builder(0.88);
@@ -3106,7 +3174,7 @@ const orchArch = () => prefab('orchArch', () => {
     if (i > 2 && i < 14 && i % 3 === 0) { b.cyl(0.012, 0.012, 0.5, ORCH.bark, x, y - 0.4, 0, 0, 0, 0, { seg: 3 }); fruitInto(b, (i / 3) % 5 | 0, x, y - 0.8, 0, 0.2, 6); }
   }
   for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) b.add(new THREE.IcosahedronGeometry(1, 0), i % 2 ? ORCH.blossom : ORCH.leaf, sx * (5.3 + (i % 2) * 0.2), 0.8 + i * 1.1, (i % 2 ? 0.4 : -0.4), 0, i, 0, 0.5, 0.6, 0.6, { grad: 0.8 });
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 
 // ---------- the Friendly Ghost World ----------
@@ -4277,7 +4345,7 @@ const LAMPS = {
   22: null,
   23: null,
   24: giraffeLamp,
-  25: null,
+  25: appleLamp,
   26: null,
   27: null,
   28: null,
@@ -4313,7 +4381,7 @@ const GARLANDS = {
   22: null,
   23: null,
   24: giraffeSwag,
-  25: null,
+  25: appleSwag,
   26: null,
   27: null,
   28: null,
@@ -4571,9 +4639,9 @@ export function populate(group, rawIndex, zone, anim) {
   } else if (zone === 25) {
     // Orchard Land: the boards run between rows and rows of fruit trees, with grass either side
     const k = index % 3;
-    place(group, orchSet(k), 0, 0, 0);
+    place(group, orchGround(k), 0, 0, 0); place(group, orchSet(k), 0, 0, 0);
     if (index % 2 === 1) place(group, orchArch(), 0, 0, -20);
-    if (k === 0) { place(group, fruitStall(), 9.6, 0, -12, -PI / 2); anim.push({ o: place(group, flutter(1), -6.5, 1.3, -14), kind: 'spin', v: 0.9 }); }
+    if (k === 0) { place(group, fruitStall(), 10.4, 0, -12, -PI / 2); anim.push({ o: place(group, flutter(1), -6.5, 1.3, -14), kind: 'spin', v: 0.9 }); }
     else if (k === 1) { anim.push({ o: place(group, flutter(0), -8.8, 1.3, -11.9), kind: 'spin', v: 2.6 }); anim.push({ o: place(group, oldTree(), 11.5, 0, -27, -PI / 2), kind: 'fall', p: rng() }); }
     else { anim.push({ o: place(group, appleWorm(), 10.0, 3.9, -24, -PI / 2), kind: 'bob', p: rng() * 6, amp: 2 }); anim.push({ o: place(group, flutter(1), 6.6, 1.4, -8), kind: 'spin', v: 0.9 }); }
   } else if (zone === 26) {

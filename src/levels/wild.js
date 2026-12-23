@@ -49,15 +49,42 @@ const underGiraffes = (track, { s, safe, rng, v }) => {
   return { rows, extra: 2 };
 };
 
+// ---------- 25 Orchard Land: scrumping. Bounce from pad to pad up among the boughs, while a tipped-up cart sends apples down the far lane ----------
+const scrumping = (track, { s, safe, rng, v, jt, zone }) => {
+  const rows = [], fl = v * jt * 1.55, peak = JUMP_H * 1.55 * 1.55 * 0.92, gap = fl + v * 0.24;
+  const a = safe, q = safe || (rng() < 0.5 ? -1 : 1), far = -q;      // she goes to and fro between the middle lane and lane q; the apples have the lane on the other side
+  let p = a, at = s;
+  for (let k = 0; k < 3; k++) {
+    track.addPad(p, at);
+    const next = p === 0 ? q : 0, mid = at - 0.5 + fl / 2;
+    // up in one lane and down in the next: the shells lean across at the top
+    const n = 2 * clamp(Math.round(fl / 4.4), 3, 6);
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; track.addCoin(laneX(p) + (laneX(next) - laneX(p)) * smooth((t - 0.3) / 0.35), 0.95 + peak * 4 * t * (1 - t), at - 0.5 + fl * (0.05 + 0.9 * t)); }
+    if (k < 2) track.addCoin((laneX(p) + laneX(next)) / 2, 0.95 + peak + 0.1, mid + v * 0.02, true);
+    const side = k % 2 ? -1 : 1, tree = show(track, 'orchBough', side * 7.6, 0, mid, side > 0 ? PI : 0); void tree;
+    let noted = false; direct(track, mid, () => { if (!noted) noted = noteOverhead(track, mid - 2, mid + 2, 7.4, 11.5); });
+    rows.push({ s: at, safe: p });
+    // where she took off from is full by the time she lands
+    if (k < 2) put(track, k ? 'fruitCrate' : 'wheelbarrow', p, at + gap);
+    p = next; at += gap;
+  }
+  rows.push({ s: at, safe: p });
+  track.coinsLine(p, at - 1, at + v * 0.4, 0.95, 1.8);
+  // the apples: a stream of them down the far lane, and the cart they came from
+  for (let k = 0; k < 6; k++) put(track, 'rollApple', far, s + v * 0.5 + (at - s) * k / 6, { mover: { type: 'roll', v: 4.5, on: false, range: 46 } });
+  put(track, 'appleCart', far, at + v * 0.25);
+  return { rows, extra: v * 0.35 };
+};
 export const WILD = {
   24: { name: 'Under the giraffes', make: underGiraffes, secs: 5 },
+  25: { name: 'Scrumping', make: scrumping, secs: 5.5 },
 };
 
 // The colours of the boards (DECKS in index.js). (A Color can be brighter than white, which takes the boards paler than the picture of them.)
 const pale = (r, g, b) => new Color(r, g, b);
 export const WILD_DECK = {
   24: { tint: pale(1.12, 0.82, 0.8), grey: 0.62, seam: 0xfff0d0 },
-  25: { tint: pale(1.7, 1.66, 1.5), grey: 0.75, seam: 0x5fae3c },
+  25: { tint: pale(1.7, 1.66, 1.5), grey: 0.75, seam: 0x5a8a50 },
   26: { tint: pale(0.8, 0.72, 1.35), grey: 0.9, seam: 0x8ff0d8 },
   27: { tint: pale(1.0, 1.3, 1.62), grey: 0.9, seam: 0xffffff },
   28: { tint: 0x9a7460, grey: 0.3, seam: 0xfff0d0 },
