@@ -1,8 +1,8 @@
 // Set pieces and board colours for levels 18 to 23: the Land of Mirrors, the Museum, Dream Time, Pixel Land, Disco Land, the Upside-Down World (see index.js for how a set piece works).
 import * as THREE from 'three';
-import { laneX } from '../config.js';
+import { JUMP_H, laneX } from '../config.js';
 
-const PI = Math.PI;
+const PI = Math.PI, PAD_BOOST = 1.55;      // (how much further a bounce pad throws than a jump: PAD_BOOST in track.js)
 // Something that is only there to be looked at (its def is a few centimetres high, so it can never be run into): placed at x, s and turned by ry.
 function prop(tr, name, x, s, ry = 0, extra) {
   const o = tr.spawnObstacle(name, 0, s, extra);
@@ -59,7 +59,56 @@ function dinoDash(tr, { s, safe, rng, v, jt, jumpLen }) {
   return { rows, extra: g * 0.5 };
 }
 
+// ---------- Dream Time: Bedtime Bounce ----------
+// Four little beds with a bounce in them. Each one throws Robyn up over the wardrobes and sets her down on the next, which may be one
+// lane over: the shells show the way through the air. The sheep bounce along beside her. (Anyone who runs past a bed is quite safe.)
+function bedtimeBounce(tr, { s, safe, rng, v, jt }) {
+  const fl = v * jt * PAD_BOOST, g = fl + 1.4, peak = JUMP_H * PAD_BOOST * PAD_BOOST * 0.92, n = 4, rows = [];
+  let l = safe;
+  for (let i = 0; i < n; i++) {
+    const q = s + i * g, next = i === n - 1 ? l : l ? (rng() < 0.75 ? 0 : l) : sideOf(rng), arc = Math.max(6, Math.min(9, Math.round(fl / 2.3)));
+    rows.push({ s: q, safe: l });
+    prop(tr, 'bounceBed', laneX(l), q); tr.addPad(l, q);
+    for (const o of [-1, 0, 1]) if (o !== l && (i + o) % 2 === 0) { const a = tr.spawnObstacle('bounceSheep', o, q - 0.5, { mover: { type: 'custom', update: sheepBounce, p: i } }); a.mesh.rotation.y = 0; }
+    // the way through the air
+    for (let k = 0; k < arc; k++) { const t = (k + 0.5) / arc, e = Math.min(1, Math.max(0, (t - 0.18) / 0.4)); tr.addCoin(laneX(l) + (laneX(next) - laneX(l)) * e * e * (3 - 2 * e), 0.95 + peak * 4 * t * (1 - t), q - 0.5 + fl * (0.05 + 0.9 * t), k === arc >> 1); }
+    if (i < n - 1) for (const o of [-1, 0, 1]) if (o !== l && o !== next && (o || l !== next)) tr.spawnObstacle(rng() < 0.5 ? 'wardrobe' : 'moonLamp', o, q + fl * 0.5);
+    l = next;
+  }
+  return { rows, extra: fl + 2 };
+}
+function sheepBounce(o, dt, t) { const u = Math.abs(Math.sin(t * 5 + o.mover.p)); o.mesh.position.y = u * 0.55; o.mesh.scale.set(1.06 - u * 0.06, 0.92 + u * 0.1, 1); }
+
+// ---------- Pixel Land: Block Drop ----------
+// Big smiling blocks hang in the sky, wobble, and drop into the lanes a second before Robyn gets there: thump, thump. A marked square
+// on the boards shows where each will land; the lane with the shells in it stays clear. Then three flat ones come down, to jump over.
+const DROPS = ['dropRed', 'dropBlue', 'dropGreen', 'dropPink'];
+function drop(tr, name, lane, s, v, late) {
+  const o = tr.spawnObstacle(name, lane, s, { mover: { type: 'custom', update: fall, near: v * (0.86 + late), far: v * (1.34 + late), p: s } });
+  o.mesh.rotation.y = 0; o.mesh.position.y = 8.5; prop(tr, 'dropMark', laneX(lane), o.s);
+}
+function fall(o, dt, t, dist) {
+  const m = o.mover, d = o.s - dist, u = Math.min(1, Math.max(0, (m.far - d) / (m.far - m.near))), q = Math.max(0, m.near - d) / (m.far - m.near), P = o.mesh.position;
+  P.y = 8.5 * (1 - u * u) + (u ? 0 : Math.sin(t * 5 + m.p) * 0.12); P.x = o.x + (u ? 0 : Math.sin(t * 23 + m.p) * 0.04);
+  const k = q > 0 && q < 0.7 ? Math.sin(q / 0.7 * PI * 2) * (1 - q / 0.7) * 0.22 : 0;      // (a squash as it lands)
+  o.mesh.scale.set(1 + k * 0.5, 1 - k, 1 + k * 0.5);
+}
+function blockDrop(tr, { s, safe, rng, v, jumpLen }) {
+  const g = Math.max(9.8, v * 0.82), n = 4, rows = []; let l = safe, c = Math.floor(rng() * 4);
+  for (let i = 0; i < n; i++) {
+    const q = s + i * g; if (i || !l) l = l ? 0 : i > 1 ? -rows[i - 2].safe || sideOf(rng) : sideOf(rng);
+    let k = 0; for (const o of [-1, 0, 1]) if (o !== l) drop(tr, DROPS[c++ % 4], o, q, v, 0.12 * k++);
+    rows.push({ s: q, safe: l }); tr.coinsLine(l, q - 2, q + 3, 0.95, 1.7);
+  }
+  const q = s + n * g + v * 0.12;
+  for (const o of [-1, 0, 1]) drop(tr, 'dropBrick', o, q, v, 0.1);
+  rows.push({ s: q, safe: l, needJump: true }); tr.coinsArc(l, q + 0.5, jumpLen * 0.9);
+  return { rows, extra: 3 };
+}
+
 export const WONDERS = {
+  21: { name: 'Block Drop', make: blockDrop, secs: 5 },
+  20: { name: 'Bedtime Bounce', make: bedtimeBounce, secs: 5 },
   19: { name: 'Dino Dash', make: dinoDash, secs: 5 },
   18: { name: 'Bouncing Rainbow', make: bouncingRainbow, secs: 5 },
 };
@@ -67,6 +116,8 @@ export const WONDERS = {
 // The colours of the boards (DECKS in index.js).
 const bright = (r, g, b) => new THREE.Color(r, g, b);      // (a tint may be brighter than white: the greyed planks are dark)
 export const WONDERS_DECK = {
+  21: { tint: bright(1.75, 1.8, 2.0), grey: 0.9, seam: 0x4fc85a },
+  20: { tint: bright(1.05, 0.95, 1.85), grey: 1, seam: 0xffb0dc },
   19: { tint: bright(1.2, 0.17, 0.25), grey: 1, seam: 0xe8b040 },      // (a red carpet)
   18: { tint: bright(1.75, 1.75, 2.15), grey: 1, seam: 0xd85fa8 },
 };
