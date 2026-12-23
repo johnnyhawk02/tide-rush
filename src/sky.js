@@ -10,9 +10,9 @@ const PI = Math.PI;
 const PAL = [
   { top: 0x4a7fc4, hor: 0xffd3a1, sun: 0xffd9a8, sunI: 2.5, hemiS: 0xcfe3ff, hemiG: 0xd8b48e, hemiI: 1.25, deep: 0x1f6f95, shal: 0x63c1c6, cloud: 0xffe6d0, el: 0.3, az: -0.75, stars: 0, storm: 0 },   // promenade: sunrise
   { top: 0x2f83dc, hor: 0xc6e9fb, sun: 0xfff5e0, sunI: 2.9, hemiS: 0xd6ecff, hemiG: 0xc9c2a8, hemiI: 1.35, deep: 0x12689a, shal: 0x45c6cf, cloud: 0xffffff, el: 0.85, az: -0.2, stars: 0, storm: 0 },   // pier: midday
-  { top: 0x41468f, hor: 0xffa173, sun: 0xffb27a, sunI: 2.3, hemiS: 0xc9c4ff, hemiG: 0xd9a58a, hemiI: 1.15, deep: 0x27507f, shal: 0xe08f84, cloud: 0xffc1a6, el: 0.2, az: 0.7, stars: 0, storm: 0 },     // harbour: sunset
+  { top: 0x41468f, hor: 0xffa173, sun: 0xffb27a, sunI: 2.3, hemiS: 0xd6ccff, hemiG: 0xe0b094, hemiI: 1.5, deep: 0x27507f, shal: 0xe08f84, cloud: 0xffc1a6, el: 0.2, az: 0.7, stars: 0, storm: 0 },     // harbour: sunset
   { top: 0x070b2e, hor: 0x35256e, sun: 0xcfdcff, sunI: 1.75, hemiS: 0x9aa8ff, hemiG: 0x6b5a94, hemiI: 1.3, deep: 0x0a1a44, shal: 0x2c4f96, cloud: 0x3d3a78, el: 0.62, az: -0.38, stars: 1, storm: 0, fun: 1 },  // funfair: night
-  { top: 0x353d4a, hor: 0x77858f, sun: 0xcbd8e2, sunI: 1.5, hemiS: 0xb3c2cf, hemiG: 0x70777a, hemiI: 1.4, deep: 0x1c3948, shal: 0x4f838c, cloud: 0x4c5560, el: 0.75, az: 0.2, stars: 0, storm: 1 },     // storm point
+  { top: 0x3c4a60, hor: 0x8fa3ad, sun: 0xe2e6e0, sunI: 1.7, hemiS: 0xbfd0dc, hemiG: 0x808a8c, hemiI: 1.7, deep: 0x1c3948, shal: 0x4f838c, cloud: 0x4c5560, el: 0.75, az: 0.2, stars: 0, storm: 1 },     // storm point
   { top: 0x1e90e6, hor: 0xbff3ff, sun: 0xfff2c8, sunI: 3.0, hemiS: 0xdff3ff, hemiG: 0xe8d5a8, hemiI: 1.4, deep: 0x0f8fb5, shal: 0x4fe0d8, cloud: 0xffffff, el: 0.95, az: 0.35, stars: 0, storm: 0 },    // sandcastle bay: high summer
   { top: 0x06202e, hor: 0x0f4a5a, sun: 0x9ff0e0, sunI: 1.5, hemiS: 0x8fe6e0, hemiG: 0x3a5a6a, hemiI: 1.35, deep: 0x04202e, shal: 0x1fd6c0, cloud: 0x14424e, el: 0.7, az: 0.3, stars: 1, storm: 0 },    // smugglers' cove: glowing sea cave
   { top: 0x16245a, hor: 0x9fb4e0, sun: 0xdfe8ff, sunI: 1.9, hemiS: 0xcfe0ff, hemiG: 0xaab8d8, hemiI: 1.45, deep: 0x1d4a7a, shal: 0x8fd0e8, cloud: 0x6f80b0, el: 0.55, az: -0.5, stars: 0.6, storm: 0, aurora: 1, snow: 1 },   // frosty pier: winter dusk

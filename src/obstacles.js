@@ -55,7 +55,7 @@ function lobsterPotInto(b) {
   // D-shaped pot lying along z
   b.box(0.62, 0.05, 0.8, C.woodDark, 0, 0.025, 0);
   b.add(new THREE.CylinderGeometry(0.3, 0.3, 0.78, 10, 1, false, 0, PI), 0x2c6f72, 0, 0.04, 0, PI / 2, 0, PI / 2);
-  for (const z of [-0.39, -0.13, 0.13, 0.39]) b.tor(0.305, 0.022, C.woodLight, 0, 0.04, z, 0, 0, 0, { arc: PI, seg: 10 });
+  for (const z of [-0.39, -0.13, 0.13, 0.39]) b.tor(0.305, 0.022, C.woodLight, 0, 0.04, z, 0, 0, 0, { arc: PI, seg: 10, tseg: 4 });
   for (const a of [0.5, PI / 2, PI - 0.5]) b.box(0.03, 0.03, 0.8, C.woodLight, Math.cos(a) * 0.305, 0.04 + Math.sin(a) * 0.305, 0);
   b.cyl(0.1, 0.1, 0.02, C.black, 0, 0.2, 0.395, PI / 2, 0, 0, { seg: 8 });
 }
@@ -468,7 +468,7 @@ def('coneSplat', 'low', 1.3, 1.05, 1.2, (b) => {
   b.at(0.03, 0.52, 0, 0.3, () => { b.add(new THREE.ConeGeometry(0.33, 0.62, 12, 4), (x, y, z) => ((Math.floor(Math.atan2(z, x) * 3.82 + y * 5 + 40) + Math.floor(Math.atan2(z, x) * 3.82 - y * 5 + 40)) % 2 ? 0xe0a050 : 0xc98438), 0, 0.26, 0, 0, 0, -0.1).cyl(0.36, 0.36, 0.09, 0xd99444, 0, -0.02, 0, 0, 0, -0.1, { seg: 14 }); });
   for (const sx of [-1, 1]) { eyeInto(b, sx * 0.15, 0.32, 0.43, 0.085); b.box(0.15, 0.03, 0.03, INK, sx * 0.16, 0.45, 0.42, 0, 0, sx * -0.35); }
   b.tor(0.07, 0.02, INK, 0, 0.15, 0.47, 0, 0, 0, { arc: PI, seg: 8 }).sph(0.045, 0x8fd8ff, 0.21, 0.2, 0.47, 0.8, 1.3, 0.6, { seg: 6 });
-  for (let i = 0; i < 12; i++) b.cap(0.02, 0.07, [0x5ac8ff, 0xffe24a, 0x7be07b, 0xffffff][i % 4], Math.cos(i * 2.4) * (0.2 + (i % 4) * 0.12), 0.5 - (i % 4) * 0.1, Math.sin(i * 2.4) * (0.2 + (i % 4) * 0.12), i, i, 1);
+  for (let i = 0; i < 12; i++) b.box(0.04, 0.12, 0.04, [0x5ac8ff, 0xffe24a, 0x7be07b, 0xffffff][i % 4], Math.cos(i * 2.4) * (0.2 + (i % 4) * 0.12), 0.5 - (i % 4) * 0.1, Math.sin(i * 2.4) * (0.2 + (i % 4) * 0.12), i, i, 1, { sharp: true });
 });
 // the Promenade's set piece: a giant, very pleased ice-cream cornet
 function bigConeDef(name, f1, f2, f3, sauce) {
@@ -476,14 +476,14 @@ function bigConeDef(name, f1, f2, f3, sauce) {
     b.cyl(0.62, 0.7, 0.18, 0xfff8ec, 0, 0.09, 0, 0, 0, 0, { seg: 18 }).tor(0.64, 0.05, f1, 0, 0.18, 0, PI / 2, 0, 0, { seg: 18 }).cyl(0.36, 0.46, 0.22, 0xfff8ec, 0, 0.27, 0, 0, 0, 0, { seg: 14 });
     b.add(new THREE.CylinderGeometry(0.62, 0.24, 1.2, 16, 5), (x, y, z) => ((Math.floor(Math.atan2(z, x) * 2.546 + y * 3 + 40) + Math.floor(Math.atan2(z, x) * 2.546 - y * 3 + 40)) % 2 ? 0xeab268 : 0xd2914a), 0, 0.92, 0);
     b.cyl(0.71, 0.66, 0.2, 0xe0a050, 0, 1.52, 0, 0, 0, 0, { seg: 18 }).tor(0.68, 0.05, 0xf2c480, 0, 1.61, 0, PI / 2, 0, 0, { seg: 18 });
-    b.sph(0.72, f1, 0, 1.86, 0, 1, 0.72, 1, { seg: 18 }); for (let i = 0; i < 10; i++) b.sph(0.17, f1, Math.cos(i * 0.628) * 0.6, 1.66 - (i % 2) * 0.05, Math.sin(i * 0.628) * 0.6, 1, 1 + (i % 2) * 0.5, 1, { seg: 7 });
+    b.sph(0.72, f1, 0, 1.86, 0, 1, 0.72, 1, { seg: 18 }); for (let i = 0; i < 10; i++) b.sph(0.17, f1, Math.cos(i * 0.628) * 0.6, 1.66 - (i % 2) * 0.05, Math.sin(i * 0.628) * 0.6, 1, 1 + (i % 2) * 0.5, 1, { seg: 6 });
     b.sph(0.54, f2, 0, 2.34, 0, 1, 0.72, 1, { seg: 16 }).sph(0.34, f3, 0, 2.7, 0, 1, 0.75, 1, { seg: 12 });
     b.dome(0.36, sauce, 0, 2.7, 0, 0, 0, 0, 1, 0.78, 1, { seg: 12 }); for (let i = 0; i < 6; i++) b.cap(0.055, 0.08 + (i % 3) * 0.07, sauce, Math.cos(i * 1.047 + 0.3) * 0.34, 2.66 - (i % 3) * 0.03, Math.sin(i * 1.047 + 0.3) * 0.34);
     b.sph(0.11, 0xe5202e, 0, 3.02, 0, 1, 1, 1, { seg: 10 }).cyl(0.012, 0.012, 0.16, 0x4f8f3a, 0.04, 3.12, 0, 0, 0, -0.5, { seg: 5 });
     b.cyl(0.055, 0.055, 0.9, 0x7a4526, 0.42, 2.72, -0.16, 0, 0, -0.42, { seg: 9 });
     for (const sx of [-1, 1]) { eyeInto(b, sx * 0.22, 1.98, 0.64, 0.13, sx * -0.08); b.sph(0.1, 0xff6a8a, sx * 0.42, 1.8, 0.58, 1, 0.7, 0.4, { seg: 8 }); }
     b.tor(0.13, 0.03, INK, 0, 1.84, 0.7, -0.1, 0, PI, { arc: PI, seg: 10 }).sph(0.07, 0xff5a7a, 0, 1.73, 0.7, 1, 0.8, 0.5, { seg: 7 });
-    for (let i = 0; i < 9; i++) { const a = i * 2.4, y = 2.2 + (i % 5) * 0.08, r = 0.56 - (y - 2.2) * 0.5; b.cap(0.022, 0.07, [0x5ac8ff, 0xffe24a, 0x7be07b, 0xffffff, 0xff5a8a][i % 5], Math.cos(a) * r, y, Math.sin(a) * r, i, i * 2, 1); }
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, y = 2.2 + (i % 5) * 0.08, r = 0.56 - (y - 2.2) * 0.5; b.box(0.05, 0.13, 0.05, [0x5ac8ff, 0xffe24a, 0x7be07b, 0xffffff, 0xff5a8a][i % 5], Math.cos(a) * r, y, Math.sin(a) * r, i, i * 2, 1, { sharp: true }); }
   });
 }
 bigConeDef('bigConeA', 0xff9ac4, 0xfff6e0, 0xff9ac4, 0x7a4526); bigConeDef('bigConeB', 0x9fe8cf, 0xfff6e0, 0x9fe8cf, 0xe5383b); bigConeDef('bigConeC', 0xc4a8f4, 0xffe9a8, 0xc4a8f4, 0xff7a5c);
@@ -611,10 +611,10 @@ export function galloperInto(b, x, y, z, s = 1, ry = 0, coat = 0xfffaf2, trim = 
       b.cap(0.08, 0.3, coat, sx * 0.18, 0.56, -0.62, 0.8, 0, 0).cap(0.06, 0.26, coat, sx * 0.18, 0.3, -0.82, 0.5, 0, 0).cyl(0.075, 0.085, 0.1, trim, sx * 0.18, 0.12, -0.92, 0.5, 0, 0, { seg: 8 });
       for (let i = 0; i < 3; i++) b.sph(0.05, [0x58d8ff, 0xffe27a, 0xff6a8a][i], sx * 0.29, 0.86, -0.25 + i * 0.24, 0.5, 1, 1, { seg: 6 });
     }
-    for (let i = 0; i < 6; i++) b.sph(0.11, MANE, 0, 1.66 - i * 0.12, 0.5 - i * 0.055, 0.7, 1, 1, { seg: 7 });
+    for (let i = 0; i < 5; i++) b.sph(0.12, MANE, 0, 1.66 - i * 0.14, 0.5 - i * 0.065, 0.7, 1, 1, { seg: 6 });
     b.sph(0.09, MANE, 0, 1.68, 0.72, 1, 0.7, 1, { seg: 7 }); for (let i = 0; i < 4; i++) b.sph(0.13 - i * 0.015, MANE, 0, 0.98 - i * 0.15, -0.78 - Math.sin(i * 0.9) * 0.14, 0.8, 1.1, 0.8, { seg: 7 });
-    b.box(0.6, 0.08, 0.5, trim, 0, 1.12, -0.05).sph(0.2, 0x8a4fd0, 0, 1.15, -0.05, 1.2, 0.5, 1.2, { seg: 9 }).box(0.2, 0.14, 0.08, BRASS, 0, 1.22, -0.26).tor(0.31, 0.04, trim, 0, 0.92, 0.36, 0.35, 0, 0, { seg: 14 });
-    b.tor(0.15, 0.022, trim, 0, 1.4, 0.82, 0.4, 0, 0, { seg: 10 });
+    b.box(0.6, 0.08, 0.5, trim, 0, 1.12, -0.05).sph(0.2, 0x8a4fd0, 0, 1.15, -0.05, 1.2, 0.5, 1.2, { seg: 9 }).box(0.2, 0.14, 0.08, BRASS, 0, 1.22, -0.26).tor(0.31, 0.04, trim, 0, 0.92, 0.36, 0.35, 0, 0, { seg: 12, tseg: 4 });
+    b.tor(0.15, 0.022, trim, 0, 1.4, 0.82, 0.4, 0, 0, { seg: 10, tseg: 4 });
     if (pole) { b.cyl(0.05, 0.05, pole, BRASS, 0, pole / 2, -0.05, 0, 0, 0, { seg: 8 }); for (let i = 0; i < Math.round(pole * 2); i++) if (i * 0.5 > 1.2 || i * 0.5 < 0.4) b.tor(0.055, 0.022, 0xffe9a0, 0, 0.12 + i * 0.5, -0.05, PI / 2 + 0.5, 0, 0, { seg: 7, tseg: 4 }); }
   }, s);
 }
@@ -650,6 +650,7 @@ def('rockHorse', 'low', 1.2, 1.05, 1.5, (b) => {
   // a little galloper on rockers, for hopping over
   galloperInto(b, 0, 0.0, -0.05, 0.6, 0, 0xfff6e8, 0x18a7a0, 0);
   for (const sx of [-1, 1]) { b.tor(0.95, 0.045, 0xe5383b, sx * 0.28, 1.0, 0, 0, PI / 2, -PI / 2 - 0.75, { arc: 1.5, seg: 12 }); }
+  for (const z of [-0.5, 0, 0.5]) b.box(0.6, 0.05, 0.12, z ? 0xe5383b : BRASS, 0, 1.0 - Math.sqrt(0.9 - z * z) + 0.02, z, z * -1.1, 0, 0);
 });
 
 // ---- Storm Point ----
@@ -683,12 +684,15 @@ def('brolly', 'low', 1.7, 1.05, 1.2, (b) => {
 });
 // a wave that has come over the rail and rolls up the boards: three side by side make one breaker right across
 def('breaker', 'low', 2.2, 0.95, 1.5, (b) => {
-  const W = 1.1, N = 4, D1 = 0x2f9ab0, D2 = 0x56c4cc, D3 = 0xa8ecec;
+  const W = 1.1, N = 4, D1 = 0x2fb0d0, D2 = 0x5fd4dc, D3 = 0x8fe6ee;
   const prof = [[0.02, -0.75], [0.3, -0.42], [0.62, -0.12], [0.82, 0.16], [0.84, 0.4], [0.68, 0.56], [0.5, 0.5], [0.3, 0.38], [0.02, 0.46]];      // the curl, seen from the side: (height, along)
   for (let i = 0; i < prof.length - 1; i++) { const [y0, z0] = prof[i], [y1, z1] = prof[i + 1], T = []; T.push([[-W, y0, z0], [W, y1, z1], [W, y0, z0]], [[-W, y0, z0], [-W, y1, z1], [W, y1, z1]]); b.flat(T.map(([a, c, d]) => [a, d, c]), i < 2 ? D2 : i < 5 ? D1 : i < 7 ? D3 : D2, 0, 0, 0, 0, 0, 0, { grad: 1 }); b.flat(T, i < 2 ? D2 : D1, 0, 0, 0, 0, 0, 0, { grad: 1 }); }
-  for (let k = 0; k < 8; k++) { const x = -W + (k + 0.5) * (2 * W / 8); b.sph(0.17 + (k % 3) * 0.02, 0xffffff, x, 0.8 + (k % 2) * 0.03, 0.44, 1, 0.85, 1, { seg: 7, grad: 0.95 }).sph(0.15, 0xf2fbff, x + 0.1, 0.12, 0.58 + (k % 2) * 0.06, 1.1, 0.8, 1, { seg: 7, grad: 0.95 }); }
+  for (let k = 0; k < 8; k++) { const x = -W + (k + 0.5) * (2 * W / 8), u = 0.13 + 0.07 * Math.abs(Math.sin(k * 1.9 + 0.6)); b.sph(u + 0.02, 0xffffff, x, 0.84 - u * 0.2, 0.3 + (k % 2) * 0.1, 1.15, 0.8, 1.1, { seg: 7, grad: 0.95 }); }
+  for (let k = 0; k < 7; k++) b.sph(0.08 + (k * 5 % 4) * 0.025, 0xf2fbff, -W + 0.12 + k * 0.32, 0.05, 0.52 + (k % 3) * 0.07, 1.5, 0.7, 1.1, { seg: 6, grad: 0.95 });
+  // a merry face under the curl: these waves only want to play
+  for (const sx of [-1, 1]) { eyeInto(b, sx * 0.2, 0.5, 0.58, 0.14); b.sph(0.08, 0xff9ab8, sx * 0.46, 0.34, 0.47, 1.1, 0.7, 0.4, { seg: 7, grad: 1 }); }
+  b.tor(0.12, 0.03, INK, 0, 0.32, 0.5, 0, 0, PI, { arc: PI, seg: 9 }).sph(0.07, 0xff6a8a, 0, 0.23, 0.48, 1, 0.7, 0.4, { seg: 6, grad: 1 });
   for (let k = 0; k < 6; k++) b.box(0.04, 0.03, 0.7, 0xe6fbff, -W + 0.2 + k * 0.36, 0.38, -0.33, -0.78, 0, 0, { sharp: true, grad: 1 });
-  for (let k = 0; k < 5; k++) b.sph(0.045, 0xffffff, -0.9 + k * 0.45, 0.93 + (k % 2) * 0.1, 0.2 + (k % 3) * 0.12, 1, 1, 1, { seg: 5, grad: 1 });
 });
 
 // ---- Sandcastle Bay ----
@@ -725,8 +729,8 @@ def('sandGate', 'tall', 2.0, 3.6, 1.9, (b) => {
 });
 
 // (the busiest of these need no extra sides on their round parts)
-for (const [k, l] of [[1, ['puppets', 'fortune', 'photoBoard', 'popcorn', 'cart', 'boat', 'hutA', 'hutB', 'hutC', 'potStack', 'bandTuba', 'bandTrumpet', 'bandCymbal', 'castleOb', 'sandGate', 'sandWall', 'breaker', 'puffinRock', 'buoyBig', 'anchorOb', 'lobster', 'containerA', 'containerB', 'containerC', 'teacup', 'bassDrum', 'chips', 'bucketPies', 'duckRing', 'brolly']], [0.78, ['gallopA', 'gallopB', 'gallopC', 'rockHorse', 'bigConeA', 'bigConeB', 'bigConeC']]]) for (const n of l) { const f = DEF[n].fn; DEF[n].fn = (b) => { b.detail = k; f(b); }; }
-for (const n of ['gallopA', 'gallopB', 'gallopC', 'rockHorse', 'puppets', 'containerA', 'containerB', 'containerC', 'popcorn', 'fortune', 'bandTuba', 'bandTrumpet', 'bandCymbal', 'anchorOb', 'sandWall']) DEF[n].square = true;
+for (const [k, l] of [[1, ['puppets', 'fortune', 'photoBoard', 'popcorn', 'cart', 'boat', 'hutA', 'hutB', 'hutC', 'bandTuba', 'bandTrumpet', 'bandCymbal', 'castleOb', 'sandGate', 'sandWall', 'breaker', 'puffinRock', 'buoyBig', 'anchorOb', 'lobster', 'teacup', 'bassDrum', 'chips', 'bucketPies', 'duckRing', 'brolly']], [0.78, ['containerA', 'containerB', 'containerC', 'pots', 'potStack', 'coneSplat', 'sandbags', 'gallopA', 'gallopB', 'gallopC', 'rockHorse', 'bigConeA', 'bigConeB', 'bigConeC']]]) for (const n of l) { const f = DEF[n].fn; DEF[n].fn = (b) => { b.detail = k; f(b); }; }
+for (const n of ['gallopA', 'gallopB', 'gallopC', 'rockHorse', 'puppets', 'containerA', 'containerB', 'containerC', 'popcorn', 'fortune', 'bandTuba', 'bandTrumpet', 'bandCymbal', 'anchorOb', 'sandWall', 'pots', 'potStack', 'photoBoard', 'boat']) DEF[n].square = true;
 
 // smugglers' cove: a cluster of glowing crystals and a pile of treasure
 function crystalInto(b, x, y, z, s, col, lean = 0, ry = 0) {

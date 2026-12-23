@@ -26,12 +26,12 @@ const lite = (name, make) => prefab(name, () => squareEdges(make));
 
 // ---------- shared furniture ----------
 const pierLamp = () => lite('lamp', () => {
-  const b = new Builder(0.8), G = PIER_GREEN, GL = 0x2f7f76; b.detail = 0.75;
+  const b = new Builder(0.8), G = PIER_GREEN, GL = 0x2f7f76; b.detail = 0.6;
   b.cyl(0.2, 0.25, 0.12, G, 0, 0.06, 0, 0, 0, 0, { seg: 10 }).cyl(0.17, 0.2, 0.3, GL, 0, 0.26, 0, 0, 0, 0, { seg: 8 }).cyl(0.18, 0.18, 0.05, C.gold, 0, 0.43, 0).cyl(0.09, 0.15, 0.4, G, 0, 0.64, 0).sph(0.12, C.gold, 0, 0.86, 0, 1, 0.6, 1, { seg: 10 });
   b.cyl(0.055, 0.08, 3.1, G, 0, 2.4, 0, 0, 0, 0, { seg: 8 }).cyl(0.085, 0.085, 0.07, C.gold, 0, 2.05, 0).sph(0.1, C.gold, 0, 4.0, 0, 1, 0.8, 1, { seg: 10 });
   b.box(1.36, 0.06, 0.06, G, 0, 3.92, 0).cone(0.07, 0.3, G, 0, 4.2, 0).sph(0.05, C.gold, 0, 4.36, 0, 1, 1, 1, { seg: 7 });
   for (const sx of [-1, 1]) {
-    b.tor(0.19, 0.024, G, sx * 0.3, 3.72, 0, 0, 0, 0, { arc: PI * 1.5, seg: 8, tseg: 4 }).sph(0.07, C.gold, sx * 0.3, 3.72, 0, 1, 1, 0.5, { seg: 5 });
+    b.tor(0.19, 0.024, G, sx * 0.3, 3.72, 0, 0, 0, 0, { arc: PI * 1.5, seg: 7, tseg: 3 }).sph(0.07, C.gold, sx * 0.3, 3.72, 0, 1, 1, 0.5, { seg: 5 });
     b.cyl(0.015, 0.015, 0.14, G, sx * 0.6, 3.84, 0);
     b.cone(0.2, 0.15, G, sx * 0.6, 3.75, 0, 0, 0, 0, { seg: 6 }).cyl(0.215, 0.215, 0.03, C.gold, sx * 0.6, 3.68, 0, 0, 0, 0, { seg: 6 }).cyl(0.16, 0.1, 0.32, 0xfff1c2, sx * 0.6, 3.52, 0, 0, 0, 0, { glow: true, grad: 0.85, seg: 6 });
     for (let i = 0; i < 3; i++) { const a = i * PI * 2 / 3; b.box(0.018, 0.33, 0.018, G, sx * 0.6 + Math.sin(a) * 0.135, 3.52, Math.cos(a) * 0.135, Math.cos(a) * 0.18, 0, Math.sin(a) * -0.18, { sharp: true }); }
@@ -39,7 +39,7 @@ const pierLamp = () => lite('lamp', () => {
   }
   // a full hanging basket, trailing over its rim
   b.dome(0.27, 0x7a5434, 0, 2.52, 0.34, PI, 0, 0, 1, 0.85, 1, { seg: 7 }).cyl(0.012, 0.012, 0.42, C.iron, 0, 2.78, 0.34).box(0.03, 0.03, 0.36, G, 0, 3.0, 0.17);
-  for (let i = 0; i < 5; i++) b.sph(0.11, i % 2 ? C.leaf : 0x5cb85a, Math.cos(i * 1.257) * 0.2, 2.5, 0.34 + Math.sin(i * 1.257) * 0.2, 1, 1.2 + (i % 3) * 0.4, 1, { seg: 5 });
+  for (let i = 0; i < 4; i++) b.sph(0.13, i % 2 ? C.leaf : 0x5cb85a, Math.cos(i * 1.571) * 0.2, 2.5, 0.34 + Math.sin(i * 1.571) * 0.2, 1, 1.2 + (i % 3) * 0.4, 1, { seg: 5 });
   for (let i = 0; i < 7; i++) b.sph(0.14, [C.pink, 0xff4f7a, C.yellow, 0xffffff, 0xc77dff][i % 5], Math.cos(i * 2.4) * 0.1 * Math.sqrt(i), 2.76 - i * 0.012, 0.34 + Math.sin(i * 2.4) * 0.1 * Math.sqrt(i), 1, 0.8, 1, { seg: 5 });
   return b.build({ cast: true });
 });
@@ -705,7 +705,7 @@ const prizeStall = (v) => lite('prizeStall' + v, () => {
   b.box(4.4, 0.24, 2.6, 0x4a3060, 0, 0.12, 0).box(4.2, 3.2, 0.14, 0x3a2468, 0, 1.8, -1.2); for (const sx of [-1, 1]) { b.box(0.14, 3.2, 2.3, A, sx * 2.05, 1.8, -0.05); for (let i = 0; i < 9; i++) b.cyl(0.12, 0.12, 0.34, i % 2 ? W : A, sx * 2.08, 0.4 + i * 0.34, 1.14, 0, 0, 0, { seg: 8, sharp: true, grad: 1 }); }
   for (let i = 0; i < 11; i++) b.box(0.38, 0.95, 0.14, i % 2 ? W : A, -1.9 + i * 0.38, 0.72, 1.1, 0, 0, 0, { sharp: true }); b.box(4.3, 0.14, 0.7, C.gold, 0, 1.24, 0.98).box(3.7, 0.06, 0.5, 0x6fd8f4, 0, 1.33, 0.94, 0, 0, 0, { glow: true, grad: 0.9 });
   for (let i = 0; i < 5; i++) { const x = -1.5 + i * 0.75; b.sph(0.17, 0xffd83a, x, 1.48, 0.94, 1.2, 0.8, 0.9, { seg: 8 }).sph(0.12, 0xffd83a, x + 0.1, 1.67, 0.96, 1, 1, 1, { seg: 8 }).cone(0.05, 0.12, 0xff8a2a, x + 0.24, 1.65, 0.97, 0, 0, -PI / 2, { seg: 5 }).sph(0.025, 0x1b1f24, x + 0.15, 1.7, 1.06, 1, 1, 1, { seg: 5 }).tor(0.05, 0.014, C.steel, x + 0.08, 1.84, 0.96, 0, 0, 0, { seg: 6 }); }
-  for (const y of [1.75, 2.6]) { b.box(3.9, 0.08, 0.5, 0xc98a4a, 0, y, -0.92); for (let i = 0; i < 3; i++) prizeBear(b, -1.4 + i * 0.95 + (y > 2 ? 0.45 : 0), y + 0.04, -0.82, [0xd8a060, 0xff9ac8, 0x8fd0ff, 0xffe08a][(i + (y > 2 ? 2 : 0)) % 4]); }
+  for (const y of [1.75, 2.6]) { b.box(3.9, 0.08, 0.5, 0xc98a4a, 0, y, -0.92); for (let i = 0; i < 2; i++) prizeBear(b, -1.3 + i * 1.6 + (y > 2 ? 0.45 : 0), y + 0.04, -0.82, [0xd8a060, 0xff9ac8, 0x8fd0ff, 0xffe08a][(i + (y > 2 ? 2 : 0)) % 4]); }
   b.box(4.5, 0.9, 0.24, A, 0, 3.7, 1.1).cyl(0.85, 0.85, 0.24, A, 0, 3.9, 1.1, PI / 2, 0, 0, { seg: 20 }).box(4.7, 0.14, 0.36, C.gold, 0, 3.24, 1.1).box(4.5, 0.12, 2.7, shadeHex(A, 0.75), 0, 3.5, -0.2, 0.08, 0, 0); scallopsInto(b, -2.2, 2.2, 11, 3.18, 1.24, C.gold, W, 0.2, 0.06);
   starPt(b, 0, 4.36, 1.26, 0.3, 0xffe27a); for (let i = 0; i < 15; i++) b.sph(0.085, BULBS[i % 4], -2.1 + i * 0.3, 3.36, 1.28, 1, 1, 1, { glow: true, seg: 5, grad: 1 });
   const g = new THREE.Group(); g.add(b.build({ material: MAT.double }));
@@ -724,8 +724,8 @@ function nightWheel() {
     const wheel = new THREE.Group(); wheel.position.y = HUB; wheel.name = 'wheel'; const wb = new Builder(1);
     for (const sz of [-1, 1]) {
       wb.tor(R, 0.15, W, 0, 0, sz * 0.95, 0, 0, 0, { seg: 40, tseg: 5 }).tor(R * 0.72, 0.09, 0xff6fb8, 0, 0, sz * 0.95, 0, 0, 0, { seg: 32, tseg: 5 }).tor(R * 0.32, 0.09, C.gold, 0, 0, sz * 0.95, 0, 0, 0, { seg: 20, tseg: 5 });
-      for (let i = 0; i < 12; i++) { const a = i * PI / 6; wb.box(0.12, R, 0.12, i % 2 ? 0x9a6fe8 : W, Math.sin(a) * R / 2, Math.cos(a) * R / 2, sz * 0.95, 0, 0, -a, { sharp: true }); for (let k = 2; k < 7; k++) wb.sph(0.1, i % 2 ? 0xff8ab8 : 0x8ff0ff, Math.sin(a) * R * k / 7.4, Math.cos(a) * R * k / 7.4, sz * 1.06, 1, 1, 1, { glow: true, seg: 5 }); }
-      for (let i = 0; i < 36; i++) { const a = i * PI / 18; wb.sph(0.15, BULBS[i % 4], Math.sin(a) * R, Math.cos(a) * R, sz * 1.1, 1, 1, 1, { glow: true, seg: 5 }); }
+      for (let i = 0; i < 12; i++) { const a = i * PI / 6; wb.box(0.12, R, 0.12, i % 2 ? 0x9a6fe8 : W, Math.sin(a) * R / 2, Math.cos(a) * R / 2, sz * 0.95, 0, 0, -a, { sharp: true }); for (let k = 2; k < 7; k += 2) wb.sph(0.12, i % 2 ? 0xff8ab8 : 0x8ff0ff, Math.sin(a) * R * k / 7.4, Math.cos(a) * R * k / 7.4, sz * 1.06, 1, 1, 1, { glow: true, seg: 5 }); }
+      for (let i = 0; i < 24; i++) { const a = i * PI / 12; wb.sph(0.17, BULBS[i % 4], Math.sin(a) * R, Math.cos(a) * R, sz * 1.1, 1, 1, 1, { glow: true, seg: 5 }); }
     }
     wheel.add(wb.build());
     const cols = [0xff5a5a, 0xffc93a, 0x35c8b8, 0xff7ab8, 0x5a9af4, 0xff9a3c];
@@ -1063,11 +1063,11 @@ const swags20 = () => lite('swags20', () => {
 });
 // the Old Harbour: a mast with a yard, a ship's lantern, floats on a rope, and a gull keeping watch
 const lampMast = () => lite('lampMast', () => {
-  const b = new Builder(0.82), T = 0x9a6a3c, D = 0x3a3230; b.detail = 0.7;
+  const b = new Builder(0.82), T = 0x9a6a3c, D = 0x3a3230; b.detail = 0.6;
   b.cyl(0.13, 0.17, 0.9, D, 0, 0.45, 0, 0, 0, 0, { seg: 9 }).cyl(0.075, 0.125, 3.6, T, 0, 2.5, 0, 0, 0, 0, { seg: 9 }).cyl(0.14, 0.14, 0.08, 0xf2ead8, 0, 0.94, 0, 0, 0, 0, { seg: 9 }).cyl(0.13, 0.13, 0.12, 0xe5483a, 0, 1.5, 0, 0, 0, 0, { seg: 9 });
-  for (let i = 0; i < 4; i++) b.tor(0.13, 0.03, C.rope, 0, 1.08 + i * 0.06, 0, PI / 2, 0, 0, { seg: 9 });
-  b.cyl(0.05, 0.05, 1.5, T, 0, 3.92, 0, 0, 0, PI / 2, { seg: 8 }).sph(0.07, D, 0.76, 3.92, 0, 1, 1, 1, { seg: 7 }).sph(0.07, D, -0.76, 3.92, 0, 1, 1, 1, { seg: 7 }); for (let i = -1; i <= 1; i++) b.tor(0.1, 0.025, C.rope, i * 0.05, 3.92, 0, 0, PI / 2 + i * 0.3, 0, { seg: 8 });
-  for (const sx of [-1, 1]) { b.cyl(0.012, 0.012, 0.2, C.iron, sx * 0.55, 3.8, 0).tor(0.1, 0.018, 0xc98a3c, sx * 0.55, 3.66, 0, 0, 0, 0, { seg: 9 }).cone(0.15, 0.1, 0xc98a3c, sx * 0.55, 3.6, 0, 0, 0, 0, { seg: 9 }).cyl(0.13, 0.13, 0.26, 0xffdf9a, sx * 0.55, 3.42, 0, 0, 0, 0, { glow: true, grad: 0.85, seg: 9 }).cyl(0.15, 0.17, 0.08, 0xc98a3c, sx * 0.55, 3.26, 0, 0, 0, 0, { seg: 9 }); for (const y of [3.36, 3.48]) b.tor(0.14, 0.012, 0xc98a3c, sx * 0.55, y, 0, PI / 2, 0, 0, { seg: 9 }); }
+  for (let i = 0; i < 4; i++) b.tor(0.13, 0.03, C.rope, 0, 1.08 + i * 0.06, 0, PI / 2, 0, 0, { seg: 7, tseg: 3 });
+  b.cyl(0.05, 0.05, 1.5, T, 0, 3.92, 0, 0, 0, PI / 2, { seg: 8 }).sph(0.07, D, 0.76, 3.92, 0, 1, 1, 1, { seg: 7 }).sph(0.07, D, -0.76, 3.92, 0, 1, 1, 1, { seg: 7 }); for (let i = -1; i <= 1; i++) b.tor(0.1, 0.025, C.rope, i * 0.05, 3.92, 0, 0, PI / 2 + i * 0.3, 0, { seg: 7, tseg: 3 });
+  for (const sx of [-1, 1]) { b.cyl(0.012, 0.012, 0.2, C.iron, sx * 0.55, 3.8, 0).tor(0.1, 0.018, 0xc98a3c, sx * 0.55, 3.66, 0, 0, 0, 0, { seg: 7, tseg: 3 }).cone(0.15, 0.1, 0xc98a3c, sx * 0.55, 3.6, 0, 0, 0, 0, { seg: 9 }).cyl(0.13, 0.13, 0.26, 0xffdf9a, sx * 0.55, 3.42, 0, 0, 0, 0, { glow: true, grad: 0.85, seg: 9 }).cyl(0.15, 0.17, 0.08, 0xc98a3c, sx * 0.55, 3.26, 0, 0, 0, 0, { seg: 9 }); for (const y of [3.36, 3.48]) b.tor(0.14, 0.012, 0xc98a3c, sx * 0.55, y, 0, PI / 2, 0, 0, { seg: 7, tseg: 3 }); }
   for (let i = 0; i < 5; i++) b.sph(0.12, [C.orange, 0x3aa89a, C.yellow, 0xf2ead8, 0xe5483a][i], (i % 2 ? 0.13 : -0.1), 2.0 + i * 0.19, 0.15, 1, 1.15, 1, { seg: 8 }); b.cyl(0.015, 0.015, 1.1, C.rope, 0, 2.4, 0.14, 0, 0, 0, { seg: 5 });
   seagullInto(b, 0, 4.26, 0, 0.6, 0.2);
   return b.build({ cast: true });
@@ -1082,7 +1082,7 @@ const signals20 = () => lite('signals20', () => {
     const k = i % 6, w = 0.8, h = 0.62;
     if (k === 0) { rect(Y0, z, w, h, R); rect(Y0 - 0.2, z, w, 0.22, W, d); } else if (k === 1) { rect(Y0, z, w / 2, h, Y); rect(Y0, z - w / 2, w / 2, h, B); } else if (k === 2) { rect(Y0, z, w, h, W); rect(Y0 - 0.17, z - 0.24, 0.32, 0.28, B, d); }
     else if (k === 3) { rect(Y0, z, w, h, B); rect(Y0, z - 0.3, 0.2, h, W, d); rect(Y0 - 0.21, z, w, 0.2, W, d * 1.2); } else if (k === 4) { rect(Y0, z, w / 2, h / 2, R); rect(Y0, z - w / 2, w / 2, h / 2, W); rect(Y0 - h / 2, z, w / 2, h / 2, W); rect(Y0 - h / 2, z - w / 2, w / 2, h / 2, R); } else { rect(Y0, z, w, h, K); rect(Y0 - 0.1, z - 0.14, w - 0.28, h - 0.2, Y, d); }
-    b.sph(0.085, i % 2 ? 0xd9a05a : 0xe5703a, 0, y(t0) - 0.02, -t0 * 20, 1, 1, 1, { seg: 6 });
+    if (i % 2) b.sph(0.1, 0xe5703a, 0, y(t0) - 0.02, -t0 * 20, 1, 1, 1, { seg: 5 });
   }
   return b.build({ material: MAT.double, receive: false });
 });
@@ -1104,7 +1104,7 @@ const lanterns20 = () => lite('lanterns20', () => {
   for (let i = 0; i < N; i++) {
     const t0 = i / N, t1 = (i + 1) / N, z = -t0 * 20;
     b.box(0.016, 0.016, 20 / N + 0.02, 0x2a1a44, 0, (y(t0) + y(t1)) / 2, z - 10 / N, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, { sharp: true, glow: true, grad: 1 });
-    if (i % 4 === 2) b.sph(0.24, L[(i >> 2) % 5], 0, y(t0) - 0.3, z, 1, 0.92, 1, { seg: 9, glow: true, grad: 0.7 }).cyl(0.1, 0.1, 0.05, 0x2a1a44, 0, y(t0) - 0.07, z, 0, 0, 0, { seg: 7, glow: true, grad: 1 }).cyl(0.08, 0.08, 0.05, 0x2a1a44, 0, y(t0) - 0.53, z, 0, 0, 0, { seg: 7, glow: true, grad: 1 }).cone(0.05, 0.16, C.gold, 0, y(t0) - 0.62, z, PI, 0, 0, { seg: 5, glow: true, grad: 1 });
+    if (i % 4 === 2) b.sph(0.24, L[(i >> 2) % 5], 0, y(t0) - 0.3, z, 1, 0.92, 1, { seg: 7, glow: true, grad: 0.7 }).cyl(0.1, 0.1, 0.05, 0x2a1a44, 0, y(t0) - 0.07, z, 0, 0, 0, { seg: 5, glow: true, grad: 1 }).cone(0.05, 0.16, C.gold, 0, y(t0) - 0.62, z, PI, 0, 0, { seg: 5, glow: true, grad: 1 });
     else b.sph(0.085, BULBS[i % 4], 0, y(t0) - 0.1, z, 1, 1.25, 1, { seg: 5, glow: true, grad: 1 });
   }
   return b.build({ cast: false, receive: false });
@@ -4676,10 +4676,10 @@ export function populate(group, rawIndex, zone, anim) {
     for (const w of pat) { place(group, shop(byW[w][(k++) % 3]), DECK_HALF + 2.9, 0, z - w / 2, -PI / 2); z -= w; }
     for (const pz of [-6, -15, -25, -34]) {
       const r = rng();
-      if (r < 0.45) place(group, cafeSet(), 6.0, 0, pz, rng() * 3);
-      else if (r < 0.62) place(group, planter(), 5.6, 0, pz, PI / 2);
-      else if (r < 0.75) place(group, topiary(), 6.0, 0, pz, PI / 2);
-      else if (r < 0.85) place(group, pillarBox(), 5.5, 0, pz, -PI / 2);
+      if (r < 0.36) place(group, cafeSet(), 6.0, 0, pz, rng() * 3);
+      else if (r < 0.54) place(group, planter(), 5.6, 0, pz, PI / 2);
+      else if (r < 0.67) place(group, topiary(), 6.0, 0, pz, PI / 2);
+      else if (r < 0.77) place(group, pillarBox(), 5.5, 0, pz, -PI / 2);
     }
     if (index % ZONE_CHUNKS === 2 || index % ZONE_CHUNKS === 5) place(group, bandstand(), -11.5, 0, -21); else place(group, groyne(), -5.5, 0, -8 - rng() * 20);
     if (rng() < 0.7) anim.push({ o: place(group, rowBoat(pick(rng, [C.red, C.teal, C.blue])), -9 - rng() * 8, WATER_Y, -rng() * CHUNK, rng() * 6), kind: 'bob', p: rng() * 6 });
