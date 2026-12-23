@@ -72,7 +72,7 @@ const chocWorks = {
 const mooParade = {
   name: 'Moo Town parade', secs: 5,
   make(track, { s, v, jumpLen }) {
-    const gap = Math.max(12, v * 0.92), rows = [0, 1, 2, 3].map((i) => ({ s: s + i * gap, safe: 0, needJump: i > 0 }));
+    const gap = Math.max(17.5, v * 0.92), rows = [0, 1, 2, 3].map((i) => ({ s: s + i * gap, safe: 0, needJump: i > 0 }));
     track.coinsLine(0, s - 3, s + gap - jumpLen * 0.5 - 2, 0.95, 2);
     for (const r of rows.slice(1)) { track.spawnObstacle('rdHayHop', 0, r.s).mesh.rotation.y = 0; track.coinsArc(0, r.s + 0.45, jumpLen * 0.9); }
     const from = s + 7 + v * 0.35, to = rows[3].s + 9, n = clamp(Math.round((to - from) / 5), 6, 8), step = (to - from) / (n - 1);
