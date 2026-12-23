@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Builder, C, MAT, makeRng, pick, signMesh, puffTexture, brickTexture, hillHeight, BEND_GLSL, squareEdges } from './kit.js';
 import { CHUNK, DECK_HALF, WATER_Y, ZONE_CHUNKS, ZONE_LEN, HILLS, lerp } from './config.js';
-import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto } from './obstacles.js';
+import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, savTuftInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto } from './obstacles.js';
 
 const PI = Math.PI;
 const cache = new Map();
@@ -2845,26 +2845,42 @@ const upSet = (k) => prefab('upSet' + k, () => {
 const giraffe = (v) => prefab('giraffe' + v, () => {
   const g = new THREE.Group(), b = new Builder(0.86), n = new Builder(0.86);
   giraffeBodyInto(b);
-  g.add(b.build({ cast: true, receive: false }));
+  g.add(b.build({ cast: false, receive: false }));
   giraffeNeckInto(n, 2.2, 0.35);
   if (v === 1) { for (let i = 0; i < 4; i++) n.tor(0.27 - i * 0.012, 0.07, i % 2 ? 0xfff3d6 : 0xe5383b, 0, 0.5 + i * 0.13, 0.19 + i * 0.047, PI / 2 + 0.35, 0, 0, { seg: 10, tseg: 5 }); n.cap(0.07, 0.7, 0xe5383b, 0.26, 0.2, 0.3, 0.1, 0, 0.15, { seg: 6 }).cap(0.07, 0.5, 0xfff3d6, 0.3, 0.3, 0.1, -0.1, 0, 0.3, { seg: 6 }); }
-  const m = n.build({ cast: true, receive: false }); m.name = 'neck'; m.position.set(0, 2.35, 0.62); g.add(m);
+  const m = n.build({ cast: false, receive: false }); m.name = 'neck'; m.position.set(0, 2.35, 0.62); g.add(m);
   return g;
 });
 // A patch of savannah standing in the water hole: golden grass with tufts, r across, its top just below the deck.
 const savIsleInto = (b, x, z, r, rng) => {
-  const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.08, y - y0, 0xc8a060, x, (y + y0) / 2, z, 0, 0, 0, { seg: 14, grad: 0.75 }).cyl(r * 0.96, r, 0.14, GIR.grass, x, y + 0.02, z, 0, 0, 0, { seg: 14, grad: 1 });
-  for (let i = 0; i < 9; i++) { const a = rng() * 6.28, d = r * (0.2 + rng() * 0.7); b.cone(0.16, 0.5 + rng() * 0.3, i % 2 ? GIR.grassD : 0xd0c868, x + Math.cos(a) * d, y + 0.3, z + Math.sin(a) * d, 0, 0, (rng() - 0.5) * 0.4, { seg: 4 }); }
+  const y0 = WATER_Y - 1.2, y = -0.5, bank = 0xb8794a, bankL = 0xd89a62;
+  // the bank in layers, each a little further out, like the cut edge of a cake
+  b.cyl(r * 1.0, r * 1.04, 0.7, bankL, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.85 }).cyl(r * 1.05, r * 1.1, 0.8, bank, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.85 }).cyl(r * 1.13, r * 1.2, y - 1.4 - y0, 0x9a6038, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.8 });
+  b.cyl(r * 0.99, r * 1.02, 0.2, GIR.grass, x, y + 0.0, z, 0, 0, 0, { seg: 14, grad: 1 });
+  // worn paths, greener dips and tussocks
+  for (let i = 0; i < 5; i++) { const a = rng() * 6.28, d = r * rng() * 0.6; b.sph(1, [0xf0d488, 0xb8b050, 0xcfa850][i % 3], x + Math.cos(a) * d, y + 0.09, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
+  for (let i = 0; i < 15; i++) { const a = rng() * 6.28, d = r * (0.35 + rng() * 0.6); savTuftInto(b, x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 1.0 + rng() * 0.8, i % 3 ? GIR.grassD : 0xb0a840, 4); }
+  for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = r * (0.94 + rng() * 0.2); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0xd8a878 : 0xa8785a, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.4, 0.3 + rng() * 0.25, 0.4 + rng() * 0.3); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + rng(), px = x + Math.cos(a) * r * 0.86, pz = z + Math.sin(a) * r * 0.86; b.sph(0.13, [0xff6f6f, 0xffffff, 0xff8fb0][i % 3], px, y + 0.28, pz, 1, 0.6, 1, { seg: 5 }).cyl(0.02, 0.02, 0.24, GIR.leafD, px, y + 0.16, pz, 0, 0, 0, { seg: 3 }); }
 };
 // A tall thin house for a tall thin person, who is at home: the chimney is for the neck. It faces +z.
 const giraffeHouseInto = (b) => {
-  b.box(2.6, 5.2, 2.6, 0xfff3d6, 0, 2.6, 0, 0, 0, 0, { grad: 0.9 }).prism(3.0, 1.4, 3.0, 0xc94a3a, 0, 5.2, 0, 0);
-  b.box(0.9, 3.4, 0.08, 0x3f8fd8, 0, 1.7, 1.32).sph(0.07, 0xffd23f, 0.3, 2.6, 1.38, 1, 1, 1, { seg: 5 }).box(0.5, 0.5, 0.04, 0xffe9a0, 0, 3.0, 1.37, 0, 0, 0, { glow: true, grad: 1 });
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) b.box(0.5, 0.6, 0.06, 0xffe9a0, sx * 0.85, 1.2 + i * 1.5, 1.31, 0, 0, 0, { glow: true, grad: 1 }).box(0.6, 0.06, 0.1, 0xffffff, sx * 0.85, 0.86 + i * 1.5, 1.33);
-  b.cyl(0.42, 0.42, 1.0, 0xb5553c, 0.5, 6.1, -0.4, 0, 0, 0, { seg: 8 });
-  b.at(0.5, 6.0, -0.4, 0.5, () => giraffeNeckInto(b, 1.9, 0.12));
-  for (let i = 0; i < 6; i++) b.sph(0.16, GIR.spot, -1.31, 0.8 + i * 0.8, -0.8 + ((i * 5) % 4) * 0.5, 0.3, 1.2, 1, { seg: 5 });
+  // rounded plaster corners, timber bands, shutters and window boxes on every floor, a balcony half way up and a thatched roof
+  const W = 0xfff0d2, T = 0x8a4a2c, SH = 0x2f9fa8;
+  b.box(3.4, 0.5, 3.4, 0xc89a68, 0, 0.2, 0).box(2.7, 5.4, 2.7, W, 0, 2.9, 0, 0, 0, 0, { grad: 0.88 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.24, 5.4, 0.24, T, sx * 1.32, 2.9, sz * 1.32);
+  for (const y of [2.3, 4.0]) b.box(2.94, 0.18, 2.94, T, 0, y, 0);
+  b.cone(2.75, 1.3, 0xd8a850, 0, 6.15, 0, 0, PI / 4, 0, { seg: 4, grad: 0.8 }).cone(2.1, 1.4, 0xe8c068, 0, 6.75, 0, 0, PI / 4, 0, { seg: 4, grad: 0.85 });
+  for (let i = 0; i < 16; i++) { const e = i >> 2, u = -1.5 + (i % 4), p = [[u, 1.95], [1.95, u], [-u, -1.95], [-1.95, -u]][e]; b.cone(0.3, 0.6, i % 2 ? 0xd8a850 : 0xc89440, p[0], 5.42, p[1], PI, 0, 0, { seg: 4 }); }
+  // the front door, as tall as two of anybody else's
+  b.box(1.16, 3.0, 0.1, T, 0, 1.9, 1.36).box(0.92, 2.8, 0.12, 0xe5583a, 0, 1.8, 1.4).box(0.66, 0.9, 0.05, 0xff8a6a, 0, 1.1, 1.47).box(0.66, 0.9, 0.05, 0xff8a6a, 0, 2.2, 1.47).sph(0.1, 0xffd23f, 0.32, 1.8, 1.5, 1, 1, 1, { seg: 6 });
+  for (const sx of [-1, 1]) for (const y of [1.5, 3.2, 4.8]) {
+    b.box(0.56, 0.72, 0.08, 0xffe9a0, sx * 0.95, y, 1.36, 0, 0, 0, { glow: true, grad: 1 }).box(0.06, 0.72, 0.12, 0xffffff, sx * 0.95, y, 1.38).box(0.56, 0.06, 0.12, 0xffffff, sx * 0.95, y, 1.38);
+    if (y > 2) b.box(0.6, 0.18, 0.26, SH, sx * 0.95, y - 0.48, 1.48).sph(0.14, 0xff6f9f, sx * 0.95 - 0.16, y - 0.34, 1.5, 1, 0.8, 1, { seg: 5 }).sph(0.14, 0xffffff, sx * 0.95 + 0.14, y - 0.34, 1.5, 1, 0.8, 1, { seg: 5 });
+  }
+  b.box(1.0, 0.1, 0.7, T, 0, 4.1, 1.66).box(1.0, 0.44, 0.06, 0xffffff, 0, 4.36, 1.98); b.box(0.7, 1.0, 0.06, SH, 0, 4.65, 1.38);
+  b.cyl(0.55, 0.62, 1.3, 0xb5553c, 0.6, 6.5, -0.3, 0, 0, 0, { seg: 9 }).cyl(0.68, 0.68, 0.18, 0xd87a58, 0.6, 7.15, -0.3, 0, 0, 0, { seg: 9 });
+  b.at(0.6, 6.9, -0.3, 0.3, () => { giraffeNeckInto(b, 2.0, 0.16); b.tor(0.26, 0.09, 0x2f8fd8, 0, 0.7, 0.1, PI / 2, 0, 0, { seg: 10, tseg: 5 }); }, 1.25);
 };
 // Two enormous giraffes, one either side of the pier, touching noses high over the middle of it.
 const giraffeKiss = () => prefab('giraffeKiss', () => {
@@ -2897,6 +2913,47 @@ const giraffeBalloon = () => prefab('giraffeBalloon', () => {
   b.at(0.2, 0.2, 0.3, 0.6, () => giraffeNeckInto(b, 1.3, 0.3), 0.8);
   return b.build({ cast: false, receive: false });
 });
+// A stall in the shade that sells scarves by the mile, with a customer trying one on. It faces +z.
+const scarfShopInto = (b) => {
+  b.box(3.8, 0.16, 2.0, 0x9a6038, 0, 0.08, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.09, 0.11, sz > 0 ? 3.0 : 3.6, GIR.bark, sx * 1.75, sz > 0 ? 1.5 : 1.8, sz * 0.85, 0, 0, 0, { seg: 6 });
+  for (let i = 0; i < 8; i++) b.box(0.5, 0.1, 2.3, i % 2 ? 0xffffff : 0x2f9fa8, -1.75 + i * 0.5, 3.32, 0.05, 0.3, 0, 0).cyl(0.25, 0.25, 0.08, i % 2 ? 0xffffff : 0x2f9fa8, -1.75 + i * 0.5, 2.92, 1.15, PI / 2 + 0.2, 0, 0, { seg: 8 });
+  b.box(3.4, 0.9, 0.7, 0xc8784a, 0, 0.55, 0.6, 0, 0, 0, { grad: 0.85 }).box(3.6, 0.12, 0.9, 0xffe0a8, 0, 1.05, 0.6);
+  [0xe5383b, 0xff8fb0, 0x2f8fd8, 0x7fc46a, 0xffffff].forEach((c, i) => { for (let q = 0; q < 6; q++) b.box(0.42, 0.36, 0.09, q % 2 ? c : (i === 4 ? 0xe5383b : 0xffffff), -1.4 + i * 0.7, 2.7 - q * 0.36, 0.95 + Math.sin(q * 1.2 + i) * 0.05, 0, 0, 0); });
+  for (let i = 0; i < 4; i++) b.tor(0.2, 0.1, [0xff8fb0, 0x7fc46a, 0xe5383b, 0x2f8fd8][i], -1.2 + i * 0.8, 1.2, 0.6, PI / 2, 0, 0, { seg: 9, tseg: 5 });
+};
+// A string from lamp to lamp with n things on it: item(b, i, t, y) adds each one (t runs from 0 to 1 along it, y is the height of the string there).
+const swagInto = (b, n, rope, item, thick = 0.02) => {
+  const y = (t) => -2 * t * (1 - t), N = 16;
+  for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; b.box(thick, thick, Math.hypot(20 / N, y(t1) - y(t0)) * 1.02, rope, 0, (y(t0) + y(t1)) / 2, -(t0 + t1) * 10, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0); }
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; item(b, i, t, y(t)); }
+};
+const pennant = (b, y, z, w, h, c, tip = 0.5) => b.flat([[[0, y, z + w / 2], [0, y, z - w / 2], [0, y - h, z + w * (0.5 - tip)]]], c);
+// The lamp-posts are giraffes too: a long spotted neck in a scarf, with a lantern hanging from each end of the stick in its mouth.
+const giraffeLamp = () => prefab('giraffeLamp', () => {
+  const b = new Builder(0.84);
+  b.cyl(0.24, 0.3, 0.2, 0x7a4428, 0, 0.1, 0, 0, 0, 0, { seg: 9 }).cyl(0.2, 0.24, 0.16, GIR.hoof, 0, 0.28, 0, 0, 0, 0, { seg: 9 }).cyl(0.105, 0.17, 3.4, GIR.coat, 0, 2.0, 0, 0, 0, 0, { seg: 9, grad: 0.92 });
+  for (let i = 0; i < 11; i++) { const y = 0.55 + i * 0.27, a = i * 2.2, r = 0.155 - y * 0.017; b.sph(0.085, GIR.spot, Math.sin(a) * r, y, Math.cos(a) * r, 1, 1.4, 1, { seg: 4 }); }
+  b.cyl(0.2, 0.2, 0.16, 0xe5383b, 0, 2.95, 0, 0, 0, 0, { seg: 9 }).cyl(0.19, 0.19, 0.14, 0xffffff, 0, 3.09, 0, 0, 0, 0, { seg: 9 });
+  b.box(0.12, 0.5, 0.05, 0xe5383b, 0.1, 2.72, 0.15, 0.05, 0, -0.12);
+  b.at(0, 3.68, -0.04, 0, () => {
+    b.sph(0.25, GIR.coat, 0, 0.12, 0.1, 0.95, 0.95, 1.2, { seg: 7 }).sph(0.19, GIR.pale, 0, 0.02, 0.42, 1, 0.8, 1.25, { seg: 6 });
+    for (const sx of [-1, 1]) b.sph(0.08, 0xffffff, sx * 0.17, 0.23, 0.2, 0.75, 1.15, 1, { seg: 5 }).sph(0.05, 0x1b1f24, sx * 0.2, 0.23, 0.25, 0.7, 1.2, 1, { seg: 5 }).sph(0.14, GIR.coat, sx * 0.32, 0.3, -0.04, 1.25, 0.5, 0.75, { seg: 5 }).cyl(0.032, 0.045, 0.22, GIR.coat, sx * 0.1, 0.44, 0.02, 0, 0, sx * -0.12, { seg: 4 }).sph(0.07, GIR.horn, sx * 0.115, 0.57, 0.02, 1, 1, 1, { seg: 5 });
+  }, 0.95);
+  b.cyl(0.03, 0.03, 1.5, GIR.bark, 0, 3.64, 0.5, 0, 0, PI / 2, { seg: 5 });
+  for (const sx of [-1, 1]) b.cyl(0.012, 0.012, 0.16, 0x4a3424, sx * 0.66, 3.55, 0.5, 0, 0, 0, { seg: 3 }).cone(0.17, 0.13, 0xe5583a, sx * 0.66, 3.44, 0.5, 0, 0, 0, { seg: 8 }).cyl(0.13, 0.1, 0.26, 0xfff1c2, sx * 0.66, 3.26, 0.5, 0, 0, 0, { glow: true, grad: 0.85, seg: 8 }).cyl(0.11, 0.07, 0.05, 0xe5583a, sx * 0.66, 3.11, 0.5, 0, 0, 0, { seg: 8 });
+  return b.build({ cast: true });
+});
+const giraffeSwag = () => prefab('giraffeSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 17, 0xc89a5a, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 4 === 2) { b.sph(0.17, GIR.leaf, 0, y - 0.12, z, 0.5, 0.8, 1.2, { seg: 6 }).sph(0.13, 0x86bf48, 0, y - 0.26, z + 0.1, 0.5, 0.8, 1, { seg: 5 }).sph(0.07, 0xe5383b, 0.04, y - 0.3, z - 0.08, 1, 1, 1, { seg: 5 }); return; }
+    pennant(b, y, z, 0.9, 0.56, i % 2 ? 0xfff3d6 : [0x2f9fa8, 0xe5583a, 0xf2a83e][(i >> 1) % 3]);
+    if (i % 2) for (const [dy, dz, r] of [[0.13, 0.16, 0.09], [0.14, -0.14, 0.08], [0.32, 0.01, 0.075]]) b.cyl(r, r, 0.014, GIR.spot, 0, y - dy, z + dz, 0, 0, PI / 2, { seg: 5 });
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of Giraffe World, as one model.
 const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2410 + k);
@@ -2904,8 +2961,8 @@ const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
     savIsleInto(b, 13, -13, 5.2, rng); acaciaInto(b, 14.8, -0.45, -15, 1.5, 0.4); acaciaInto(b, 15.4, -0.45, -10.4, 1.0, 2);
     savIsleInto(b, -13, -28, 5.2, rng); b.at(-13.4, -0.45, -28, PI / 2, () => giraffeHouseInto(b)); acaciaInto(b, -15.5, -0.45, -24.6, 1.1, 1);
   } else if (k === 1) {
-    savIsleInto(b, -13, -12, 5.2, rng); acaciaInto(b, -15, -0.45, -13.6, 1.6, 1.2);
-    for (const [x, z] of [[-11.2, -8.8], [-10.4, -15]]) b.cone(0.7, 1.5, 0xb5814f, x, 0.3, z, 0, 0, 0, { seg: 8 }).cone(0.36, 0.8, 0xa87444, x + 0.5, -0.05, z + 0.3, 0, 0, -0.15, { seg: 6 });
+    savIsleInto(b, -13, -12, 5.2, rng); acaciaInto(b, -15.6, -0.45, -14.6, 1.6, 1.2); b.at(-13.6, -0.45, -8.6, PI / 2 + 0.25, () => scarfShopInto(b));
+    for (const [x, z, s] of [[-10.0, -15.4, 1], [-12.4, -16.2, 0.7]]) for (const [dx, dz, r, h, c] of [[0, 0, 0.6, 2.0, 0xc4703c], [0.6, 0.2, 0.42, 1.2, 0xdc9058], [-0.5, 0.3, 0.4, 1.4, 0xb0602f]]) b.cyl(r * 0.4 * s, r * s, h * s, c, x + dx * s, -0.45 + h * s / 2, z + dz * s, 0, 0, dx * -0.1, { seg: 7 }).sph(r * 0.42 * s, c, x + dx * s, -0.45 + h * s, z + dz * s, 1, 1, 1, { seg: 6 });
     savIsleInto(b, 14.5, -30, 4.4, rng); acaciaInto(b, 15, -0.45, -30.5, 1.4, 2.6);
   } else {
     savIsleInto(b, 13, -26, 5.4, rng); giraffeInto(b, 13.6, -0.45, -24.4, 1.0, { ry: -PI / 2 - 0.3 }); giraffeInto(b, 11.6, -0.45, -27.6, 0.5, { ry: -PI / 2 + 0.2, neck: 1.9 }); acaciaInto(b, 15.8, -0.45, -28.4, 1.3, 0.7);
@@ -2920,7 +2977,7 @@ const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
   }
   // reeds at the edge of the water hole
   for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const x = sd * (6 + rng() * 14), z = -rng() * CHUNK; for (let q = 0; q < 4; q++) b.cyl(0.03, 0.04, 1.2 + q * 0.2, GIR.leafD, x + q * 0.16, WATER_Y + 0.5, z + (q % 2) * 0.14, 0, 0, (q - 1.5) * 0.08, { seg: 4 }).sph(0.07, GIR.bark, x + q * 0.16 - (q - 1.5) * 0.06, WATER_Y + 1.15 + q * 0.1, z + (q % 2) * 0.14, 1, 2.2, 1, { seg: 5 }); }
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 
 // ---------- Orchard Land ----------
@@ -4219,7 +4276,7 @@ const LAMPS = {
   21: null,
   22: null,
   23: null,
-  24: null,
+  24: giraffeLamp,
   25: null,
   26: null,
   27: null,
@@ -4255,7 +4312,7 @@ const GARLANDS = {
   21: null,
   22: null,
   23: null,
-  24: null,
+  24: giraffeSwag,
   25: null,
   26: null,
   27: null,
@@ -4508,7 +4565,7 @@ export function populate(group, rawIndex, zone, anim) {
     const nod = (v, x, y, z, ry, s) => anim.push({ o: place(group, giraffe(v), x, y, z, ry, s), kind: 'nod', p: rng() * 6 });
     // (the ones at y = -4.3 stand in the water right beside the pier, so that their heads come up level with Robyn over the rail)
     if (k === 0) { nod(1, 11.4, -0.45, -11.6, -PI / 2 + 0.25, 1); nod(0, -7.9, -4.3, -10, PI / 2, 1.55); }
-    else if (k === 1) { nod(0, -11.6, -0.45, -11, PI / 2 - 0.2, 1.05); nod(1, 7.9, -4.3, -34, -PI / 2, 1.55); }
+    else if (k === 1) { nod(0, -10.6, -0.45, -11.4, PI / 2 - 0.2, 1.05); nod(1, 7.9, -4.3, -34, -PI / 2, 1.55); }
     else nod(1, -7.9, -4.3, -12, PI / 2, 1.55);
     if (k !== 1) anim.push({ o: place(group, giraffeBalloon(), (index % 2 ? 1 : -1) * (20 + rng() * 6), 9 + rng() * 4, -8 - rng() * 24, rng() * 6.28), kind: 'bob', p: rng() * 6, amp: 2.2 });
   } else if (zone === 25) {

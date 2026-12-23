@@ -2154,17 +2154,19 @@ export const GIR = { coat: 0xf2c14e, pale: 0xfbe3a0, spot: 0xa85a24, hoof: 0x4a3
 // A giraffe's head, about 0.6 long, facing +z, with the top of the neck at the origin.
 export function giraffeHeadInto(b, o = {}) {
   const C = o.coat ?? GIR.coat;
-  b.sph(0.25, C, 0, 0.12, 0.1, 0.9, 0.9, 1.2, { seg: 10 }).sph(0.18, GIR.pale, 0, 0.02, 0.42, 0.9, 0.75, 1.3, { seg: 9 });
-  b.tor(0.09, 0.014, GIR.hoof, 0, -0.03, 0.52, PI / 2 - 0.5, 0, PI, { arc: PI, seg: 7, tseg: 3 });
+  b.sph(0.25, C, 0, 0.12, 0.1, 0.95, 0.95, 1.2, { seg: 10 }).sph(0.19, GIR.pale, 0, 0.02, 0.42, 1.0, 0.8, 1.25, { seg: 9 });
+  b.tor(0.1, 0.016, GIR.hoof, 0, -0.02, 0.535, PI / 2 - 0.5, 0, PI, { arc: PI, seg: 7, tseg: 3 });
   for (const sx of [-1, 1]) {
-    b.sph(0.018, GIR.hoof, sx * 0.06, 0.06, 0.65, 1, 1, 1, { seg: 4 });
-    if (o.asleep) b.tor(0.045, 0.012, GIR.hoof, sx * 0.19, 0.2, 0.2, 0, sx * 1.1, PI, { arc: PI, seg: 6, tseg: 3 });
-    else b.sph(0.055, 0x1b1f24, sx * 0.19, 0.22, 0.2, 0.6, 1.15, 1, { seg: 7 }).sph(0.018, 0xffffff, sx * 0.215, 0.25, 0.22, 1, 1, 1, { seg: 4 });
-    b.sph(0.13, C, sx * 0.3, 0.3, -0.04, 1.2, 0.5, 0.7, { seg: 7 }).sph(0.08, 0xf4a8a0, sx * 0.31, 0.3, -0.01, 1.1, 0.35, 0.6, { seg: 6 });
-    b.cyl(0.03, 0.04, 0.22, C, sx * 0.1, 0.44, 0.02, 0, 0, sx * -0.12, { seg: 6 }).sph(0.06, GIR.horn, sx * 0.115, 0.57, 0.02, 1, 1, 1, { seg: 6 });
+    b.sph(0.022, GIR.hoof, sx * 0.065, 0.075, 0.65, 1, 1, 1, { seg: 4 }).sph(0.05, 0xf4a8a0, sx * 0.175, -0.01, 0.46, 0.5, 0.8, 1, { seg: 5 });
+    if (o.asleep) b.tor(0.055, 0.014, GIR.hoof, sx * 0.2, 0.2, 0.2, 0, sx * 1.1, PI, { arc: PI, seg: 6, tseg: 3 });
+    else b.sph(0.085, 0xffffff, sx * 0.17, 0.23, 0.2, 0.75, 1.15, 1, { seg: 7 }).sph(0.05, 0x1b1f24, sx * 0.21, 0.23, 0.24, 0.6, 1.2, 1, { seg: 6 }).sph(0.017, 0xffffff, sx * 0.236, 0.262, 0.262, 1, 1, 1, { seg: 4 }).box(0.03, 0.02, 0.15, GIR.hoof, sx * 0.225, 0.318, 0.2, 0, 0, sx * 0.45);
+    b.sph(0.14, C, sx * 0.32, 0.3, -0.04, 1.25, 0.5, 0.75, { seg: 7 }).sph(0.09, 0xf4a8a0, sx * 0.335, 0.31, -0.005, 1.1, 0.35, 0.6, { seg: 6 });
+    b.cyl(0.032, 0.045, 0.22, C, sx * 0.1, 0.44, 0.02, 0, 0, sx * -0.12, { seg: 6 }).sph(0.07, GIR.horn, sx * 0.115, 0.57, 0.02, 1, 1, 1, { seg: 6 });
   }
-  b.sph(0.07, GIR.spot, 0, 0.33, 0.14, 1.2, 0.5, 1.3, { seg: 6 });
+  b.sph(0.08, GIR.spot, 0, 0.34, 0.14, 1.3, 0.5, 1.3, { seg: 6 });
 }
+// One of the patches on a giraffe's coat: a chunky button half sunk into it.
+const girSpotInto = (b, r, x, y, z, sy = 1) => b.add(new THREE.IcosahedronGeometry(r, 0), GIR.spot, x, y, z, x * 9, y * 7, 0, 1, sy, 1);
 // A neck L long with the head on top, leaning forward (towards +z) by `tilt`; the bottom of the neck is at the origin.
 export function giraffeNeckInto(b, L = 2.2, tilt = 0.35, o = {}) {
   const C = o.coat ?? GIR.coat, ca = Math.cos(tilt), sa = Math.sin(tilt);
@@ -2173,7 +2175,7 @@ export function giraffeNeckInto(b, L = 2.2, tilt = 0.35, o = {}) {
   const n = Math.max(3, Math.round(L / 0.36));
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
     const u = (i + 0.5) / n, r = 0.3 - 0.15 * u, a = k * 2.094 + i * 1.05 + 0.5, lx = Math.sin(a) * r * 0.96, lz = Math.cos(a) * r * 0.96, ly = u * L;
-    b.sph(0.11 - 0.03 * u, GIR.spot, lx, ly * ca - lz * sa, ly * sa + lz * ca, 1, 1.25, 1, { seg: 5 });
+    girSpotInto(b, 0.125 - 0.03 * u, lx, ly * ca - lz * sa, ly * sa + lz * ca, 1.25);
   }
   b.at(0, L * ca, L * sa, 0, () => giraffeHeadInto(b, o));
 }
@@ -2187,8 +2189,8 @@ export function giraffeBodyInto(b, o = {}) {
   }
   for (let i = 0; i < 16; i++) {
     const u = (i + 0.5) / 16, ph = Math.acos(1 - 1.5 * u), th = i * 2.4, sx = Math.sin(ph) * Math.cos(th), sy = Math.cos(ph), sz = Math.sin(ph) * Math.sin(th), front = i % 2 === 0;
-    if (front) b.sph(0.14 + (i % 3) * 0.02, GIR.spot, sx * 0.56 * 0.83, 2.08 + sy * 0.56 * 0.83, 0.34 + sz * 0.56 * 1.02, 1, 1, 1, { seg: 5 });
-    else b.sph(0.13 + (i % 3) * 0.02, GIR.spot, sx * 0.5 * 0.83, 1.94 + sy * 0.5 * 0.8, -0.42 + sz * 0.5 * 1.02, 1, 1, 1, { seg: 5 });
+    if (front) girSpotInto(b, 0.16 + (i % 3) * 0.02, sx * 0.56 * 0.83, 2.08 + sy * 0.56 * 0.83, 0.34 + sz * 0.56 * 1.02);
+    else girSpotInto(b, 0.15 + (i % 3) * 0.02, sx * 0.5 * 0.83, 1.94 + sy * 0.5 * 0.8, -0.42 + sz * 0.5 * 1.02);
   }
   b.cyl(0.025, 0.035, 0.85, C, 0, 1.6, -0.98, -0.18, 0, 0, { seg: 5 }).sph(0.08, GIR.hoof, 0, 1.15, -1.06, 1, 1.5, 1, { seg: 6 });
 }
@@ -2199,10 +2201,28 @@ export function giraffeInto(b, x, y, z, s = 1, o = {}) {
 // A flat-topped thorn tree, about 4 s high.
 export function acaciaInto(b, x, y, z, s = 1, ry = 0) {
   b.at(x, y, z, ry, () => {
-    b.cyl(0.14, 0.24, 2.2, GIR.bark, 0, 1.1, 0, 0, 0, 0.08, { seg: 7 });
-    for (const [a, l] of [[0.8, 1.5], [-0.9, 1.4], [0.2, 1.1]]) b.cyl(0.06, 0.1, l, GIR.bark, Math.sin(a) * l * 0.42 + 0.15, 2.2 + Math.cos(a) * l * 0.42, a * 0.2, 0, 0, -a, { seg: 5 });
-    b.sph(1.7, GIR.leaf, 0.1, 3.3, 0, 1, 0.22, 0.85, { seg: 10 }).sph(1.1, GIR.leafD, -0.9, 3.05, 0.3, 1, 0.22, 0.9, { seg: 8 }).sph(1.0, GIR.leaf, 1.1, 3.0, -0.3, 1, 0.22, 0.9, { seg: 8 }).sph(0.8, GIR.leafD, 0.2, 3.62, 0.1, 1, 0.22, 0.9, { seg: 8 });
+    b.cyl(0.15, 0.27, 1.5, GIR.bark, 0, 0.75, 0, 0, 0, 0.1, { seg: 7 }).cyl(0.11, 0.15, 0.9, 0x8a6a48, 0.0, 1.85, 0, 0, 0, -0.22, { seg: 6 });
+    for (const [a, l] of [[0.95, 1.5], [-1.0, 1.4], [0.15, 1.0]]) b.cyl(0.05, 0.1, l, GIR.bark, Math.sin(a) * l * 0.42 + 0.05, 2.15 + Math.cos(a) * l * 0.42, a * 0.2, 0, 0, -a, { seg: 5 });
+    // the crown: dark underneath, then flat clumps in two greens with the light on top of them
+    const D = 0x3f7a2c, L = 0x86bf48;
+    b.sph(1.75, D, 0.05, 3.02, 0, 1, 0.16, 0.82, { seg: 9 });
+    for (const [px, py, pz, r, c] of [[-0.95, 3.12, 0.3, 0.95, GIR.leafD], [1.0, 3.14, 0.22, 0.9, GIR.leaf], [0.05, 3.22, -0.4, 1.05, GIR.leafD], [-0.35, 3.36, 0.2, 0.85, GIR.leaf], [0.5, 3.42, -0.05, 0.72, L], [-0.9, 3.36, -0.12, 0.5, L]]) b.add(new THREE.IcosahedronGeometry(1, 1), c, px, py, pz, 0, px * 4, 0, r, r * 0.3, r * 0.85, { grad: 0.72 });
   }, s);
+}
+// A tuft of long dry grass: a few blades leaning out from the middle.
+export function savTuftInto(b, x, y, z, s = 1, c = GIR.grassD, n = 5) {
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + x * 3, l = 0.14 + (i % 3) * 0.16; b.cone(0.07 * s, (0.62 + (i % 2) * 0.24) * s, i % 2 ? c : 0xf0d888, x + Math.cos(a) * l * 0.5 * s, y + 0.28 * s, z + Math.sin(a) * l * 0.5 * s, Math.sin(a) * l * 1.6, 0, -Math.cos(a) * l * 1.6, { seg: 3 }); }
+}
+// A chubby young giraffe with a big head, sitting or standing at (0, 0, 0) and facing +z: about 2.3 high.
+function cubGiraffeInto(b, o = {}) {
+  const C = GIR.coat;
+  b.sph(0.36, C, 0, 0.92, -0.08, 0.95, 0.95, 1.2, { seg: 11 }).sph(0.27, GIR.pale, 0, 0.82, 0.12, 0.85, 0.85, 0.95, { seg: 9 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.1, 0.085, 0.72, C, sx * 0.2, 0.4, sz * 0.24 - 0.06, 0, 0, 0, { seg: 7 }).cyl(0.1, 0.115, 0.14, GIR.hoof, sx * 0.2, 0.07, sz * 0.24 - 0.06, 0, 0, 0, { seg: 7 });
+  b.cyl(0.13, 0.22, 0.9, C, 0, 1.45, 0.16, 0.16, 0, 0, { seg: 9 });
+  for (let i = 0; i < 6; i++) b.sph(0.055, GIR.horn, 0, 1.2 + i * 0.13, -0.08 + i * 0.026, 0.6, 1.2, 1, { seg: 5 });
+  for (const [px, py, pz, r] of [[0.31, 1.0, 0.1, 0.1], [-0.31, 0.92, 0.12, 0.09], [0.3, 0.84, -0.24, 0.09], [-0.3, 1.04, -0.24, 0.1], [0, 1.24, -0.22, 0.1], [0.14, 1.42, 0.26, 0.065], [-0.13, 1.6, 0.27, 0.06], [-0.15, 1.3, 0.2, 0.065], [0.12, 1.72, 0.27, 0.05]]) b.sph(r, GIR.spot, px, py, pz, 1, 1.1, 1, { seg: 5 });
+  b.at(0, 1.86, 0.22, o.look || 0, () => giraffeHeadInto(b, o), 1.35);
+  b.cyl(0.02, 0.03, 0.4, C, 0, 0.95, -0.56, -0.5, 0, 0, { seg: 5 }).sph(0.07, GIR.hoof, 0, 0.78, -0.66, 1, 1.4, 1, { seg: 5 });
 }
 def('calfNap', 'low', 1.5, 0.9, 1.1, (b) => {
   // a giraffe calf having a nap, its long neck curled round to its tail
@@ -2213,10 +2233,16 @@ def('calfNap', 'low', 1.5, 0.9, 1.1, (b) => {
   for (const sx of [-1, 1]) b.cap(0.06, 0.4, GIR.coat, sx * 0.3, 0.07, -0.42, PI / 2, sx * 0.5, 0, { seg: 6 }).sph(0.065, GIR.hoof, sx * 0.4, 0.07, -0.66, 1, 1, 1, { seg: 5 });
   zedInto(b, -0.3, 0.84, 0, 0.5);
 });
-def('leafBasket', 'low', 1.3, 0.92, 1.1, (b) => {
-  // lunch: a basket piled with leaves
-  b.cyl(0.56, 0.42, 0.5, 0xc8964a, 0, 0.25, 0, 0, 0, 0, { seg: 12 }).tor(0.56, 0.04, 0xa87a3a, 0, 0.5, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 }).tor(0.5, 0.03, 0xa87a3a, 0, 0.26, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 });
-  for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.1 + (i % 3) * 0.14; b.sph(0.2, i % 2 ? GIR.leaf : GIR.leafD, Math.cos(a) * r, 0.58 + (i % 4) * 0.07, Math.sin(a) * r, 1.3, 0.35, 0.7, { seg: 6 }); }
+def('leafBasket', 'low', 1.5, 1.0, 1.15, (b) => {
+  // lunch: a woven basket piled with leaves and red berries, and a caterpillar who got there first
+  const W = 0xc8964a, D = 0x9a6a30;
+  b.cyl(0.62, 0.46, 0.46, D, 0, 0.24, 0, 0, 0, 0, { seg: 12 });
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 12; i++) { const a = (i + (r % 2) * 0.5) * PI / 6, R = 0.5 + r * 0.055; b.box(0.24, 0.13, 0.07, r % 2 ? W : 0xe0b060, Math.cos(a) * R, 0.1 + r * 0.145, Math.sin(a) * R, 0, -a + PI / 2, 0); }
+  b.tor(0.63, 0.06, 0xe8bc70, 0, 0.48, 0, PI / 2, 0, 0, { seg: 14, tseg: 5 });
+  for (let i = 0; i < 13; i++) { const a = i * 2.4, r = i < 7 ? 0.42 : i < 12 ? 0.22 : 0; b.sph(0.22, [GIR.leaf, GIR.leafD, 0x8fcf50][i % 3], Math.cos(a) * r, 0.58 + (i < 7 ? 0 : i < 12 ? 0.14 : 0.24), Math.sin(a) * r, 1.25, 0.42, 0.75, { seg: 6 }); }
+  for (let i = 0; i < 5; i++) b.sph(0.07, 0xe5383b, Math.cos(i * 1.3 + 0.4) * 0.34, 0.74, Math.sin(i * 1.3 + 0.4) * 0.34, 1, 1, 1, { seg: 6 });
+  for (let i = 0; i < 4; i++) b.sph(0.085, i % 2 ? 0xff8fb0 : 0xffb0c8, -0.2 + i * 0.12, 0.86 + (i === 3 ? 0.07 : (i % 2) * 0.03), 0.22, 1, 1, 1, { seg: 7 });
+  for (const sz of [-1, 1]) b.sph(0.022, 0x1b1f24, 0.23, 0.95, 0.22 + sz * 0.035, 1, 1.2, 1, { seg: 4 });
 });
 def('hoofBoots', 'low', 1.5, 0.8, 0.9, (b) => {
   // four wellies in a row: one for each foot
@@ -2228,42 +2254,64 @@ def('scarfPile', 'low', 1.4, 0.75, 1.2, (b) => {
   b.cap(0.09, 0.36, 0xe5383b, 0.62, 0.1, 0.3, PI / 2, 0.5, 0, { seg: 6 });
   for (let i = -1; i <= 1; i++) b.box(0.03, 0.03, 0.14, 0xfff3d6, 0.74 + i * 0.05, 0.08, 0.56 + Math.abs(i) * -0.02, 0, 0.5, 0);
 });
-def('antHill', 'low', 1.2, 0.95, 1.1, (b) => {
-  // a termite mound with somebody at home
-  b.cone(0.55, 0.9, 0xb5814f, 0, 0.45, 0, 0, 0, 0, { seg: 9 }).cone(0.3, 0.55, 0xa87444, 0.3, 0.27, 0.2, 0, 0, -0.15, { seg: 7 }).cone(0.26, 0.45, 0xc08a58, -0.32, 0.22, 0.14, 0, 0, 0.2, { seg: 7 });
-  for (const [x, y, z] of [[0.05, 0.4, 0.36], [-0.14, 0.62, 0.2], [0.3, 0.24, 0.42]]) b.sph(0.055, 0x3a2a1c, x, y, z, 1, 1, 0.5, { seg: 6 });
-  b.sph(0.045, 0x3a2a1c, 0.05, 0.42, 0.42, 1, 1, 1, { seg: 5 }).sph(0.012, 0xffffff, 0.035, 0.435, 0.46, 1, 1, 1, { seg: 4 }).sph(0.012, 0xffffff, 0.065, 0.435, 0.46, 1, 1, 1, { seg: 4 });
+def('antHill', 'low', 1.5, 1.0, 1.2, (b) => {
+  // a termite castle with lots of towers and lit windows, a flag on top and two of the family out for a walk
+  const M = 0xc4703c, D = 0x9a5028, L = 0xdc9058;
+  b.sph(0.66, D, 0, 0.04, 0, 1.05, 0.3, 0.8, { seg: 11 });
+  for (const [x, z, r, h, c] of [[0, -0.08, 0.3, 0.86, M], [-0.36, 0.06, 0.23, 0.6, L], [0.36, 0.0, 0.24, 0.68, L], [0.16, 0.28, 0.17, 0.44, M], [-0.14, 0.3, 0.16, 0.36, D]]) {
+    b.cyl(r * 0.5, r, h, c, x, h / 2, z, 0, 0, 0, { seg: 8 }).sph(r * 0.52, c, x, h, z, 1, 0.9, 1, { seg: 7 });
+    b.cyl(r * 0.98, r * 1.02, 0.05, D, x, h * 0.2, z, 0, 0, 0, { seg: 8 }).cyl(r * 0.74, r * 0.78, 0.045, D, x, h * 0.58, z, 0, 0, 0, { seg: 8 });
+  }
+  for (const [x, y, z, r] of [[0, 0.62, 0.13, 0.06], [-0.36, 0.4, 0.22, 0.05], [0.36, 0.48, 0.17, 0.05], [0.17, 0.26, 0.42, 0.045]]) b.sph(r * 1.5, D, x, y, z - 0.01, 1, 1.25, 0.5, { seg: 7 }).sph(r, 0xffe27a, x, y, z + 0.03, 1, 1.25, 0.5, { seg: 6, glow: true, grad: 1 });
+  b.cyl(0.01, 0.01, 0.2, 0x4a3424, 0, 1.0, -0.08, 0, 0, 0, { seg: 3 }).box(0.16, 0.1, 0.015, 0xe5383b, 0.08, 1.03, -0.08);
+  for (const [x, z, r] of [[-0.42, 0.46, 0.4], [0.5, 0.4, -0.5]]) b.at(x, 0, z, r, () => { for (let i = 0; i < 3; i++) b.sph(0.07 - (i === 1 ? 0.02 : 0), 0x6a2f1c, 0, 0.1, (i - 1) * 0.1, 1, 1, 1.1, { seg: 6 }); for (const s of [-1, 1]) b.sph(0.024, 0xffffff, s * 0.035, 0.13, 0.155, 1, 1, 0.6, { seg: 4 }).cyl(0.008, 0.008, 0.12, 0x6a2f1c, s * 0.04, 0.2, 0.13, 0.4, 0, s * -0.4, { seg: 3 }); });
 });
-def('youngGiraffe', 'tall', 1.3, 2.8, 1.4, (b) => {
-  // two young giraffes, who are only as tall as lamp-posts so far; one has a bow on
-  giraffeInto(b, -0.3, 0, -0.1, 0.56, { neck: 2.0, tilt: 0.25, ry: 0.2 }); giraffeInto(b, 0.34, 0, 0.05, 0.5, { neck: 2.0, tilt: 0.3, ry: -0.25 });
-  b.at(-0.3, 0, -0.1, 0.2, () => b.tor(0.12, 0.05, 0xe5383b, 0, 2.3, 0.44, PI / 2 - 0.25, 0, 0, { seg: 9, tseg: 5 }).cap(0.045, 0.3, 0xe5383b, 0.1, 2.1, 0.52, 0.2, 0, 0.2, { seg: 5 }));
+def('youngGiraffe', 'tall', 1.6, 2.85, 1.3, (b) => {
+  // a young giraffe with a flower in her mouth and a satchel, off to school, and her small brother hiding behind her legs
+  b.at(-0.16, 0, -0.1, 0.18, () => { cubGiraffeInto(b); b.tor(0.2, 0.06, 0xe5383b, 0, 1.28, 0.1, PI / 2 - 0.16, 0, 0, { seg: 10, tseg: 5 }).box(0.12, 0.34, 0.05, 0xe5383b, 0.12, 1.1, 0.3, -0.2, 0, -0.1).box(0.12, 0.3, 0.4, 0x4f8fe0, -0.38, 0.86, 0, 0, 0, 0.1).box(0.05, 0.12, 0.3, 0xffffff, -0.45, 0.86, 0, 0, 0, 0.1); b.cyl(0.018, 0.018, 0.5, GIR.leafD, 0.1, 1.86, 1.02, 0, 0, PI / 2 - 0.2, { seg: 4 }); for (let i = 0; i < 5; i++) b.sph(0.075, 0xff6f9f, 0.36 + Math.cos(i * 1.257) * 0.09, 1.92 + Math.sin(i * 1.257) * 0.09, 1.02, 1, 1, 0.5, { seg: 5 }); b.sph(0.055, 0xffffff, 0.36, 1.92, 1.05, 1, 1, 0.6, { seg: 5 }); }, 1.12);
+  b.at(0.44, 0, 0.3, -0.35, () => cubGiraffeInto(b), 0.56);
 });
-def('acaciaTree', 'tall', 1.7, 2.8, 1.5, (b) => {
-  // a little thorn tree with a flat top
-  acaciaInto(b, 0, 0, 0, 0.72);
+def('acaciaTree', 'tall', 1.7, 2.85, 1.5, (b) => {
+  // a little thorn tree with a flat top, in a ring of stones with grass round its foot, and a weaver bird's nest hanging from it
+  acaciaInto(b, 0, 0, 0, 0.78, 0.3);
+  for (let i = 0; i < 8; i++) b.add(new THREE.DodecahedronGeometry(0.15), i % 2 ? 0xd8b080 : 0xb88a58, Math.cos(i * 0.785) * 0.5, 0.07, Math.sin(i * 0.785) * 0.46, i, i, 0, 1, 0.8, 1);
+  savTuftInto(b, 0.3, 0.02, 0.2, 0.7); savTuftInto(b, -0.3, 0.02, 0.1, 0.8); savTuftInto(b, 0.05, 0.02, -0.3, 0.7);
+  b.cyl(0.012, 0.012, 0.36, GIR.bark, 0.6, 2.1, 0.3, 0, 0, 0, { seg: 3 }).sph(0.17, 0xe0b860, 0.6, 1.8, 0.3, 1, 1.25, 1, { seg: 8 }).sph(0.07, 0x4a3424, 0.6, 1.78, 0.45, 1, 1, 0.5, { seg: 6 }).sph(0.05, 0xffd23f, 0.6, 1.79, 0.47, 1, 1, 0.8, { seg: 5 }).cone(0.02, 0.06, 0xe5383b, 0.6, 1.78, 0.53, PI / 2, 0, 0, { seg: 4 });
 });
-def('tallDoor', 'tall', 1.3, 2.8, 0.7, (b) => {
-  // a front door for somebody tall, with the letter box at giraffe height
-  b.box(1.2, 2.8, 0.16, 0xfff3d6, 0, 1.4, -0.06).box(0.9, 2.6, 0.1, 0x3f8fd8, 0, 1.34, 0.04).box(0.7, 0.9, 0.04, 0x5aa8f0, 0, 0.6, 0.1).box(0.7, 0.9, 0.04, 0x5aa8f0, 0, 1.65, 0.1);
-  b.box(0.4, 0.08, 0.05, 0xffd23f, 0, 2.3, 0.1).sph(0.06, 0xffd23f, 0.32, 2.0, 0.12, 1, 1, 1, { seg: 6 }).box(0.3, 0.3, 0.02, 0xffe9a0, 0, 2.52, 0.1, 0, 0, 0, { glow: true, grad: 1 });
-  b.box(1.1, 0.08, 0.5, 0xc8964a, 0, 0.04, 0.2);
-  for (let i = 0; i < 5; i++) b.sph(0.07, GIR.spot, -0.36 + ((i * 7) % 5) * 0.18, 0.3 + i * 0.5, 0.11, 1.2, 1, 0.3, { seg: 5 });
+def('tallDoor', 'tall', 1.6, 2.9, 0.9, (b) => {
+  // a front door for somebody tall: a step, a striped awning, a letter box at giraffe height, and somebody looking out of the top half
+  b.box(1.5, 0.16, 0.8, 0xd8b080, 0, 0.08, 0.02).box(1.3, 0.14, 0.6, 0xf0d8a8, 0, 0.22, -0.02);
+  b.box(1.46, 2.6, 0.24, 0xfff3d6, 0, 1.55, -0.16, 0, 0, 0, { grad: 0.9 }).box(1.0, 2.3, 0.06, 0x5a3a24, 0, 1.44, -0.02);
+  b.box(0.98, 1.3, 0.1, 0x2f8fd8, 0, 0.94, 0.04).box(0.74, 0.42, 0.04, 0x6fc0f8, 0, 1.26, 0.09).box(0.74, 0.42, 0.04, 0x6fc0f8, 0, 0.7, 0.09).sph(0.07, 0xffd23f, 0.36, 0.98, 0.13, 1, 1, 1, { seg: 7 });
+  b.box(0.1, 0.96, 0.5, 0x2f8fd8, -0.52, 2.08, 0.22);      // the top half stands open
+  b.at(0.04, 1.86, 0.02, 0.1, () => giraffeHeadInto(b), 1.25);
+  b.cyl(0.2, 0.26, 0.4, GIR.coat, 0.04, 1.78, -0.06, 0.3, 0, 0, { seg: 9 });
+  for (let i = 0; i < 6; i++) b.box(0.27, 0.07, 0.62, i % 2 ? 0xffffff : 0xe5383b, -0.675 + i * 0.27, 2.74, 0.2, 0.42, 0, 0).cyl(0.135, 0.135, 0.05, i % 2 ? 0xffffff : 0xe5383b, -0.675 + i * 0.27, 2.6, 0.48, PI / 2 + 0.3, 0, 0, { seg: 8 });
+  for (const sx of [-1, 1]) { b.cyl(0.15, 0.11, 0.26, 0xc8583a, sx * 0.64, 0.29, 0.26, 0, 0, 0, { seg: 8 }).sph(0.2, GIR.leaf, sx * 0.64, 0.52, 0.26, 1, 1, 1, { seg: 7 }); for (let i = 0; i < 4; i++) b.sph(0.05, 0xff6f9f, sx * 0.64 + Math.cos(i * 1.6) * 0.14, 0.58, 0.26 + Math.sin(i * 1.6) * 0.14, 1, 1, 1, { seg: 5 }); }
 });
-def('topiary', 'tall', 1.3, 2.8, 1.4, (b) => {
-  // a bush clipped into the shape of a giraffe, in a pot
-  b.cyl(0.42, 0.32, 0.5, 0xc8704a, 0, 0.25, 0, 0, 0, 0, { seg: 10 }).cyl(0.45, 0.45, 0.08, 0xb5603c, 0, 0.5, 0, 0, 0, 0, { seg: 10 });
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.09, 0.09, 0.7, GIR.leafD, sx * 0.17, 0.85, sz * 0.26, 0, 0, 0, { seg: 6 });
-  b.sph(0.4, GIR.leaf, 0, 1.4, 0, 0.8, 0.75, 1.3, { seg: 9 }).cyl(0.13, 0.2, 1.0, GIR.leaf, 0, 2.05, 0.42, 0.3, 0, 0, { seg: 7 }).sph(0.2, GIR.leaf, 0, 2.58, 0.62, 0.9, 0.85, 1.4, { seg: 8 });
-  for (const sx of [-1, 1]) b.cyl(0.03, 0.03, 0.18, GIR.leafD, sx * 0.08, 2.8, 0.56, 0, 0, 0, { seg: 5 }).sph(0.07, GIR.leafD, sx * 0.2, 2.68, 0.52, 1.2, 0.5, 0.8, { seg: 5 });
-  for (const [x, y, z] of [[0.3, 1.5, 0.2], [-0.3, 1.36, -0.2], [0.1, 2.1, 0.56]]) b.sph(0.05, 0xff8fb0, x, y, z, 1, 1, 1, { seg: 5 });
+def('topiary', 'tall', 1.5, 2.85, 1.4, (b) => {
+  // a bush clipped into the shape of a giraffe, in a striped tub, with the shears left on the rim
+  const lf = (x, y, z, r, sx, sy, sz, c = GIR.leaf) => b.add(new THREE.IcosahedronGeometry(1, 1), c, x, y, z, 0, x * 5 + y, 0, r * sx, r * sy, r * sz, { grad: 0.7 });
+  for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.box(0.34, 0.56, 0.1, i % 2 ? 0xffffff : 0xe5583a, Math.cos(a) * 0.55, 0.3, Math.sin(a) * 0.55, 0, -a + PI / 2, 0); }
+  b.cyl(0.56, 0.56, 0.5, 0x7a4a2c, 0, 0.27, 0, 0, 0, 0, { seg: 12 }).tor(0.62, 0.05, 0xffc89a, 0, 0.58, 0, PI / 2, 0, 0, { seg: 14, tseg: 4 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.12, 0.13, 0.6, GIR.leafD, sx * 0.22, 0.82, sz * 0.3 - 0.06, 0, 0, 0, { seg: 7 });
+  lf(0, 1.32, -0.05, 0.42, 1, 0.9, 1.45); lf(0, 1.75, 0.34, 0.24, 1, 1.4, 1, GIR.leaf); lf(0, 2.12, 0.42, 0.21, 1, 1.4, 1, 0x7fbf44); lf(0, 2.46, 0.56, 0.27, 1, 0.95, 1.5, 0x86c84a);
+  for (const sx of [-1, 1]) { b.cyl(0.04, 0.05, 0.22, GIR.leafD, sx * 0.1, 2.74, 0.44, 0, 0, 0, { seg: 5 }); lf(sx * 0.1, 2.86, 0.44, 0.075, 1, 1, 1, GIR.leafD); lf(sx * 0.32, 2.6, 0.42, 0.13, 1.3, 0.5, 0.8, GIR.leafD); b.sph(0.05, 0xffffff, sx * 0.17, 2.54, 0.82, 1, 1.1, 0.7, { seg: 6 }).sph(0.028, 0x1b1f24, sx * 0.175, 2.54, 0.855, 1, 1.1, 0.6, { seg: 5 }); }
+  for (const [x, y, z] of [[0.36, 1.45, 0.25], [-0.38, 1.3, 0.1], [0.3, 1.2, 0.44], [-0.22, 1.5, 0.42], [0.2, 1.86, 0.5], [-0.18, 2.1, 0.55], [0.38, 1.35, -0.3]]) for (let i = 0; i < 4; i++) b.sph(0.05, 0xff8fb0, x + Math.cos(i * 1.57) * 0.06, y + Math.sin(i * 1.57) * 0.06, z, 1, 1, 0.8, { seg: 4 });
 });
-def('heightChart', 'tall', 1.2, 2.8, 0.8, (b) => {
-  // "how tall are you today?": a measuring post, with a little bird on top who is the tallest of all
-  b.box(0.9, 0.16, 0.7, 0xc8964a, 0, 0.08, 0).box(0.5, 2.5, 0.12, 0xfff3d6, 0, 1.4, 0);
-  for (let i = 0; i < 12; i++) b.box(i % 3 ? 0.14 : 0.26, 0.03, 0.02, i % 3 ? 0x3a4252 : 0xe5383b, -0.25 + (i % 3 ? 0.07 : 0.13), 0.36 + i * 0.2, 0.07);
-  for (let i = 0; i < 4; i++) b.sph(0.06, GIR.spot, 0.12 + (i % 2) * 0.06, 0.6 + i * 0.55, 0.065, 1.2, 1, 0.3, { seg: 5 });
-  b.box(0.7, 0.08, 0.2, 0xe5383b, 0.1, 2.6, 0).sph(0.11, 0x8a5a3c, 0, 2.78, 0, 1, 0.9, 1.2, { seg: 7 }).sph(0.07, 0x8a5a3c, 0, 2.9, 0.1, 1, 1, 1, { seg: 6 }).cone(0.025, 0.08, 0xe5383b, 0, 2.89, 0.19, PI / 2, 0, 0, { seg: 4 });
+def('heightChart', 'tall', 1.5, 2.85, 0.9, (b) => {
+  // "how tall are you today?": a great big ruler with a giraffe painted on it, and a little bird on top who is the tallest of all
+  b.box(1.3, 0.2, 0.8, 0x8a5a34, 0, 0.1, 0).box(1.1, 0.12, 0.66, 0xb07a48, 0, 0.26, 0);
+  b.box(1.14, 2.26, 0.14, 0x2f8f8a, 0, 1.42, -0.02).box(0.98, 2.1, 0.06, 0xfff3d6, 0, 1.42, 0.05, 0, 0, 0, { grad: 0.95 });
+  for (let i = 0; i < 10; i++) b.box(i % 2 ? 0.14 : 0.24, 0.045, 0.03, i % 2 ? 0x3a4252 : 0xe5383b, -0.49 + (i % 2 ? 0.07 : 0.12), 0.5 + i * 0.2, 0.09);
+  // the painted giraffe
+  const z = 0.1; b.sph(0.2, GIR.coat, 0.2, 0.96, z, 1.15, 0.8, 0.16, { seg: 9 }).box(0.11, 0.86, 0.04, GIR.coat, 0.27, 1.42, z).sph(0.13, GIR.coat, 0.24, 1.94, z, 1.35, 0.85, 0.2, { seg: 8 });
+  for (const x of [0.04, 0.14, 0.27, 0.36]) b.box(0.05, 0.42, 0.04, GIR.coat, x, 0.66, z);
+  for (const [x, y] of [[0.14, 1.0], [0.3, 0.94], [0.26, 1.2], [0.29, 1.42], [0.25, 1.62]]) b.sph(0.05, GIR.spot, x, y, z + 0.025, 1, 1, 0.3, { seg: 5 });
+  b.sph(0.03, 0x1b1f24, 0.22, 1.98, z + 0.03, 1, 1, 0.4, { seg: 5 }).box(0.03, 0.12, 0.03, GIR.horn, 0.3, 2.1, z);
+  // the slider, the bird, and a cub-sized footprint
+  b.box(1.34, 0.12, 0.3, 0xe5383b, 0, 2.58, 0.06, 0, 0, 0.04).sph(0.17, 0x2f9fe0, -0.1, 2.76, 0.08, 1, 0.9, 1.1, { seg: 9 }).sph(0.1, 0xfff3d6, -0.1, 2.72, 0.18, 1, 0.9, 0.8, { seg: 7 }).cone(0.035, 0.12, 0xffb347, -0.1, 2.79, 0.3, PI / 2, 0, 0, { seg: 5 });
+  for (const sx of [-1, 1]) b.sph(0.026, 0x1b1f24, -0.1 + sx * 0.08, 2.83, 0.22, 1, 1, 0.6, { seg: 5 });
 });
 def('spottyBall', 'low', 1.1, 1.0, 1.0, (b) => {
   // a ball in a giraffe's coat, rolling down the lane
@@ -2276,14 +2324,45 @@ def('marula', 'low', 1.0, 1.0, 1.0, (b) => {
   b.cyl(0.03, 0.03, 0.16, GIR.bark, 0, 0.48, 0, 0, 0, 0.3, { seg: 4 }).sph(0.16, GIR.leaf, 0.14, 0.52, 0, 1.4, 0.25, 0.7, { seg: 6 });
 }, { center: true });
 def('calfTrot', 'low', 1.5, 0.98, 0.8, (b) => {
-  // a very small giraffe at a gallop, neck stretched out in front; it faces +x
-  b.sph(0.26, GIR.coat, 0, 0.5, 0, 1.5, 0.85, 0.85, { seg: 9 });
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.05, 0.035, 0.44, GIR.coat, sx * 0.24 + sx * 0.08, 0.22, sz * 0.11, 0, 0, sx * -0.4, { seg: 5 }).sph(0.045, GIR.hoof, sx * 0.24 + sx * 0.17, 0.04, sz * 0.11, 1, 0.8, 1, { seg: 5 });
-  b.cyl(0.07, 0.12, 0.5, GIR.coat, 0.5, 0.72, 0, 0, 0, -0.95, { seg: 7 });
-  b.at(0.7, 0.82, 0, PI / 2, () => giraffeHeadInto(b), 0.6);
-  for (let i = 0; i < 7; i++) b.sph(0.06, GIR.spot, -0.3 + i * 0.1, 0.62 + (i % 2) * 0.06, (i % 2 ? 0.14 : -0.14), 1, 1, 0.6, { seg: 5 });
-  b.cyl(0.015, 0.02, 0.3, GIR.coat, -0.46, 0.62, 0, 0, 0, 1.0, { seg: 4 }).sph(0.04, GIR.hoof, -0.6, 0.72, 0, 1, 1, 1, { seg: 5 });
+  // a very small giraffe at a gallop, neck stretched out in front and a red ribbon flying; it faces +x
+  b.sph(0.27, GIR.coat, -0.06, 0.5, 0, 1.45, 0.9, 0.95, { seg: 10 }).sph(0.2, GIR.pale, -0.04, 0.42, 0, 1.4, 0.7, 0.9, { seg: 8 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.07, 0.05, 0.42, GIR.coat, sx * 0.24 + sx * 0.08, 0.26, sz * 0.13, 0, 0, sx * 0.5, { seg: 6 }).sph(0.065, GIR.hoof, sx * 0.24 + sx * 0.19, 0.06, sz * 0.13, 1.1, 0.8, 1, { seg: 6 });
+  b.cyl(0.09, 0.15, 0.44, GIR.coat, 0.4, 0.66, 0, 0, 0, -0.8, { seg: 8 }).tor(0.12, 0.04, 0xe5383b, 0.42, 0.68, 0, 0.0, PI / 2, 0, { seg: 9, tseg: 4 }).box(0.34, 0.09, 0.02, 0xe5383b, 0.2, 0.86, 0.08, 0, 0.2, 0.25);
+  b.at(0.56, 0.72, 0, PI / 2, () => giraffeHeadInto(b), 0.72);
+  for (let i = 0; i < 8; i++) b.sph(0.07, GIR.spot, -0.36 + i * 0.1, 0.62 + (i % 2) * 0.05, (i % 2 ? 0.18 : -0.18), 1, 1, 0.6, { seg: 5 });
+  b.cyl(0.018, 0.024, 0.3, GIR.coat, -0.5, 0.64, 0, 0, 0, 1.0, { seg: 4 }).sph(0.055, GIR.hoof, -0.64, 0.74, 0, 1, 1, 1, { seg: 5 });
 });
+// ---- the set piece: three enormous giraffes in wellies, standing over the boards (src/levels/wild.js) ----
+// One leg, from the welly on the boards up to the hip, 8 m up. `c` is the colour of the welly.
+const giantLeg = (c) => (b) => {
+  b.box(1.5, 0.16, 1.9, 0x3a2c24, 0, 0.08, 0.12).sph(0.72, c, 0, 0.42, 0.4, 0.98, 0.75, 0.98, { seg: 12 }).cyl(0.62, 0.66, 1.9, c, 0, 1.2, -0.1, 0, 0, 0, { seg: 12, grad: 0.86 });
+  b.cyl(0.74, 0.74, 0.3, 0xffffff, 0, 2.2, -0.1, 0, 0, 0, { seg: 12 }).sph(0.3, 0xffffff, 0, 1.35, 0.5, 1, 1, 0.25, { seg: 9 });
+  for (let i = 0; i < 5; i++) b.sph(0.12, c, Math.cos(i * 1.257 + 0.3) * 0.16, 1.35 + Math.sin(i * 1.257 + 0.3) * 0.16, 0.57, 1, 1, 0.25, { seg: 5 });
+  b.cyl(0.42, 0.36, 2.7, GIR.coat, 0, 3.6, -0.1, 0, 0, 0, { seg: 10 }).sph(0.48, GIR.coat, 0, 4.95, -0.1, 1, 0.9, 1, { seg: 9 }).cyl(0.62, 0.42, 3.4, GIR.coat, 0, 6.6, -0.1, 0, 0, 0, { seg: 10 });
+  for (let i = 0; i < 12; i++) { const y = 2.8 + i * 0.44, a = i * 2.2 + 0.6, r = (y < 5 ? 0.38 : 0.44 + (y - 5) * 0.06) * 0.92; b.sph(0.2 + (i % 3) * 0.05, GIR.spot, Math.sin(a) * r, y, -0.1 + Math.cos(a) * r, 1, 1.35, 1, { seg: 6 }); }
+};
+def('giantLegA', 'tall', 1.6, 6, 1.9, giantLeg(0xe5383b));
+def('giantLegB', 'tall', 1.6, 6, 1.9, giantLeg(0x2f8fd8));
+def('giantLegC', 'tall', 1.6, 6, 1.9, giantLeg(0x3fae6a));
+// The rest of her, 8 m up and well over Robyn's head: the body, the tail, and the neck coming down so that she can see who it is. She faces +z.
+def('giantGiraffe', 'deco', 6, 8, 9, (b) => {
+  b.sph(2.5, GIR.coat, 0, 10.0, 0, 1.12, 0.88, 1.75, { seg: 14 }).sph(2.2, GIR.pale, 0, 9.3, 0.2, 1.0, 0.72, 1.6, { seg: 12 });
+  for (let i = 0; i < 26; i++) { const u = (i + 0.5) / 26, ph = Math.acos(1 - 1.7 * u), th = i * 2.4, r = 0.46 + (i % 3) * 0.12; b.sph(r, GIR.spot, Math.sin(ph) * Math.cos(th) * 2.62, 10.0 + Math.cos(ph) * 2.05, Math.sin(ph) * Math.sin(th) * 4.1, 1, 1, 1, { seg: 6 }); }
+  b.cyl(0.12, 0.18, 3.4, GIR.coat, 0, 9.6, -4.6, -0.25, 0, 0, { seg: 6 }).sph(0.4, GIR.hoof, 0, 7.9, -4.95, 1, 1.5, 1, { seg: 7 });
+});
+def('giantNeck', 'deco', 4, 8, 6, (b) => {
+  // from the chest (the origin) up, forward and down again to a smiling face
+  const P = (u) => { const a = 1 - u; return [2 * a * u * 0.4 + u * u * 1.0, a * a * 0 + 2 * a * u * 6.4 + u * u * 1.7, 2 * a * u * 2.6 + u * u * 5.0]; }, N = 11;
+  for (let i = 0; i < N; i++) {
+    const p = P(i / N), q = P((i + 1) / N), d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), L = d.length(), r0 = 1.0 - 0.45 * i / N, r1 = 1.0 - 0.45 * (i + 1) / N;
+    const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+    b.cyl(r1, r0, L * 1.06, GIR.coat, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, e.x, e.y, e.z, { seg: 10 }).sph(r1, GIR.coat, q[0], q[1], q[2], 1, 1, 1, { seg: 9 });
+    for (const k of [0, 1, 2]) { const a = k * 2.1 + i * 1.1, v = new THREE.Vector3(Math.cos(a) * r0 * 0.9, 0, Math.sin(a) * r0 * 0.9).applyEuler(e); b.sph(0.34 - i * 0.012, GIR.spot, (p[0] + q[0]) / 2 + v.x, (p[1] + q[1]) / 2 + v.y, (p[2] + q[2]) / 2 + v.z, 1, 1, 1, { seg: 6 }); }
+  }
+  b.at(1.0, 1.35, 5.3, 0, () => giraffeHeadInto(b), 4.6);
+});
+// Something that is never seen: it carries a mover, for things that hang over the boards and are only there to be looked at.
+def('stageHand', 'deco', 0.1, 0.1, 0.1, (b) => { b.box(0.02, 0.02, 0.02, 0xffffff, 0, -1, 0); });
 def('oxpecker', 'deco', 2.0, 1.0, 1.2, (b) => {
   // the little bird that rides about on giraffes, with a fruit in its feet
   b.sph(0.34, 0x8a6a4a, 0, 0, 0, 0.85, 0.8, 1.3, { seg: 10 }).sph(0.26, 0xf0d8a8, 0, -0.1, 0.06, 0.8, 0.6, 1.2, { seg: 8 });
