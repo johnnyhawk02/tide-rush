@@ -1,7 +1,80 @@
 // Set pieces and board colours for levels 12 to 17: Spiral Bay, Sky-High Mountain, Rollercoaster World, the Glass Tunnel, Chocolate Coast, Moo Town (see index.js for how a set piece works).
-export const RIDES = {
+import * as THREE from 'three';
+import { LANE_W, laneX, lerp, smooth, clamp } from '../config.js';
+
+const LANES = [-1, 0, 1];
+const others = (lane) => LANES.filter((l) => l !== lane);
+// A sight that is part of the show but can never be bumped into: its place for collisions is off the boards, and it is drawn where its mover puts it.
+function showpiece(track, name, x, y, s, update) {
+  const o = track.spawnObstacle(name, 0, s, { mover: { type: 'custom', update } });
+  o.x = 99; o.mesh.rotation.y = 0; o.mesh.position.set(x, y, -o.s);
+  return o;
+}
+// A zigzag of safe lanes, n rows long, that starts beside (or in) the lane she arrives in and always moves.
+function zigzag(safe, n, rng) {
+  const out = [safe]; let dir = rng() < 0.5 ? 1 : -1;
+  while (out.length < n) { const l = out[out.length - 1]; if (l + dir > 1 || l + dir < -1) dir = -dir; out.push(l + dir); }
+  return out;
+}
+
+// ---------- the Glass Tunnel ----------
+// A sea turtle glides up the tunnel just ahead of Robyn, trailing shells, and picks the way between the jellyfish; at the end she loops up to the roof and lets Robyn by.
+const followTurtle = {
+  name: 'Follow the turtle', secs: 5,
+  make(track, { s, safe, rng, v }) {
+    const gap = Math.max(11.5, v * 0.82), path = zigzag(safe, 5, rng), rows = path.map((l, i) => ({ s: s + i * gap, safe: l, needJump: false }));
+    const xAt = (q) => { let x = laneX(path[0]); for (let i = 1; i < rows.length; i++) x = lerp(x, laneX(path[i]), smooth(clamp((q - rows[i - 1].s - gap * 0.12) / (gap * 0.42), 0, 1))); return x; };
+    const jellies = rows.flatMap((r, i) => others(r.safe).map((l, k) => track.spawnObstacle((i + k) % 2 ? 'rdJellyPink' : 'rdJelly', l, r.s)));
+    const end = rows[4].s;
+    for (let q = s - gap * 0.5; q < end + 5; q += 1.9) track.addCoin(xAt(q), 0.95, q);
+    let up = 0;
+    showpiece(track, 'rdTurtle', laneX(safe), 1.5, s - 4, (o, dt, t, dist) => {
+      const lead = 8.5 + v * 0.16, m = o.mesh; let q = Math.max(o.s, dist + lead);
+      if (q > end + 2) { up = Math.min(1, up + dt * 1.5); q = Math.max(o.s, Math.min(q, end + 9)); if (dist > end + 9) q = o.s; }
+      const x = xAt(q), dx = xAt(q + 1.2) - x; o.s = q;
+      m.position.set(x, lerp(1.35, 4.7, smooth(up)) + Math.sin(t * 3) * 0.12, -q);
+      m.rotation.set(0.22 + (up > 0 && up < 1 ? smooth(up) * PI2 : 0), -dx * 0.5, -dx * 0.55);
+      for (const j of jellies) if (!j.flung && !j.zap) j.mesh.position.y = (Math.sin(t * 2.1 + j.s) * 0.5 + 0.5) * 0.5;
+      for (const w of m.children) if (w.userData.wing) w.rotation.z = w.userData.wing * (Math.sin(t * 5.5) * 0.5 + 0.05);
+    });
+    return { rows, extra: 4 };
+  },
+};
+const PI2 = Math.PI * 2;
+
+// ---------- Chocolate Coast ----------
+// The chocolate works: stamping presses thump down in two lanes out of three, and between one bank of presses and the next there is a bar of chocolate to hop.
+const chocWorks = {
+  name: 'Chocolate works', secs: 5,
+  make(track, { s, safe, rng, v, jumpLen }) {
+    const gap = Math.max(11, v * 0.8), z = zigzag(safe, 3, rng), rows = [], heads = [];
+    for (let i = 0; i < 5; i++) {
+      const at = s + i * gap, lane = z[i >> 1], jump = i % 2 === 1;
+      rows.push({ s: at, safe: lane, needJump: jump });
+      if (jump) { for (const l of LANES) track.spawnObstacle('rdChocBlock', l, at).mesh.rotation.y = 0; track.coinsArc(lane, at + 0.35, jumpLen * 0.9); }
+      else {
+        others(lane).forEach((l, k) => { const o = track.spawnObstacle('rdPress', l, at); o.mesh.rotation.y = 0; heads.push({ o, l, p: i * 0.35 + k * 0.5 }); });
+        track.coinsLine(lane, at - 3.4, at + 3.4);
+      }
+    }
+    // the stamping heads: up slowly, a wait, and thump
+    for (const h of heads) h.m = showpiece(track, 'rdStamp', laneX(h.l), 1.6, h.o.s - 0.45, (o, dt, t) => {
+      const u = (t * 0.95 + h.p) % 1, y = u < 0.12 ? 1 - (u / 0.12) ** 2 : u < 0.3 ? 0 : u < 0.75 ? smooth((u - 0.3) / 0.45) : 1;
+      o.mesh.position.set(laneX(h.l), 0.42 + y * 1.25, -h.o.s); o.mesh.scale.set(1 + (1 - y) * 0.05, 1 - (u > 0.1 && u < 0.2 ? 0.14 : 0), 1 + (1 - y) * 0.05);
+      o.mesh.visible = h.o.mesh.visible && !h.o.flung && !h.o.zap;
+    });
+    return { rows, extra: 2 };
+  },
 };
 
-// The colours of the boards (DECKS in index.js).
+export const RIDES = {
+  15: followTurtle,
+  16: chocWorks,
+};
+
+// The colours of the boards (DECKS in index.js). The picture of the planks is mid-brown, so pale boards need a tint brighter than white.
+const glow = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 export const RIDES_DECK = {
+  15: { tint: glow(0x9fdce8, 1.45), grey: 0.9, seam: 0xff8a7a },
+  16: { tint: glow(0xffe2c4, 1.75), grey: 0.9, seam: 0xa8562e },
 };

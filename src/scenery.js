@@ -1150,6 +1150,12 @@ const floatSweet = (v) => prefab('floatsweet' + v, () => {
 });
 
 // ---------- Spiral Bay ----------
+import { rdTube, rdWound, rdFaceInto, rdCoilInto, SEA, rdValveInto, rdStarInto, rdCoralInto, CHOC, rdCreamInto } from './obstacles.js';
+// Give a chunk its own railing in place of the pier's (the ride levels, 12 to 17): make() builds 40 m of it, standing where the pier's stood.
+function rdOwnRail(group, make) {
+  const geo = rail40().geometry;
+  for (const o of group.children.slice()) if (o.geometry === geo) { const { x, y, z } = o.position; group.remove(o); place(group, make(), x, y, z); }
+}
 const SP_A = 0xff5fb0, SP_B = 0x35d6c8, SP_C = 0xffd23f, SP_D = 0x7a4fe0, SP_W = 0xfff8ee, SP_DK = 0x3a2a7a;
 // A great hoop right round the pier, centred on the line the world twists about, with a spiral medallion at the top:
 // one after another they show the corkscrew.
@@ -1645,15 +1651,26 @@ const glassTube = () => prefab('glasstube', () => {
   const sh = new Builder(1);
   for (const [a, w] of [[0.55, 0.42], [0.82, 0.12], [-1.05, 0.22]]) sh.add(new THREE.CylinderGeometry(TUBE_R - 0.03, TUBE_R - 0.03, CHUNK, 2, 10, true, PI + a, w / TUBE_R), 0xffffff, 0, TUBE_Y, -CHUNK / 2, PI / 2, 0, 0);
   const shine = sh.build({ receive: false, material: SHINE }); shine.renderOrder = 4; g.add(shine);
-  const b = new Builder(0.85), RIB = 0xeaf4f6, RIB_D = 0x2f8fa8;
+  const b = new Builder(0.85), RIB = 0xfff6e8, RIB_D = 0x1f8f9c, CO = SEA.coral;
   for (let i = 0; i < 5; i++) {
     const z = -4 - i * 8;
-    b.tor(TUBE_R, 0.15, RIB, 0, TUBE_Y, z, 0, 0, -tilt, { arc: PI + tilt * 2, seg: 30, tseg: 6 });
-    b.sph(0.2, 0xfff3c0, 0, TUBE_Y + TUBE_R - 0.32, z, 1.5, 0.6, 1.5, { glow: true, seg: 8, grad: 1 });
+    // a rib: cream and coral stripes like a stick of rock, a brass porthole ring either side, and a jellyfish lantern hanging from the top
+    const A = PI + tilt * 2, n = 14;
+    for (let k = 0; k < n; k++) b.tor(TUBE_R, k % 2 ? 0.17 : 0.2, k % 2 ? RIB : i % 2 ? CO : RIB_D, 0, TUBE_Y, z, 0, 0, -tilt + (A * k) / n, { arc: A / n + 0.004, seg: 2, tseg: 5 });
+    const y = TUBE_Y + TUBE_R - 0.5, c = i % 2 ? 0xffb3e0 : 0xb9f5ff;
+    b.cyl(0.03, 0.03, 0.3, RIB, 0, y + 0.25, z, 0, 0, 0, { seg: 5 }).dome(0.36, c, 0, y - 0.1, z, 0, 0, 0, 1, 0.95, 1, { glow: true, seg: 9, grad: 0.8 });
+    for (let k = 0; k < 7; k++) { const a = k * 0.9; b.sph(0.085, 0xffffff, Math.cos(a) * 0.32, y - 0.12, z + Math.sin(a) * 0.32, 1, 1, 1, { glow: true, seg: 4, grad: 1 }); if (k % 2) b.cyl(0.035, 0.012, 0.42, c, Math.cos(a) * 0.2, y - 0.34, z + Math.sin(a) * 0.2, 0, 0, 0, { glow: true, seg: 5, grad: 0.7 }); }
+    for (const sx of [-1, 1]) b.cyl(0.44, 0.44, 0.7, 0xf2b13a, sx * 5.2, 0.4, z, PI / 2, 0, 0, { seg: 12 }).cyl(0.3, 0.3, 0.74, 0x9ff3ff, sx * 5.2, 0.4, z, PI / 2, 0, 0, { seg: 10, sharp: true, glow: true, grad: 1 });
   }
   for (const sx of [-1, 1]) {
-    b.box(0.5, 0.5, CHUNK, RIB_D, sx * 5.2, 0.25, -CHUNK / 2).box(0.16, 0.16, CHUNK, RIB, sx * 5.05, 0.58, -CHUNK / 2);
-    for (let i = 0; i < 10; i++) b.sph(0.09, 0x8ff0ff, sx * 4.93, 0.4, -2 - i * 4, 1, 1, 1, { glow: true, seg: 6, grad: 1 });
+    b.box(0.5, 0.5, CHUNK, RIB_D, sx * 5.2, 0.25, -CHUNK / 2).box(0.6, 0.1, CHUNK, RIB, sx * 5.18, 0.53, -CHUNK / 2).box(0.08, 0.1, CHUNK, 0x7fe8dc, sx * 4.93, 0.36, -CHUNK / 2);
+    // along the wall: scallop shells, starfish and bobbly corals growing where the damp gets in
+    for (let i = 0; i < 20; i++) {
+      const z = -1 - i * 2, k = (i * 7 + (sx > 0 ? 3 : 0)) % 5; if ((i + 1) % 4 === 2) continue;
+      if (k < 2) { b.cyl(0.3, 0.3, 0.1, k ? 0xffc2d8 : 0xffe2b0, sx * 5.0, 0.66, z, PI / 2, 0, 0, { seg: 9, sharp: true }); for (let r = -2; r <= 2; r++) b.box(0.035, 0.5, 0.13, k ? SEA.coral : SEA.peach, sx * 5.0 + r * 0.075, 0.7, z, 0, 0, r * -0.24, { sharp: true }); }
+      else if (k === 2) b.sph(0.18, SEA.violet, sx * 5.05, 0.62, z, 1.1, 0.9, 1.3, { seg: 8 }).sph(0.13, SEA.violetL, sx * 5.0, 0.68, z + 0.26, 1, 0.9, 1, { seg: 7 });
+      else if (k === 3) for (let j = 0; j < 4; j++) b.cap(0.055, 0.22 + (j % 2) * 0.14, j % 2 ? 0xff9f5a : 0xffc46a, sx * (4.98 + (j % 2) * 0.12), 0.72, z - 0.2 + j * 0.13, 0, 0, (j - 1.5) * 0.18, { seg: 4 });
+    }
   }
   b.box(0.22, 0.22, CHUNK, RIB, 0, TUBE_Y + TUBE_R, -CHUNK / 2);
   // the cradle the tunnel rests in, and its feet on the sea bed
@@ -1696,7 +1713,7 @@ const seaBed = (v) => prefab('seabed' + v, () => {
   for (let i = 0; i < 7; i++) { const x = (i % 2 ? 1 : -1) * (8 + rng() * 34), z = -rng() * CHUNK; boulderInto(b, x, at(x, z) - 0.3, z, 0.7 + rng() * 1.3, i + v, false); }
   for (let i = 0; i < 6; i++) { const x = (i % 2 ? -1 : 1) * (7.5 + rng() * 18), z = -rng() * CHUNK; b.cyl(0.42, 0.42, 0.1, [0xff8a3c, 0xff5f7a, 0xb07ae0][i % 3], x, at(x, z) + 0.06, z, 0, rng() * 3, 0, { seg: 5 }); }
   for (let i = 0; i < 16; i++) { const x = (i % 2 ? 1 : -1) * (7 + rng() * 30), z = -rng() * CHUNK, y = at(x, z); for (let k = 0; k < 4; k++) b.cone(0.09, 0.9 + rng() * 0.8, k % 2 ? 0x3fa85a : 0x2f8f4a, x + (rng() - 0.5) * 0.7, y + 0.4, z + (rng() - 0.5) * 0.7, (rng() - 0.5) * 0.4, 0, (rng() - 0.5) * 0.4, { seg: 4 }); }
-  for (let i = 0; i < 7; i++) { const x = (i % 2 ? -1 : 1) * (7.5 + rng() * 20), z = -rng() * CHUNK; coralInto(b, x, at(x, z) - 0.1, z, (i + v) % 5, 0.9 + rng() * 0.9, i + v * 2); }
+  for (let i = 0; i < 6; i++) { const x = (i % 2 ? -1 : 1) * (13 + rng() * 16), z = -rng() * CHUNK; coralInto(b, x, at(x, z) - 0.1, z, (i + v) % 5, 0.9 + rng() * 0.9, i + v * 2); }
   return b.build({ receive: false, material: MAT.double });
 });
 const kelp = (v) => prefab('kelp' + v, () => {
@@ -1805,6 +1822,55 @@ const whale = () => prefab('whale', () => {
   const tail = t.build({ receive: false, material: MAT.double }); tail.position.set(-12.8, 0.2, 0); tail.name = 'tail'; g.add(tail);
   return g;
 });
+// A coral reef that climbs up beside the glass, so there is always something growing just the other side of it. It stands on the sea bed; its inner side is at x = 0.
+const rdReef = (v) => prefab('rdreef' + v, () => {
+  const b = new Builder(0.84), rng = makeRng(1650 + v * 5), RC = [0x6d7f96, 0x5d6f88, 0x7f8fa6], H = [5.1, 4.2, 5.8][v];
+  const top = (x, z) => H - Math.abs(z) * 0.42 - Math.abs(x - 2.4) * 0.5 + Math.sin(z * 1.7 + v) * 0.3;
+  for (let i = 0; i < 13; i++) { const z = -5 + (i % 5) * 2.5 + (rng() - 0.5), x = 1.7 + Math.floor(i / 5) * 1.6 + rng() * 0.6, h = Math.max(1.2, top(x, z)); b.add(new THREE.DodecahedronGeometry(1), RC[i % 3], x, h * 0.42, z, rng() * 3, rng() * 3, 0, 1.6, h * 0.62, 1.7); }
+  const spots = [[1.1, -3.6], [1.4, -1.2], [0.9, 1.2], [1.4, 3.6], [2.6, -2.4], [2.7, 0.4], [2.6, 2.6]], pal = [[SEA.coral, 0xffe0ea], [0xffb347, 0xfff3c8], [SEA.violetL, 0xffffff], [0xff7fc0, 0xffe0f2], [0x5fe0d0, 0xe8fffb]];
+  spots.forEach(([x, z], i) => {
+    const y = Math.max(0.6, top(x, z)) - 0.35, k = (i + v) % 4, [c, t] = pal[(i * 2 + v) % 5];
+    if (k === 0) rdCoralInto(b, x, y, z, 2.1, c, t, i, 5);
+    else if (k === 1) { b.add(new THREE.SphereGeometry(1, 12, 7), c, x, y + 0.35, z, 0, 0, 0, 0.95, 0.75, 0.95); for (let j = 0; j < 7; j++) b.tor(0.22 + (j % 3) * 0.1, 0.05, t, x + Math.cos(j * 0.9) * 0.55, y + 0.86 - (j % 2) * 0.12, z + Math.sin(j * 0.9) * 0.55, PI / 2, 0, j, { arc: 4, seg: 6, tseg: 3 }); }
+    else if (k === 2) for (let j = 0; j < 5; j++) { const h = 0.9 + ((j * 3) % 5) * 0.28, a = j * 1.26; b.cyl(0.24, 0.17, h, j % 2 ? c : t, x + Math.cos(a) * 0.4, y + h / 2, z + Math.sin(a) * 0.4, 0, 0, 0, { seg: 7, sharp: true }).tor(0.21, 0.07, j % 2 ? t : c, x + Math.cos(a) * 0.4, y + h, z + Math.sin(a) * 0.4, PI / 2, 0, 0, { seg: 7, tseg: 4 }).cyl(0.17, 0.17, 0.02, 0x3a2470, x + Math.cos(a) * 0.4, y + h + 0.01, z + Math.sin(a) * 0.4, 0, 0, 0, { seg: 8 }); }
+    else for (let j = 0; j < 9; j++) { const a = j * 0.698; b.add(...rdTube([[x, y, z], [x + Math.cos(a) * 0.4, y + 0.55, z + Math.sin(a) * 0.4], [x + Math.cos(a) * 0.66, y + 1.05, z + Math.sin(a) * 0.66]], (u) => 0.12 - 0.05 * u, 4, [c], 0, 1)).sph(0.12, t, x + Math.cos(a) * 0.66, y + 1.08, z + Math.sin(a) * 0.66, 1, 1, 1, { seg: 4 }); }
+  });
+  rdStarInto(b, 0.75, H * 0.46, -0.4, 0.5, SEA.peach, 0xfff0c8, 0.3, false);
+  for (let i = 0; i < 7; i++) { const z = -5 + i * 1.6; b.cone(0.16, 1.6 + (i % 3) * 0.7, i % 2 ? 0x39b07a : 0x2a8f6a, 0.6 + (i % 2) * 0.5, 0.8, z, 0, 0, (i % 2 ? 1 : -1) * 0.16, { seg: 5 }); }
+  return b.build({ receive: false, material: MAT.double });
+});
+// The mermaids' castle: shell-roofed towers of pink and cream coral, with lights in the windows. It stands on the sea bed; the gate faces +z.
+const rdCastle = () => prefab('rdcastle', () => {
+  const b = new Builder(0.82), W = 0xffd9e4, WD = 0xf2b3cc, R1 = 0x35c2c0, R2 = 0x9a7af0, GO = 0xffce54;
+  b.add(new THREE.DodecahedronGeometry(1), 0x6d7f96, 0, 0, 0, 0, 0, 0, 8, 1.8, 6);
+  const tower = (x, z, r, h, roof) => {
+    b.cyl(r * 0.92, r * 1.12, h, W, x, 1 + h / 2, z, 0, 0, 0, { seg: 14 }).tor(r * 0.98, r * 0.13, WD, x, 1 + h * 0.62, z, PI / 2, 0, 0, { seg: 16, tseg: 6 }).cyl(r * 1.22, r * 0.95, r * 0.5, WD, x, 1 + h, z, 0, 0, 0, { seg: 14 });
+    b.add(...rdWound(new THREE.ConeGeometry(r * 1.3, r * 2.7, 20, 10), [roof, 0xffffff], 10, (y) => y * (1.1 / r)), x, 1 + h + r * 1.55, z).sph(r * 0.24, GO, x, 1 + h + r * 3.0, z, 1, 1, 1, { seg: 8, glow: true, grad: 1 });
+    for (let k = 0; k < 3; k++) { const a = PI / 2 + (k - 1) * 0.95, y = 1 + h * (0.42 + 0.16 * (k % 2)); b.sph(r * 0.24, 0xffe9a0, x + Math.cos(a) * r, y, z + Math.sin(a) * r, 1, 1.5, 1, { seg: 8, glow: true, grad: 1 }).tor(r * 0.27, r * 0.07, GO, x + Math.cos(a) * r * 1.03, y, z + Math.sin(a) * r * 1.03, 0, PI / 2 - a, 0, { seg: 10, tseg: 5 }); }
+  };
+  tower(0, -1.4, 1.9, 7.4, R1); tower(-4.2, 0.4, 1.3, 5.0, R2); tower(4.2, 0.4, 1.3, 5.6, R2); tower(-2.1, 1.5, 0.85, 3.4, R1); tower(2.1, 1.5, 0.85, 3.4, R1);
+  b.box(8.4, 2.6, 1.1, W, 0, 2.2, 0.9); for (let i = 0; i < 9; i++) b.box(0.6, 0.6, 1.2, WD, -4 + i, 3.7, 0.9);
+  b.cyl(1.0, 1.0, 1.3, 0x7a3a8a, 0, 2.3, 1.0, PI / 2, 0, 0, { seg: 16 }).box(2.0, 1.5, 1.3, 0x7a3a8a, 0, 1.5, 1.0).tor(1.06, 0.18, GO, 0, 2.3, 1.62, 0, 0, 0, { arc: PI, seg: 14, tseg: 6 });
+  rdValveInto(b, 0.9, 9, SEA.coral, 0xffb3c4, 0, 4.4, 1.5, PI / 2 + 0.2, 0.4);
+  for (const [x, z, s] of [[-6.2, 1.4, 1.7], [6.3, 1.6, 2.0], [-5.6, -2.6, 2.4], [5.8, -2.4, 1.8]]) rdCoralInto(b, x, 0.7, z, s, x < 0 ? SEA.coral : 0xffb347, 0xfff0e0, x, 6);
+  return b.build({ receive: false, material: MAT.double });
+});
+// The wreck of a little galleon, tipped over on the sand, with lights in her cabin and coral on her deck. Her side faces +z.
+const rdWreck = () => prefab('rdwreck', () => {
+  const b = new Builder(0.8), W = 0xa87850, WD = 0x7f5636, WL = 0xc79a68;
+  b.at(0, 0, 0, 0, () => {
+    const N = 14, hull = [], rows = 5, at = (i, j) => { const u = i / N, w = 2.3 * Math.sin(Math.min(1, u * 1.35 + 0.16) * PI * 0.5) * (u > 0.8 ? 1 - (u - 0.8) * 4.6 : 1), v = j / rows; return [-6.5 + u * 13, 0.3 + v * (3.0 + (u < 0.3 ? (0.3 - u) * 5 : u > 0.75 ? (u - 0.75) * 5 : 0)), w * Math.sqrt(v * 0.9 + 0.1)]; };
+    for (let j = 0; j < rows; j++) { const tris = []; for (let i = 0; i < N; i++) for (const s of [-1, 1]) { const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)].map(([x, y, z]) => [x, y, z * s]); if (j === 3 && i > 5 && i < 8 && s > 0) continue; tris.push([p[0], p[1], p[2]], [p[0], p[2], p[3]]); } b.flat(tris, [WD, W, WL, W, 0x2f8f9c][j], 0, 0, 0, 0, 0, 0, { grad: 0.9 }); }
+    for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= N; i++) { const q = at(i, rows); p.push([q[0], q[1], q[2] * s]); } b.add(...rdTube(p, () => 0.16, 6, [0xffcf6a])); }
+    b.box(11, 0.12, 3.4, WL, -0.3, 2.7, 0).box(3.2, 1.7, 3.0, W, -4.6, 4.3, 0).box(3.5, 0.2, 3.4, 0x2f8f9c, -4.6, 5.2, 0);
+    for (const x of [-5.4, -4.4, -3.6]) b.box(0.6, 0.7, 0.1, 0xffe9a0, x, 4.4, 1.52, 0, 0, 0, { glow: true, grad: 1 });
+    for (let i = 0; i < 4; i++) b.cyl(0.32, 0.32, 0.12, 0xffcf6a, -3.4 + i * 2.1, 2.1, 2.24 - Math.abs(i - 1.2) * 0.02, PI / 2, 0, 0, { seg: 10 }).cyl(0.2, 0.2, 0.14, 0x2a3440, -3.4 + i * 2.1, 2.1, 2.26, PI / 2, 0, 0, { seg: 9 });
+    b.cyl(0.17, 0.24, 6.0, WD, 0.6, 5.4, 0, 0, 0, -0.08, { seg: 8 }).cyl(0.1, 0.1, 4.6, WD, 0.8, 6.8, 0, PI / 2 - 0.2, 0, 0, { seg: 6 }).cyl(0.14, 0.2, 2.4, WD, 3.8, 3.9, 0, 0, 0, -0.3, { seg: 8 }).cyl(0.09, 0.14, 3.4, WD, 7.4, 5.0, 0, 0, 0, -1.0, { seg: 7 });
+    b.flat([[[0.85, 6.6, -2.0], [0.85, 6.9, 2.1], [0.7, 4.2, 1.3]], [[0.85, 6.6, -2.0], [0.7, 4.2, 1.3], [0.6, 4.7, -0.3]], [[0.85, 6.6, -2.0], [0.6, 4.7, -0.3], [0.7, 4.0, -1.7]]], 0xfff1dc);
+    rdCoralInto(b, 2.6, 2.7, 0.9, 1.5, SEA.coral, 0xffe0ea, 1, 6); rdCoralInto(b, -1.6, 2.7, 1.1, 1.2, 0xffb347, 0xfff3c8, 2, 5);
+  });
+  return b.build({ receive: false, material: MAT.double });
+});
 const sunkBoat = () => prefab('sunkboat', () => {
   // a rowing boat that went down long ago, with a chest of gold beside it
   const b = new Builder(0.85), W = 0x7a5a3c, WD = 0x5a4028;
@@ -1827,12 +1893,18 @@ function waferRollInto(b, x, z, r, h, y = 0) {
 }
 // Ground made of the squares of an enormous chocolate bar, with chocolate fingers for a kerb.
 const chocGround = () => prefab('chocGround', () => {
-  const b = new Builder(0.86), rng = makeRng(1611);
-  b.box(46, 3.6, CHUNK, 0x6b3c20, DECK_HALF + 23, -1.9, -CHUNK / 2);
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) b.box(3.66, 0.12, 3.66, (i + j) % 2 ? MILK : 0x86502a, DECK_HALF + 2.45 + i * 4, -0.07, -2 - j * 4);
-  for (let i = 0; i < 20; i++) b.cyl(0.14, 0.14, 1.9, i % 2 ? DARKC : MILK, DECK_HALF + 0.2, 0.1, -1 - i * 2, PI / 2, 0, 0, { seg: 8 });      // chocolate-finger kerb
-  for (let i = 0; i < 9; i++) b.sph(1, i % 3 ? CARAMEL : WHITEC, DECK_HALF + 2.5 + rng() * 19, -0.02, -rng() * CHUNK, 0.9 + rng() * 1.8, 0.06 + rng() * 0.05, 0.7 + rng() * 1.4, { seg: 8 });      // puddles of caramel and white chocolate
-  for (let i = 0; i < 26; i++) { const x = DECK_HALF + 1 + rng() * 15, z = -rng() * CHUNK; if (i % 2) b.cyl(0.26, 0.26, 0.08, WHITEC, x, 0.03, z, 0, 0, 0, { seg: 9 }); else b.cone(0.16, 0.2, DARKC, x, 0.1, z, 0, 0, 0, { seg: 7 }); }      // chocolate buttons and chips
+  const b = new Builder(0.86), rng = makeRng(1611), W = 3.0, pal = [0x9a5a30, 0x7d4524, 0xf3dcb8, 0x86502a];
+  b.box(46, 3.4, CHUNK, 0x4f2813, DECK_HALF + 23, -2.0, -CHUNK / 2);
+  // a promenade of pink wafer beside the boards, edged with piped cream
+  b.box(1.5, 0.24, CHUNK, 0xffb9c8, DECK_HALF + 0.85, -0.12, -CHUNK / 2);
+  for (let i = 0; i < 20; i++) b.box(1.5, 0.06, 0.12, 0xf08fa8, DECK_HALF + 0.85, 0.01, -1 - i * 2, 0, 0, 0, { sharp: true }).cyl(0.17, 0.17, 1.86, i % 2 ? DARKC : MILK_L, DECK_HALF + 0.12, 0.1, -1 - i * 2, PI / 2, 0, 0, { seg: 8 });
+  for (let i = 0; i < 40; i++) b.sph(0.21, CHOC.cream, DECK_HALF + 1.62, 0.04, -0.5 - i, 1, 0.85, 1.25, { seg: 6 });
+  // then the squares of the great bar itself, each a cushion with a raised middle, some of white chocolate
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 13; j++) {
+    const x = DECK_HALF + 3.35 + i * (W + 0.08), z = -1.54 - j * 3.077, k = (i * 3 + j * 5) % 7, c = k === 0 ? pal[2] : k === 3 ? pal[3] : pal[(i + j) % 2];
+    b.box(W, 0.36, 3.0, c, x, -0.2, z); if (i < 5) b.box(W * 0.68, 0.14, 2.05, k === 0 ? 0xffeccd : shadeHex(c, 1.22), x, 0.02, z);
+  }
+  for (let i = 0; i < 5; i++) { const x = DECK_HALF + 4 + rng() * 14, z = -4 - i * 8; b.sph(1, i % 2 ? CARAMEL : CHOC.pink, x, 0.05, z, 1.2 + rng() * 1.4, 0.12, 1 + rng(), { seg: 10 }); }
   return b.build();
 });
 // Far hills: giant truffles with icing and a nut on top, chocolate mountains with white-chocolate snow, and wafer rolls.
@@ -1894,6 +1966,78 @@ const chocHouse = () => prefab('chochouse', () => {
   b.cyl(0.3, 0.3, 1.6, DARKC, 1.5, 4.6, -0.8, 0, 0, 0, { seg: 9 }).sph(0.5, WHITEC, 1.6, 5.9, -0.8, 1, 0.8, 1, { seg: 8 }).sph(0.4, WHITEC, 2.0, 6.6, -0.7, 1, 0.8, 1, { seg: 8 });
   for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) b.cyl(0.11, 0.11, 0.9 + (i % 2) * 0.12, i % 2 ? DARKC : MILK, sx * (0.95 + i * 0.4), 0.45, 3.4, 0, 0, 0, { seg: 7 });      // a fence of chocolate fingers
   return b.build({ cast: true });
+});
+// The pier's railing in chocolate: wafer rolls for posts, a pink wafer handrail with cream piped along it, and chocolate fingers between.
+const rdChocRail = () => prefab('rdchocrail', () => {
+  const b = new Builder(0.86);
+  for (let i = 0; i < 20; i++) {
+    const z = -1 - i * 2, big = i % 5 === 0;
+    b.cyl(0.13, 0.13, big ? 1.26 : 1.0, big ? WAFER : MILK_L, 0, big ? 0.63 : 0.5, z, 0, 0, 0, { seg: 7, sharp: true });
+    if (big) { for (let k = 0; k < 3; k++) b.tor(0.135, 0.03, DARKC, 0, 0.3 + k * 0.32, z, PI / 2 + 0.25, 0, 0, { seg: 7, tseg: 3 }); b.sph(0.2, CHOC.cream, 0, 1.32, z, 1, 0.8, 1, { seg: 7 }).sph(0.12, CHOC.straw, 0, 1.5, z, 1, 1, 1, { seg: 7 }); }
+    b.cyl(0.075, 0.075, 0.86, DARKC, 0, 0.5, z - 0.68, 0, 0, 0, { seg: 5, sharp: true }).cyl(0.075, 0.075, 0.86, CHOC.cream, 0, 0.5, z - 1.34, 0, 0, 0, { seg: 5, sharp: true });
+  }
+  b.box(0.3, 0.12, CHUNK, 0xffa9bf, 0, 1.04, -CHUNK / 2).box(0.16, 0.12, CHUNK, MILK, 0, 0.12, -CHUNK / 2);
+  for (let i = 0; i < 40; i++) b.sph(0.1, CHOC.cream, 0, 1.12, -0.5 - i, 1, 0.8, 2.6, { seg: 5 });
+  return b.build({ cast: true });
+});
+// A lamp made of a wafer roll with a ribbon of chocolate, holding out two glowing foil-topped bonbons.
+const rdChocLamp = () => prefab('rdchoclamp', () => {
+  const b = new Builder(0.84);
+  b.cyl(0.3, 0.36, 0.2, MILK, 0, 0.1, 0, 0, 0, 0, { seg: 12 }).cyl(0.22, 0.28, 0.16, CHOC.pink, 0, 0.27, 0, 0, 0, 0, { seg: 12 });
+  b.add(...rdWound(new THREE.CylinderGeometry(0.1, 0.12, 3.5, 12, 24), [WAFER, DARKC, WAFER], 3, (y) => y * 3.2), 0, 2.05, 0);
+  for (const sx of [-1, 1]) {
+    b.add(...rdTube([[0, 3.7, 0], [sx * 0.3, 3.98, 0], [sx * 0.6, 3.9, 0], [sx * 0.62, 3.72, 0]], () => 0.05, 6, [DARKC]));
+    b.sph(0.21, 0xffdf9a, sx * 0.62, 3.42, 0, 1, 1.05, 1, { seg: 10, glow: true, grad: 0.85 }).cyl(0.2, 0.24, 0.12, MILK, sx * 0.62, 3.6, 0, 0, 0, 0, { seg: 10 }).cone(0.12, 0.14, CHOC.pink, sx * 0.62, 3.72, 0, 0, 0, 0, { seg: 8 });
+    for (let k = 0; k < 6; k++) b.cone(0.07, 0.15, FOIL, sx * 0.62 + Math.cos(k * 1.05) * 0.17, 3.28, Math.sin(k * 1.05) * 0.17, PI, 0, 0, { seg: 4 });
+  }
+  dippedInto(b, 0, 4.12, 0, 0.7);
+  // a basket of truffles
+  b.cyl(0.26, 0.17, 0.22, WAFER, 0, 2.5, 0.3, 0, 0, 0, { seg: 10 }).box(0.04, 0.04, 0.3, DARKC, 0, 2.62, 0.14);
+  for (let i = 0; i < 6; i++) b.sph(0.1, [MILK, CHOC.pink, DARKC, CHOC.cream][i % 4], Math.cos(i * 1.05) * 0.14, 2.66 + (i % 2) * 0.05, 0.3 + Math.sin(i * 1.05) * 0.14, 1, 1, 1, { seg: 6 });
+  return b.build({ cast: true });
+});
+// Sweets in twists of bright foil, strung from lamp to lamp.
+const rdSweetString = () => prefab('rdsweetstring', () => {
+  const b = new Builder(0.95), N = 15, cols = [CHOC.pink, FOIL, CHOC.teal, CHOC.straw, CHOC.violet], Y = (t) => -2 * t * (1 - t);
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, m = (t0 + t1) / 2, y = Y(m), z = -m * 20, c = cols[i % 5];
+    b.box(0.02, 0.02, 20 / N + 0.02, MILK, 0, y, z, Math.atan2(Y(t1) - Y(t0), 20 / N), 0, 0, { sharp: true });
+    if (i % 3 === 2) b.cyl(0.17, 0.17, 0.07, BISC, 0, y - 0.22, z, 0, 0, PI / 2, { seg: 9, sharp: true }).sph(0.05, DARKC, 0.04, y - 0.17, z + 0.05, 1, 1, 1, { seg: 4 }).sph(0.05, DARKC, 0.04, y - 0.27, z - 0.04, 1, 1, 1, { seg: 4 });
+    else { b.sph(0.17, c, 0, y - 0.22, z, 1, 1, 1.15, { seg: 8 }); for (const s of [-1, 1]) b.cone(0.13, 0.2, c, 0, y - 0.22, z + s * 0.28, -s * PI / 2, 0, 0, { seg: 5 }); }
+  }
+  return b.build({ receive: false });
+});
+// Flower beds of sweets for the edge of the promenade: truffles in paper cups, dipped strawberries, cream roses and chocolate lollies.
+const rdSweetBed = (v) => prefab('rdsweetbed' + v, () => {
+  const b = new Builder(0.86), rng = makeRng(1660 + v);
+  b.box(1.5, 0.3, 5.4, WAFER, 0, 0.13, 0).box(1.3, 0.1, 5.2, 0x5a3018, 0, 0.27, 0); for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) b.sph(0.15, i % 2 ? CHOC.cream : CHOC.pink, sx * 0.75, 0.3, -2.6 + i * 0.65, 1, 0.8, 1.6, { seg: 6 });
+  for (let i = 0; i < 7; i++) {
+    const z = -2.2 + i * 0.74, x = (i % 2 ? 0.3 : -0.3), k = (i + v) % 4;
+    if (k === 0) { b.cyl(0.34, 0.24, 0.24, [CHOC.pink, CHOC.teal, FOIL][i % 3], x, 0.42, z, 0, 0, 0, { seg: 10 }).sph(0.32, DARKC, x, 0.66, z, 1, 0.9, 1, { seg: 9 }); rdCreamInto(b, x, 0.86, z, 0.14); }
+    else if (k === 1) { b.cyl(0.03, 0.03, 1.1, 0xfff6ee, x, 0.85, z, 0, 0, 0, { seg: 5 }).cyl(0.36, 0.36, 0.12, MILK_L, x, 1.6, z, 0, 0, PI / 2, { seg: 14 }).add(...rdWound(new THREE.CylinderGeometry(0.31, 0.31, 0.16, 16, 1), [CHOC.pink, CHOC.cream], 8, () => 0), x, 1.6, z, 0, 0, PI / 2).box(0.26, 0.14, 0.05, CHOC.straw, x, 1.12, z); }
+    else if (k === 2) dippedInto(b, x, 0.62, z, 1.15, i % 2 ? WHITEC : MILK);
+    else { rdCreamInto(b, x, 0.3, z, 0.36, i % 2 ? CHOC.pinkL : CHOC.cream); b.sph(0.1, CHOC.straw, x, 0.86, z, 1, 1, 1, { seg: 6 }); }
+  }
+  return b.build({ cast: true });
+});
+// The Cocoa Pot: a cafe in an enormous striped mug of hot chocolate, with a biscuit for a porch and marshmallows melting on top. The front faces +z.
+const rdMugCafe = () => prefab('rdmugcafe', () => {
+  const b = new Builder(0.84), g = new THREE.Group();
+  b.cyl(3.0, 3.1, 0.34, CHOC.cream, 0, 0.17, 0, 0, 0, 0, { seg: 22 });
+  b.add(...rdWound(new THREE.CylinderGeometry(2.3, 2.05, 4.0, 32, 1), [CHOC.pink, CHOC.cream], 16, () => 0), 0, 2.3, 0);
+  b.tor(2.32, 0.17, CHOC.cream, 0, 4.3, 0, PI / 2, 0, 0, { seg: 28, tseg: 7 }).cyl(2.2, 2.2, 0.1, MILK, 0, 4.24, 0, 0, 0, 0, { seg: 24 });
+  b.add(...rdTube([[2.1, 3.5, -0.5], [3.1, 3.6, -0.6], [3.5, 2.6, -0.7], [3.1, 1.5, -0.6], [2.0, 1.2, -0.5]], () => 0.27, 9, [CHOC.pink]));
+  rdCreamInto(b, -0.2, 4.2, -0.1, 1.75); b.sph(0.42, CHOC.straw, -0.2, 6.75, -0.1, 1, 1, 1, { seg: 10 }).add(...rdTube([[-0.2, 7.1, -0.1], [-0.1, 7.5, -0.1], [0.2, 7.8, -0.1]], () => 0.04, 5, [0x3f8a4a]));
+  for (const [x, z, a] of [[1.5, 0.7, 0.4], [-1.6, 0.9, 1.2], [1.1, -1.4, 2], [-1.5, -1.2, 0.2]]) b.box(0.7, 0.5, 0.7, x > 0 ? 0xffffff : CHOC.pinkL, x, 4.44, z, 0.2, a, 0.15);
+  b.cyl(0.24, 0.24, 3.4, WAFER, 1.35, 5.5, 0.1, 0, 0, -0.35, { seg: 10 }); for (let i = 0; i < 4; i++) b.tor(0.25, 0.05, DARKC, 1.35 + (i - 1.5) * 0.27, 5.5 + (i - 1.5) * 0.74, 0.1, PI / 2, 0, -0.35, { seg: 10, tseg: 4 });
+  // the serving hatch, with an awning of white and milk chocolate
+  b.box(2.3, 1.3, 0.4, 0x5a2c18, 0, 2.2, 1.98).box(2.0, 1.05, 0.44, 0xffe0a0, 0, 2.2, 1.98, 0, 0, 0, { glow: true, grad: 0.8 }).box(2.7, 0.16, 0.9, BISC, 0, 1.5, 2.3);
+  for (let i = 0; i < 6; i++) b.box(0.46, 0.08, 1.2, i % 2 ? CHOC.cream : MILK, -1.15 + i * 0.46, 3.02, 2.6, 0.42, 0, 0).sph(0.23, i % 2 ? CHOC.cream : MILK, -1.15 + i * 0.46, 2.76, 3.13, 1, 0.7, 0.3, { seg: 7 });
+  for (let i = 0; i < 3; i++) b.cyl(0.17, 0.13, 0.26, [CHOC.teal, 0xffffff, CHOC.violet][i], -0.8 + i * 0.7, 1.71, 2.45, 0, 0, 0, { seg: 9 }).sph(0.17, CHOC.cream, -0.8 + i * 0.7, 1.86, 2.45, 1, 0.6, 1, { seg: 7 });
+  for (const x of [-1.5, 1.5]) b.cyl(0.44, 0.44, 0.14, CHOC.pink, x, 0.82, 3.5, 0, 0, 0, { seg: 12 }).cyl(0.1, 0.16, 0.8, MILK, x, 0.4, 3.5, 0, 0, 0, { seg: 7 });
+  g.add(b.build({ cast: true, material: MAT.double }));
+  const s = signMesh('THE COCOA POT', 2.9, 0.56, '#5a2c18', '#ffe9c8', '#ff8fb4'); s.position.set(0, 3.62, 2.36); g.add(s);
+  return g;
 });
 // Trees: cocoa trees hung with pods, a dipped strawberry on a stick, and a clump of chocolate fingers.
 const cocoaTree = (v) => prefab('cocoatree' + v, () => {
@@ -4211,7 +4355,7 @@ const LAMPS = {
   13: null,
   14: null,
   15: null,
-  16: null,
+  16: rdChocLamp,
   17: null,
   18: null,
   19: null,
@@ -4247,7 +4391,7 @@ const GARLANDS = {
   13: null,
   14: null,
   15: null,
-  16: null,
+  16: rdSweetString,
   17: null,
   18: null,
   19: null,
@@ -4409,23 +4553,13 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, sweetGround(), 0, 0, 0);
     place(group, mallowHills(index % 2), 0, 0, 0);
     place(group, rainbowArch(), 0, 0, -20);
-    const k = index % 3, stall = (z) => place(group, kiosk(pick(rng, [C.rose, C.teal, C.blue, C.red]), pick(rng, ['FUDGE', 'CANDY FLOSS', 'TOFFEE', 'SHERBET', 'JELLY BEANS'])), DECK_HALF + 2.6, 0, z, -PI / 2);
-    if (k === 0) { place(group, cupcakeHouse(), DECK_HALF + 7.5, 0, -13, -PI / 2); place(group, mallowPile(0), 9.5, 0, -31, rng() * 6); }
-    else if (k === 1) { stall(-8); place(group, jellyCastle(), 12.5, 0, -24, rng() * 6); place(group, mallowPile(1), 17, 0, -6, rng() * 6, 0.9); }
-    else { place(group, droppedIce(), 11, 0, -12, rng() * 6); stall(-30); place(group, mallowPile(1), 14.5, 0, -33, rng() * 6); }
-    for (const z of [-3, -16, -27, -38]) if (rng() < 0.75) place(group, lollyTree(Math.floor(rng() * 5)), 6.3 + rng() * 1.2 + (rng() < 0.3 ? 12 : 0), 0, z + rng() * 2, -PI / 2 + (rng() - 0.5) * 0.8, 0.85 + rng() * 0.3);
-    for (let i = 0; i < 2; i++) anim.push({ o: place(group, floatSweet((index + i) % 3), -9 - rng() * 14, WATER_Y + 0.2, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 1.2 });
-    if (rng() < 0.5) anim.push({ o: place(group, buoy(pick(rng, [C.red, C.green])), -16 - rng() * 10, WATER_Y, -rng() * CHUNK), kind: 'bob', p: rng() * 6 });
-  } else if (zone === 16) {
-    // Chocolate Coast: a chocolate-bar shore beside a sea of melted chocolate
-    place(group, chocGround(), 0, 0, 0);
-    place(group, chocHills(index % 2), 0, 0, 0);
-    if (index % 2 === 0) place(group, eclairArch(), 0, 0, -20);
-    const k = index % 3, stall = (z) => place(group, kiosk(pick(rng, [C.red, C.teal, C.blue, C.rose]), pick(rng, ['HOT COCOA', 'TRUFFLES', 'BROWNIES', 'CHOC ICES', 'FUDGE'])), DECK_HALF + 2.6, 0, z, -PI / 2);
+    const k = index % 3, stall = (z) => place(group, rdMugCafe(), DECK_HALF + 6.6, 0, z, -PI / 2);
+    rdOwnRail(group, rdChocRail);
+    for (const z of [-6, -20, -34]) place(group, rdSweetBed((index + (z < -10 ? 1 : 0)) % 3), DECK_HALF + 2.8, 0, z);
     if (k === 0) place(group, chocFactory(), DECK_HALF + 9.5, 0, -15, -PI / 2);
-    else if (k === 1) { stall(-7); place(group, chocFalls(), 17.5, 0, -25, -PI / 2); }
+    else if (k === 1) { stall(-9); place(group, chocFalls(), 17.5, 0, -25, -PI / 2); }
     else { place(group, chocHouse(), DECK_HALF + 7.5, 0, -12, -PI / 2); stall(-31); }
-    for (const z of [-3, -16, -27, -38]) if (rng() < 0.7) place(group, cocoaTree(Math.floor(rng() * 4)), 6.4 + rng() * 1.0 + (k !== 1 && rng() < 0.3 ? 13 : 0), 0, z + rng() * 2, rng() * 6, 0.85 + rng() * 0.3);
+    for (const z of [-3, -16, -27, -38]) if (rng() < 0.7) place(group, cocoaTree(Math.floor(rng() * 4)), 9.4 + rng() * 1.0 + (k !== 1 && rng() < 0.3 ? 13 : 0), 0, z + rng() * 2, rng() * 6, 0.85 + rng() * 0.3);
     for (let i = 0; i < 2; i++) anim.push({ o: place(group, floatChoc((index + i) % 3), -9 - rng() * 14, WATER_Y + 0.2, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 1.2 });
   } else if (zone === 17) {
     // Moo Town: a green meadow where the cow people live, and they wave as Robyn runs by
@@ -4640,10 +4774,14 @@ export function populate(group, rawIndex, zone, anim) {
     const swim = (o, c, r, w, more) => { o.traverse((m) => { m.frustumCulled = false; }); group.add(o); anim.push({ o, kind: 'swim', c, r, w, p: rng() * 6, ...more }); return o; };
     place(group, glassTube(), 0, 0, 0);
     place(group, seaBed(index % 3), 0, 0, 0);
-    for (let i = 0; i < 6; i++) {
-      const x = (i % 2 ? 1 : -1) * (8 + rng() * 22), z = -rng() * CHUNK, y = BED_Y + bedH(x, z + CHUNK / 2) - 0.2, top = room(z) - y;
+    for (let i = 0; i < 4; i++) {
+      const x = (i % 2 ? 1 : -1) * (13 + rng() * 16), z = -rng() * CHUNK, y = BED_Y + bedH(x, z + CHUNK / 2) - 0.2, top = room(z) - y;
       if (top > 3) anim.push({ o: place(group, kelp(Math.floor(rng() * 3)), x, y, z, rng() * 6, Math.min(1.25, top / 9.8)), kind: 'sway', p: rng() * 6 });
     }
+    // coral reefs climbing up beside the glass, on alternate sides
+    for (const [sx, z] of [[side, -9], [-side, -29]]) if (room(z) - BED_Y > 5) { const m = place(group, rdReef((index + (sx > 0 ? 1 : 0)) % 3), sx * 6.7, BED_Y - 0.3, z); if (sx < 0) m.rotation.y = PI; if (room(z) - BED_Y < 8) m.scale.y = 0.7; }
+    if ((k === 1 || k === 5) && room(-20) - BED_Y > 8) { const w = place(group, rdWreck(), -side * 16.5, BED_Y + 0.1, -13, side * 0.9 * PI / 2); w.rotation.z = 0.12; }
+    if (k === 2 || k === 4) place(group, rdCastle(), (k === 2 ? side : -side) * 17.5, BED_Y + 0.2, -24, -(k === 2 ? side : -side) * 0.95);
     // little fish in shoals, close to the glass
     for (const sx of [-1, 1]) {
       const z = -6 - rng() * 28, y = 1.2 + rng() * 3.2;
@@ -4657,10 +4795,10 @@ export function populate(group, rawIndex, zone, anim) {
     } else if (k === 3) {
       swim(whale(), [side * 62, 9, -20], [8, 1.5, 30], 0.06 * side, { wag: 'z', beat: 1.6 });      // a whale going by, far off in the blue
       swim(mantaRay(), [0, 9.2, -20], [10, 0.6, 14], -0.2 * side, { flap: 1.7 }).scale.setScalar(1.25);
-      const boat = place(group, sunkBoat(), -side * 11.5, BED_Y + bedH(-side * 11.5, -10) + 0.05, -30, 0.7 * side); boat.rotation.z = 0.1;
+      const boat = place(group, sunkBoat(), -side * 11.5, BED_Y + bedH(-side * 11.5, -10) + 0.05, -14, 0.7 * side); boat.rotation.z = 0.1;
     } else if (k === 4) {
       swim(shark(1), [side * 17, 5.2, -20], [5.5, 1.0, 14], 0.13 * side).scale.setScalar(1.45);   // a spotted whale shark, slow and enormous
-      const oc = place(group, octoRock(), -side * 8.6, 0, -22, side > 0 ? PI / 2 : -PI / 2); anim.push({ o: oc, kind: 'sway', p: rng() * 6, amp: 0.4 });
+      const oc = place(group, octoRock(), side * 8.6, 0, -26, side > 0 ? -PI / 2 : PI / 2); anim.push({ o: oc, kind: 'sway', p: rng() * 6, amp: 0.4 });
     }
     // shafts of sunlight slanting down through the deep water
     if (k >= 2 && k <= 4) for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(SHAFT_GEO, SHAFT); m.position.set((i % 2 ? 1 : -1) * (9 + rng() * 14), 5.5, -6 - i * 13); m.rotation.set(0, rng() * 1.2 - 0.6, 0.32); m.frustumCulled = false; group.add(m); }
