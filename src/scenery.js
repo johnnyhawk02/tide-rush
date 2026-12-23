@@ -4,9 +4,7 @@
 import * as THREE from 'three';
 import { Builder, C, MAT, makeRng, pick, signMesh, puffTexture, brickTexture, hillHeight, BEND_GLSL, squareEdges } from './kit.js';
 import { CHUNK, DECK_HALF, WATER_Y, ZONE_CHUNKS, ZONE_LEN, HILLS, lerp } from './config.js';
-import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto } from './obstacles.js';
-import { seagullInto, puffinInto, scallopsInto, canopyInto, hullInto, barInto, starPt, starfishInto, turretSandInto, galloperInto } from './obstacles.js';      // the seaside levels'
-import { gemPrismInto, palFaceInto, parrotInto, goldHeapInto, seaChestInto, swirlLollyInto } from './obstacles.js';      // (the coast levels: Smugglers' Cove to Marshmallow Shore)
+import { crateInto, chestInto, crystalInto, ratInto, alienInto, giftInto, caneInto, mallowInto, donutInto, lollyInto, cupcakeInto, painted, helix, swirlDisc, swirlWheelInto, coilInto, turretInto, goatInto, pineInto, boulderInto, balloonsInto, SAND, SAND_D, dippedInto, sandwichInto, MILK, MILK_L, DARKC, WHITEC, FOIL, CARAMEL, BISC, cowInto, churnInto, bottleInto, baleInto, COW_W, COW_B, HOOF, HORN, STRAW, STRAW_D, glassCol, glassInto, ovalGlassInto, mirrorBallInto, gemInto, sparkleInto, MGOLD, MGOLD_D, MSILV, PEARL, GEMS, stanchionInto, ropeInto, plinthInto, columnInto, bustInto, vaseInto, armourInto, mummyInto, pictureInto, MARBLE, MARBLE_D, VELVET, BONE, BONE_D, DREAM, pillowInto, starInto, moonInto, zedInto, nightcapInto, teddyInto, sheepInto, PXART, pixelArtInto, cubeTreeInto, NEON, NEONS, discoBallInto, speakerInto, recordInto, noteInto, dancerInto, UPS, roundTreeInto, cottageInto, GIR, giraffeHeadInto, giraffeNeckInto, giraffeBodyInto, giraffeInto, acaciaInto, ORCH, fruitInto, fruitCrateInto, orchTreeInto, BOO, ghostInto, pumpkinInto, GRK, greekColInto, amphoraInto, oliveInto, owlInto, woodHorseInto, DINO, fernInto, cycadInto, dinoNeckInto, longNeckInto, trikeInto, rexInto, caveKidInto, EGY, pyramidInto, datePalmInto, sitCatInto, camelInto, obeliskInto, ROM, gooseInto, stonePineInto, cypressInto, archWallInto, shieldInto, IZ, boneInto, tennisBallInto, bowlInto, kennelInto, izziInto, pawPrintInto, ballTreeInto, PXW, catInto, yarnBallInto, goldfishInto, cardBoxInto, cushionInto, catnipInto, BPL, donkeyInto, rockStickInto, bigTowerInto, tramInto, seagullInto, puffinInto, scallopsInto, canopyInto, hullInto, barInto, starPt, starfishInto, turretSandInto, galloperInto, gemPrismInto, palFaceInto, parrotInto, goldHeapInto, seaChestInto, swirlLollyInto, taperInto, savTuftInto } from './obstacles.js';
 
 const PI = Math.PI;
 const cache = new Map();
@@ -4316,26 +4314,43 @@ const upSet = (k) => prefab('upSet' + k, () => {
 const giraffe = (v) => prefab('giraffe' + v, () => {
   const g = new THREE.Group(), b = new Builder(0.86), n = new Builder(0.86);
   giraffeBodyInto(b);
-  g.add(b.build({ cast: true, receive: false }));
+  g.add(b.build({ cast: false, receive: false }));
   giraffeNeckInto(n, 2.2, 0.35);
   if (v === 1) { for (let i = 0; i < 4; i++) n.tor(0.27 - i * 0.012, 0.07, i % 2 ? 0xfff3d6 : 0xe5383b, 0, 0.5 + i * 0.13, 0.19 + i * 0.047, PI / 2 + 0.35, 0, 0, { seg: 10, tseg: 5 }); n.cap(0.07, 0.7, 0xe5383b, 0.26, 0.2, 0.3, 0.1, 0, 0.15, { seg: 6 }).cap(0.07, 0.5, 0xfff3d6, 0.3, 0.3, 0.1, -0.1, 0, 0.3, { seg: 6 }); }
-  const m = n.build({ cast: true, receive: false }); m.name = 'neck'; m.position.set(0, 2.35, 0.62); g.add(m);
+  const m = n.build({ cast: false, receive: false }); m.name = 'neck'; m.position.set(0, 2.35, 0.62); g.add(m);
   return g;
 });
 // A patch of savannah standing in the water hole: golden grass with tufts, r across, its top just below the deck.
 const savIsleInto = (b, x, z, r, rng) => {
-  const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.08, y - y0, 0xc8a060, x, (y + y0) / 2, z, 0, 0, 0, { seg: 14, grad: 0.75 }).cyl(r * 0.96, r, 0.14, GIR.grass, x, y + 0.02, z, 0, 0, 0, { seg: 14, grad: 1 });
-  for (let i = 0; i < 9; i++) { const a = rng() * 6.28, d = r * (0.2 + rng() * 0.7); b.cone(0.16, 0.5 + rng() * 0.3, i % 2 ? GIR.grassD : 0xd0c868, x + Math.cos(a) * d, y + 0.3, z + Math.sin(a) * d, 0, 0, (rng() - 0.5) * 0.4, { seg: 4 }); }
+  const y0 = WATER_Y - 1.2, y = -0.5, bank = 0xb8794a, bankL = 0xd89a62;
+  // the bank in layers, each a little further out, like the cut edge of a cake
+  b.cyl(r * 1.0, r * 1.04, 0.7, bankL, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.85 }).cyl(r * 1.05, r * 1.1, 0.8, bank, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.85 }).cyl(r * 1.13, r * 1.2, y - 1.4 - y0, 0x9a6038, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.8 });
+  b.cyl(r * 0.99, r * 1.02, 0.2, GIR.grass, x, y + 0.0, z, 0, 0, 0, { seg: 14, grad: 1 });
+  // worn paths, greener dips and tussocks
+  for (let i = 0; i < 5; i++) { const a = rng() * 6.28, d = r * rng() * 0.6; b.sph(1, [0xf0d488, 0xb8b050, 0xcfa850][i % 3], x + Math.cos(a) * d, y + 0.09, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
+  for (let i = 0; i < 15; i++) { const a = rng() * 6.28, d = r * (0.35 + rng() * 0.6); savTuftInto(b, x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 1.0 + rng() * 0.8, i % 3 ? GIR.grassD : 0xb0a840, 4); }
+  for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = r * (0.94 + rng() * 0.2); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0xd8a878 : 0xa8785a, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.4, 0.3 + rng() * 0.25, 0.4 + rng() * 0.3); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + rng(), px = x + Math.cos(a) * r * 0.86, pz = z + Math.sin(a) * r * 0.86; b.sph(0.13, [0xff6f6f, 0xffffff, 0xff8fb0][i % 3], px, y + 0.28, pz, 1, 0.6, 1, { seg: 5 }).cyl(0.02, 0.02, 0.24, GIR.leafD, px, y + 0.16, pz, 0, 0, 0, { seg: 3 }); }
 };
 // A tall thin house for a tall thin person, who is at home: the chimney is for the neck. It faces +z.
 const giraffeHouseInto = (b) => {
-  b.box(2.6, 5.2, 2.6, 0xfff3d6, 0, 2.6, 0, 0, 0, 0, { grad: 0.9 }).prism(3.0, 1.4, 3.0, 0xc94a3a, 0, 5.2, 0, 0);
-  b.box(0.9, 3.4, 0.08, 0x3f8fd8, 0, 1.7, 1.32).sph(0.07, 0xffd23f, 0.3, 2.6, 1.38, 1, 1, 1, { seg: 5 }).box(0.5, 0.5, 0.04, 0xffe9a0, 0, 3.0, 1.37, 0, 0, 0, { glow: true, grad: 1 });
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) b.box(0.5, 0.6, 0.06, 0xffe9a0, sx * 0.85, 1.2 + i * 1.5, 1.31, 0, 0, 0, { glow: true, grad: 1 }).box(0.6, 0.06, 0.1, 0xffffff, sx * 0.85, 0.86 + i * 1.5, 1.33);
-  b.cyl(0.42, 0.42, 1.0, 0xb5553c, 0.5, 6.1, -0.4, 0, 0, 0, { seg: 8 });
-  b.at(0.5, 6.0, -0.4, 0.5, () => giraffeNeckInto(b, 1.9, 0.12));
-  for (let i = 0; i < 6; i++) b.sph(0.16, GIR.spot, -1.31, 0.8 + i * 0.8, -0.8 + ((i * 5) % 4) * 0.5, 0.3, 1.2, 1, { seg: 5 });
+  // rounded plaster corners, timber bands, shutters and window boxes on every floor, a balcony half way up and a thatched roof
+  const W = 0xfff0d2, T = 0x8a4a2c, SH = 0x2f9fa8;
+  b.box(3.4, 0.5, 3.4, 0xc89a68, 0, 0.2, 0).box(2.7, 5.4, 2.7, W, 0, 2.9, 0, 0, 0, 0, { grad: 0.88 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.24, 5.4, 0.24, T, sx * 1.32, 2.9, sz * 1.32);
+  for (const y of [2.3, 4.0]) b.box(2.94, 0.18, 2.94, T, 0, y, 0);
+  b.cone(2.75, 1.3, 0xd8a850, 0, 6.15, 0, 0, PI / 4, 0, { seg: 4, grad: 0.8 }).cone(2.1, 1.4, 0xe8c068, 0, 6.75, 0, 0, PI / 4, 0, { seg: 4, grad: 0.85 });
+  for (let i = 0; i < 16; i++) { const e = i >> 2, u = -1.5 + (i % 4), p = [[u, 1.95], [1.95, u], [-u, -1.95], [-1.95, -u]][e]; b.cone(0.3, 0.6, i % 2 ? 0xd8a850 : 0xc89440, p[0], 5.42, p[1], PI, 0, 0, { seg: 4 }); }
+  // the front door, as tall as two of anybody else's
+  b.box(1.16, 3.0, 0.1, T, 0, 1.9, 1.36).box(0.92, 2.8, 0.12, 0xe5583a, 0, 1.8, 1.4).box(0.66, 0.9, 0.05, 0xff8a6a, 0, 1.1, 1.47).box(0.66, 0.9, 0.05, 0xff8a6a, 0, 2.2, 1.47).sph(0.1, 0xffd23f, 0.32, 1.8, 1.5, 1, 1, 1, { seg: 6 });
+  for (const sx of [-1, 1]) for (const y of [1.5, 3.2, 4.8]) {
+    b.box(0.56, 0.72, 0.08, 0xffe9a0, sx * 0.95, y, 1.36, 0, 0, 0, { glow: true, grad: 1 }).box(0.06, 0.72, 0.12, 0xffffff, sx * 0.95, y, 1.38).box(0.56, 0.06, 0.12, 0xffffff, sx * 0.95, y, 1.38);
+    if (y > 2) b.box(0.6, 0.18, 0.26, SH, sx * 0.95, y - 0.48, 1.48).sph(0.14, 0xff6f9f, sx * 0.95 - 0.16, y - 0.34, 1.5, 1, 0.8, 1, { seg: 5 }).sph(0.14, 0xffffff, sx * 0.95 + 0.14, y - 0.34, 1.5, 1, 0.8, 1, { seg: 5 });
+  }
+  for (const sd of [-1, 1]) for (const y of [1.4, 3.1, 4.75]) for (const dz of [-0.6, 0.6]) b.box(0.08, 0.72, 0.56, 0xffe9a0, sd * 1.37, y, dz, 0, 0, 0, { glow: true, grad: 1 }).box(0.12, 0.72, 0.06, 0xffffff, sd * 1.38, y, dz).box(0.1, 0.78, 0.16, SH, sd * 1.39, y, dz - 0.38).box(0.1, 0.78, 0.16, SH, sd * 1.39, y, dz + 0.38).box(0.24, 0.16, 0.66, 0xe5583a, sd * 1.46, y - 0.46, dz);
+  b.box(1.0, 0.1, 0.7, T, 0, 4.1, 1.66).box(1.0, 0.44, 0.06, 0xffffff, 0, 4.36, 1.98); b.box(0.7, 1.0, 0.06, SH, 0, 4.65, 1.38);
+  b.cyl(0.55, 0.62, 1.3, 0xb5553c, 0.6, 6.5, -0.3, 0, 0, 0, { seg: 9 }).cyl(0.68, 0.68, 0.18, 0xd87a58, 0.6, 7.15, -0.3, 0, 0, 0, { seg: 9 });
+  b.at(0.6, 6.9, -0.3, 0.3, () => { giraffeNeckInto(b, 2.0, 0.16); b.tor(0.26, 0.09, 0x2f8fd8, 0, 0.7, 0.1, PI / 2, 0, 0, { seg: 10, tseg: 5 }); }, 1.25);
 };
 // Two enormous giraffes, one either side of the pier, touching noses high over the middle of it.
 const giraffeKiss = () => prefab('giraffeKiss', () => {
@@ -4368,6 +4383,47 @@ const giraffeBalloon = () => prefab('giraffeBalloon', () => {
   b.at(0.2, 0.2, 0.3, 0.6, () => giraffeNeckInto(b, 1.3, 0.3), 0.8);
   return b.build({ cast: false, receive: false });
 });
+// A stall in the shade that sells scarves by the mile, with a customer trying one on. It faces +z.
+const scarfShopInto = (b) => {
+  b.box(3.8, 0.16, 2.0, 0x9a6038, 0, 0.08, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.09, 0.11, sz > 0 ? 3.0 : 3.6, GIR.bark, sx * 1.75, sz > 0 ? 1.5 : 1.8, sz * 0.85, 0, 0, 0, { seg: 6 });
+  for (let i = 0; i < 8; i++) b.box(0.5, 0.1, 2.3, i % 2 ? 0xffffff : 0x2f9fa8, -1.75 + i * 0.5, 3.32, 0.05, 0.3, 0, 0).cyl(0.25, 0.25, 0.08, i % 2 ? 0xffffff : 0x2f9fa8, -1.75 + i * 0.5, 2.92, 1.15, PI / 2 + 0.2, 0, 0, { seg: 8 });
+  b.box(3.4, 0.9, 0.7, 0xc8784a, 0, 0.55, 0.6, 0, 0, 0, { grad: 0.85 }).box(3.6, 0.12, 0.9, 0xffe0a8, 0, 1.05, 0.6);
+  [0xe5383b, 0xff8fb0, 0x2f8fd8, 0x7fc46a, 0xffffff].forEach((c, i) => { for (let q = 0; q < 6; q++) b.box(0.42, 0.36, 0.09, q % 2 ? c : (i === 4 ? 0xe5383b : 0xffffff), -1.4 + i * 0.7, 2.7 - q * 0.36, 0.95 + Math.sin(q * 1.2 + i) * 0.05, 0, 0, 0); });
+  for (let i = 0; i < 4; i++) b.tor(0.2, 0.1, [0xff8fb0, 0x7fc46a, 0xe5383b, 0x2f8fd8][i], -1.2 + i * 0.8, 1.2, 0.6, PI / 2, 0, 0, { seg: 9, tseg: 5 });
+};
+// A string from lamp to lamp with n things on it: item(b, i, t, y) adds each one (t runs from 0 to 1 along it, y is the height of the string there).
+const swagInto = (b, n, rope, item, thick = 0.02) => {
+  const y = (t) => -2 * t * (1 - t), N = 16;
+  for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; b.box(thick, thick, Math.hypot(20 / N, y(t1) - y(t0)) * 1.02, rope, 0, (y(t0) + y(t1)) / 2, -(t0 + t1) * 10, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0); }
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; item(b, i, t, y(t)); }
+};
+const pennant = (b, y, z, w, h, c, tip = 0.5) => b.flat([[[0, y, z + w / 2], [0, y, z - w / 2], [0, y - h, z + w * (0.5 - tip)]]], c);
+// The lamp-posts are giraffes too: a long spotted neck in a scarf, with a lantern hanging from each end of the stick in its mouth.
+const giraffeLamp = () => prefab('giraffeLamp', () => {
+  const b = new Builder(0.84);
+  b.cyl(0.24, 0.3, 0.2, 0x7a4428, 0, 0.1, 0, 0, 0, 0, { seg: 9 }).cyl(0.2, 0.24, 0.16, GIR.hoof, 0, 0.28, 0, 0, 0, 0, { seg: 9 }).cyl(0.105, 0.17, 3.4, GIR.coat, 0, 2.0, 0, 0, 0, 0, { seg: 9, grad: 0.92 });
+  for (let i = 0; i < 11; i++) { const y = 0.55 + i * 0.27, a = i * 2.2, r = 0.155 - y * 0.017; b.sph(0.085, GIR.spot, Math.sin(a) * r, y, Math.cos(a) * r, 1, 1.4, 1, { seg: 3 }); }
+  b.cyl(0.2, 0.2, 0.16, 0xe5383b, 0, 2.95, 0, 0, 0, 0, { seg: 9 }).cyl(0.19, 0.19, 0.14, 0xffffff, 0, 3.09, 0, 0, 0, 0, { seg: 9 });
+  b.box(0.12, 0.5, 0.05, 0xe5383b, 0.1, 2.72, 0.15, 0.05, 0, -0.12);
+  b.at(0, 3.68, -0.04, 0, () => {
+    b.sph(0.25, GIR.coat, 0, 0.12, 0.1, 0.95, 0.95, 1.2, { seg: 7 }).sph(0.19, GIR.pale, 0, 0.02, 0.42, 1, 0.8, 1.25, { seg: 6 });
+    for (const sx of [-1, 1]) b.sph(0.08, 0xffffff, sx * 0.17, 0.23, 0.2, 0.75, 1.15, 1, { seg: 5 }).sph(0.05, 0x1b1f24, sx * 0.2, 0.23, 0.25, 0.7, 1.2, 1, { seg: 5 }).sph(0.14, GIR.coat, sx * 0.32, 0.3, -0.04, 1.25, 0.5, 0.75, { seg: 5 }).cyl(0.032, 0.045, 0.22, GIR.coat, sx * 0.1, 0.44, 0.02, 0, 0, sx * -0.12, { seg: 4 }).sph(0.07, GIR.horn, sx * 0.115, 0.57, 0.02, 1, 1, 1, { seg: 5 });
+  }, 0.95);
+  b.cyl(0.03, 0.03, 1.5, GIR.bark, 0, 3.64, 0.5, 0, 0, PI / 2, { seg: 5 });
+  for (const sx of [-1, 1]) b.cyl(0.012, 0.012, 0.16, 0x4a3424, sx * 0.66, 3.55, 0.5, 0, 0, 0, { seg: 3 }).cone(0.17, 0.13, 0xe5583a, sx * 0.66, 3.44, 0.5, 0, 0, 0, { seg: 8 }).cyl(0.13, 0.1, 0.26, 0xfff1c2, sx * 0.66, 3.26, 0.5, 0, 0, 0, { glow: true, grad: 0.85, seg: 8 }).cyl(0.11, 0.07, 0.05, 0xe5583a, sx * 0.66, 3.11, 0.5, 0, 0, 0, { seg: 8 });
+  return b.build({ cast: false });
+});
+const giraffeSwag = () => prefab('giraffeSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 17, 0xc89a5a, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 4 === 2) { b.sph(0.17, GIR.leaf, 0, y - 0.12, z, 0.5, 0.8, 1.2, { seg: 6 }).sph(0.13, 0x86bf48, 0, y - 0.26, z + 0.1, 0.5, 0.8, 1, { seg: 5 }).sph(0.07, 0xe5383b, 0.04, y - 0.3, z - 0.08, 1, 1, 1, { seg: 5 }); return; }
+    pennant(b, y, z, 0.9, 0.56, i % 2 ? 0xfff3d6 : [0x2f9fa8, 0xe5583a, 0xf2a83e][(i >> 1) % 3]);
+    if (i % 2) for (const [dy, dz, r] of [[0.13, 0.16, 0.09], [0.14, -0.14, 0.08], [0.32, 0.01, 0.075]]) b.cyl(r, r, 0.014, GIR.spot, 0, y - dy, z + dz, 0, 0, PI / 2, { seg: 5 });
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of Giraffe World, as one model.
 const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2410 + k);
@@ -4375,8 +4431,8 @@ const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
     savIsleInto(b, 13, -13, 5.2, rng); acaciaInto(b, 14.8, -0.45, -15, 1.5, 0.4); acaciaInto(b, 15.4, -0.45, -10.4, 1.0, 2);
     savIsleInto(b, -13, -28, 5.2, rng); b.at(-13.4, -0.45, -28, PI / 2, () => giraffeHouseInto(b)); acaciaInto(b, -15.5, -0.45, -24.6, 1.1, 1);
   } else if (k === 1) {
-    savIsleInto(b, -13, -12, 5.2, rng); acaciaInto(b, -15, -0.45, -13.6, 1.6, 1.2);
-    for (const [x, z] of [[-11.2, -8.8], [-10.4, -15]]) b.cone(0.7, 1.5, 0xb5814f, x, 0.3, z, 0, 0, 0, { seg: 8 }).cone(0.36, 0.8, 0xa87444, x + 0.5, -0.05, z + 0.3, 0, 0, -0.15, { seg: 6 });
+    savIsleInto(b, -13, -12, 5.2, rng); acaciaInto(b, -15.6, -0.45, -14.6, 1.6, 1.2); b.at(-13.6, -0.45, -8.6, PI / 2 + 0.25, () => scarfShopInto(b));
+    for (const [x, z, s] of [[-10.0, -15.4, 1], [-12.4, -16.2, 0.7]]) for (const [dx, dz, r, h, c] of [[0, 0, 0.6, 2.0, 0xc4703c], [0.6, 0.2, 0.42, 1.2, 0xdc9058], [-0.5, 0.3, 0.4, 1.4, 0xb0602f]]) b.cyl(r * 0.4 * s, r * s, h * s, c, x + dx * s, -0.45 + h * s / 2, z + dz * s, 0, 0, dx * -0.1, { seg: 7 }).sph(r * 0.42 * s, c, x + dx * s, -0.45 + h * s, z + dz * s, 1, 1, 1, { seg: 6 });
     savIsleInto(b, 14.5, -30, 4.4, rng); acaciaInto(b, 15, -0.45, -30.5, 1.4, 2.6);
   } else {
     savIsleInto(b, 13, -26, 5.4, rng); giraffeInto(b, 13.6, -0.45, -24.4, 1.0, { ry: -PI / 2 - 0.3 }); giraffeInto(b, 11.6, -0.45, -27.6, 0.5, { ry: -PI / 2 + 0.2, neck: 1.9 }); acaciaInto(b, 15.8, -0.45, -28.4, 1.3, 0.7);
@@ -4386,60 +4442,108 @@ const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
   for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) {
     const x = sd * (34 + rng() * 10), z = -4 - i * 13 - rng() * 4, r = 8 + rng() * 5;
     b.sph(r, i % 2 ? GIR.grass : GIR.grassD, x, WATER_Y - 1, z, 1.3, 0.55 + rng() * 0.2, 1, { seg: 10, grad: 0.7 });
-    if ((i + k) % 2 === 0) b.at(x + sd * r * 0.5, WATER_Y + r * 0.2, z - 2, -sd * PI / 2 + (rng() - 0.5), () => giraffeNeckInto(b, 2.2, 0.3), 3.2);
+    if ((i + k) % 2 === 0) b.at(x + sd * r * 0.5, WATER_Y + r * 0.2, z - 2, -sd * PI / 2 + (rng() - 0.5), () => giraffeNeckInto(b, 2.2, 0.3, { far: true }), 3.2);
     else acaciaInto(b, x - sd * r * 0.3, WATER_Y + r * 0.42, z, 2.2, rng() * 6);
   }
   // reeds at the edge of the water hole
   for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const x = sd * (6 + rng() * 14), z = -rng() * CHUNK; for (let q = 0; q < 4; q++) b.cyl(0.03, 0.04, 1.2 + q * 0.2, GIR.leafD, x + q * 0.16, WATER_Y + 0.5, z + (q % 2) * 0.14, 0, 0, (q - 1.5) * 0.08, { seg: 4 }).sph(0.07, GIR.bark, x + q * 0.16 - (q - 1.5) * 0.06, WATER_Y + 1.15 + q * 0.1, z + (q % 2) * 0.14, 1, 2.2, 1, { seg: 5 }); }
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 
 // ---------- Orchard Land ----------
 const OGRASS = 0x7cc850, OGRASS_L = 0x98d868, OGRASS_D = 0x62b040;
 const ORCH_ROWS = [[0, 5, 1, 2, 6], [1, 2, 6, 3, 4]];   // what grows in each row, counting out from the boards: right side, then left (see orchTreeInto)
-// Grass either side of the boards with daisies in it, and rows and rows of fruit trees. clear(side, row, z) is true where a tree is
-// left out to make room for something else.
-const orchRowsInto = (b, rng, clear) => {
+// The ground either side of the boards: a border of lavender, tulips and daisies in dark earth, a gravel path with stepping stones, then
+// grass mown in stripes with a round bed of earth under every tree. The top of the grass is at y = 0.
+const orchGroundInto = (b, rng) => {
   for (const sd of [-1, 1]) {
-    b.box(46, 3.6, CHUNK, OGRASS, sd * (DECK_HALF + 23), -1.82, -CHUNK / 2);
-    for (let i = 0; i < 20; i++) b.box(0.34, 0.18, 1.9, i % 2 ? 0xd9d2c4 : 0xc4bcae, sd * (DECK_HALF + 0.17), 0.03, -1 - i * 2);
-    for (let i = 0; i < 9; i++) b.sph(1, i % 2 ? OGRASS_L : OGRASS_D, sd * (DECK_HALF + 2.5 + rng() * 24), -0.04, -rng() * CHUNK, 1.5 + rng() * 2.6, 0.07, 1 + rng() * 2, { seg: 7 });
-    for (let i = 0; i < 30; i++) { const x = sd * (DECK_HALF + 0.9 + rng() * 14), z = -rng() * CHUNK; b.sph(0.08, [0xffffff, 0xffd23f, ORCH.blossom][i % 3], x, 0.1, z, 1, 0.5, 1, { seg: 5 }); }
-    for (let row = 0; row < 5; row++) for (let j = 0; j < 5; j++) {
-      const x = sd * (9 + row * 6.5), z = -4 - j * 8;
-      if (clear(sd, row, z)) continue;
-      const kind = ORCH_ROWS[sd > 0 ? 0 : 1][row], s = 0.95 + rng() * 0.25;
-      orchTreeInto(b, x + (rng() - 0.5) * 0.6, 0, z + (rng() - 0.5) * 0.6, s, kind, rng() * 6);
-      // windfalls under the trees in the front rows
-      if (row < 2 && kind < 5) for (let q = 0; q < 2; q++) fruitInto(b, kind, x + (rng() - 0.5) * 2.4, 0.1, z + (rng() - 0.5) * 2.4, 0.11, 5);
+    const X = (x) => sd * x, box = (x0, x1, y, h, c) => b.box(x1 - x0, h, CHUNK, c, X((x0 + x1) / 2), y - h / 2, -CHUNK / 2, 0, 0, 0, { grad: 1 });
+    box(DECK_HALF, DECK_HALF + 46, 0, 3.6, 0x82b858);
+    box(DECK_HALF + 0.3, 6.35, 0.05, 0.1, 0x6a4a34);                                                       // the border's earth
+    for (let i = 0; i < 20; i++) b.add(new THREE.BoxGeometry(0.3, 0.2, 1.86), i % 3 ? 0xd8d0c0 : 0xb8b0a0, X(DECK_HALF + 0.17), 0.05, -1 - i * 2, 0, (rng() - 0.5) * 0.04, 0);
+    box(6.45, 7.75, 0.035, 0.08, 0xe6d4a8); box(6.35, 6.47, 0.06, 0.1, 0xa8d070); box(7.73, 7.86, 0.06, 0.1, 0xa8d070);      // the path and its edges
+    for (let i = 0; i < 13; i++) b.cyl(0.36 + rng() * 0.14, 0.42, 0.06, i % 2 ? 0xc8bca4 : 0xb4a890, X(7.1 + (i % 2 ? 0.16 : -0.16)), 0.06, -1.5 - i * 3.05, 0, rng() * 3, 0, { seg: 7 });
+    for (let i = 0; i < 7; i++) box(11.6 + i * 6.5, 14.0 + i * 6.5, 0.02, 0.05, i % 2 ? 0x96c868 : 0x9ed070);                 // mown stripes between the rows of trees
+    // the flowers: long drifts of one kind after another
+    for (let i = 0; i < 32; i++) {
+      const z = -0.6 - i * 1.25, drift = Math.floor((i + (sd > 0 ? 2 : 0)) / 4) % 4, x = 5.15 + rng() * 0.25, x2 = 5.85 + rng() * 0.2;
+      for (const [px, pz] of i % 3 ? [[x, z], [x2, z - 0.55]] : [[(x + x2) / 2, z - 0.2]]) {
+        if (drift === 0) { b.add(new THREE.IcosahedronGeometry(0.3, 0), 0x7a9a5a, X(px), 0.12, pz, 0, i, 0, 1, 0.8, 1); for (let q = 0; q < 4; q++) b.cone(0.07, 0.42, q % 2 ? 0x9a6fe0 : 0xb48af0, X(px) + (q - 1.5) * 0.11, 0.42, pz + (q % 2 - 0.5) * 0.16, 0, 0, (1.5 - q) * 0.2, { seg: 3 }); }      // lavender
+        else if (drift === 1) { for (let q = 0; q < 2; q++) { const qx = X(px) + (q - 0.5) * 0.26, qz = pz + (q - 0.5) * 0.2; b.cone(0.1, 0.36, 0x5f9f48, qx, 0.2, qz, 0, 0, 0, { seg: 3 }).add(new THREE.IcosahedronGeometry(0.11, 0), i % 2 ? 0xe5383b : 0xff7a9a, qx, 0.46, qz, 0, q, 0, 1, 1.3, 1); } }      // tulips
+        else if (drift === 2) { b.add(new THREE.IcosahedronGeometry(0.27, 0), 0x5f9f48, X(px), 0.06, pz, 0, i, 0, 1.1, 0.7, 1.1); for (let q = 0; q < 3; q++) b.cone(0.11, 0.05, 0xffffff, X(px) + Math.cos(q * 2.1) * 0.15, 0.3, pz + Math.sin(q * 2.1) * 0.15, 0.2, 0, 0, { seg: 6 }).add(new THREE.OctahedronGeometry(0.05, 0), 0xffb347, X(px) + Math.cos(q * 2.1) * 0.15, 0.33, pz + Math.sin(q * 2.1) * 0.15 + 0.01); }      // daisies
+        else { b.add(new THREE.IcosahedronGeometry(0.36, 0), i % 2 ? 0x6fae50 : 0x5f9f48, X(px), 0.12, pz, 0, i, 0, 1, 0.85, 1); for (let q = 0; q < 3; q++) b.add(new THREE.IcosahedronGeometry(0.075, 0), 0xffb0d0, X(px) + (q - 1) * 0.15, 0.36 - (q % 2 ? 0 : 0.06), pz + 0.1); }      // a clipped bush with pink buds
+      }
     }
-    // green hills beyond the last row
-    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? OGRASS_D : 0x6cb848, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 9, grad: 0.75 });
+    // tufts and a few buttercups out on the grass
+    for (let i = 0; i < 26; i++) { const x = X(8.2 + rng() * 15), z = -rng() * CHUNK, s = 0.8 + rng() * 0.6; for (let q = 0; q < 3; q++) b.cone(0.06 * s, 0.4 * s, q % 2 ? 0x6aa044 : 0xa8d878, x + (q - 1) * 0.1, 0.16 * s, z + (q % 2) * 0.08, 0, 0, (1 - q) * 0.35, { seg: 3 }); if (i % 3 === 0) b.add(new THREE.IcosahedronGeometry(0.09, 0), [0xffffff, 0xffe27a, 0xffb0d0][(i / 3 | 0) % 3], x + 0.24, 0.2, z); }
+  }
+};
+// (true where a tree is left out to make room for something else, in each of the three stretches)
+const ORCH_CLEAR = [
+  (sd, row, z) => sd > 0 && row === 0 && z === -12,
+  (sd, row, z) => (sd < 0 && row === 0 && z === -12) || (sd > 0 && row < 2 && (z === -28 || (row === 0 && z === -20))),
+  (sd, row, z) => (sd > 0 && row < 2 && (z === -20 || z === -28)) || (sd < 0 && row === 0 && (z === -12 || z === -20)),
+];
+const orchGround = (k) => prefab('orchGround' + k, () => { const b = new Builder(0.86); orchGroundInto(b, makeRng(2520 + k)); orchRowsInto(b, makeRng(2540 + k), ORCH_CLEAR[k], 1, 5); if (k === 2) { b.at(11.5, 0, -24, -PI / 2, () => appleHouseInto(b)); b.at(-10.0, 0, -13, 0.32, () => tractorInto(b)); } return b.build({ cast: false, receive: true }); });
+// Rows and rows of fruit trees either side of the boards, and the hills beyond. clear(side, row, z) is true where a tree is
+// left out to make room for something else.
+const orchRowsInto = (b, rng, clear, r0, r1) => {
+  for (const sd of [-1, 1]) {
+    for (let row = r0; row < r1; row++) for (let j = 0; j < 5; j++) {
+      const x = sd * (9.6 + row * 6.5), z = -4 - j * 8;
+      if (clear(sd, row, z)) continue;
+      const kind = ORCH_ROWS[sd > 0 ? 0 : 1][row], s = (row < 2 ? 1.05 : 0.95) + rng() * 0.22, px = x + (rng() - 0.5) * 0.6, pz = z + (rng() - 0.5) * 0.6;
+      if (row < 3) b.cyl(1.25, 1.3, 0.05, kind >= 5 ? 0xf0b8cc : 0x8a6a48, px, 0.04, pz, 0, rng() * 3, 0, { seg: 9 });
+      orchTreeInto(b, px, 0, pz, s, kind, rng() * 6, row < 1 ? true : row < 3 ? false : null);
+      if (row < 2 && kind < 5) for (let q = 0; q < 4; q++) b.add(new THREE.IcosahedronGeometry(0.14, 0), [ORCH.apple, ORCH.pear, ORCH.orange, ORCH.plum, ORCH.cherry][kind], px + Math.cos(q * 1.8) * (0.7 + q * 0.16), 0.14, pz + Math.sin(q * 1.8) * (0.7 + q * 0.16));
+    }
+    if (r1 > 3) for (let i = 0; i < 2; i++) { const hx = sd * (56 + rng() * 8), hz = -8 - i * 20 - rng() * 6, r = 15 + rng() * 5; b.sph(r, i % 2 ? 0x74ac50 : 0x8cc060, hx, -2, hz, 1.2, 0.4 + rng() * 0.15, 1, { seg: 11, grad: 0.75 }); for (let q = 0; q < 5; q++) b.add(new THREE.IcosahedronGeometry(1.5, 0), q % 2 ? 0x4f9438 : 0xffc0d8, hx - sd * (6 + q * 1.4), r * 0.42 - 2 - Math.abs(q - 2) * 0.5, hz + (q - 2) * 3.4, 0, q, 0, 1, 1, 1, { grad: 0.7 }); }
   }
 };
 // A stall selling what the orchard grows (the sign is added by fruitStall). It faces +z.
 const stallInto = (b) => {
-  b.box(3.6, 1.0, 1.3, 0xc8964a, 0, 0.5, 0, 0, 0, 0, { grad: 0.85 }).box(3.8, 0.1, 1.5, 0xa87a3a, 0, 1.05, 0);
-  for (const sx of [-1, 1]) b.box(0.12, 3.0, 0.12, 0xfff3d6, sx * 1.8, 1.5, -0.6).box(0.12, 2.5, 0.12, 0xfff3d6, sx * 1.8, 1.25, 0.66);
-  for (let i = 0; i < 8; i++) b.box(0.5, 0.08, 1.8, i % 2 ? 0xffffff : 0xe5383b, -1.75 + i * 0.5, 2.78, 0.05, 0.36, 0, 0);
-  for (let i = 0; i < 4; i++) fruitCrateInto(b, -1.35 + i * 0.9, 1.1, 0.1, 0.8, [0, 1, 2, 3][i]);
-  fruitCrateInto(b, -2.6, 0, 0.5, 1.0, 4, 0.3); fruitCrateInto(b, 2.7, 0, 0.4, 1.0, 0, -0.2);
-  for (let i = 0; i < 3; i++) b.cyl(0.12, 0.1, 0.34, [0xffb347, 0xe5383b, 0xd8d04a][i], 0.9 + i * 0.3, 1.27, 0.55, 0, 0, 0, { seg: 7 });
+  b.box(4.6, 0.14, 2.6, 0xb8845a, 0, 0.07, 0.3); for (let i = 0; i < 6; i++) b.box(0.05, 0.16, 2.6, 0x8a5a34, -1.9 + i * 0.76, 0.075, 0.3);
+  // the counter, planked, with a red and white cloth along the front
+  b.box(3.8, 0.95, 1.2, 0xc8864a, 0, 0.6, 0, 0, 0, 0, { grad: 0.8 }).box(4.0, 0.12, 1.5, 0xf0c888, 0, 1.12, 0);
+  for (let i = 0; i < 10; i++) b.box(0.4, 0.4, 0.06, i % 2 ? 0xffffff : 0xe5383b, -1.8 + i * 0.4, 0.92, 0.76).cone(0.2, 0.2, i % 2 ? 0xffffff : 0xe5383b, -1.8 + i * 0.4, 0.64, 0.76, PI, PI / 4, 0, { seg: 4 });
+  for (const sx of [-1, 1]) b.cyl(0.09, 0.09, 3.7, 0xffffff, sx * 1.95, 1.9, -0.75, 0, 0, 0, { seg: 7 }).cyl(0.09, 0.09, 3.0, 0xffffff, sx * 1.95, 1.55, 0.95, 0, 0, 0, { seg: 7 }).sph(0.15, 0xe5383b, sx * 1.95, 3.1, 0.95, 1, 1, 1, { seg: 7 });
+  for (let i = 0; i < 9; i++) { const c = i % 2 ? 0xffffff : 0xe5383b, x = -2.0 + i * 0.5; b.box(0.5, 0.09, 2.5, c, x, 3.42, 0.1, 0.32, 0, 0).cyl(0.25, 0.25, 0.09, c, x, 3.0, 1.3, PI / 2 + 0.1, 0, 0, { seg: 9 }); }
+  for (let i = 0; i < 4; i++) b.at(-1.42 + i * 0.95, 1.18, 0.1, 0, () => fruitCrateInto(b, 0, 0, 0, 0.88, [0, 1, 2, 3][i]));
+  fruitCrateInto(b, -2.6, 0.1, 1.1, 1.1, 4, 0.3); fruitCrateInto(b, 2.6, 0.1, 1.0, 1.1, 0, -0.2); fruitCrateInto(b, 2.5, 0.68, 1.0, 0.9, 1, 0.15);
+  // the hedgehog's scales, some jam, and a pumpkin-sized apple on the roof
+  for (let i = 0; i < 4; i++) b.cyl(0.13, 0.12, 0.28, [0xffb347, 0xe5383b, 0x8a4fb0, 0xd8d04a][i], -1.7 + i * 0.32, 1.32, 0.6, 0, 0, 0, { seg: 8 }).cyl(0.14, 0.14, 0.06, i % 2 ? 0xffffff : 0xff8fb0, -1.7 + i * 0.32, 1.48, 0.6, 0, 0, 0, { seg: 8 });
+  fruitInto(b, 0, 0, 4.3, -0.3, 0.75, 12);
 };
 const fruitStall = () => prefab('fruitStall', () => {
   const b = new Builder(0.88), g = new THREE.Group();
-  stallInto(b); g.add(b.build({ cast: true, receive: false }));
-  const s = signMesh('FRESH FRUIT', 3.2, 0.56, '#fff3d6', '#2f7a34', '#e5383b'); s.position.set(0, 2.2, 0.98); s.rotation.x = -0.2; g.add(s);
+  stallInto(b); g.add(b.build({ cast: false, receive: false }));
+  const s = signMesh('FRESH FRUIT', 3.0, 0.56, '#fff3d6', '#2f7a34', '#e5383b'); s.position.set(0, 2.62, 1.22); s.rotation.x = -0.1; g.add(s);
   return g;
 });
 // A tractor with a trailer piled with apples, parked between the rows. It faces +z.
 const tractorInto = (b) => {
-  b.box(1.5, 0.9, 2.4, 0xe5383b, 0, 1.25, 0.4, 0, 0, 0, { grad: 0.85 }).box(1.4, 0.7, 1.4, 0xc22a2e, 0, 1.2, 1.9).box(1.5, 1.3, 1.3, 0x3a4252, 0, 2.3, -0.2, 0, 0, 0, { grad: 0.9 }).box(1.7, 0.1, 1.5, 0xe5383b, 0, 3.0, -0.2);
-  for (const sx of [-1, 1]) { b.cyl(0.95, 0.95, 0.5, 0x24262c, sx * 1.0, 0.95, -0.3, 0, 0, PI / 2, { seg: 14 }).cyl(0.45, 0.45, 0.54, 0xffd23f, sx * 1.0, 0.95, -0.3, 0, 0, PI / 2, { seg: 8 }); b.cyl(0.5, 0.5, 0.36, 0x24262c, sx * 0.85, 0.5, 2.0, 0, 0, PI / 2, { seg: 12 }).cyl(0.22, 0.22, 0.4, 0xffd23f, sx * 0.85, 0.5, 2.0, 0, 0, PI / 2, { seg: 7 }); b.sph(0.14, 0xfff3c0, sx * 0.45, 1.3, 2.62, 1, 1, 0.5, { seg: 6, glow: true, grad: 1 }); }
-  b.cyl(0.07, 0.07, 1.0, 0x3a4252, 0.5, 2.0, 2.2, 0, 0, 0, { seg: 6 });
-  b.box(2.0, 0.8, 3.0, 0x4f8f4a, 0, 1.0, -3.4, 0, 0, 0, { grad: 0.85 }).box(0.1, 0.1, 1.2, 0x3a4252, 0, 0.8, -1.5);
-  for (const sx of [-1, 1]) b.cyl(0.5, 0.5, 0.3, 0x24262c, sx * 1.1, 0.5, -3.6, 0, 0, PI / 2, { seg: 12 });
-  for (let i = 0; i < 26; i++) { const u = i / 26; b.sph(0.22, i % 5 ? ORCH.apple : 0x9acd32, -0.7 + ((i * 7) % 5) * 0.35, 1.46 + (i % 3) * 0.2 * (1 - Math.abs(u - 0.5)), -4.6 + u * 2.4, 1, 0.94, 1, { seg: 6 }); }
+  // round shouldered and friendly, with big round headlamp eyes, a grille for a smile and a dog driving
+  const R = 0xe5483b, D = 0xb8302c, K = 0x2a2c34, Y = 0xffd23f;
+  b.box(1.3, 0.9, 2.3, R, 0, 1.35, 1.3, 0, 0, 0, { grad: 0.8 }).cyl(0.65, 0.65, 2.3, R, 0, 1.75, 1.3, PI / 2, 0, 0, { seg: 12 }).cyl(0.66, 0.66, 0.16, 0xffffff, 0, 1.75, 1.9, PI / 2, 0, 0, { seg: 12 }).box(1.1, 0.8, 0.1, 0xfff0d8, 0, 1.4, 2.46);
+  for (let i = 0; i < 5; i++) b.box(0.1, 0.55, 0.06, K, -0.36 + i * 0.18, 1.32, 2.52);
+  b.box(1.5, 0.2, 0.2, 0xd8dde4, 0, 0.8, 2.6);
+  for (const sx of [-1, 1]) {
+    b.sph(0.24, 0xffffff, sx * 0.42, 1.95, 2.42, 1, 1, 0.6, { seg: 9 }).sph(0.12, K, sx * 0.4, 1.95, 2.55, 1, 1.1, 0.5, { seg: 7 });
+    b.cyl(1.12, 1.12, 0.6, K, sx * 1.05, 1.12, -0.5, 0, 0, PI / 2, { seg: 16 }).cyl(0.62, 0.62, 0.64, Y, sx * 1.05, 1.12, -0.5, 0, 0, PI / 2, { seg: 12 }).cyl(0.2, 0.2, 0.7, R, sx * 1.05, 1.12, -0.5, 0, 0, PI / 2, { seg: 8 });
+    for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.box(0.62, 0.2, 0.14, 0x3e404a, sx * 1.05, 1.12 + Math.cos(a) * 1.12, -0.5 + Math.sin(a) * 1.12, a, 0, 0); }
+    b.cyl(0.56, 0.56, 0.4, K, sx * 0.9, 0.56, 1.95, 0, 0, PI / 2, { seg: 13 }).cyl(0.3, 0.3, 0.44, Y, sx * 0.9, 0.56, 1.95, 0, 0, PI / 2, { seg: 10 });
+    b.cyl(1.3, 1.3, 0.62, R, sx * 1.05, 1.2, -0.5, 0, 0, PI / 2, { seg: 9, open: true });
+    b.cyl(0.06, 0.06, 1.5, D, sx * 0.66, 2.75, -0.95, 0, 0, 0, { seg: 5 }).cyl(0.06, 0.06, 1.5, D, sx * 0.66, 2.75, 0.25, 0, 0, 0, { seg: 5 });
+  }
+  b.box(1.4, 0.8, 1.3, D, 0, 1.5, -0.4).box(1.7, 0.14, 1.7, R, 0, 3.55, -0.35).box(1.3, 0.1, 1.3, 0xffffff, 0, 3.65, -0.35).cyl(0.09, 0.09, 1.1, K, 0.36, 2.8, 1.7, 0, 0, 0, { seg: 7 }).cyl(0.14, 0.1, 0.2, K, 0.36, 3.4, 1.7, 0, 0, 0, { seg: 7 });
+  for (let i = 0; i < 3; i++) b.sph(0.2 + i * 0.09, 0xffffff, 0.42 + i * 0.16, 3.8 + i * 0.42, 1.6 - i * 0.2, 1, 0.9, 1, { seg: 7 });
+  // the driver
+  b.sph(0.36, 0xc88a4a, 0, 2.2, -0.4, 1, 1.2, 0.9, { seg: 9 }).sph(0.32, 0xc88a4a, 0, 2.78, -0.3, 1, 0.95, 1, { seg: 10 }).sph(0.18, 0xfff0d8, 0, 2.68, -0.04, 1, 0.8, 1, { seg: 8 }).sph(0.07, K, 0, 2.74, 0.13, 1, 0.8, 0.8, { seg: 6 }).cyl(0.42, 0.44, 0.05, ORCH.straw, 0, 3.0, -0.3, 0, 0, 0, { seg: 12 }).cyl(0.2, 0.26, 0.2, ORCH.straw, 0, 3.12, -0.3, 0, 0, 0, { seg: 9 });
+  for (const sx of [-1, 1]) b.sph(0.05, K, sx * 0.13, 2.86, -0.02, 1, 1.2, 0.6, { seg: 5 }).sph(0.15, 0x9a6230, sx * 0.32, 2.74, -0.3, 0.5, 1.4, 0.8, { seg: 7 });
+  // the trailer, heaped with apples
+  b.box(2.2, 0.14, 3.2, 0x8a5a34, 0, 0.92, -3.6).box(0.12, 0.12, 1.5, K, 0, 0.8, -1.5);
+  for (const sx of [-1, 1]) { for (let i = 0; i < 2; i++) b.box(0.1, 0.3, 3.2, i ? 0x5fb858 : 0x4a9a48, sx * 1.08, 1.14 + i * 0.34, -3.6); b.cyl(0.6, 0.6, 0.34, K, sx * 1.2, 0.6, -3.8, 0, 0, PI / 2, { seg: 13 }).cyl(0.32, 0.32, 0.38, Y, sx * 1.2, 0.6, -3.8, 0, 0, PI / 2, { seg: 9 }); for (let i = 0; i < 2; i++) b.box(2.2, 0.3, 0.1, i ? 0x5fb858 : 0x4a9a48, 0, 1.14 + i * 0.34, -3.6 + sx * 1.58); }
+  for (let i = 0; i < 34; i++) { const top = i > 24, x = -0.8 + (i % 5) * 0.4 + (top ? 0.2 : 0), z = -4.9 + Math.floor((top ? i - 25 : i) / 5) * 0.62 + (top ? 0.4 : 0); b.add(new THREE.IcosahedronGeometry(0.28, top ? 1 : 0), i % 7 === 3 ? 0x9acd32 : i % 2 ? ORCH.apple : 0xd02a30, x * (top ? 0.7 : 1), top ? 1.98 : 1.62, z); }
 };
 // A cottage that is a giant apple: door, round window, a chimney for a stalk. It faces +z.
 const appleHouseInto = (b) => {
@@ -4453,21 +4557,17 @@ const appleHouseInto = (b) => {
 // Everything that stands still in one stretch of Orchard Land, as one model.
 const orchSet = (k) => prefab('orchSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2510 + k);
-  const clear = k === 0 ? (sd, row, z) => sd > 0 && row === 0 && z === -12
-    : k === 1 ? (sd, row, z) => (sd < 0 && row === 0 && z === -12) || (sd > 0 && row < 2 && (z === -28 || (row === 0 && z === -20)))
-      : (sd, row, z) => (sd > 0 && row < 2 && (z === -20 || z === -28)) || (sd < 0 && row === 0 && (z === -12 || z === -20));
-  orchRowsInto(b, rng, clear);
+  orchRowsInto(b, rng, ORCH_CLEAR[k], 0, 1);
   if (k === 0) {
     // a picker's ladder against a tree, and what has been picked so far
-    for (const sx of [-1, 1]) b.box(0.07, 3.2, 0.07, 0xc8964a, -7.6, 1.5, -28 + sx * 0.3, 0, 0, 0.3);
-    for (let i = 0; i < 8; i++) b.box(0.06, 0.05, 0.6, 0xc8964a, -7.14 - i * 0.115, 0.3 + i * 0.37, -28);
-    fruitCrateInto(b, -6.6, 0, -26.4, 1.0, 1, 0.5); fruitCrateInto(b, -6.9, 0, -29.8, 1.0, 1, -0.3);
+    for (const sx of [-1, 1]) b.box(0.11, 3.4, 0.11, 0xe0a860, -8.3, 1.6, -28 + sx * 0.32, 0, 0, 0.3);
+    for (let i = 0; i < 8; i++) b.box(0.12, 0.07, 0.64, 0xf0c080, -7.92 - i * 0.115, 0.36 + i * 0.37, -28);
+    fruitCrateInto(b, -7.2, 0.04, -26.2, 1.1, 1, 0.5); fruitCrateInto(b, -7.3, 0.04, -29.8, 1.1, 1, -0.3); fruitCrateInto(b, -7.3, 0.6, -29.8, 0.95, 1, 0.2);
   } else if (k === 1) {
     // beehives in a row (the bees are added by populate)
     for (let i = 0; i < 3; i++) { const z = -10 - i * 1.9; b.box(0.9, 0.3, 0.8, 0x8a5a3c, -9, 0.15, z).box(0.86, 0.5, 0.76, [0xfff3d6, 0xffe27a, 0xa8dcf0][i], -9, 0.55, z).box(0.86, 0.5, 0.76, [0xffe27a, 0xa8dcf0, 0xfff3d6][i], -9, 1.06, z).prism(1.0, 0.3, 0.9, 0xc94a3a, -9, 1.31, z, 0).box(0.04, 0.05, 0.24, 0x24262c, -8.56, 0.4, z); }
   } else {
-    b.at(11.5, 0, -24, -PI / 2, () => appleHouseInto(b));
-    b.at(-9.5, 0, -14, 0.25, () => tractorInto(b));
+    // (the apple house and the tractor are in orchGround, as they cast no shadow)
   }
   return b.build({ cast: true, receive: true });
 });
@@ -4482,9 +4582,9 @@ const oldTree = () => prefab('oldTree', () => {
   b.box(2.2, 0.14, 1.8, 0xc8964a, -0.2, 3.3, 1.0).box(1.7, 1.3, 1.3, 0xfff3d6, -0.2, 4.0, 0.9, 0, 0, 0, { grad: 0.9 }).prism(2.0, 0.7, 1.6, 0xc94a3a, -0.2, 4.65, 0.9, 0).box(0.45, 0.8, 0.05, 0x7a4a2e, -0.5, 3.78, 1.56).box(0.4, 0.4, 0.05, 0xffe9a0, 0.3, 4.1, 1.56, 0, 0, 0, { glow: true, grad: 1 });
   for (const sx of [-1, 1]) b.cyl(0.02, 0.02, 3.3, 0xe8d8a0, 0.7 + sx * 0.22, 1.65, 1.86, 0, 0, 0, { seg: 3 });
   for (let i = 0; i < 8; i++) b.box(0.5, 0.04, 0.06, 0xc8964a, 0.7, 0.3 + i * 0.4, 1.86);
-  g.add(b.build({ cast: true, receive: false }));
+  g.add(b.build({ cast: false, receive: false }));
   const f = new Builder(0.9); fruitInto(f, 0, 0, 0, 0, 0.24, 7);
-  const m = f.build({ cast: true, receive: false }); m.name = 'fall'; m.position.set(2.6, 4.2, 1.6); g.add(m);
+  const m = f.build({ cast: false, receive: false }); m.name = 'fall'; m.position.set(2.6, 4.2, 1.6); g.add(m);
   return g;
 });
 // Things that fly round and round (the part named 'spin' turns): 0 bees, 1 butterflies.
@@ -4508,6 +4608,29 @@ const appleWorm = () => prefab('appleWorm', () => {
   b.tor(0.08, 0.016, 0x1b1f24, 0.2, 1.17, 0.63, 0.2, 0, PI, { arc: PI, seg: 7, tseg: 3 }).cone(0.2, 0.3, 0xe5383b, 0.22, 1.56, 0.4, 0, 0, -0.2, { seg: 8 }).sph(0.06, 0xffffff, 0.27, 1.72, 0.4, 1, 1, 1, { seg: 5 });
   return b.build({ cast: false, receive: false });
 });
+// The lamp-posts: a white post with a red ribbon wound round it, and an apple of coloured glass hanging from a leafy branch on either side.
+const appleLamp = () => prefab('appleLamp', () => {
+  const b = new Builder(0.84);
+  b.cyl(0.26, 0.3, 0.3, 0x8a5a34, 0, 0.15, 0, 0, 0, 0, { seg: 9 }).cyl(0.28, 0.28, 0.06, 0x4a4a58, 0, 0.2, 0, 0, 0, 0, { seg: 9 }).cyl(0.075, 0.1, 3.6, 0xffffff, 0, 2.0, 0, 0, 0, 0, { seg: 8, grad: 0.92 });
+  for (let i = 0; i < 9; i++) b.cyl(0.093, 0.097, 0.13, 0xe5383b, 0, 0.55 + i * 0.4, 0, 0.35, 0, 0.35, { seg: 7 });
+  for (let i = 0; i < 6; i++) b.add(new THREE.IcosahedronGeometry(0.13, 0), [0xffffff, 0xffb0d0, 0x6fae50][i % 3], Math.cos(i * 1.05) * 0.22, 0.34, Math.sin(i * 1.05) * 0.22);
+  b.add(new THREE.IcosahedronGeometry(0.32, 1), ORCH.leaf, 0, 3.98, 0, 0, 0, 0, 1.2, 0.8, 1).add(new THREE.IcosahedronGeometry(0.2, 0), 0x86cc50, 0.06, 4.2, 0.03, 0, 1, 0, 1.2, 0.8, 1);
+  for (const sx of [-1, 1]) {
+    b.cyl(0.03, 0.05, 0.66, ORCH.bark, sx * 0.3, 3.86, 0, 0, 0, sx * -1.4, { seg: 5 }).sph(0.13, ORCH.leafD, sx * 0.42, 4.0, 0.03, 1.3, 0.35, 0.8, { seg: 5 }).cyl(0.014, 0.014, 0.16, ORCH.bark, sx * 0.62, 3.84, 0, 0, 0, 0, { seg: 3 });
+    b.sph(0.22, sx > 0 ? 0xff8a6a : 0xffd890, sx * 0.62, 3.56, 0, 1, 0.94, 1, { seg: 9, glow: true, grad: 0.8 }).sph(0.1, ORCH.leaf, sx * 0.62 + 0.1, 3.79, 0, 1.5, 0.3, 0.8, { seg: 5 });
+  }
+  return b.build({ cast: false });
+});
+const appleSwag = () => prefab('appleSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 21, 0x6fae50, (b, i, t, y) => {
+    const z = -t * 20, k = i % 3;
+    if (k === 0) { b.sph(0.15, ORCH.leaf, 0, y - 0.04, z + 0.12, 0.6, 0.4, 1.4, { seg: 5 }).sph(0.15, ORCH.leafD, 0, y - 0.05, z - 0.14, 0.6, 0.4, 1.4, { seg: 5 }).sph(0.15, i % 2 ? 0xe5383b : 0xffc84a, 0, y - 0.24, z, 1, 0.94, 1, { seg: 7 }); return; }
+    const c = [0xe5383b, 0xffffff, 0xff8fb0, 0x5fae3c][(i * 5) % 4];
+    pennant(b, y, z, 0.84, 0.54, c); b.box(0.02, 0.09, 0.84, c === 0xffffff ? 0xe5383b : 0xffffff, 0, y - 0.1, z);
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // An arbour over the boards, covered in blossom, with fruit hanging from it.
 const orchArch = () => prefab('orchArch', () => {
   const b = new Builder(0.88);
@@ -4520,7 +4643,7 @@ const orchArch = () => prefab('orchArch', () => {
     if (i > 2 && i < 14 && i % 3 === 0) { b.cyl(0.012, 0.012, 0.5, ORCH.bark, x, y - 0.4, 0, 0, 0, 0, { seg: 3 }); fruitInto(b, (i / 3) % 5 | 0, x, y - 0.8, 0, 0.2, 6); }
   }
   for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) b.add(new THREE.IcosahedronGeometry(1, 0), i % 2 ? ORCH.blossom : ORCH.leaf, sx * (5.3 + (i % 2) * 0.2), 0.8 + i * 1.1, (i % 2 ? 0.4 : -0.4), 0, i, 0, 0.5, 0.6, 0.6, { grad: 0.8 });
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 
 // ---------- the Friendly Ghost World ----------
@@ -4529,33 +4652,60 @@ const LANTERNS = [BOO.glow, BOO.wisp, 0xffa8c0, 0xb8a0ff];
 // A grassy rock in the sea, with toadstools that glow.
 const ghIsleInto = (b, x, z, r, rng) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.1, y - y0, GH_ROCK, x, (y + y0) / 2, z, 0, 0, 0, { seg: 12, grad: 0.75 }).cyl(r * 0.96, r, 0.14, GH_GRASS, x, y + 0.02, z, 0, 0, 0, { seg: 12, grad: 1 });
-  for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = r * (0.6 + rng() * 0.33), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, s = 0.7 + rng() * 0.7; b.cyl(0.05 * s, 0.07 * s, 0.3 * s, 0xfff8e0, px, y + 0.2 * s, pz, 0, 0, 0, { seg: 5 }).sph(0.2 * s, LANTERNS[i % 4], px, y + 0.36 * s, pz, 1, 0.6, 1, { seg: 7, glow: true, grad: 0.85 }); }
+  // rounded violet rock in three steps, mossy on the top, with a glimmer of light where the sea laps it
+  b.cyl(r * 1.0, r * 1.05, 0.7, 0x8a7ac0, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.85 }).cyl(r * 1.06, r * 1.12, 0.8, 0x6a62a4, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.85 }).cyl(r * 1.14, r * 1.22, y - 1.4 - y0, GH_ROCK, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.8 });
+  b.cyl(r * 1.0, r * 1.03, 0.22, GH_GRASS, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.26, r * 1.26, 0.03, 0x4fbcb4, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 30 });
+  for (let i = 0; i < 5; i++) { const a = rng() * 6.28, d = r * rng() * 0.6; b.sph(1, [0x7fd0a0, 0x4a9478, 0x8fdcb4][i % 3], x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
+  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * (0.94 + rng() * 0.2); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0x9a8ad0 : 0x5a5290, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.4, 0.3 + rng() * 0.25, 0.4 + rng() * 0.3); }
+  // toadstools with lights in, in twos and threes
+  for (let i = 0; i < 8; i++) {
+    const a = i * 0.785 + rng() * 0.5, d = r * (0.62 + rng() * 0.28), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, s = 0.9 + rng() * 0.9, c = LANTERNS[i % 4];
+    b.cyl(0.06 * s, 0.09 * s, 0.36 * s, 0xfff8e0, px, y + 0.24 * s, pz, 0, 0, 0, { seg: 6 }).sph(0.26 * s, c, px, y + 0.42 * s, pz, 1, 0.66, 1, { seg: 8, glow: true, grad: 0.8 });
+    for (let q = 0; q < 3; q++) b.sph(0.045 * s, 0xffffff, px + Math.cos(q * 2.1 + i) * 0.15 * s, y + 0.55 * s, pz + Math.sin(q * 2.1 + i) * 0.15 * s, 1, 0.5, 1, { seg: 4, glow: true, grad: 1 });
+  }
+  for (let i = 0; i < 10; i++) { const a = rng() * 6.28, d = r * (0.3 + rng() * 0.6); savTuftInto(b, x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 0.9 + rng() * 0.6, i % 2 ? 0x3f8a6a : 0x8fe0b8, 4); }
 };
-// The ghosts' guest house: wonky and purple, with a tower, every window lit and somebody floating out of most of them. It faces +z.
+// The ghosts' guest house: round shouldered, wonky and purple, with a tower, a porch, every window lit and somebody floating out of
+// most of them. It faces +z.
 const ghostHouseInto = (b) => {
-  b.box(5.0, 3.6, 4.0, BOO.purple, 0, 1.8, 0, 0, 0, 0.02, { grad: 0.85 }).box(3.8, 3.0, 3.4, BOO.purpleL, 0.3, 5.0, 0, 0, 0, -0.03, { grad: 0.9 });
-  b.box(5.5, 0.22, 4.5, BOO.purpleD, 0, 3.66, 0, 0, 0, 0.02).prism(4.6, 2.4, 3.9, BOO.purpleD, 0.25, 6.45, 0, 0);
-  b.cyl(1.1, 1.2, 7.2, BOO.purpleL, -2.7, 3.6, 0.7, 0, 0, 0, { seg: 10, grad: 0.85 }).cone(1.6, 2.6, BOO.purpleD, -2.7, 8.5, 0.7, 0, 0, 0.05, { seg: 10 }).sph(0.22, 0xffd23f, -2.76, 9.85, 0.7, 1, 1, 1, { seg: 6 });
-  b.box(0.6, 1.7, 0.6, BOO.purple, 1.6, 7.9, -0.6, 0, 0, -0.12).box(0.8, 0.18, 0.8, BOO.purpleD, 1.7, 8.75, -0.6, 0, 0, -0.12);
-  for (let i = 0; i < 3; i++) b.sph(0.3 + i * 0.12, 0xffffff, 1.85 + i * 0.3, 9.3 + i * 0.6, -0.6, 1, 0.9, 1, { seg: 7 });
-  b.box(1.0, 1.7, 0.12, 0xff8fb0, 0.2, 0.85, 2.02).cyl(0.5, 0.5, 0.12, 0xff8fb0, 0.2, 1.7, 2.02, PI / 2, 0, 0, { seg: 12 }).sph(0.07, 0xffd23f, 0.52, 0.9, 2.1, 1, 1, 1, { seg: 5 }).box(1.5, 0.12, 0.7, 0xd9d2c4, 0.2, 0.06, 2.35);
-  const win = (x, y, z, r) => b.cyl(r, r, 0.1, BOO.glow, x, y, z, PI / 2, 0, 0, { seg: 12, glow: true, grad: 1 }).tor(r, 0.07, 0xffffff, x, y, z + 0.05, 0, 0, 0, { seg: 12, tseg: 4 }).box(0.05, r * 2, 0.04, 0xffffff, x, y, z + 0.07).box(r * 2, 0.05, 0.04, 0xffffff, x, y, z + 0.07);
-  win(1.75, 2.1, 2.0, 0.6); win(-1.3, 2.1, 2.0, 0.6); win(-0.5, 5.1, 1.7, 0.55); win(1.2, 5.1, 1.7, 0.55); win(-2.7, 5.6, 1.86, 0.5); win(0.25, 7.2, 1.93, 0.4);
-  ghostInto(b, 1.75, 1.57, 2.0, 0.85, { wave: true, hat: 1, hatC: 0x5ad0e0 });
-  ghostInto(b, -0.5, 4.6, 1.72, 0.8, { face: 1 });
-  ghostInto(b, -2.7, 5.13, 1.9, 0.75, { hat: 4, hatC: 0xff8fb0 });
-  pumpkinInto(b, -0.8, 0, 2.6, 0.36, 0.2); pumpkinInto(b, 1.2, 0, 2.75, 0.26, -0.3);
+  const P = 0x7f5cc4, L = 0xa07ee0, D = BOO.purpleD, W = 0xfff0fa;
+  b.box(5.4, 0.4, 4.4, 0x9a94c8, 0, 0.1, 0).box(5.0, 3.6, 4.0, P, 0, 1.9, 0, 0, 0, 0.02, { grad: 0.82 }).box(3.8, 3.0, 3.4, L, 0.3, 5.0, 0, 0, 0, -0.03, { grad: 0.85 });
+  // boards along the walls, and corner posts
+  for (let i = 0; i < 5; i++) b.box(5.06, 0.05, 4.06, 0x6a48ac, 0, 0.7 + i * 0.62, 0, 0, 0, 0.02);
+  for (const sx of [-1, 1]) { b.box(0.26, 3.6, 0.26, W, sx * 2.45, 1.9, 1.95, 0, 0, 0.02).box(0.22, 3.0, 0.22, W, 0.3 + sx * 1.86, 5.0, 1.66, 0, 0, -0.03); }
+  b.box(5.7, 0.26, 4.7, D, 0, 3.7, 0, 0, 0, 0.02);
+  // the roof, in rows of scalloped tiles
+  b.prism(4.9, 2.6, 4.1, D, 0.25, 6.45, 0, 0);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 7 - row * 2; i++) b.cyl(0.33, 0.33, 0.14, (i + row) % 2 ? 0x6a4ab0 : 0x5a3c9c, 0.25 + (i - (6 - row * 2) / 2) * 0.62, 6.72 + row * 0.56, 2.06, PI / 2, 0, 0, { seg: 8 });
+  b.box(5.2, 0.16, 0.3, W, 0.25, 6.42, 2.06);
+  b.cyl(1.1, 1.25, 7.2, L, -2.7, 3.7, 0.7, 0, 0, 0, { seg: 12, grad: 0.82 }).cyl(1.24, 1.24, 0.2, W, -2.7, 3.9, 0.7, 0, 0, 0, { seg: 12 }).cyl(1.3, 1.2, 0.26, W, -2.7, 7.25, 0.7, 0, 0, 0, { seg: 12 }).cone(1.7, 1.5, D, -2.7, 8.1, 0.7, 0, 0, 0.05, { seg: 12 }).cone(1.0, 1.9, 0x5a3c9c, -2.78, 9.3, 0.7, 0, 0, 0.14, { seg: 10 }).sph(0.24, 0xffd23f, -2.96, 10.35, 0.7, 1, 1, 1, { seg: 7 });
+  b.box(0.7, 2.2, 0.7, P, 1.6, 8.0, -0.6, 0, 0, -0.12).box(0.95, 0.24, 0.95, D, 1.74, 9.05, -0.6, 0, 0, -0.12);
+  for (let i = 0; i < 3; i++) b.sph(0.34 + i * 0.14, 0xffffff, 1.9 + i * 0.35, 9.7 + i * 0.66, -0.6, 1, 0.9, 1, { seg: 8 });
+  // the porch: two candy posts and a little striped roof, steps, and a round-topped door
+  b.box(1.16, 1.8, 0.12, W, 0.2, 0.9, 2.02).cyl(0.58, 0.58, 0.12, W, 0.2, 1.8, 2.02, PI / 2, 0, 0, { seg: 14 }).box(0.92, 1.72, 0.16, 0xff8fb0, 0.2, 0.86, 2.04).cyl(0.46, 0.46, 0.16, 0xff8fb0, 0.2, 1.74, 2.04, PI / 2, 0, 0, { seg: 12 }).sph(0.08, 0xffd23f, 0.52, 0.95, 2.16, 1, 1, 1, { seg: 5 }).cyl(0.2, 0.2, 0.05, BOO.glow, 0.2, 1.75, 2.13, PI / 2, 0, 0, { seg: 10, glow: true, grad: 1 });
+  b.box(2.3, 0.3, 1.2, 0xc8c0e8, 0.2, 0.1, 2.6).box(1.7, 0.16, 0.5, 0xc8c0e8, 0.2, 0.05, 3.35);
+  for (const sx of [-1, 1]) { for (let i = 0; i < 5; i++) b.cyl(0.09, 0.09, 0.52, i % 2 ? 0xff8fb0 : W, 0.2 + sx * 1.0, 0.5 + i * 0.5, 3.05, 0, 0, 0, { seg: 7 }); b.box(0.3, 0.36, 0.3, BOO.glow, 0.2 + sx * 1.0, 0.5, 3.45, 0, 0.5, 0, { glow: true, grad: 0.9 }); }
+  for (let i = 0; i < 6; i++) b.box(0.42, 0.1, 1.3, i % 2 ? W : 0xff8fb0, -0.85 + i * 0.42, 2.86, 2.62, 0.22, 0, 0);
+  const win = (x, y, z, r) => { b.cyl(r, r, 0.1, BOO.glow, x, y, z, PI / 2, 0, 0, { seg: 12, glow: true, grad: 1 }).tor(r, 0.09, W, x, y, z + 0.05, 0, 0, 0, { seg: 14, tseg: 5 }).box(0.06, r * 2, 0.04, W, x, y, z + 0.07).box(r * 2, 0.06, 0.04, W, x, y, z + 0.07).box(r * 2.3, 0.14, 0.3, W, x, y - r - 0.08, z + 0.12); };
+  win(1.75, 2.1, 2.0, 0.6); win(-1.3, 2.1, 2.0, 0.6); win(-0.5, 5.1, 1.7, 0.55); win(1.2, 5.1, 1.7, 0.55); win(-2.7, 5.6, 1.86, 0.5);
+  ghostInto(b, 1.75, 1.57, 2.05, 0.95, { wave: true, hat: 1, hatC: 0x5ad0e0, seg: 9 });
+  ghostInto(b, -0.5, 4.6, 1.78, 0.9, { face: 1, seg: 9 });
+  ghostInto(b, -2.7, 5.13, 1.95, 0.8, { hat: 4, hatC: 0xff8fb0, seg: 9 });
+  pumpkinInto(b, -1.4, 0, 2.8, 0.5, 0.2); pumpkinInto(b, 1.9, 0, 3.0, 0.38, -0.3); pumpkinInto(b, -2.1, 0, 2.9, 0.28, 0.4);
+  // a picket fence with a path through the gap
+  for (let i = 0; i < 12; i++) { const x = -3.4 + i * 0.6; if (Math.abs(x - 0.2) < 0.7) continue; b.box(0.2, 0.7, 0.08, W, x, 0.35, 4.3).cone(0.14, 0.2, W, x, 0.8, 4.3, 0, PI / 4, 0, { seg: 4 }); }
+  for (const x of [-2.0, 2.3]) b.box(2.8, 0.1, 0.06, W, x, 0.42, 4.24);
+  for (let i = 0; i < 3; i++) b.cyl(0.4, 0.44, 0.08, 0xc8c0e8, 0.2 + (i % 2) * 0.2, 0.05, 3.9 + i * 0.75, 0, i, 0, { seg: 8 });
 };
 const ghostHouse = () => prefab('ghostHouse', () => {
   const b = new Builder(0.88), g = new THREE.Group();
   ghostHouseInto(b); g.add(b.build({ cast: true, receive: false }));
-  const s = signMesh('BOO & BREAKFAST', 3.6, 0.56, '#fff3d6', '#4a3280', '#ff8fb0'); s.position.set(0.2, 3.14, 2.08); g.add(s);
+  const s = signMesh('BOO & BREAKFAST', 3.6, 0.56, '#fff3d6', '#4a3280', '#ff8fb0'); s.position.set(0.2, 3.36, 2.42); g.add(s);
   return g;
 });
 // Washing day: a line strung along the water at x, from z0 back to z1, with sheets, socks and the odd ghost pegged out to dry.
 const washLineInto = (b, x, z0, z1) => {
-  for (const z of [z0, z1]) b.cyl(0.1, 0.13, 6.5, 0xc8964a, x, 0.65, z, 0, 0, 0, { seg: 6 }).sph(0.17, 0xffd23f, x, 3.95, z, 1, 1, 1, { seg: 6 });
+  for (const z of [z0, z1]) { for (let i = 0; i < 9; i++) b.cyl(0.14, 0.14, 0.72, i % 2 ? 0xffffff : 0x3fb8b0, x, -2.2 + i * 0.72, z, 0, 0, 0, { seg: 8 }); b.sph(0.24, 0xffd23f, x, 4.05, z, 1, 1, 1, { seg: 7 }); }
   b.cyl(0.02, 0.02, z0 - z1, 0xe8d8a0, x, 3.5, (z0 + z1) / 2, PI / 2, 0, 0, { seg: 3 });
   const n = Math.floor((z0 - z1 - 1.4) / 2);
   for (let i = 0; i < n; i++) b.at(x, 0, z0 - 1.7 - i * 2, PI / 2, () => {
@@ -4593,14 +4743,44 @@ const telescopeInto = (b, x, y, z) => {
 };
 // A tree for an evening garden: a few leaves and a lantern hanging from every branch.
 const lanternTreeInto = (b, x, y, z, s = 1) => b.at(x, y, z, 0, () => {
-  b.cyl(0.22, 0.4, 3.0, 0x5a4a7a, 0, 1.5, 0, 0, 0, 0.05, { seg: 7 });
+  b.cyl(0.28, 0.46, 3.0, 0x7a68b0, 0, 1.5, 0, 0, 0, 0.05, { seg: 8, grad: 0.85 });
+  for (let i = 0; i < 5; i++) b.cone(0.2, 1.0, 0x6a5aa0, Math.cos(i * 1.257) * 0.42, 0.2, Math.sin(i * 1.257) * 0.42, -Math.sin(i * 1.257) * 0.9, 0, Math.cos(i * 1.257) * 0.9, { seg: 5 });
+  // a sleepy smile in the bark, and a swing
+  for (const sz of [-1, 1]) b.sph(0.07, BOO.eye, 0.36, 1.75, sz * 0.15, 0.5, 1.3, 1, { seg: 5 }); b.tor(0.1, 0.025, BOO.eye, 0.385, 1.5, 0, 0, PI / 2, PI, { arc: PI, seg: 6, tseg: 3 });
   [[0.95, 2.0, 0.5], [-0.85, 1.8, -0.4], [0.35, 1.6, -0.7], [-0.3, 1.5, 0.6]].forEach(([a, l, dz], i) => {
     const ex = Math.sin(a) * l, ey = 2.7 + Math.cos(a) * l;
-    b.cyl(0.08, 0.16, l, 0x5a4a7a, ex / 2, 2.7 + Math.cos(a) * l / 2, dz / 2, 0, 0, -a, { seg: 5 });
-    b.add(new THREE.IcosahedronGeometry(1, 0), i % 2 ? 0x6fd8b8 : 0x8fe8c8, ex, ey + 0.35, dz / 2, 0, i, 0, 0.95, 0.7, 0.95, { grad: 0.8 });
-    b.cyl(0.012, 0.012, 0.6, 0xe8d8a0, ex * 0.8, ey - 0.45, dz / 2, 0, 0, 0, { seg: 3 }).box(0.3, 0.38, 0.3, LANTERNS[i], ex * 0.8, ey - 0.9, dz / 2, 0, 0.6, 0, { glow: true, grad: 0.85 }).box(0.36, 0.05, 0.36, BOO.iron, ex * 0.8, ey - 0.69, dz / 2, 0, 0.6, 0);
+    b.cyl(0.1, 0.2, l, 0x7a68b0, ex / 2, 2.7 + Math.cos(a) * l / 2, dz / 2, 0, 0, -a, { seg: 6 });
+    b.add(new THREE.IcosahedronGeometry(1, 1), 0x3f9a80, ex, ey + 0.2, dz / 2, 0, i, 0, 1.15, 0.62, 1.1, { grad: 0.7 }).add(new THREE.IcosahedronGeometry(1, 1), i % 2 ? 0x6fd8b8 : 0x9ff0d0, ex + 0.1, ey + 0.55, dz / 2, 0, i, 0, 0.85, 0.5, 0.85, { grad: 0.8 });
+    b.cyl(0.02, 0.02, 0.6, 0xe8d8a0, ex * 0.8, ey - 0.45, dz / 2, 0, 0, 0, { seg: 3 }).sph(0.24, LANTERNS[i], ex * 0.8, ey - 0.95, dz / 2, 1, 1.15, 1, { seg: 9, glow: true, grad: 0.8 }).cyl(0.13, 0.13, 0.08, BOO.iron, ex * 0.8, ey - 0.69, dz / 2, 0, 0, 0, { seg: 7 }).cyl(0.13, 0.13, 0.06, BOO.iron, ex * 0.8, ey - 1.23, dz / 2, 0, 0, 0, { seg: 7 });
   });
 }, s);
+// The lamp-posts lean a little and curl over at the top: a pumpkin lantern hangs from one side and a glowing ghost from the other.
+const ghostPost = () => prefab('ghostPost', () => {
+  const b = new Builder(0.86), I = 0x8a68d8, D = 0x5a3fa8;
+  b.cyl(0.28, 0.34, 0.2, D, 0, 0.1, 0, 0, 0, 0, { seg: 9 }).cyl(0.18, 0.26, 0.22, I, 0, 0.3, 0, 0, 0, 0, { seg: 9 }).sph(0.15, 0xffd23f, 0, 0.5, 0, 1, 0.6, 1, { seg: 8 });
+  b.cyl(0.085, 0.12, 1.2, I, 0.04, 1.06, 0, 0, 0, -0.07, { seg: 8 }).cyl(0.075, 0.085, 1.2, I, 0.03, 2.2, 0, 0, 0, 0.09, { seg: 8 }).cyl(0.065, 0.075, 1.0, I, -0.01, 3.22, 0, 0, 0, -0.05, { seg: 8 });
+  for (const y of [1.64, 2.76]) b.tor(0.1, 0.035, 0xffd23f, y < 2 ? 0.07 : -0.02, y, 0, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+  // a cat's-tail curl to each side
+  for (const sx of [-1, 1]) b.tor(0.33, 0.045, I, sx * 0.33, 3.68, 0, 0, 0, 0, { arc: PI, seg: 12, tseg: 5 }).tor(0.12, 0.034, I, sx * 0.21, 3.6, 0, 0, 0, sx > 0 ? -0.6 : 2.2, { arc: 4.2, seg: 9, tseg: 4 }).cyl(0.014, 0.014, 0.16, 0xe8d8a0, sx * 0.66, 3.6, 0, 0, 0, 0, { seg: 3 });
+  b.sph(0.1, 0xffd23f, 0, 4.06, 0, 1, 1, 1, { seg: 7 }).cone(0.07, 0.2, 0xffd23f, 0, 4.2, 0, 0, 0, 0, { seg: 6 }).cyl(0.03, 0.03, 0.4, I, 0, 3.86, 0, 0, 0, 0, { seg: 5 });
+  b.at(-0.66, 3.12, 0, 0, () => { b.sph(0.25, 0xff9a3c, 0, 0.2, 0, 1, 0.82, 1, { seg: 10, glow: true, grad: 0.7 }).cyl(0.03, 0.05, 0.1, BOO.stalk, 0, 0.43, 0, 0, 0, 0, { seg: 5 }); for (const sx of [-1, 1]) b.sph(0.045, 0x5a2a10, sx * 0.09, 0.24, 0.225, 1, 1.3, 0.5, { seg: 5 }); b.tor(0.09, 0.018, 0x5a2a10, 0, 0.17, 0.235, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 }); });
+  b.at(0.66, 3.06, 0, 0, () => { b.sph(0.2, BOO.wisp, 0, 0.3, 0, 1, 1, 1, { seg: 10, glow: true, grad: 0.85 }).cyl(0.2, 0.235, 0.24, BOO.wisp, 0, 0.18, 0, 0, 0, 0, { seg: 10, glow: true, grad: 0.85 }); for (let i = 0; i < 6; i++) b.sph(0.078, BOO.wisp, Math.cos(i * 1.047) * 0.165, 0.05, Math.sin(i * 1.047) * 0.165, 1, 1, 1, { seg: 5, glow: true, grad: 0.85 }); for (const sx of [-1, 1]) b.sph(0.036, BOO.eye, sx * 0.075, 0.33, 0.18, 1, 1.4, 0.5, { seg: 5 }); b.sph(0.027, BOO.eye, 0, 0.245, 0.2, 1, 1.3, 0.5, { seg: 5 }); });
+  return b.build({ cast: false });
+});
+// Paper ghosts hand in hand along a string, with a round lantern after every second one.
+const ghostSwag = () => prefab('ghostSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 16, 0xe8d8a0, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 3 === 2) { b.cyl(0.05, 0.05, 0.05, BOO.iron, 0, y - 0.05, z, 0, 0, 0, { seg: 5 }).sph(0.16, LANTERNS[((i / 3) | 0) % 4], 0, y - 0.22, z, 1, 0.95, 1, { seg: 8, glow: true, grad: 0.85 }); return; }
+    const c = i % 3 ? 0xd8d0ff : 0xffffff, h = 0.62;
+    // cut from card: a round head, straight sides and a wavy hem
+    b.cyl(0.2, 0.2, 0.03, c, 0, y - 0.2, z, 0, 0, PI / 2, { seg: 10 }).box(0.03, h - 0.3, 0.4, c, 0, y - 0.34, z);
+    for (let q = 0; q < 3; q++) b.cyl(0.068, 0.068, 0.03, c, 0, y - h + 0.12, z + (q - 1) * 0.133, 0, 0, PI / 2, { seg: 6 });
+    for (const sz of [-1, 1]) b.box(0.036, 0.09, 0.06, BOO.eye, 0, y - 0.22, z + sz * 0.075).box(0.03, 0.08, 0.14, c, 0, y - 0.32, z + sz * 0.25, sz * 0.5, 0, 0);
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of the Friendly Ghost World, as one model.
 const ghostSet = (k) => prefab('ghostSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2610 + k);
@@ -4612,7 +4792,7 @@ const ghostSet = (k) => prefab('ghostSet' + k, () => {
     ghIsleInto(b, 14.5, -27, 4.4, rng); telescopeInto(b, 14.6, -0.45, -27.4);
     ghostInto(b, 13.0, -0.4, -26.0, 1.5, { ry: -PI / 2 - 0.4, hat: 1, hatC: 0x5ad0e0, wave: true }); ghostInto(b, 15.4, -0.4, -29.6, 1.2, { ry: -PI / 2 + 0.3, scarf: 0xff8fb0 });
   } else {
-    ghIsleInto(b, -14.5, -30, 4.2, rng); lanternTreeInto(b, -14.5, -0.45, -30, 1.5);
+    ghIsleInto(b, -14.5, -30, 4.2, rng); lanternTreeInto(b, -14.5, -0.45, -30, 1.6);
   }
   // hills far off, each with a little house on top and its light on
   for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) {
@@ -4668,20 +4848,31 @@ const GK_ROCK = 0xe8dcc0, GK_ROCK_D = 0xcfc0a0, GK_GRASS = 0xb8c878;
 // A sun-bleached rocky island with a little dry grass on top.
 const gkIsleInto = (b, x, z, r, rng) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.12, y - y0, GK_ROCK, x, (y + y0) / 2, z, 0, 0, 0, { seg: 12, grad: 0.78 }).cyl(r * 0.95, r, 0.14, GK_GRASS, x, y + 0.02, z, 0, 0, 0, { seg: 12, grad: 1 });
-  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * (0.78 + rng() * 0.18); b.sph(0.3 + rng() * 0.4, i % 2 ? GK_ROCK : GK_ROCK_D, x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, 1, 0.7, 1, { seg: 5 }); }
+  // creamy cliffs in steps, with a turquoise shallow round the foot and thyme and flowers on the top
+  b.cyl(r * 1.0, r * 1.05, 0.7, 0xfff4dc, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(r * 1.06, r * 1.13, 0.8, GK_ROCK, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.88 }).cyl(r * 1.15, r * 1.24, y - 1.4 - y0, GK_ROCK_D, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.85 });
+  b.cyl(r * 0.99, r * 1.02, 0.22, 0x9cc060, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.29, r * 1.29, 0.03, 0x48bfe0, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 30 });
+  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * rng() * 0.62; b.sph(1, [0xf0e0b0, 0x84ac50, 0xb8d078][i % 3], x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
+  for (let i = 0; i < 8; i++) { const a = rng() * 6.28, d = r * (0.92 + rng() * 0.22); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0xfff4dc : GK_ROCK_D, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.5, 0.3 + rng() * 0.3, 0.4 + rng() * 0.3); }
+  for (let i = 0; i < 9; i++) { const a = i * 0.7 + rng() * 0.4, d = r * (0.8 + rng() * 0.12), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; b.add(new THREE.IcosahedronGeometry(0.34, 0), i % 3 ? 0x8fb070 : 0x6a9a58, px, y + 0.2, pz, 0, i, 0, 1.2, 0.8, 1.1); if (i % 2) for (let q = 0; q < 3; q++) b.add(new THREE.IcosahedronGeometry(0.11, 0), i % 4 === 1 ? 0xe04a9a : 0xb88af0, px + Math.cos(q * 2.1) * 0.22, y + 0.44, pz + Math.sin(q * 2.1) * 0.22); }
+  for (let i = 0; i < 8; i++) { const a = rng() * 6.28, d = r * (0.3 + rng() * 0.6); savTuftInto(b, x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 0.9 + rng() * 0.6, i % 2 ? 0x7a9a4a : 0xd8d080, 4); }
 };
-// A temple: steps, a row of columns front and back and down the sides, a blue and gold band and a pointed roof. It faces +z.
+// A temple: steps, a row of columns front and back and down the sides, a blue and gold band and a tiled roof. It faces +z.
 const templeInto = (b, w = 7, d = 5, n = 6) => {
-  for (let i = 0; i < 3; i++) b.box(w + 1.2 - i * 0.5, 0.3, d + 1.2 - i * 0.5, i % 2 ? GRK.marble : GRK.marbleD, 0, 0.15 + i * 0.3, 0);
+  for (let i = 0; i < 3; i++) b.box(w + 1.2 - i * 0.5, 0.3, d + 1.2 - i * 0.5, i % 2 ? 0xffffff : GRK.marbleD, 0, 0.15 + i * 0.3, 0);
   const H = 4.2, y = 0.9;
-  for (let i = 0; i < n; i++) { const x = -w / 2 + 0.45 + i * (w - 0.9) / (n - 1); greekColInto(b, x, y, d / 2 - 0.45, 0.32, H, { flutes: 8, seg: 8 }); greekColInto(b, x, y, -d / 2 + 0.45, 0.32, H, { seg: 6 }); }
-  for (const sx of [-1, 1]) for (let j = 1; j < 3; j++) greekColInto(b, sx * (w / 2 - 0.45), y, d / 2 - 0.45 - j * (d - 0.9) / 3, 0.32, H, { seg: 6 });
-  b.box(w - 2.2, H, d - 2.2, GRK.marbleD, 0, y + H / 2, 0, 0, 0, 0, { grad: 0.85 }).box(1.2, 2.6, 0.1, GRK.blueD, 0, y + 1.3, d / 2 - 1.08).box(1.5, 0.16, 0.14, GRK.gold, 0, y + 2.68, d / 2 - 1.06);
-  b.box(w + 0.2, 0.5, d + 0.2, GRK.marble, 0, y + H + 0.25, 0);
-  for (let i = 0; i < n * 2 - 1; i++) b.box(0.3, 0.36, 0.04, i % 2 ? GRK.gold : GRK.blue, -w / 2 + 0.45 + i * (w - 0.9) / (n * 2 - 2), y + H + 0.25, d / 2 + 0.12);
-  b.prism(w + 0.5, 1.5, d + 0.4, GRK.marble, 0, y + H + 0.5, 0, 0).prism(w - 0.8, 1.05, 0.1, GRK.blue, 0, y + H + 0.62, d / 2 + 0.18, 0).cyl(0.36, 0.36, 0.08, GRK.gold, 0, y + H + 1.0, d / 2 + 0.26, PI / 2, 0, 0, { seg: 10 });
-  for (const sx of [-1, 0, 1]) b.sph(0.22, GRK.gold, sx * (w / 2 + 0.2), y + H + (sx ? 0.62 : 2.12), d / 2 + 0.1, 1, 1.4, 1, { seg: 6 });
+  for (let i = 0; i < n; i++) { const x = -w / 2 + 0.45 + i * (w - 0.9) / (n - 1); greekColInto(b, x, y, d / 2 - 0.45, 0.36, H, { flutes: 7, seg: 9 }); greekColInto(b, x, y, -d / 2 + 0.45, 0.36, H, { seg: 6 }); b.cyl(0.42, 0.42, 0.2, GRK.gold, x, y + H * 0.88, d / 2 - 0.45, 0, 0, 0, { seg: 9 }).cyl(0.42, 0.42, 0.24, GRK.blue, x, y + 0.4, d / 2 - 0.45, 0, 0, 0, { seg: 9 }); }
+  for (const sx of [-1, 1]) for (let j = 1; j < 3; j++) greekColInto(b, sx * (w / 2 - 0.45), y, d / 2 - 0.45 - j * (d - 0.9) / 3, 0.36, H, { flutes: 5, seg: 7 });
+  b.box(w - 2.2, H, d - 2.2, 0xffe0b8, 0, y + H / 2, 0, 0, 0, 0, { grad: 0.8 }).box(1.5, 2.9, 0.1, GRK.gold, 0, y + 1.45, d / 2 - 1.1).box(1.2, 2.6, 0.14, GRK.blueD, 0, y + 1.3, d / 2 - 1.08).sph(0.09, GRK.gold, 0.35, y + 1.3, d / 2 - 0.98, 1, 1, 1, { seg: 5 });
+  b.box(w + 0.3, 0.3, d + 0.3, 0xffffff, 0, y + H + 0.15, 0).box(w + 0.16, 0.44, d + 0.16, GRK.blue, 0, y + H + 0.5, 0).box(w + 0.6, 0.2, d + 0.6, 0xffffff, 0, y + H + 0.8, 0);
+  for (let i = 0; i < n * 2 - 1; i++) b.box(0.3, 0.34, 0.05, i % 2 ? GRK.gold : 0xffffff, -w / 2 + 0.45 + i * (w - 0.9) / (n * 2 - 2), y + H + 0.5, d / 2 + 0.11);
+  // a roof of round clay tiles, with the painted wall under the point of it
+  b.prism(w + 0.7, 1.6, d + 0.6, 0xe07a48, 0, y + H + 0.9, 0, 0).prism(w - 0.6, 1.16, 0.1, GRK.blue, 0, y + H + 0.95, d / 2 + 0.32, 0);
+  const sl = Math.atan2(1.6, (w + 0.7) / 2), ln = Math.hypot(1.6, (w + 0.7) / 2);
+  for (const sx of [-1, 1]) { for (let i = 0; i < 7; i++) b.cyl(0.1, 0.1, ln, i % 2 ? 0xc8603a : 0xf09058, sx * (w + 0.7) / 4, y + H + 0.9 + 0.84, -d / 2 + 0.05 + i * (d - 0.1) / 6, 0, 0, sx * (PI / 2 - sl), { seg: 5 }); b.box(ln + 0.1, 0.2, 0.2, 0xffffff, sx * (w + 0.7) / 4, y + H + 0.9 + 0.8, d / 2 + 0.36, 0, 0, sx * -sl); }
+  b.cyl(0.42, 0.42, 0.1, GRK.gold, 0, y + H + 1.45, d / 2 + 0.38, PI / 2, 0, 0, { seg: 12 }).sph(0.05, 0x7a5a10, -0.13, y + H + 1.52, d / 2 + 0.44, 1, 1.3, 0.5, { seg: 5 }).sph(0.05, 0x7a5a10, 0.13, y + H + 1.52, d / 2 + 0.44, 1, 1.3, 0.5, { seg: 5 }).tor(0.15, 0.03, 0x7a5a10, 0, y + H + 1.4, d / 2 + 0.44, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 });
+  for (const sx of [-1, 0, 1]) b.sph(0.26, GRK.gold, sx * (w / 2 + 0.3), y + H + (sx ? 1.0 : 2.6), d / 2 + 0.2, 1, 1.4, 1, { seg: 7 });
+  // bowls of fire on the steps, and a jar either side
+  for (const sx of [-1, 1]) { b.cyl(0.16, 0.24, 1.0, 0xffffff, sx * (w / 2 + 0.1), 1.0, d / 2 + 0.6, 0, 0, 0, { seg: 8 }).cyl(0.44, 0.18, 0.3, 0xc8803a, sx * (w / 2 + 0.1), 1.65, d / 2 + 0.6, 0, 0, 0, { seg: 10 }).cone(0.3, 0.7, 0xffa030, sx * (w / 2 + 0.1), 2.1, d / 2 + 0.6, 0, 0, 0, { seg: 7, glow: true, grad: 0.7 }); amphoraInto(b, sx * 1.6, 0.9, d / 2 + 0.1, 1.2, sx > 0 ? GRK.terra : 0x3f7fd0, sx > 0 ? 0xfff3d6 : GRK.gold); }
 };
 // A theatre cut into a hillside: rings of stone seats round a blue stage, an owl giving a speech and owls listening. It opens to +z.
 const theatreInto = (b) => {
@@ -4690,7 +4881,8 @@ const theatreInto = (b) => {
     const R = 2.5 + i * 0.9, h = 0.4 + i * 0.45, n = 9 + i;
     for (let q = 0; q < n; q++) { const a = PI + (q + 0.5) * PI / n; b.box(R * PI / n + 0.12, h, 0.92, (q + i) % 2 ? GRK.marble : GRK.marbleD, Math.cos(a) * R, h / 2, Math.sin(a) * R + 0.4, 0, -a + PI / 2, 0); }
   }
-  greekColInto(b, 0, 0.1, 0.4, 0.2, 0.9, { seg: 8 }); owlInto(b, 0, 1.0, 0.4, 0.6);
+  for (let i = 0; i < 4; i++) for (let q = 0; q < 5 + i; q++) { if ((q * 3 + i) % 4 > 1) continue; const R = 2.5 + i * 0.9, a = PI + (q + 0.5) * PI / (5 + i); b.box(0.62, 0.16, 0.5, [0xe5583a, GRK.blue, GRK.gold, 0xff8fb0][(q + i) % 4], Math.cos(a) * R, 0.46 + i * 0.45, Math.sin(a) * R + 0.4, 0, -a + PI / 2, 0); }
+  greekColInto(b, 0, 0.1, 0.4, 0.26, 0.9, { seg: 9 }); owlInto(b, 0, 1.0, 0.4, 0.9);
   for (const [i, f] of [[1, 0.2], [2, 0.5], [2, 0.82], [3, 0.35], [4, 0.66]]) { const R = 2.5 + i * 0.9, a = PI + f * PI; owlInto(b, Math.cos(a) * R, 0.4 + i * 0.45, Math.sin(a) * R + 0.4, 0.55, Math.atan2(-Math.cos(a), -Math.sin(a))); }
   for (const sx of [-1, 1]) greekColInto(b, sx * 6.6, 0, 0.9, 0.3, 3.2, { flutes: 8, seg: 8 });
 };
@@ -4704,6 +4896,32 @@ const olympusInto = (b, x, z) => {
     b.box(4.2, 2.6, 2.6, GRK.gold, 0, 1.8, -0.1).box(5.6, 0.4, 4.2, GRK.gold, 0, 3.3, 0).prism(5.8, 1.3, 4.3, 0xfff3a0, 0, 3.5, 0, 0, { glow: true, grad: 0.9 });
   });
 };
+// A slim white column for a lamp-post, with a bronze bowl of fire hanging at each side and a wreath round the middle.
+const greekLamp = () => prefab('greekLamp', () => {
+  const b = new Builder(0.88), Z = 0xc8803a;
+  b.box(0.56, 0.14, 0.56, GRK.marbleD, 0, 0.07, 0).box(0.44, 0.12, 0.44, GRK.blue, 0, 0.2, 0).cyl(0.17, 0.2, 0.12, 0xffffff, 0, 0.32, 0, 0, 0, 0, { seg: 10 }).cyl(0.1, 0.135, 3.0, 0xffffff, 0, 1.86, 0, 0, 0, 0, { seg: 10, grad: 0.92 });
+  for (let i = 0; i < 6; i++) { const a = i * 1.047; b.box(0.022, 2.8, 0.022, 0xd0ccc0, Math.cos(a) * 0.12, 1.86, Math.sin(a) * 0.12, 0, -a, 0); }
+  for (let i = 0; i < 7; i++) { const a = i * 0.9; b.add(new THREE.IcosahedronGeometry(0.1, 0), i % 2 ? 0x8fc06a : 0x5f9a4a, Math.cos(a) * 0.14, 2.02 + (i % 2) * 0.09, Math.sin(a) * 0.14); } b.sph(0.08, GRK.gold, 0, 2.05, 0.17, 1, 1, 0.6, { seg: 6 });
+  b.box(0.5, 0.1, 0.34, 0xffffff, 0, 3.54, 0); for (const sx of [-1, 1]) b.cyl(0.11, 0.11, 0.32, 0xffffff, sx * 0.2, 3.44, 0, PI / 2, 0, 0, { seg: 9 }).cyl(0.06, 0.06, 0.34, GRK.gold, sx * 0.2, 3.44, 0, PI / 2, 0, 0, { seg: 7 });
+  b.box(0.36, 0.12, 0.26, GRK.blue, 0, 3.64, 0).box(1.5, 0.07, 0.1, Z, 0, 3.74, 0).cone(0.2, 0.3, 0xffffff, 0, 3.92, 0, 0, PI / 4, 0, { seg: 4 }).sph(0.08, GRK.gold, 0, 4.12, 0, 1, 1, 1, { seg: 6 });
+  for (const sx of [-1, 1]) {
+    b.sph(0.07, GRK.gold, sx * 0.76, 3.74, 0, 1, 1, 1, { seg: 6 }).cyl(0.012, 0.012, 0.3, Z, sx * 0.66 - 0.17, 3.56, 0, 0, 0, -0.45, { seg: 3 }).cyl(0.012, 0.012, 0.3, Z, sx * 0.66 + 0.17, 3.56, 0, 0, 0, 0.45, { seg: 3 });
+    b.cyl(0.25, 0.12, 0.17, Z, sx * 0.66, 3.32, 0, 0, 0, 0, { seg: 10 }).cyl(0.265, 0.265, 0.04, GRK.gold, sx * 0.66, 3.41, 0, 0, 0, 0, { seg: 10 }).sph(0.06, GRK.gold, sx * 0.66, 3.2, 0, 1, 1, 1, { seg: 5 });
+    b.cone(0.19, 0.36, 0xffa838, sx * 0.66, 3.56, 0, 0, 0, 0, { seg: 7, glow: true, grad: 0.75 }).cone(0.1, 0.2, 0xfff0a0, sx * 0.66 + 0.04, 3.5, 0.1, 0, 0, 0.1, { seg: 5, glow: true, grad: 1 });
+  }
+  return b.build({ cast: false });
+});
+// Olive sprigs along a rope, with blue and white pennants between them.
+const greekSwag = () => prefab('greekSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 18, 0x8a9a5a, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 3 !== 1) { pennant(b, y, z, 0.84, 0.6, i % 3 ? 0xffffff : 0x2f7fe0); b.box(0.03, 0.08, 0.84, i % 3 ? 0x2f7fe0 : 0xffffff, 0, y - 0.05, z); return; }
+    for (let q = 0; q < 6; q++) b.sph(0.1, q % 2 ? 0x9ab878 : 0x6f9a50, 0, y - 0.1 - (q >> 1) * 0.09, z + (q % 2 ? 1 : -1) * (0.13 - (q >> 1) * 0.02), 0.35, 0.55, 1.2, { seg: 5 });
+    for (const [dy, dz] of [[0.36, 0.05], [0.24, -0.03]]) b.sph(0.06, 0x5a4a8a, 0.03, y - dy, z + dz, 1, 1.2, 1, { seg: 5 });
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of Ancient Greece, as one model.
 const greekSet = (k) => prefab('greekSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2710 + k);
@@ -4732,7 +4950,7 @@ const greekSet = (k) => prefab('greekSet' + k, () => {
     }
     b.cone(0.7, 3.6, 0x3a6a4a, x + sd * 2, top + 1.2, z - 2.5, 0, 0, 0, { seg: 6 });
   }
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 // A galley with a striped sail, a row of oars and shields, a painted eye on the bow and an owl for a captain. The bow is at -z.
 const trireme = () => prefab('trireme', () => {
@@ -4752,11 +4970,15 @@ const trireme = () => prefab('trireme', () => {
 // An island windmill: a round white tower, a thatched cap and a wheel of small white sails (the part named 'whirl'). It faces +z.
 const windmill = () => prefab('windmill', () => {
   const g = new THREE.Group(), b = new Builder(0.88);
-  b.cyl(1.7, 2.0, 5.0, 0xffffff, 0, 2.5, 0, 0, 0, 0, { seg: 12, grad: 0.9 }).cone(2.1, 1.8, 0xc8a060, 0, 5.9, 0, 0, 0, 0, { seg: 12 }).box(0.9, 1.7, 0.1, GRK.blue, 0, 0.85, 1.98).box(0.6, 0.7, 0.1, GRK.blue, 0, 3.4, 1.82);
+b.cyl(1.7, 2.05, 5.0, 0xffffff, 0, 2.5, 0, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(2.12, 2.16, 0.5, GRK.blue, 0, 0.3, 0, 0, 0, 0, { seg: 14 }).cyl(1.8, 1.8, 0.2, GRK.blue, 0, 4.95, 0, 0, 0, 0, { seg: 14 }).cone(2.2, 1.0, 0xc8a060, 0, 5.5, 0, 0, 0, 0, { seg: 13 }).cone(1.5, 1.3, 0xe0bc78, 0, 6.05, 0, 0, 0, 0, { seg: 12 }).sph(0.2, GRK.gold, 0, 6.8, 0, 1, 1, 1, { seg: 6 });
+  b.box(1.2, 1.9, 0.1, 0xffe0a0, 0, 0.95, 1.99).box(0.9, 1.7, 0.16, GRK.blue, 0, 0.85, 2.0).sph(0.07, GRK.gold, 0.28, 0.9, 2.1, 1, 1, 1, { seg: 5 }).box(0.8, 0.9, 0.1, 0xffffff, 0, 3.2, 1.84).box(0.6, 0.7, 0.14, GRK.blue, 0, 3.2, 1.86);
+  // a pink climber up one side of the door, a wall and a donkey-sized step
+  for (let i = 0; i < 14; i++) b.add(new THREE.IcosahedronGeometry(0.3 - i * 0.009, 0), i % 3 ? 0xe04a9a : 0x5f9a4a, 0.95 + Math.sin(i * 1.7) * 0.24 - i * 0.03, 0.3 + i * 0.22, 1.82 - i * 0.012);
+  b.box(1.6, 0.2, 0.7, GRK.marbleD, 0, 0.1, 2.4); for (const sx of [-1, 1]) amphoraInto(b, sx * 1.1, 0, 2.5, 0.9, sx > 0 ? GRK.blue : GRK.terra, 0xffffff);
   b.cyl(0.12, 0.12, 1.0, GRK.woodD, 0, 4.7, 2.0, PI / 2, 0, 0, { seg: 6 });
   g.add(b.build({ cast: true, receive: false }));
   const w = new Builder(0.9);
-  for (let i = 0; i < 8; i++) { const a = i * PI / 4; w.cyl(0.04, 0.04, 2.9, GRK.woodD, Math.cos(a) * 1.45, Math.sin(a) * 1.45, 0, 0, 0, a - PI / 2, { seg: 4 }); w.at(0, 0, 0, 0, () => w.box(1.5, 0.9, 0.03, 0xffffff, Math.cos(a + 0.2) * 1.9, Math.sin(a + 0.2) * 1.9, 0.02, 0, 0, a + 0.2)); }
+  for (let i = 0; i < 8; i++) { const a = i * PI / 4; w.cyl(0.04, 0.04, 2.9, GRK.woodD, Math.cos(a) * 1.45, Math.sin(a) * 1.45, 0, 0, 0, a - PI / 2, { seg: 4 }); w.at(0, 0, 0, 0, () => w.box(1.6, 0.95, 0.03, i % 2 ? GRK.blue : 0xffffff, Math.cos(a + 0.2) * 1.9, Math.sin(a + 0.2) * 1.9, 0.02, 0, 0, a + 0.2)); }
   w.tor(2.85, 0.03, GRK.woodD, 0, 0, 0, 0, 0, 0, { seg: 16, tseg: 3 }).sph(0.2, GRK.gold, 0, 0, 0.05, 1, 1, 1, { seg: 6 });
   const m = w.build({ cast: true, receive: false }); m.name = 'whirl'; m.position.set(0, 4.7, 2.5); g.add(m);
   return g;
@@ -4793,20 +5015,70 @@ const oldPineInto = (b, x, y, z, s) => {
 // is true where something bigger is going to stand.
 const dinoGroundInto = (b, rng, clear) => {
   for (const sd of [-1, 1]) {
-    b.box(46, 3.6, CHUNK, AT_GRASS, sd * (DECK_HALF + 23), -1.82, -CHUNK / 2);
-    for (let i = 0; i < 10; i++) b.cyl(0.18, 0.18, 3.8, i % 2 ? DINO.bark : 0x8a6a48, sd * (DECK_HALF + 0.18), 0.02, -2 - i * 4, PI / 2, 0, 0, { seg: 6 });
-    for (let i = 0; i < 9; i++) b.sph(1, i % 2 ? AT_GRASS_L : AT_GRASS_D, sd * (DECK_HALF + 2.5 + rng() * 24), -0.04, -rng() * CHUNK, 1.5 + rng() * 2.6, 0.07, 1 + rng() * 2, { seg: 7 });
-    for (let i = 0; i < 18; i++) {
-      const x = sd * (DECK_HALF + 1.5 + rng() * 24), z = -rng() * CHUNK, t = rng(), s = rng();
-      if (clear(x, z)) continue;
-      if (Math.abs(x) < 8.5 || t < 0.4) fernInto(b, x, 0, z, 0.7 + s * 0.7, 6);
-      else if (t < 0.65) cycadInto(b, x, 0, z, 0.9 + s * 0.6);
-      else if (t < 0.88) oldPineInto(b, x, 0, z, 1 + s * 0.5);
-      else b.sph(0.6 + s * 0.6, i % 2 ? DINO.rock : DINO.rockD, x, 0.2, z, 1.2, 0.8, 1, { seg: 6 });
+    const X = (x) => sd * x, box = (x0, x1, y, h, c) => b.box(x1 - x0, h, CHUNK, c, X((x0 + x1) / 2), y - h / 2, -CHUNK / 2, 0, 0, 0, { grad: 1 });
+    box(DECK_HALF, DECK_HALF + 46, 0, 3.6, AT_GRASS);
+    for (let i = 0; i < 10; i++) b.cyl(0.2, 0.2, 3.9, i % 2 ? DINO.bark : 0x9a7650, X(DECK_HALF + 0.18), 0.04, -2 - i * 4, PI / 2, 0, 0, { seg: 7 }).cyl(0.15, 0.15, 0.04, 0xe8c898, X(DECK_HALF + 0.18), 0.04, -0.03 - i * 4, PI / 2, 0, 0, { seg: 7 });
+    // a bare earth trail beside the boards, with somebody very big's footprints going along it
+    for (let i = 0; i < 14; i++) b.cyl(1, 1, 0.05, i % 2 ? 0xc89a68 : 0xc09260, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.022 + (i % 2) * 0.008, -1.4 - i * 2.86, 0, 0, 0, { seg: 5 }).add(new THREE.CircleGeometry(1, 11), i % 2 ? 0xd8ac78 : 0xd0a470, X(6.95 + Math.sin(i * 1.7) * 0.22), 0.06 + (i % 2) * 0.008, -1.4 - i * 2.86, -PI / 2, 0, 0, 1.25, 1.75, 1);
+    for (let i = 0; i < 9; i++) { const x = X(6.95 + (i % 2 ? 0.42 : -0.42)), z = -2.4 - i * 4.4; b.cyl(0.42, 0.42, 0.03, 0x8a6240, x, 0.085, z, 0, 0, 0, { seg: 9 }); for (let q = -1; q <= 1; q++) b.cyl(0.15, 0.15, 0.03, 0x8a6240, x + q * 0.27, 0.085, z - 0.46 + Math.abs(q) * 0.09, 0, 0, 0, { seg: 6 }); }
+    // moss, and pools of light and shade on the grass
+    for (let i = 0; i < 11; i++) b.sph(1, [AT_GRASS_L, AT_GRASS_D, 0xb0d070, 0x4f8a48][i % 4], X(DECK_HALF + 4.6 + rng() * 24), -0.04, -rng() * CHUNK, 1.4 + rng() * 2.4, 0.08, 1 + rng() * 2, { seg: 8 });
+    // between the logs and the trail: ferns, toadstools, pebbles and big pink flowers
+    for (let i = 0; i < 20; i++) {
+      const x = X(5.25 + rng() * 0.35), z = -1 - i * 2, t = i % 5;
+      if (t === 0 || t === 3) fernInto(b, x, 0, z, 0.62 + rng() * 0.25, 7);
+      else if (t === 1) for (let q = 0; q < 3; q++) b.cyl(0.05, 0.07, 0.26 - q * 0.05, 0xfff3d6, x + (q - 1) * 0.24, 0.12, z + (q % 2) * 0.2, 0, 0, 0, { seg: 5 }).sph(0.17 - q * 0.025, [0xe5583a, 0xf0a030, 0xe5583a][q], x + (q - 1) * 0.24, 0.26 - q * 0.05, z + (q % 2) * 0.2, 1, 0.65, 1, { seg: 7 });
+      else if (t === 2) for (let q = 0; q < 4; q++) b.add(new THREE.DodecahedronGeometry(0.16 + (q % 3) * 0.06), q % 2 ? DINO.rock : 0xc8bcae, x + (q - 1.5) * 0.24, 0.07, z + (q % 2) * 0.24, q, q, 0, 1.2, 0.7, 1);
+      else { for (let q = 0; q < 6; q++) { const a = q * 1.047; b.cone(0.15, 0.42, q % 2 ? 0xff8fb8 : 0xffb8d4, x + Math.cos(a) * 0.17, 0.3, z + Math.sin(a) * 0.17, Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8, { seg: 4 }); } b.sph(0.1, DINO.yellow, x, 0.3, z, 1, 1, 1, { seg: 5 }); }
     }
-    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? AT_GRASS_D : 0x6aa850, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 9, grad: 0.75 });
+    // the far side of the trail: tall horsetails in clumps, and the odd puddle
+    for (let i = 0; i < 4; i++) { const x = X(8.7 + rng() * 0.7), z = -3 - i * 9.6 - rng() * 2; if (clear(x, z)) continue; for (let q = 0; q < 4; q++) { const h = 1.0 + (q % 3) * 0.4, px = x + (q - 1.5) * 0.26, pz = z + (q % 2) * 0.34; b.cyl(0.05, 0.07, h, 0x8fc858, px, h / 2, pz, 0, 0, 0, { seg: 5 }); for (let w = 1; w < 3; w++) b.cone(0.2, 0.24, w % 2 ? 0x5fa84a : 0x7fc05a, px, h * w / 3 + 0.1, pz, 0, w, 0, { seg: 5 }); b.cone(0.07, 0.24, DINO.orange, px, h + 0.1, pz, 0, 0, 0, { seg: 5 }); } }
+    b.cyl(1.5, 1.5, 0.05, 0xb08a5c, X(10.6), 0.03, -31, 0, 0, 0, { seg: 13 }).cyl(1.25, 1.25, 0.06, 0x6fc8e8, X(10.6), 0.04, -31, 0, 0, 0, { seg: 13 });
+    for (let i = 0; i < 14; i++) {
+      const x = sd * (DECK_HALF + 5.2 + rng() * 21), z = -rng() * CHUNK, t = rng(), s = rng();
+      if (clear(x, z)) continue;
+      if (Math.abs(x) < 11 || t < 0.3) { fernInto(b, x, 0, z, 0.9 + s * 0.8, 8); }
+      else if (t < 0.6) cycadInto(b, x, 0, z, 0.9 + s * 0.6);
+      else if (t < 0.88) oldPineInto(b, x, 0, z, 1 + s * 0.5);
+      else { b.add(new THREE.DodecahedronGeometry(1), i % 2 ? DINO.rock : 0xb8aca0, x, 0.25, z, s, s * 5, 0, 1.1 + s * 0.5, 0.8 + s * 0.4, 1).sph(0.8, 0x7fb050, x, 0.95 + s * 0.3, z, 1, 0.24, 0.9, { seg: 7 }); }
+    }
+    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? AT_GRASS_D : 0x6aa850, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 10, grad: 0.75 });
   }
 };
+const near = (x, z, cx, cz, r) => (x - cx) ** 2 + (z - cz) ** 2 < r * r;
+const DINO_CLEAR = [(x, z) => near(x, z, 12, -20, 8) || near(x, z, -14, -20, 9), (x, z) => near(x, z, -13, -19, 8) || near(x, z, 11, -10, 4) || x > 26, (x, z) => near(x, z, 15, -22, 7) || near(x, z, -13, -20, 6)];
+// (the ground casts no shadow, so it is a model of its own)
+const dinoGround = (k) => prefab('dinoGround' + k, () => { const b = new Builder(0.86); dinoGroundInto(b, makeRng(2820 + k), DINO_CLEAR[k]); return b.build({ cast: false, receive: true }); });
+// The lamp-posts: a tree trunk with a big bone tied across the top, and a basket of fire hanging from each end of it.
+const boneLamp = () => prefab('boneLamp', () => {
+  const b = new Builder(0.86), T = 0x9a6e48, D = 0x7a5236;
+  b.cyl(0.2, 0.3, 0.5, D, 0, 0.25, 0, 0, 0, 0, { seg: 9 }).cyl(0.13, 0.19, 1.8, T, 0.02, 1.3, 0, 0, 0, -0.04, { seg: 9 }).cyl(0.11, 0.135, 1.6, T, 0.02, 2.92, 0, 0, 0, 0.05, { seg: 9 });
+  for (let i = 0; i < 5; i++) b.add(new THREE.DodecahedronGeometry(0.17), i % 2 ? DINO.rock : 0xc8bcae, Math.cos(i * 1.257) * 0.3, 0.1, Math.sin(i * 1.257) * 0.3, i, i, 0, 1, 0.8, 1);
+  b.cyl(0.05, 0.07, 0.34, T, 0.2, 2.2, 0, 0, 0, -0.9, { seg: 6 }).sph(0.13, DINO.fern, 0.36, 2.34, 0, 1.4, 0.6, 1, { seg: 6 });
+  for (const y of [1.5, 1.6, 3.5, 3.6]) b.tor(y > 3 ? 0.14 : 0.165, 0.03, 0xe8d0a0, 0.01, y, 0, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+  // handprints up the trunk
+  for (const [y, c] of [[1.95, 0xd8482e], [2.6, 0xf0a030]]) { b.sph(0.065, c, 0.01, y, 0.13, 1, 1.1, 0.4, { seg: 5 }); for (let f = 0; f < 4; f++) b.box(0.022, 0.09, 0.03, c, -0.045 + f * 0.036, y + 0.1, 0.13, 0, 0, (1.5 - f) * 0.16); }
+  b.cyl(0.065, 0.065, 1.36, DINO.bone, 0, 3.8, 0.02, 0, 0, PI / 2, { seg: 8 }); for (const sx of [-1, 1]) for (const d of [-1, 1]) b.sph(0.105, DINO.bone, sx * 0.72, 3.8 + d * 0.075, 0.02, 1, 1, 1, { seg: 7 });
+  for (let i = 0; i < 5; i++) b.cone(0.08, 0.44, i % 2 ? DINO.fern : 0x8fd058, (i - 2) * 0.07, 4.02, 0, 0, 0, (2 - i) * 0.4, { seg: 4 });
+  for (const sx of [-1, 1]) {
+    b.cyl(0.014, 0.014, 0.24, 0xe8d0a0, sx * 0.64 - 0.09, 3.64, 0.02, 0, 0, -0.5, { seg: 3 }).cyl(0.014, 0.014, 0.24, 0xe8d0a0, sx * 0.64 + 0.09, 3.64, 0.02, 0, 0, 0.5, { seg: 3 });
+    b.cyl(0.22, 0.13, 0.2, D, sx * 0.64, 3.24, 0.02, 0, 0, 0, { seg: 9 }).tor(0.22, 0.035, 0xc89a60, sx * 0.64, 3.35, 0.02, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+    b.cone(0.18, 0.42, 0xff9030, sx * 0.64, 3.54, 0.02, 0, 0, 0, { seg: 7, glow: true, grad: 0.75 }).cone(0.1, 0.24, 0xffe680, sx * 0.64 + 0.04, 3.48, 0.1, 0, 0, 0.1, { seg: 5, glow: true, grad: 1 });
+  }
+  return b.build({ cast: false });
+});
+// A creeper with leaves on it, hung with big blunt teeth, bones and painted stones.
+const boneSwag = () => prefab('boneSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 20, 0x6a9a4a, (b, i, t, y) => {
+    const z = -t * 20, k = i % 4;
+    if (k === 0) for (let q = 0; q < 3; q++) b.sph(0.17, q % 2 ? 0x8fd058 : DINO.fern, 0, y - 0.12 - q * 0.02, z + (q - 1) * 0.2, 0.3, 1.2, 0.55, { seg: 6 });
+    else if (k === 1) for (let q = 0; q < 3; q++) b.cone(0.11, 0.38 - (q % 2 ? 0 : 0.1), DINO.bone, 0, y - 0.18 + (q % 2 ? 0 : 0.04), z + (q - 1) * 0.24, PI, 0, 0, { seg: 5 });
+    else if (k === 2) { b.cyl(0.045, 0.045, 0.36, 0xfffaf0, 0, y - 0.32, z, 0, 0, 0, { seg: 6 }); for (const e of [-1, 1]) for (const d of [-1, 1]) b.sph(0.066, 0xfffaf0, 0, y - 0.32 + e * 0.19, z + d * 0.05, 1, 1, 1, { seg: 5 }); }
+    else b.cyl(0.015, 0.015, 0.16, 0x6a9a4a, 0, y - 0.08, z, 0, 0, 0, { seg: 3 }).cyl(0.21, 0.21, 0.07, [0xe5703a, 0x4fb8a8, 0xf0b040][(i >> 2) % 3], 0, y - 0.35, z, 0, 0, PI / 2, { seg: 9 }).tor(0.1, 0.026, 0xfff3d6, 0.0, y - 0.35, z, 0, PI / 2, 0, { seg: 8, tseg: 3 });
+  }, 0.035);
+  return b.build({ material: MAT.double, receive: false });
+});
 // A volcano a long way off, puffing gently, with warm streams running down it. sd is the side of the boards it stands on.
 const volcanoInto = (b, x, z, sd) => {
   b.cyl(4, 16, 18, 0x8a6a58, x, 7, z, 0, 0, 0, { seg: 11, grad: 0.7 }).cyl(3.6, 4.1, 0.5, DINO.lava, x, 16.1, z, 0, 0, 0, { seg: 11, glow: true, grad: 1 });
@@ -4844,14 +5116,11 @@ const mammothInto = (b) => {
 };
 // Everything that stands still in one stretch of Ancient Time, as one model.
 const dinoSet = (k) => prefab('dinoSet' + k, () => {
-  const b = new Builder(0.86), rng = makeRng(2810 + k);
-  const near = (x, z, cx, cz, r) => (x - cx) ** 2 + (z - cz) ** 2 < r * r;
+  const b = new Builder(0.86);
   if (k === 0) {
-    dinoGroundInto(b, rng, (x, z) => near(x, z, 12, -20, 8) || near(x, z, -14, -20, 9));
     b.at(-15, 0, -21, PI / 2, () => caveInto(b));
     cycadInto(b, 18.5, 0, -15, 1.6); oldPineInto(b, 20, 0, -26, 1.6);
   } else if (k === 1) {
-    dinoGroundInto(b, rng, (x, z) => near(x, z, -13, -19, 8) || near(x, z, 11, -10, 4) || x > 26);
     volcanoInto(b, 46, -20, 1);
     // a water hole, and the three-horn family having a drink
     b.cyl(4.6, 4.6, 0.08, 0x5ab8e0, -12, 0.03, -17, 0, 0, 0, { seg: 14 });
@@ -4862,12 +5131,11 @@ const dinoSet = (k) => prefab('dinoSet' + k, () => {
     b.sph(2.6, AT_GRASS_D, 11, -0.2, -10, 1, 0.4, 1, { seg: 8 }).tor(1.3, 0.36, DINO.bark, 11, 0.9, -10, PI / 2, 0, 0, { seg: 10, tseg: 5 });
     for (let i = 0; i < 3; i++) { const ex = 11 + Math.cos(i * 2.1) * 0.6, ez = -10 + Math.sin(i * 2.1) * 0.6; b.sph(0.5, 0xfff3d6, ex, 1.5, ez, 1, 1.3, 1, { seg: 8 }); for (let q = 0; q < 4; q++) b.sph(0.11, [DINO.teal, DINO.purple, DINO.orange][i], ex + Math.cos(q * 1.6 + i) * 0.44, 1.5 + (q % 2) * 0.3 - 0.1, ez + Math.sin(q * 1.6 + i) * 0.44, 1, 1, 1, { seg: 4 }); }
   } else {
-    dinoGroundInto(b, rng, (x, z) => near(x, z, 15, -22, 7) || near(x, z, -13, -20, 6));
     b.at(-13.5, 0, -20, 0.4, () => mammothInto(b), 1.15);
     // the trees the tyrannosaur is hiding behind (populate adds it)
     oldPineInto(b, 11.4, 0, -18.6, 1.3); cycadInto(b, 11, 0, -24.5, 1.5); oldPineInto(b, 12.6, 0, -27, 1.1);
   }
-  return b.build({ cast: true, receive: true });
+  return b.build({ cast: false, receive: true });
 });
 // A very big long-neck who leans over for a look as you go by (the part named 'neck' sways). It faces +x.
 const bigLongNeck = () => prefab('bigLongNeck', () => {
@@ -4893,7 +5161,7 @@ const pteroRing = () => prefab('pteroRing', () => {
 const stoneGate = () => prefab('stoneGate', () => {
   const b = new Builder(0.9);
   for (const sx of [-1, 1]) b.box(1.7, 6.9, 1.5, sx > 0 ? DINO.rock : 0xa89c94, sx * 5.7, 3.45, 0, 0, 0, sx * 0.03, { grad: 0.82 }).sph(1.1, DINO.rockD, sx * 5.9, 0.2, 0.3, 1.2, 0.5, 1, { seg: 6 });
-  b.box(14.2, 1.4, 1.7, DINO.rockD, 0, 7.5, 0, 0, 0, 0.015, { grad: 0.9 });
+  b.box(14.2, 1.4, 1.7, 0xb8a890, 0, 7.5, 0, 0, 0, 0.015, { grad: 0.9 });
   const R = 0xc8503a, O = 0xe8a040, z = 0.87;
   b.cyl(0.4, 0.4, 0.04, O, 0, 7.5, z, PI / 2, 0, 0, { seg: 9 });
   for (let i = 0; i < 8; i++) b.box(0.08, 0.26, 0.04, O, Math.cos(i * 0.785) * 0.62, 7.5 + Math.sin(i * 0.785) * 0.52, z, 0, 0, i * 0.785 - PI / 2);
@@ -4918,8 +5186,13 @@ const papyrusInto = (b, x, y, z, s = 1, n = 4) => {
 // A sandy island in the river, with papyrus growing round its edge.
 const egIsleInto = (b, x, z, r, rng, reeds = 5) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.25, y - y0, EG_SAND_D, x, (y + y0) / 2, z, 0, 0, 0, { seg: 12, grad: 0.8 }).cyl(r * 0.96, r, 0.14, EG_SAND, x, y + 0.02, z, 0, 0, 0, { seg: 12, grad: 1 });
-  for (let i = 0; i < reeds; i++) { const a = rng() * 6.28; papyrusInto(b, x + Math.cos(a) * (r * 1.2 + 0.5), WATER_Y - 0.1, z + Math.sin(a) * (r * 1.2 + 0.5), 0.8 + rng() * 0.4, 4); }
+  // red-gold banks in steps, a rim of green where the water is, and a sandy top with ripples in it
+  b.cyl(r * 1.0, r * 1.05, 0.6, 0xf2d08c, x, y - 0.3, z, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(r * 1.07, r * 1.14, 0.8, 0xd89a5c, x, y - 0.98, z, 0, 0.2, 0, { seg: 13, grad: 0.88 }).cyl(r * 1.17, r * 1.27, y - 1.35 - y0, 0xb8784a, x, (y - 1.35 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.85 });
+  b.cyl(r * 0.99, r * 1.02, 0.2, 0xfbe3ac, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.24, r * 1.28, 0.16, 0x86c050, x, WATER_Y + 0.06, z, 0, 0, 0, { seg: 14 });
+  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * rng() * 0.62; b.sph(1, [0xf0cc88, 0xe8bc78, 0xa8cc68][i % 3], x + Math.cos(a) * d, y + 0.09, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.1 + rng() * 0.1), { seg: 8 }); }
+  for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = r * (0.94 + rng() * 0.22); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0xf2d8a8 : 0xc89060, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.45, 0.3 + rng() * 0.25, 0.4 + rng() * 0.3); }
+  for (let i = 0; i < 9; i++) { const a = rng() * 6.28, d = r * (0.72 + rng() * 0.2), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; savTuftInto(b, px, y + 0.06, pz, 1.0 + rng() * 0.6, i % 2 ? 0x7ab850 : 0xb8d068, 4); if (i % 3 === 0) b.sph(0.13, i % 2 ? EGY.red : 0xffc0d8, px + 0.2, y + 0.3, pz, 1, 0.8, 1, { seg: 5 }); }
+  for (let i = 0; i < reeds + 2; i++) { const a = rng() * 6.28; papyrusInto(b, x + Math.cos(a) * (r * 1.2 + 0.3), WATER_Y - 0.1, z + Math.sin(a) * (r * 1.2 + 0.3), 0.8 + rng() * 0.4, 4); }
 };
 // One bank of the Nile: a green strip by the water, date palms and papyrus, and dunes behind. sd is the side it lies on.
 const nileBankInto = (b, rng, sd, x0 = 30) => {
@@ -4930,18 +5203,24 @@ const nileBankInto = (b, rng, sd, x0 = 30) => {
 };
 // The great cat of the desert: a lion's body lying down, a striped headcloth and a cat's smile. It faces +x and is about 4.7 high.
 const sphinxCatInto = (b) => {
-  const S = EGY.stone, D = EGY.stoneD;
-  b.box(7.8, 0.5, 3.3, D, -0.1, 0.25, 0, 0, 0, 0, { grad: 0.9 });
-  b.sph(1, S, -0.8, 1.35, 0, 2.5, 0.9, 1.1, { seg: 11, grad: 0.85 }).sph(1, S, 1.2, 2.0, 0, 0.95, 1.35, 1.0, { seg: 10 });
-  b.sph(0.92, EGY.blue, 1.4, 3.62, 0, 0.9, 1.0, 1.12, { seg: 10 }).sph(0.82, S, 1.6, 3.5, 0, 1, 1, 1, { seg: 10 }).box(0.3, 0.2, 1.5, EGY.gold, 2.02, 4.14, 0, 0, 0, 0.5);
+  const Z = 0xf6d898, D = 0xe0b470, B = EGY.blue, G = EGY.gold;
+  b.box(8.0, 0.5, 3.6, D, -0.1, 0.25, 0, 0, 0, 0, { grad: 0.9 }).box(8.1, 0.14, 3.7, EGY.teal, -0.1, 0.5, 0); for (let i = 0; i < 9; i++) for (const sz of [-1, 1]) b.box(0.4, 0.26, 0.05, i % 2 ? EGY.red : B, -3.7 + i * 0.9, 0.22, sz * 1.81);
+  b.sph(1, Z, -0.8, 1.45, 0, 2.6, 0.95, 1.15, { seg: 13, grad: 0.82 }).sph(1, Z, 1.2, 2.0, 0, 0.98, 1.4, 1.05, { seg: 12 });
+  // the headcloth: a hood in stripes, falling either side of a round cat's face
+  b.sph(1.12, B, 1.25, 3.7, 0, 0.92, 1.0, 1.18, { seg: 13 }); for (let i = 0; i < 4; i++) b.tor(1.12, 0.06, G, 1.3 - i * 0.26, 3.72 + i * 0.05, 0, 0, PI / 2, 0, { seg: 16, tseg: 4 });
+  b.sph(0.94, Z, 1.6, 3.56, 0, 1, 0.96, 1.06, { seg: 13 }).sph(0.5, 0xfff0cc, 2.28, 3.3, 0, 0.6, 0.7, 1.15, { seg: 10 }).box(0.26, 0.26, 1.7, G, 2.12, 4.26, 0, 0, 0, 0.5).sph(0.2, EGY.teal, 2.3, 4.4, 0, 0.7, 1.3, 1, { seg: 7 });
   for (const sz of [-1, 1]) {
-    b.sph(0.95, S, -2.3, 1.3, sz * 0.85, 1.15, 0.95, 0.6, { seg: 8 }).box(2.6, 0.55, 0.62, S, 2.3, 0.78, sz * 0.7).sph(0.36, S, 3.6, 0.78, sz * 0.7, 1, 0.76, 0.88, { seg: 6 }).box(0.9, 0.4, 0.5, S, -1.5, 0.7, sz * 1.25);
-    for (let i = 0; i < 5; i++) b.box(0.36, 0.3, 0.5, i % 2 ? EGY.gold : EGY.blue, 1.78, 3.25 - i * 0.3, sz * 0.8);
-    b.cone(0.26, 0.56, S, 1.45, 4.5, sz * 0.5, 0, 0, 0, { seg: 4 });
-    b.sph(0.17, 0xffffff, 2.32, 3.62, sz * 0.3, 0.5, 1.1, 1, { seg: 6 }).sph(0.09, EGY.eye, 2.4, 3.62, sz * 0.3, 0.5, 1.2, 0.8, { seg: 5 }).sph(0.15, EGY.cheek, 2.2, 3.24, sz * 0.5, 0.5, 0.7, 1, { seg: 5 });
-    b.tor(0.14, 0.03, EGY.eye, 2.4, 3.22, sz * 0.14, 0, PI / 2, PI, { arc: PI, seg: 6, tseg: 3 });
+    b.sph(1.0, Z, -2.3, 1.35, sz * 0.9, 1.15, 0.98, 0.6, { seg: 10 }).box(2.8, 0.62, 0.7, Z, 2.4, 0.86, sz * 0.8).sph(0.44, Z, 3.85, 0.86, sz * 0.8, 1, 0.8, 0.92, { seg: 9 }).box(0.9, 0.4, 0.5, Z, -1.5, 0.75, sz * 1.35).box(0.24, 0.68, 0.76, G, 3.1, 0.86, sz * 0.8);
+    for (let q = -1; q <= 1; q++) b.sph(0.1, D, 4.18, 0.76, sz * 0.8 + q * 0.2, 1, 1.1, 0.8, { seg: 5 });
+    for (let i = 0; i < 6; i++) b.box(0.42, 0.3, 0.6, i % 2 ? G : B, 1.86, 3.3 - i * 0.29, sz * 0.98, 0, 0, 0);
+    b.cone(0.34, 0.74, Z, 1.4, 4.72, sz * 0.58, sz * 0.12, 0, 0, { seg: 5 }).cone(0.2, 0.5, EGY.cheek, 1.55, 4.7, sz * 0.58, sz * 0.12, 0, 0.1, { seg: 5 });
+    b.sph(0.25, 0xffffff, 2.38, 3.72, sz * 0.36, 0.5, 1.12, 1, { seg: 9 }).sph(0.14, 0x3f9a6a, 2.48, 3.72, sz * 0.35, 0.5, 1.15, 1, { seg: 8 }).sph(0.08, EGY.eye, 2.53, 3.72, sz * 0.35, 0.5, 1.5, 0.7, { seg: 6 }).sph(0.18, EGY.cheek, 2.36, 3.3, sz * 0.62, 0.5, 0.7, 1, { seg: 7 }).box(0.06, 0.07, 0.5, B, 2.42, 4.04, sz * 0.4, sz * 0.2, 0, 0);
+    b.tor(0.15, 0.035, EGY.eye, 2.58, 3.24, sz * 0.15, 0, PI / 2, PI, { arc: PI, seg: 7, tseg: 3 }); for (let w = 0; w < 2; w++) b.box(0.02, 0.03, 0.5, 0xffffff, 2.5, 3.34 - w * 0.12, sz * 0.7, sz * (0.1 - w * 0.2), 0, 0);
   }
-  b.sph(0.1, EGY.cheek, 2.43, 3.38, 0, 0.6, 0.7, 1, { seg: 5 }).tor(0.8, 0.14, S, -3.0, 0.7, 1.0, PI / 2, 0, 0, { arc: PI * 1.1, seg: 9, tseg: 4 });
+  b.sph(0.12, 0xe87a8a, 2.6, 3.42, 0, 0.6, 0.7, 1.1, { seg: 6 });
+  // a wide jewelled collar, and a tail curled round
+  for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4; b.sph(0.2, [EGY.red, EGY.teal, G][i % 3], 1.24 + Math.cos(a) * 0.98, 2.42 - Math.cos(a) * 0.12, Math.sin(a) * 1.06, 0.6, 1.1, 1, { seg: 6 }); }
+  taperInto(b, [[-3.0, 1.2, 0.4, 0.2], [-3.7, 0.8, 0.9, 0.18], [-3.2, 0.72, 1.6, 0.17], [-2.2, 0.72, 1.62, 0.16]], Z, 9, 7); b.sph(0.26, D, -2.1, 0.74, 1.62, 1.3, 1, 1, { seg: 7 });
 };
 // A winged sun: a golden disc with striped feathers either side, lying flat against a wall that faces +z.
 const wingSunInto = (b, x, y, z, s = 1) => {
@@ -4951,7 +5230,7 @@ const wingSunInto = (b, x, y, z, s = 1) => {
 // A temple by the river: two leaning towers with a doorway between them, a hall of painted pillars behind, flags, and two cats on guard. It faces +z.
 const nileTempleInto = (b) => {
   for (const sx of [-1, 1]) {
-    b.cyl(1.7, 2.2, 6.5, EGY.stone, sx * 2.9, 3.25, 0, 0, PI / 4, 0, { seg: 4, grad: 0.85 }).box(3.2, 0.36, 3.2, EGY.gold, sx * 2.9, 6.66, 0).box(3.0, 0.2, 3.0, EGY.blue, sx * 2.9, 6.94, 0);
+    b.cyl(1.7, 2.2, 6.5, 0xf8e0ac, sx * 2.9, 3.25, 0, 0, PI / 4, 0, { seg: 4, grad: 0.8 }).box(3.1, 0.34, 3.1, EGY.teal, sx * 2.9, 0.4, 0).box(2.78, 0.2, 2.78, EGY.red, sx * 2.9, 2.0, 0).box(2.72, 0.12, 2.72, EGY.gold, sx * 2.9, 2.2, 0).box(2.5, 0.2, 2.5, EGY.teal, sx * 2.9, 5.5, 0).box(3.2, 0.36, 3.2, EGY.gold, sx * 2.9, 6.66, 0).box(3.0, 0.2, 3.0, EGY.blue, sx * 2.9, 6.94, 0);
     for (let i = 0; i < 4; i++) b.box(0.42, 0.42, 0.06, [EGY.blue, EGY.red, EGY.teal, EGY.gold][i], sx * 2.9 - 0.75 + i * 0.5, 1.4, 1.5);
     b.sph(0.36, 0xffffff, sx * 2.9, 4.2, 1.33, 1.5, 0.8, 0.12, { seg: 7 }).sph(0.18, EGY.blue, sx * 2.9, 4.2, 1.36, 1, 1, 0.14, { seg: 6 }).box(1.2, 0.08, 0.05, EGY.black, sx * 2.9, 4.52, 1.3);
     b.cyl(0.06, 0.06, 8.6, EGY.bark, sx * 2.9, 4.3, 1.8, 0, 0, 0, { seg: 5 }).box(0.9, 0.5, 0.04, EGY.red, sx * 2.9 + 0.48, 8.3, 1.8);
@@ -4961,7 +5240,7 @@ const nileTempleInto = (b) => {
   }
   b.box(2.8, 4.5, 1.7, EGY.stoneD, 0, 2.25, 0, 0, 0, 0, { grad: 0.9 }).box(1.5, 3.3, 0.1, 0x3a302a, 0, 1.65, 0.84).box(1.0, 2.6, 0.06, 0xffb060, 0, 1.4, 0.9, 0, 0, 0, { glow: true, grad: 0.7 }).box(3.0, 0.34, 1.9, EGY.gold, 0, 4.66, 0);
   wingSunInto(b, 0, 3.9, 0.9, 0.5);
-  b.box(6.6, 4.4, 6.4, EGY.stoneD, 0, 2.2, -4.4, 0, 0, 0, { grad: 0.85 }).box(8.4, 0.4, 7.4, EGY.stone, 0, 4.75, -4.4);
+  b.box(6.6, 4.4, 6.4, 0xf0d094, 0, 2.2, -4.4, 0, 0, 0, { grad: 0.8 }).box(8.4, 0.4, 7.4, 0xf8e0ac, 0, 4.75, -4.4).box(8.5, 0.16, 7.5, EGY.blue, 0, 5.0, -4.4);
 };
 // A market under the palms: a striped tent, a cat who keeps the stall, rugs, pots, melons and two camels having a rest.
 const oasisInto = (b) => {
@@ -4977,6 +5256,36 @@ const oasisInto = (b) => {
   datePalmInto(b, -2.6, 0, -3.2, 2.0, 0.4); datePalmInto(b, 2.4, 0, -3.6, 2.3, 2.6); datePalmInto(b, 5.2, 0, 2.6, 1.6, 4.4);
   b.cyl(1.5, 1.5, 0.06, 0x5ab8e0, -4.6, 0.04, 2.6, 0, 0, 0, { seg: 12 }).tor(1.5, 0.14, EGY.stone, -4.6, 0.06, 2.6, PI / 2, 0, 0, { seg: 12, tseg: 4 });
 };
+// The lamp-posts are papyrus columns: painted bands up the stem, an open flower at the top and two golden bowls of fire on a winged sun.
+const nileLamp = () => prefab('nileLamp', () => {
+  const b = new Builder(0.86), Z = 0xfff0cc, G = EGY.gold;
+  b.cyl(0.28, 0.33, 0.14, EGY.stoneD, 0, 0.07, 0, 0, 0, 0, { seg: 10 }).cyl(0.22, 0.26, 0.12, EGY.blue, 0, 0.2, 0, 0, 0, 0, { seg: 10 }).cyl(0.105, 0.15, 2.9, Z, 0, 1.7, 0, 0, 0, 0, { seg: 10, grad: 0.9 });
+  for (let i = 0; i < 6; i++) b.cone(0.075, 0.42, i % 2 ? EGY.teal : EGY.palm, Math.cos(i * 1.047) * 0.14, 0.46, Math.sin(i * 1.047) * 0.14, 0, 0, 0, { seg: 4 });
+  [[0.95, EGY.red], [1.07, G], [1.19, EGY.blue], [1.9, EGY.teal], [2.02, G], [2.14, EGY.red], [2.86, EGY.blue], [2.98, G]].forEach(([y, c]) => b.cyl(0.155 - y * 0.013, 0.155 - y * 0.013, 0.1, c, 0, y, 0, 0, 0, 0, { seg: 10 }));
+  b.cyl(0.3, 0.11, 0.36, EGY.teal, 0, 3.3, 0, 0, 0, 0, { seg: 10 }); for (let i = 0; i < 7; i++) b.at(0, 3.3, 0, i * 0.898, () => b.box(0.09, 0.32, 0.03, i % 2 ? G : EGY.red, 0, 0, 0.22, 0.49, 0, 0)); b.cyl(0.31, 0.31, 0.06, G, 0, 3.5, 0, 0, 0, 0, { seg: 10 });
+  // the winged sun, with a bowl hanging from each wing
+  b.cyl(0.19, 0.19, 0.1, 0xf0622a, 0, 3.78, 0, PI / 2, 0, 0, { seg: 12 }).tor(0.2, 0.03, G, 0, 3.78, 0, 0, 0, 0, { seg: 12, tseg: 4 });
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i < 3; i++) b.box(0.26, 0.2 - i * 0.03, 0.06, [EGY.blue, EGY.teal, EGY.red][i], sx * (0.3 + i * 0.2), 3.8 + i * 0.03, 0, 0, 0, sx * 0.1);
+    b.cyl(0.013, 0.013, 0.26, G, sx * 0.66 - 0.1, 3.6, 0, 0, 0, -0.45, { seg: 3 }).cyl(0.013, 0.013, 0.26, G, sx * 0.66 + 0.1, 3.6, 0, 0, 0, 0.45, { seg: 3 });
+    b.cyl(0.24, 0.1, 0.18, G, sx * 0.66, 3.32, 0, 0, 0, 0, { seg: 10 }).cyl(0.25, 0.25, 0.045, EGY.blue, sx * 0.66, 3.41, 0, 0, 0, 0, { seg: 10 }).cone(0.18, 0.38, 0xffa030, sx * 0.66, 3.58, 0, 0, 0, 0, { seg: 7, glow: true, grad: 0.75 }).cone(0.1, 0.22, 0xfff0a0, sx * 0.66 + 0.04, 3.52, 0.09, 0, 0, 0.1, { seg: 5, glow: true, grad: 1 });
+  }
+  return b.build({ cast: false });
+});
+// Square-ended flags in turquoise, red and gold with a sun, an eye or a wave on them, and a blue flower between each.
+const nileSwag = () => prefab('nileSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 17, 0xd8b060, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 2) { for (let q = 0; q < 3; q++) b.add(new THREE.OctahedronGeometry(0.11, 0), q === 1 ? 0xffffff : 0x5a8ae8, 0, y - 0.2, z + (q - 1) * 0.085, (1 - q) * 0.3, 0, 0, 0.6, 1.8, 0.7); b.add(new THREE.OctahedronGeometry(0.06, 0), EGY.gold, 0, y - 0.04, z); return; }
+    const c = [0x2fc0b0, 0xe0583a, 0xf2b838][(i >> 1) % 3], k = (i >> 1) % 3;
+    b.box(0.03, 0.56, 0.7, c, 0, y - 0.32, z).box(0.036, 0.07, 0.7, EGY.gold, 0, y - 0.08, z); for (let q = 0; q < 4; q++) b.box(0.03, 0.1, 0.11, q % 2 ? EGY.gold : EGY.blue, 0, y - 0.65, z + (q - 1.5) * 0.19);
+    if (k === 0) b.cyl(0.14, 0.14, 0.05, 0xffd84a, 0, y - 0.34, z, 0, 0, PI / 2, { seg: 10 });
+    else if (k === 1) b.cyl(0.13, 0.13, 0.05, 0xffffff, 0, y - 0.34, z, 0, 0, PI / 2, { seg: 9 }).cyl(0.07, 0.07, 0.07, EGY.blue, 0, y - 0.34, z, 0, 0, PI / 2, { seg: 7 });
+    else for (let q = 0; q < 4; q++) b.box(0.05, 0.06, 0.16, EGY.blue, 0, y - 0.34, z + (q - 1.5) * 0.12, q % 2 ? 0.7 : -0.7, 0, 0);
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of Ancient Egypt, as one model.
 const egyptSet = (k) => prefab('egyptSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2910 + k);
@@ -5002,7 +5311,7 @@ const egyptSet = (k) => prefab('egyptSet' + k, () => {
     for (let i = 0; i < 5; i++) b.box(22 - i * 4, 2.8, 22 - i * 4, i % 2 ? EG_SAND_D : EGY.stone, -47, -0.4 + i * 2.8, -20, 0, 0, 0, { grad: 0.88 });
     b.cone(1.4, 1.6, EGY.gold, -47, 13.2, -20, 0, PI / 4, 0, { seg: 4 });
   }
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 // A river boat built of reeds: a tall striped sail with a golden sun on it, curled ends, oars and a ginger cat for a captain. The bow is at -z.
 const felucca = () => prefab('felucca', () => {
@@ -5690,12 +5999,12 @@ const LAMPS = {
   21: pixelLamp,
   22: discoLamp,
   23: upsideLamp,
-  24: null,
-  25: null,
-  26: null,
-  27: null,
-  28: null,
-  29: null,
+  24: giraffeLamp,
+  25: appleLamp,
+  26: ghostPost,
+  27: greekLamp,
+  28: boneLamp,
+  29: nileLamp,
   30: null,
   31: null,
   32: null,
@@ -5726,12 +6035,12 @@ const GARLANDS = {
   21: pixelGarland,
   22: discoGarland,
   23: upsideGarland,
-  24: null,
-  25: null,
-  26: null,
-  27: null,
-  28: null,
-  29: null,
+  24: giraffeSwag,
+  25: appleSwag,
+  26: ghostSwag,
+  27: greekSwag,
+  28: boneSwag,
+  29: nileSwag,
   30: null,
   31: null,
   32: null,
@@ -5989,15 +6298,15 @@ export function populate(group, rawIndex, zone, anim) {
     const nod = (v, x, y, z, ry, s) => anim.push({ o: place(group, giraffe(v), x, y, z, ry, s), kind: 'nod', p: rng() * 6 });
     // (the ones at y = -4.3 stand in the water right beside the pier, so that their heads come up level with Robyn over the rail)
     if (k === 0) { nod(1, 11.4, -0.45, -11.6, -PI / 2 + 0.25, 1); nod(0, -7.9, -4.3, -10, PI / 2, 1.55); }
-    else if (k === 1) { nod(0, -11.6, -0.45, -11, PI / 2 - 0.2, 1.05); nod(1, 7.9, -4.3, -34, -PI / 2, 1.55); }
+    else if (k === 1) { nod(0, -10.6, -0.45, -11.4, PI / 2 - 0.2, 1.05); nod(1, 7.9, -4.3, -34, -PI / 2, 1.55); }
     else nod(1, -7.9, -4.3, -12, PI / 2, 1.55);
     if (k !== 1) anim.push({ o: place(group, giraffeBalloon(), (index % 2 ? 1 : -1) * (20 + rng() * 6), 9 + rng() * 4, -8 - rng() * 24, rng() * 6.28), kind: 'bob', p: rng() * 6, amp: 2.2 });
   } else if (zone === 25) {
     // Orchard Land: the boards run between rows and rows of fruit trees, with grass either side
     const k = index % 3;
-    place(group, orchSet(k), 0, 0, 0);
+    place(group, orchGround(k), 0, 0, 0); place(group, orchSet(k), 0, 0, 0);
     if (index % 2 === 1) place(group, orchArch(), 0, 0, -20);
-    if (k === 0) { place(group, fruitStall(), 9.6, 0, -12, -PI / 2); anim.push({ o: place(group, flutter(1), -6.5, 1.3, -14), kind: 'spin', v: 0.9 }); }
+    if (k === 0) { place(group, fruitStall(), 10.4, 0, -12, -PI / 2); anim.push({ o: place(group, flutter(1), -6.5, 1.3, -14), kind: 'spin', v: 0.9 }); }
     else if (k === 1) { anim.push({ o: place(group, flutter(0), -8.8, 1.3, -11.9), kind: 'spin', v: 2.6 }); anim.push({ o: place(group, oldTree(), 11.5, 0, -27, -PI / 2), kind: 'fall', p: rng() }); }
     else { anim.push({ o: place(group, appleWorm(), 10.0, 3.9, -24, -PI / 2), kind: 'bob', p: rng() * 6, amp: 2 }); anim.push({ o: place(group, flutter(1), 6.6, 1.4, -8), kind: 'spin', v: 0.9 }); }
   } else if (zone === 26) {
@@ -6019,10 +6328,10 @@ export function populate(group, rawIndex, zone, anim) {
     if (index % 2 === 1) place(group, greekGate(), 0, 0, -20);
     if (k === 0) anim.push({ o: place(group, trireme(), -12.5, WATER_Y + 0.5, -18), kind: 'bob', p: rng() * 6 });
     else if (k === 1) anim.push({ o: place(group, dolphinLeap(), 8.5, WATER_Y - 0.4, -6, PI / 2), kind: 'leap', p: rng() });
-    else anim.push({ o: place(group, windmill(), -14, -0.45, -22), kind: 'whirl', v: 0.8 });
+    else anim.push({ o: place(group, windmill(), -13.6, -0.45, -22, 0.75), kind: 'whirl', v: 0.8 });
   } else if (zone === 28) {
     const k = index % 3;
-    place(group, dinoSet(k), 0, 0, 0);
+    place(group, dinoGround(k), 0, 0, 0); place(group, dinoSet(k), 0, 0, 0);
     if (index % 2 === 1) place(group, stoneGate(), 0, 0, -20);
     if (k === 0) anim.push({ o: place(group, bigLongNeck(), 13.5, 0, -20, PI), kind: 'nod', p: rng() * 6 });
     else if (k === 1) anim.push({ o: place(group, pteroRing(), 30, 17, -20), kind: 'spin', v: 0.45 });
