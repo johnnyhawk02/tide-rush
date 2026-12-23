@@ -23,11 +23,16 @@
 // { type: 'cross', amp: LANE_W, w, phase } sways across all three lanes (and must be low, so it can be jumped);
 // { type: 'custom', update(o, dt, t, dist, track) } moves itself (set o.x / o.s and o.mesh.position; keep it out of the safe lane);
 // any mover may also have anim(o, t, dt) for wobbles, bobs and spins.
-import { SEASIDE } from './seaside.js';
-import { COAST } from './coast.js';
-import { RIDES } from './rides.js';
-import { WONDERS } from './wonders.js';
-import { WILD } from './wild.js';
-import { HOMES } from './homes.js';
+import { SEASIDE, SEASIDE_DECK } from './seaside.js';
+import { COAST, COAST_DECK } from './coast.js';
+import { RIDES, RIDES_DECK } from './rides.js';
+import { WONDERS, WONDERS_DECK } from './wonders.js';
+import { WILD, WILD_DECK } from './wild.js';
+import { HOMES, HOMES_DECK } from './homes.js';
 
 export const SETPIECES = { ...SEASIDE, ...COAST, ...RIDES, ...WONDERS, ...WILD, ...HOMES };
+
+// The boards in each level: { tint, grey, seam }. The one picture of planks is greyed by `grey` (0 keeps the warm wood, 1 takes all
+// its colour out), then multiplied by `tint` (a colour; brighter than white is not possible), and the strips between the lanes are painted `seam`.
+// A level left out has plain warm boards with pier-green strips. Keep the strips easy to see against the boards: they show the lanes.
+export const DECKS = { ...SEASIDE_DECK, ...COAST_DECK, ...RIDES_DECK, ...WONDERS_DECK, ...WILD_DECK, ...HOMES_DECK };

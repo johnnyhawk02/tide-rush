@@ -6,7 +6,7 @@ import { CHUNK, DECK_HALF, LANE_W, laneX, PLAT_H, ZONE_CHUNKS, ZONE_LEN, zoneOfL
 import { surveyOverhead } from './camera.js';
 import { obtain, release, obstacleDef, portalMat, LOW_TYPES, LOW_BY_ZONE, TALL_TYPES } from './obstacles.js';
 import { populate, animate } from './scenery.js';
-import { SETPIECES } from './levels/index.js';
+import { SETPIECES, DECKS } from './levels/index.js';
 
 const LANES = [-1, 0, 1];
 export const zoneAtS = (s) => zoneOfLevel(Math.floor(Math.max(0, s) / ZONE_LEN));
@@ -162,7 +162,7 @@ export class Track {
   constructor(scene) {
     this.group = new THREE.Group(); scene.add(this.group);
     this.world = new THREE.Group(); this.group.add(this.world);     // scenery and deck; hidden inside the warp tunnel
-    this.deckMat = new THREE.MeshLambertMaterial({ map: plankTexture() });
+    this.deckMap = plankTexture(); this.deckMats = new Map();
     this.fullTop = deckTopGeo([[-DECK_HALF, DECK_HALF, 0, CHUNK]]);
     const ub = new Builder(0.7); ub.box(DECK_HALF * 2, 0.28, CHUNK, C.woodDeep, 0, -0.145, -CHUNK / 2);
     this.fullUnder = ub.build({ receive: false }).geometry;
@@ -175,6 +175,31 @@ export class Track {
     this.genEnabled = false; this.runStart = 0; this.noGapBefore = 0;
     this.gen = this.newGen(0);
     this.t = 0;
+  }
+
+  // The boards of one level: every level shares the one picture of planks, tinted by the shader to its own colours (DECKS in src/levels/).
+  deckFor(zone) {
+    let m = this.deckMats.get(zone);
+    if (!m) {
+      const { tint = 0xffffff, grey = 0, seam = null } = DECKS[zone] || {};
+      const u = { uDeckTint: { value: new THREE.Color(tint) }, uDeckSeam: { value: new THREE.Color(seam ?? 0xffffff) }, uDeckMix: { value: new THREE.Vector2(grey, seam === null ? 0 : 1) } };
+      m = new THREE.MeshLambertMaterial({ map: this.deckMap });
+      m.onBeforeCompile = (shader) => {
+        THREE.Material.prototype.onBeforeCompile.call(m, shader);      // (the bend and the finish: see kit.js)
+        Object.assign(shader.uniforms, u);
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uDeckTint, uDeckSeam;\nuniform vec2 uDeckMix;')
+          .replace('#include <map_fragment>', `#include <map_fragment>
+          {
+            float lum = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+            float onSeam = 1.0 - smoothstep( 0.0147, 0.0157, abs( abs( fract( vMapUv.x ) - 0.5 ) - 0.25 ) );
+            vec3 boards = mix( diffuseColor.rgb, vec3( lum ), uDeckMix.x ) * uDeckTint;
+            vec3 strip = mix( diffuseColor.rgb, uDeckSeam * clamp( lum * 5.5, 0.25, 2.2 ), uDeckMix.y );
+            diffuseColor.rgb = mix( boards, strip, onSeam );
+          }`);
+      };
+      this.deckMats.set(zone, m);
+    }
+    return m;
   }
 
   newGen(s) { return { s, safe: 0, last: '', plat: null, clear: null, nextPower: s + 200 + this.rng() * 120, lastPower: '', nextLetter: s + 60 + this.rng() * 60, portalLevel: -1, laserLevel: -1, laserWant: false, waveLevel: -1 }; }
@@ -520,7 +545,7 @@ export class Track {
       under = ub.build().geometry;
       own.push(top, under);
     }
-    const tm = new THREE.Mesh(top, this.deckMat); tm.receiveShadow = true; group.add(tm);
+    const tm = new THREE.Mesh(top, this.deckFor(zone)); tm.receiveShadow = true; group.add(tm);
     group.add(new THREE.Mesh(under, this.underMat));
     this.world.add(group);
     // (what hangs over the lanes in this chunk is noted once, here, for the camera: see camera.js)

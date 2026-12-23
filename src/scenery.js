@@ -21,7 +21,7 @@ const PIER_GREEN = 0x1f5a55;
 const shadeHex = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex();
 
 // ---------- shared furniture ----------
-const lamp = () => prefab('lamp', () => {
+const pierLamp = () => prefab('lamp', () => {
   const b = new Builder(0.8);
   b.cyl(0.17, 0.22, 0.28, PIER_GREEN, 0, 0.14, 0).cyl(0.1, 0.15, 0.5, PIER_GREEN, 0, 0.5, 0).cyl(0.13, 0.13, 0.06, C.gold, 0, 0.78, 0);
   b.cyl(0.05, 0.075, 3.3, PIER_GREEN, 0, 2.4, 0, 0, 0, 0, { seg: 8 }).sph(0.1, C.gold, 0, 4.08, 0);
@@ -4192,6 +4192,81 @@ const gateway = (zone) => prefab('gate' + zone, () => {
   return g;
 });
 
+// The lamp-posts and the strings between them in each level: null gives the pier's own green lamp-post and flags.
+// (A lamp is a prefab standing at the origin, about 4.5 m tall, slim, its arms along x; a garland hangs from z = 0 to -20, its ends at y = 0 and dipping about 0.5 m.)
+const LAMPS = {
+  0: null,
+  1: null,
+  2: null,
+  3: null,
+  4: null,
+  5: null,
+  6: null,
+  7: null,
+  8: null,
+  9: null,
+  10: null,
+  11: null,
+  12: null,
+  13: null,
+  14: null,
+  15: null,
+  16: null,
+  17: null,
+  18: null,
+  19: null,
+  20: null,
+  21: null,
+  22: null,
+  23: null,
+  24: null,
+  25: null,
+  26: null,
+  27: null,
+  28: null,
+  29: null,
+  30: null,
+  31: null,
+  32: null,
+  33: null,
+};
+const GARLANDS = {
+  0: null,
+  1: null,
+  2: null,
+  3: null,
+  4: null,
+  5: null,
+  6: null,
+  7: null,
+  8: null,
+  9: null,
+  10: null,
+  11: null,
+  12: null,
+  13: null,
+  14: null,
+  15: null,
+  16: null,
+  17: null,
+  18: null,
+  19: null,
+  20: null,
+  21: null,
+  22: null,
+  23: null,
+  24: null,
+  25: null,
+  26: null,
+  27: null,
+  28: null,
+  29: null,
+  30: null,
+  31: null,
+  32: null,
+  33: lights20,
+};
+
 // ---------- populate a chunk ----------
 export function zoneName(z) { return ZONE_NAMES[z]; }
 export function populate(group, rawIndex, zone, anim) {
@@ -4203,7 +4278,7 @@ export function populate(group, rawIndex, zone, anim) {
   const open = zone === 0 || zone === 5 || zone === 7 || (zone >= 9 && zone !== 12 && zone !== 18 && zone !== 20 && zone !== 21 && zone !== 22 && zone !== 23 && zone !== 24 && zone !== 26 && zone !== 27 && zone !== 29 && !coast);   // the right-hand side opens onto ground at deck level
   if (!open && zone !== 2 && !coast) place(group, rail40(), R, 0, 0);
   if (zone !== 8 && zone !== 15 && zone !== 19) for (const z of [-10, -30]) {
-    const flags = zone !== 4 && zone !== 6, garland = zone === 33 ? lights20 : bunting20;   // (Blackpool has strings of lights instead of flags)
+    const flags = zone !== 4 && zone !== 6, lamp = LAMPS[zone] || pierLamp, garland = GARLANDS[zone] || bunting20;
     place(group, lamp(), -4.05, 0, z, 0, 1.24); if (flags) place(group, garland(), -4.05, 4.86, z);
     if (zone !== 2) { place(group, lamp(), open ? 4.75 : 4.05, 0, z, 0, 1.24); if (flags) place(group, garland(), open ? 4.75 : 4.05, 4.86, z); }
     if (zone === 3 || zone === 10) for (const x of [-4.05, 4.05]) place(group, lightPool(), x * 0.82, 0.03, z);
