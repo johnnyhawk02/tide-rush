@@ -167,7 +167,7 @@ export class Track {
     this.deckMap = plankTexture(); this.deckMats = new Map();
     this.fullTop = deckTopGeo([[-DECK_HALF, DECK_HALF, 0, CHUNK]]);
     const ub = new Builder(0.7); ub.box(DECK_HALF * 2, 0.28, CHUNK, C.woodDeep, 0, -0.145, -CHUNK / 2);
-    this.fullUnder = ub.build({ receive: false }).geometry;
+    this.fullUnder = sliceZ(ub.build({ receive: false }).geometry);      // (sliced, or it pokes up through the boards where Spiral Bay twists them)
     this.underMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.chunks = new Map();
     this.obstacles = []; this.holes = []; this.platforms = []; this.coins = []; this.powerups = []; this.decos = []; this.rows = [];
@@ -238,7 +238,7 @@ export class Track {
   }
   // Carry on generating after the warp tunnel (which clears the track), starting a little way ahead in the player's lane.
   resumeGen(dist, lane) {
-    this.genEnabled = true; this.gen.waveLevel = -1;      // the tunnel swept away any wave that was waiting, so the level may plan one afresh
+    this.genEnabled = true; this.gen.waveLevel = -1; this.gen.pieceLevel = -1;      // the tunnel swept away any wave that was waiting, so the level may plan one afresh; the same goes for its set piece
     let maxEnd = 0;
     for (const [i] of this.chunks) maxEnd = Math.max(maxEnd, (i + 1) * CHUNK);
     this.noGapBefore = maxEnd + 1;
