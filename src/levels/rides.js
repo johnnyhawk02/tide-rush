@@ -88,7 +88,28 @@ const mooParade = {
   },
 };
 
+// ---------- Spiral Bay ----------
+// The shells wind along the pier like a corkscrew: low by one rail, up and over the middle in a jump, and low by the other rail, between giant lollipops that all spin the same way.
+const corkscrew = {
+  name: 'Corkscrew!', secs: 5,
+  make(track, { s, safe, rng, v, jumpLen }) {
+    const gap = Math.max(11.5, v * 0.84), path = zigzag(safe, 5, rng), rows = path.map((l, i) => ({ s: s + i * gap, safe: l, needJump: l === 0 && i > 0 })), tops = [];
+    rows.forEach((r, i) => {
+      for (const l of others(r.safe)) { const o = track.spawnObstacle('rdLolly', l, r.s); o.mesh.rotation.y = 0; tops.push({ o, l, k: (i + (l > 0 ? 1 : 0)) % 2 }); }
+      if (r.needJump) { track.spawnObstacle(rng() < 0.5 ? 'springLow' : 'rdSwirlShell', 0, r.s).mesh.rotation.y = 0; track.coinsArc(0, r.s + 0.4, jumpLen * 0.9); }
+    });
+    // the shells between the jumps slide from lane to lane
+    const xAt = (q) => { let x = laneX(path[0]); for (let i = 1; i < rows.length; i++) x = lerp(x, laneX(path[i]), smooth(clamp((q - rows[i - 1].s - gap * 0.1) / (gap * 0.45), 0, 1))); return x; };
+    for (let q = s - gap * 0.4; q < rows[4].s + 4; q += 1.9) if (!rows.some((r) => r.needJump && Math.abs(q - r.s - 0.4) < jumpLen * 0.5 + 0.7)) track.addCoin(xAt(q), 0.95, q);
+    for (const h of tops) showpiece(track, h.k ? 'rdLollyTopB' : 'rdLollyTopA', laneX(h.l), 2.3, h.o.s, (o, dt, t) => {
+      const m = h.o.mesh; o.mesh.visible = m.visible && !h.o.flung && !h.o.zap; o.mesh.position.set(m.position.x, 2.3, -h.o.s + 0.04); o.mesh.rotation.set(0, 0, t * 2.6 + h.o.s * 0.2);
+    });
+    return { rows, extra: 3 };
+  },
+};
+
 export const RIDES = {
+  12: corkscrew,
   17: mooParade,
   15: followTurtle,
   16: chocWorks,
@@ -97,6 +118,7 @@ export const RIDES = {
 // The colours of the boards (DECKS in index.js). The picture of the planks is mid-brown, so pale boards need a tint brighter than white.
 const glow = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 export const RIDES_DECK = {
+  12: { tint: glow(0xcdb6ff, 1.9), grey: 0.9, seam: 0xff4fa8 },
   17: { tint: glow(0xee9c84, 1.4), grey: 0.75, seam: 0xfff3dc },
   15: { tint: glow(0xa8e0ea, 1.7), grey: 0.9, seam: 0xff8a7a },
   16: { tint: glow(0xffbccb, 1.9), grey: 0.9, seam: 0x6a3a2a },

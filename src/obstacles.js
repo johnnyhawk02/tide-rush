@@ -601,8 +601,14 @@ export function painted(geo, pickCol) {
 export const helix = (c1, c2, n = 4, pitch = 2) => (x, y, z) => ((((Math.floor((Math.atan2(z, x) / (PI * 2)) * n + y * pitch) % 2) + 2) % 2) ? c1 : c2);
 // A flat disc facing +z painted with a spiral: "arms" arms of each colour that wind "turns" times on the way out.
 export function swirlDisc(R, c1, c2, arms = 1, turns = 2, seg = 40, rings = 9) {
-  return painted(new THREE.RingGeometry(0.0001, R, seg, rings), (x, y) => ((((Math.floor(((Math.atan2(y, x) / (PI * 2)) + (Math.hypot(x, y) / R) * turns) * arms * 2) % 2) + 2) % 2) ? c1 : c2));
+  // (the rings themselves are turned a little more each step out, so the edges of the spiral are smooth)
+  const S = arms * 2 * Math.max(4, Math.round(seg / (4 * arms))), n = Math.max(6, Math.ceil(turns * 11)), g = new THREE.RingGeometry(0.0001, R, S, n).toNonIndexed(), p = g.attributes.position, cols = [];
+  for (let i = 0; i < p.count; i += 3) { const mx = p.getX(i) + p.getX(i + 1) + p.getX(i + 2), my = p.getY(i) + p.getY(i + 1) + p.getY(i + 2); cols.push(((Math.floor((Math.atan2(my, mx) / (PI * 2)) * arms * 2 + 1e-4) % 2) + 2) % 2 ? c1 : c2); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), a = (-Math.hypot(x, y) / R) * turns * PI * 2; p.setXY(i, x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)); }
+  return [g, (x, y, z, i) => cols[(i / 3) | 0]];
 }
+// A shape round the y axis with clean barber-pole stripes: n bands in the colours c1 and c2 (or a list) that climb "pitch" bands for every metre.
+export const rdPole = (geo, c1, c2, n = 4, pitch = 2) => rdWound(geo, Array.isArray(c1) ? c1 : [c1, c2], n, (y) => (-y * pitch * PI * 2) / n);
 // A spiral wheel: a thick disc facing +z with a swirl on its face and a rim.
 export function swirlWheelInto(b, R, x, y, z, c1, c2, rim = SWIRL_C, arms = 1, turns = 2, seg = 36) {
   b.cyl(R, R, R * 0.16, rim, x, y, z, PI / 2, 0, 0, { seg: Math.round(seg * 0.6) });
@@ -610,54 +616,47 @@ export function swirlWheelInto(b, R, x, y, z, c1, c2, rim = SWIRL_C, arms = 1, t
   b.sph(R * 0.11, rim, x, y, z + R * 0.09, 1, 1, 0.6, { seg: 8 });
 }
 // A coiled snail shell facing +z (the coil turns in the x-y plane); (x, y, z) is its middle and R its radius.
-export function coilInto(b, x, y, z, R, c1, c2, n = 15) {
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), a = -0.6 - t * PI * 3.4, r = R * 0.74 * Math.pow(1 - t, 1.25) + 0.001, s = R * (0.3 - 0.21 * t);
-    b.sph(s, i % 2 ? c1 : c2, x + Math.cos(a) * r, y + Math.sin(a) * r, z + t * R * 0.16, 1, 1, 1.15, { seg: 9 });
-  }
-}
+export function coilInto(b, x, y, z, R, c1, c2) { rdCoilInto(b, x, y, z - R * 0.1, R, [c1, c2], 2.6, -1, 24, 44); }
 // A tall pointed turret shell standing on its open end at (x, y, z): whorl upon whorl, narrowing to the tip.
-export function turretInto(b, x, y, z, h, R, c1, c2, n = 26) {
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), a = i * 0.82, r = R * 0.3 * (1 - t), s = R * (0.74 - 0.64 * t);
-    b.sph(s, i % 2 ? c1 : c2, x + Math.cos(a) * r, y + R * 0.4 + t * (h - R * 0.5), z + Math.sin(a) * r, 1, 0.82, 1, { seg: 9 });
-  }
+export function turretInto(b, x, y, z, h, R, c1, c2) {
+  const pts = [], n = 84, T = 6.5; for (let i = 0; i < n; i++) { const t = i / (n - 1), a = 0.9 + t * T * PI * 2, r = R * 0.45 * (1 - t); pts.push([x + Math.cos(a) * r, y + R * 0.42 + (h - R * 0.55) * (1 - (1 - t) ** 1.75), z + Math.sin(a) * r]); }
+  b.add(...rdTube(pts, (t) => R * (0.53 * (1 - t) + 0.05), 8, [c1, c2, c2], 60)).cone(R * 0.66, h * 0.9, c1, x, y + h * 0.45, z, 0, 0, 0, { seg: 12 });
 }
 // A coil spring standing at (x, y, z).
 export function springInto(b, x, y, z, r, h, turns, col, tube = 0.05) {
   for (let i = 0; i < turns; i++) b.tor(r, tube, col, x, y + (h * (i + 0.5)) / turns, z, PI / 2 + (i % 2 ? 0.14 : -0.14), 0, 0, { seg: 14, tseg: 5 });
 }
-def('snail', 'low', 1.35, 0.98, 1.0, (b) => {
+def('snail', 'low', 1.45, 0.98, 1.0, (b) => {
   // a giant sea snail crossing the pier, in no hurry at all; side on, so its shell shows its spiral
-  const S = 0xf2c49a;
-  b.sph(0.5, S, 0, 0.14, 0, 1.25, 0.28, 0.62, { seg: 12 }).sph(0.2, S, 0.5, 0.36, 0, 0.9, 1.25, 0.9, { seg: 10 });
-  coilInto(b, -0.08, 0.55, 0, 0.44, SWIRL_A, SWIRL_W);
-  coilInto(b, -0.08, 0.55, 0, 0.44, SWIRL_A, SWIRL_W, 6); // thicken the outer whorl
-  for (const sz of [-1, 1]) {
-    b.cyl(0.022, 0.022, 0.3, S, 0.56, 0.68, sz * 0.09, 0, 0, -0.2, { seg: 5 }).sph(0.07, 0xffffff, 0.6, 0.85, sz * 0.09, 1, 1, 1, { seg: 7, grad: 1 }).sph(0.035, 0x1b1f24, 0.63, 0.86, sz * 0.09 + 0.045, 1, 1, 0.6, { seg: 5, grad: 1 });
-  }
-  b.tor(0.07, 0.016, 0x8a5a3a, 0.6, 0.36, 0.17, 0, 0, PI, { arc: PI, seg: 7 });
+  const S = 0xffcf9a, SD = 0xf0a878;
+  b.add(...rdTube([[-0.72, 0.05, 0], [-0.4, 0.12, 0], [0.1, 0.16, 0], [0.42, 0.2, 0.02], [0.56, 0.42, 0.06], [0.58, 0.56, 0.1]], [0.05, 0.16, 0.22, 0.2, 0.17, 0.16], 9, [S])).sph(0.5, SD, -0.08, 0.05, 0, 1.3, 0.14, 0.72, { seg: 14 });
+  rdCoilInto(b, -0.14, 0.53, 0.05, 0.46, [SWIRL_A, SWIRL_W], 2.5, -1, 22, 44);
+  b.sph(0.24, S, 0.56, 0.52, 0.14, 1, 0.92, 0.95, { seg: 12 });
+  for (const sx of [-1, 1]) b.cyl(0.025, 0.035, 0.26, S, 0.56 + sx * 0.1, 0.78, 0.16, 0, 0, sx * -0.16, { seg: 6 }).sph(0.085, 0xffffff, 0.56 + sx * 0.125, 0.93, 0.18, 1, 1.1, 0.9, { seg: 8, grad: 1 }).sph(0.045, 0x2a1a1e, 0.56 + sx * 0.115, 0.93, 0.25, 1, 1.15, 0.5, { seg: 6, grad: 1 }).sph(0.055, 0xff8fa8, 0.56 + sx * 0.15, 0.47, 0.34, 1, 0.7, 0.4, { seg: 6, grad: 1 });
+  b.tor(0.075, 0.018, 0x8a3a3a, 0.56, 0.5, 0.36, -0.1, 0, PI, { arc: PI, seg: 8, tseg: 4, grad: 1 });
 });
-def('springLow', 'low', 1.25, 0.95, 1.25, (b) => {
+def('rdSwirlShell', 'low', 1.4, 1.02, 0.8, (b) => {
+  // a hermit crab at home in a spiral shell as big as a cartwheel, waving hello
+  const C2 = 0xff7a4a, CD = 0xe05a34;
+  rdCoilInto(b, 0.1, 0.56, -0.02, 0.47, [SWIRL_B, SWIRL_W, SWIRL_D], 2.5, 1, 21, 44);
+  b.sph(0.24, C2, -0.34, 0.27, 0.26, 1.15, 0.85, 0.9, { seg: 12 });
+  for (const sx of [-1, 1]) b.cyl(0.022, 0.028, 0.2, C2, -0.34 + sx * 0.09, 0.5, 0.32, 0, 0, sx * -0.12, { seg: 5 }).sph(0.08, 0xffffff, -0.34 + sx * 0.1, 0.62, 0.34, 1, 1.1, 0.9, { seg: 8, grad: 1 }).sph(0.042, 0x2a1a1e, -0.34 + sx * 0.09, 0.62, 0.405, 1, 1.15, 0.5, { seg: 6, grad: 1 }).sph(0.05, 0xffb0a0, -0.34 + sx * 0.17, 0.27, 0.47, 1, 0.7, 0.4, { seg: 5, grad: 1 });
+  b.tor(0.075, 0.018, 0x7a2418, -0.34, 0.3, 0.485, 0, 0, PI, { arc: PI, seg: 8, tseg: 4, grad: 1 });
+  for (let i = 0; i < 4; i++) b.cap(0.045, 0.24, CD, -0.62 + i * 0.22, 0.1, 0.36 + (i % 2) * 0.06, 0.5, 0, (i - 1.5) * -0.35, { seg: 6 });
+  b.cap(0.055, 0.2, C2, -0.62, 0.36, 0.3, 0, 0, 0.6, { seg: 7 }).sph(0.13, C2, -0.7, 0.56, 0.32, 0.85, 1.15, 0.7, { seg: 9 }).cone(0.055, 0.17, CD, -0.76, 0.74, 0.32, 0, 0, 0.25, { seg: 6 }).cone(0.045, 0.14, CD, -0.65, 0.73, 0.32, 0, 0, -0.35, { seg: 6 });
+});
+def('springLow', 'low', 1.25, 1.02, 1.25, (b) => {
   // a fat rainbow spring, the sort that walks down stairs, with a ball balanced on top
   b.cyl(0.56, 0.6, 0.07, SWIRL_D, 0, 0.035, 0, 0, 0, 0, { seg: 16 });
   [SWIRL_A, SWIRL_C, SWIRL_B, SWIRL_D, SWIRL_A].forEach((c, i) => b.tor(0.46 - i * 0.012, 0.06, c, i % 2 ? 0.03 : -0.03, 0.14 + i * 0.125, 0, PI / 2 + (i % 2 ? 0.12 : -0.12), 0, 0, { seg: 16, tseg: 6 }));
-  b.add(new THREE.SphereGeometry(0.2, 12, 9), helix(SWIRL_W, SWIRL_A, 4, 6), 0, 0.76, 0, 0, 0, 0, 1, 1, 1, { grad: 0.9 });
+  b.sph(0.25, SWIRL_C, 0, 0.82, 0, 1, 1, 1, { seg: 12 }); rdFaceInto(b, 0, 0.82, 0.235, 0.62, { cheek: 0xff8a5a });
 });
-def('ammonite', 'low', 1.3, 0.98, 0.6, (b) => {
-  // a spiral shell as big as a cartwheel, propped up on a stand
-  b.box(1.1, 0.08, 0.5, 0x6a4a8a, 0, 0.04, 0).box(0.12, 0.2, 0.4, 0x6a4a8a, -0.34, 0.14, 0).box(0.12, 0.2, 0.4, 0x6a4a8a, 0.34, 0.14, 0);
-  swirlWheelInto(b, 0.44, 0, 0.53, 0.05, SWIRL_B, SWIRL_W, SWIRL_D, 1, 2.2, 32);
-  b.add(...swirlDisc(0.41, SWIRL_B, SWIRL_W, 1, 2.2, 32, 8), 0, 0.53, 0.05 - 0.038, 0, PI, 0, 1, 1, 1, { grad: 1 });
-});
-def('whelk', 'low', 1.45, 0.9, 1.0, (b) => {
-  // a pointed whelk shell lying on its side
-  const n = 16;
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1), a = i * 0.9, r = 0.16 * (1 - t), s = 0.4 - 0.33 * t;
-    b.sph(s, i % 2 ? 0xffb86b : SWIRL_W, -0.36 + t * 1.02, 0.4 - t * 0.27 + Math.cos(a) * r, Math.sin(a) * r, 0.8, 1, 1, { seg: 9 });
-  }
-  b.sph(0.26, 0x8a4a5a, -0.56, 0.36, 0.1, 0.5, 1, 0.85, { seg: 8 });
+def('whelk', 'low', 1.5, 0.95, 1.0, (b) => {
+  // a pointed whelk shell lying on its side, with a pair of eyes looking out
+  const pts = []; for (let i = 0; i < 52; i++) { const t = i / 51, a = t * 4.2 * PI * 2, r = 0.19 * (1 - t); pts.push([-0.34 + 1.08 * (1 - (1 - t) ** 1.6), 0.42 - t * 0.3 + Math.cos(a) * r, Math.sin(a) * r]); }
+  b.add(...rdTube(pts, (t) => 0.25 * (1 - t) + 0.025, 8, [0xffb86b, SWIRL_W, 0xff8f6a], 39)).cone(0.3, 1.0, 0xffb86b, 0.1, 0.32, 0, 0, 0, -PI / 2 - 0.26, { seg: 10 });
+  b.sph(0.36, 0xff9fb8, -0.44, 0.4, 0.1, 0.62, 1, 0.92, { seg: 12 }).sph(0.28, 0x6a3a6a, -0.5, 0.4, 0.17, 0.62, 1, 0.92, { seg: 10 });
+  for (const sx of [-1, 1]) b.sph(0.09, 0xffffff, -0.53 + sx * 0.085, 0.45, 0.4, 1, 1.15, 0.6, { seg: 8, grad: 1 }).sph(0.045, 0x2a1a1e, -0.53 + sx * 0.08, 0.44, 0.45, 1, 1.15, 0.5, { seg: 6, grad: 1 });
 });
 def('hypnoWheel', 'tall', 1.9, 3.1, 0.9, (b) => {
   // a great hypnotic wheel on an easel
@@ -670,7 +669,7 @@ def('twistPole', 'tall', 1.6, 3.2, 1.6, (b) => {
   // three twisty barber poles
   b.cyl(0.74, 0.8, 0.14, 0x4a3a8a, 0, 0.07, 0, 0, 0, 0, { seg: 16 });
   for (const [x, z, h, c1, r] of [[0, -0.1, 2.75, SWIRL_A, 0.2], [-0.42, 0.22, 1.9, SWIRL_B, 0.17], [0.44, 0.2, 2.3, SWIRL_D, 0.17]]) {
-    b.add(...painted(new THREE.CylinderGeometry(r, r, h, 12, Math.round(h * 4)), helix(c1, SWIRL_W, 4, 2.6)), x, 0.14 + h / 2, z);
+    b.add(...rdPole(new THREE.CylinderGeometry(r, r, h, 12, Math.round(h * 9)), c1, SWIRL_W, 4, 2.6), x, 0.14 + h / 2, z);
     b.cyl(r * 1.3, r * 1.3, 0.08, SWIRL_C, x, 0.16 + h, z, 0, 0, 0, { seg: 10 }).sph(r * 1.25, SWIRL_C, x, 0.16 + h + r * 1.2, z, 1, 1, 1, { seg: 10 });
   }
 });
@@ -685,7 +684,7 @@ def('jackBox', 'tall', 1.5, 3.1, 1.5, (b) => {
   b.sph(0.34, 0xffe2c8, 0, 2.52, 0, 1, 1, 1, { seg: 12 });
   for (const sx of [-1, 1]) b.sph(0.05, 0x1b1f24, sx * 0.12, 2.58, 0.31, 1, 1.2, 0.5, { seg: 6, grad: 1 }).sph(0.07, 0xff8fb0, sx * 0.2, 2.46, 0.28, 1, 0.7, 0.4, { seg: 6, grad: 1 });
   b.sph(0.07, 0xe5383b, 0, 2.5, 0.34, 1, 1, 1, { seg: 7 }).tor(0.12, 0.022, 0x8a2a2a, 0, 2.44, 0.3, 0, 0, PI, { arc: PI, seg: 8 });
-  b.add(...painted(new THREE.ConeGeometry(0.3, 0.55, 10, 4), helix(SWIRL_B, SWIRL_W, 4, 5)), 0, 3.0, 0);
+  b.add(...rdPole(new THREE.ConeGeometry(0.3, 0.55, 12, 5), SWIRL_B, SWIRL_W, 4, 5), 0, 3.0, 0);
   b.sph(0.08, SWIRL_C, 0, 3.3, 0, 1, 1, 1, { seg: 6 });
 });
 def('shellTower', 'tall', 1.6, 3.2, 1.6, (b) => {
@@ -698,24 +697,54 @@ def('shellTower', 'tall', 1.6, 3.2, 1.6, (b) => {
 def('miniHelter', 'tall', 1.8, 3.25, 1.8, (b) => {
   // a toy helter-skelter
   b.cyl(0.86, 0.9, 0.12, 0x4a3a8a, 0, 0.06, 0, 0, 0, 0, { seg: 16 });
-  b.add(...painted(new THREE.CylinderGeometry(0.42, 0.66, 2.3, 14, 9), helix(0xe5383b, SWIRL_W, 6, 1.3)), 0, 1.27, 0);
+  b.add(...rdPole(new THREE.CylinderGeometry(0.42, 0.66, 2.3, 24, 10), 0xe5383b, SWIRL_W, 6, 1.3), 0, 1.27, 0);
   b.cyl(0.56, 0.48, 0.12, SWIRL_D, 0, 2.48, 0, 0, 0, 0, { seg: 12 }).cone(0.6, 0.6, SWIRL_D, 0, 2.84, 0, 0, 0, 0, { seg: 12 }).sph(0.08, SWIRL_C, 0, 3.17, 0, 1, 1, 1, { seg: 6 });
   for (let i = 0; i < 44; i++) { const t = i / 44, a = t * PI * 5, y = 2.32 - t * 2.1, r = 0.42 + 0.24 * t + 0.15; b.box(0.3, 0.05, 0.3, SWIRL_C, Math.cos(a) * r, y, Math.sin(a) * r, 0, -a, 0, { grad: 1 }).box(0.04, 0.14, 0.3, SWIRL_B, Math.cos(a) * (r + 0.15), y + 0.07, Math.sin(a) * (r + 0.15), 0, -a, 0, { grad: 1 }); }
 });
+def('rdWhippy', 'tall', 1.6, 3.2, 1.6, (b) => {
+  // a whipped ice cream as tall as a door: a waffle cone in a stand, a great swirl of strawberry and vanilla, and a chocolate flake
+  b.cyl(0.62, 0.72, 0.34, SWIRL_D, 0, 0.17, 0, 0, 0, 0, { seg: 16 }).cyl(0.66, 0.66, 0.08, SWIRL_C, 0, 0.36, 0, 0, 0, 0, { seg: 16 });
+  b.add(...rdPole(new THREE.CylinderGeometry(0.62, 0.36, 1.05, 16, 6), 0xf0b45a, 0xd9943c, 16, 3), 0, 0.92, 0).tor(0.62, 0.075, 0xe8a850, 0, 1.45, 0, PI / 2, 0, 0, { seg: 16, tseg: 6 });
+  const pts = []; for (let i = 0; i < 46; i++) { const t = i / 45, a = t * 3.6 * PI * 2, r = 0.44 * (1 - t) ** 0.9; pts.push([Math.cos(a) * r, 1.6 + 1.42 * (1 - (1 - t) ** 1.35), Math.sin(a) * r]); }
+  b.add(...rdTube(pts, (t) => 0.33 * (1 - t) ** 0.8 + 0.04, 9, [SWIRL_W, SWIRL_W, 0xff9fc4], 24)).cone(0.5, 1.2, SWIRL_W, 0, 2.05, 0, 0, 0, 0, { seg: 12 });
+  b.cyl(0.1, 0.1, 1.0, 0x6a3a24, 0.44, 2.5, -0.1, 0, 0, -0.45, { seg: 7 });
+  rdFaceInto(b, 0, 1.0, 0.52, 1.15, { ink: 0x5a2a1a });
+});
+def('rdCurl', 'tall', 1.7, 3.3, 1.3, (b) => {
+  // a sea fern in a tub, its fronds wound up tight like clock springs
+  b.cyl(0.6, 0.46, 0.62, SWIRL_B, 0, 0.31, 0, 0, 0, 0, { seg: 14 }).tor(0.6, 0.07, SWIRL_W, 0, 0.62, 0, PI / 2, 0, 0, { seg: 14, tseg: 6 }).cyl(0.54, 0.54, 0.05, 0x6a4a3a, 0, 0.62, 0, 0, 0, 0, { seg: 12 });
+  rdFrondInto(b, 0, 0.6, 0.02, 2.7, 1, 0x8f5fe8, 0xc79bff); rdFrondInto(b, -0.12, 0.6, 0.16, 1.75, -1, 0xff5fb0, 0xffa8d4); rdFrondInto(b, 0.16, 0.6, 0.26, 1.15, 1, 0x2fc4b4, 0x9ff0e4);
+});
+def('rdLolly', 'tall', 1.7, 3.2, 0.9, (b) => {
+  // the stand of a giant spinning lollipop (the lollipop itself is rdLollyTop, which turns)
+  b.sph(0.6, SWIRL_W, 0, 0.02, 0, 1, 0.42, 1, { seg: 12 }).cyl(0.4, 0.5, 0.2, SWIRL_A, 0, 0.26, 0, 0, 0, 0, { seg: 14 });
+  b.add(...rdPole(new THREE.CylinderGeometry(0.085, 0.085, 1.5, 8, 12), SWIRL_D, SWIRL_W, 4, 5), 0, 1.0, 0);
+  for (const sx of [-1, 1]) b.sph(0.24, SWIRL_C, sx * 0.2, 1.12, 0.07, 1.1, 0.62, 0.4, { seg: 8 }); b.sph(0.1, 0xff8a3c, 0, 1.12, 0.12, 1, 1, 0.7, { seg: 7 });
+});
+for (const [k, c1, c2] of [['A', SWIRL_A, SWIRL_W], ['B', 0x1fb8ac, SWIRL_W]]) def('rdLollyTop' + k, 'deco', 1.7, 1.7, 0.4, (b) => {
+  b.cyl(0.86, 0.86, 0.2, c1, 0, 0, 0, PI / 2, 0, 0, { seg: 26 }); for (const s of [-1, 1]) b.add(...swirlDisc(0.8, c1, c2, 3, 0.75, 48), 0, 0, s * 0.112, 0, s < 0 ? PI : 0, 0, 1, 1, 1, { grad: 1 });
+});
+// One fiddlehead frond growing from (x, y, z), h tall, leaning and curling over to the side s.
+export function rdFrondInto(b, x, y, z, h, s, c, tip, k = 1) {
+  const pts = [], R = h * 0.2; for (let i = 0; i < 7; i++) { const t = i / 6; pts.push([x + s * R * 0.35 * Math.sin(t * PI) * -1, y + t * (h - R), z]); }
+  for (let i = 1; i < 30; i++) { const t = i / 29, a = PI - t * 1.75 * PI * 2, r = R * (1 - t) ** 0.85; pts.push([x + s * (R + Math.cos(a) * r), y + h - R + Math.sin(a) * r, z + t * R * 0.25]); }
+  b.add(...rdTube(pts, (t) => h * 0.034 * k * (1.25 - t * 0.75), k > 1 ? 5 : 7, [c], 0, 1)).sph(h * 0.05 * k, tip, x + s * R, y + h - R, z + R * 0.27, 1, 1, 1, { seg: 8 });
+  for (let i = 0; i < 8; i++) { const a = PI - i * 0.52, r = R + h * 0.04 * k; rdDot(b, h * 0.03 * k, tip, x + s * (R + Math.cos(a) * r), y + h - R + Math.sin(a) * r, z); }
+}
 def('spinTop', 'low', 1.15, 1.0, 1.15, (b) => {
   // a humming top that whirls from side to side across the pier
   b.cone(0.5, 0.42, SWIRL_D, 0, 0.21, 0, PI, 0, 0, { seg: 16 });
-  b.add(...painted(new THREE.SphereGeometry(0.52, 16, 8), (x, y, z) => helix([SWIRL_A, SWIRL_C, SWIRL_B][Math.max(0, Math.min(2, Math.floor((y + 0.52) / 0.35)))], SWIRL_W, 4, 3)(x, y, z)), 0, 0.52, 0, 0, 0, 0, 1, 0.42, 1, { grad: 0.92 });
+  b.add(...rdPole(new THREE.SphereGeometry(0.52, 24, 12), [SWIRL_A, SWIRL_W, SWIRL_B, SWIRL_W, SWIRL_C, SWIRL_W], 0, 12, 4), 0, 0.52, 0, 0, 0, 0, 1, 0.42, 1, { grad: 0.92 });
   b.cyl(0.07, 0.1, 0.26, SWIRL_C, 0, 0.84, 0, 0, 0, 0, { seg: 8 }).sph(0.1, 0xe5383b, 0, 1.0, 0, 1, 0.9, 1, { seg: 8 });
 });
 def('marble', 'low', 1.1, 1.0, 1.0, (b) => {
   // a giant glass marble with a twist of colour through it, rolling down the lane
   const band = [SWIRL_A, SWIRL_W, SWIRL_B, SWIRL_W, SWIRL_C, SWIRL_W];
-  b.add(...painted(new THREE.SphereGeometry(0.5, 20, 12).rotateZ(PI / 2), (x, y, z) => band[((Math.floor((Math.atan2(z, y) / (PI * 2)) * 6 + x * 5) % 6) + 6) % 6]), 0, 0, 0, 0, 0, 0, 1, 1, 1, { grad: 0.9 });
+  b.add(...((q) => [q[0].rotateZ(PI / 2), q[1]])(rdPole(new THREE.SphereGeometry(0.5, 24, 14), band, 0, 6, 4)), 0, 0, 0, 0, 0, 0, 1, 1, 1, { grad: 0.9 });
 }, { center: true });
 def('whirl', 'low', 1.05, 1.0, 1.0, (b) => {
   // what the little twisters fling: a ball of spinning wind
-  b.add(...painted(new THREE.SphereGeometry(0.4, 14, 9), helix(0xbff6f0, SWIRL_W, 4, 5)), 0, 0, 0, 0, 0, 0, 1, 1, 1, { grad: 0.92 });
+  b.add(...rdPole(new THREE.SphereGeometry(0.4, 12, 12), 0x9fece4, SWIRL_W, 4, 5), 0, 0, 0, 0, 0, 0, 1, 1, 1, { grad: 0.92 });
   for (let i = 0; i < 3; i++) b.tor(0.5 - i * 0.08, 0.035, i % 2 ? SWIRL_W : SWIRL_B, 0, -0.2 + i * 0.2, 0, PI / 2 + 0.2 * (i - 1), 0, 0.15, { seg: 14, tseg: 5, arc: PI * 1.5 });
 }, { center: true });
 def('twister', 'deco', 2.2, 2.0, 1.8, (b) => {
@@ -4806,7 +4835,7 @@ export const TALL_TYPES = {
   8: ['ratBig', 'pipeStack', 'ratBig', 'valve', 'slimeTank', 'ratBig'], 9: ['asteroid', 'rocketOb', 'satDish', 'alienPod', 'asteroid', 'rocketOb'],
   10: ['giftStack', 'nutcracker', 'candyCanes', 'firPot', 'nutcracker', 'giftStack', 'snowman'],
   11: ['mallowTower', 'lollyBig', 'cupcakeOb', 'jellyOb', 'sundae', 'mallowTower'],
-  12: ['hypnoWheel', 'twistPole', 'jackBox', 'shellTower', 'miniHelter', 'hypnoWheel'],
+  12: ['hypnoWheel', 'twistPole', 'jackBox', 'rdWhippy', 'miniHelter', 'rdCurl', 'shellTower'],
   13: ['pineOb', 'cairn', 'rock', 'fingerpost', 'woodShed', 'pineOb'],
   14: ['striker', 'balloonCart', 'ticketBooth', 'carStack', 'popcorn', 'striker'],
   15: ['rdCoral', 'divingSuit', 'miniSub', 'rdJelly', 'fishTank', 'rdAnchor', 'rdJellyPink'],
@@ -4835,7 +4864,7 @@ export const LOW_BY_ZONE = {
   9: ['moonRock', 'starCrate', 'moonRock', 'starCrate', 'barrier', 'crate'],
   10: ['gift', 'pudding', 'sledge', 'gift', 'pudding', 'barrier'],
   11: ['mallow', 'donut', 'jellyLow', 'toffees', 'chocBar', 'mallow'],
-  12: ['snail', 'springLow', 'ammonite', 'whelk', 'snail', 'springLow'],
+  12: ['snail', 'springLow', 'rdSwirlShell', 'whelk', 'snail', 'rdSwirlShell'],
   13: ['log', 'boulder', 'cheese', 'hay', 'log', 'boulder'],
   14: ['coasterCar', 'turnstile', 'duckTub', 'coasterCar', 'barrier', 'duckTub'],
   15: ['rdClam', 'rdHermit', 'rdStarfish'],
