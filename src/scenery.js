@@ -3151,6 +3151,56 @@ const cowBoat = () => prefab('cowboat', () => {
 });
 
 // ---------- the Land of Mirrors ----------
+import { tone, shardInto, stoneInto } from './obstacles.js';
+// A plain pane of looking-glass for windows: blue sky fading to pearl, and two streaks of light (a handful of triangles).
+const paneInto = (b, w, h, x, y, z, k = 0) => {
+  const q = (ax, bx, cx, dx, y0, y1, c, dz) => b.flat([...[[[ax, y0, dz], [bx, y0, dz], [cx, y1, dz]], [[ax, y0, dz], [cx, y1, dz], [dx, y1, dz]]]], c, x, y, z, 0, 0, 0, { glow: true, grad: 1 });
+  const W = w / 2, C3 = [0xdff3ff, 0xa8d6fb, 0x78bbf7, 0x5aa6f3];
+  for (let i = 0; i < 4; i++) q(-W, W, W, -W, h * i / 4, h * (i + 1) / 4, C3[i], 0);
+  const s0 = -W + w * (0.05 + (k * 0.37) % 0.2); q(s0, s0 + w * 0.2, s0 + w * 0.5, s0 + w * 0.3, h * 0.12, h * 0.94, 0xf4fbff, 0.012); q(s0 + w * 0.3, s0 + w * 0.37, s0 + w * 0.62, s0 + w * 0.55, h * 0.2, h * 0.86, 0xe6f5ff, 0.012);
+};
+// The lamp-post of the Land of Mirrors: a gold stem with rose bands, a round looking-glass at the top and two lit crystals hanging from its arms.
+const mirrorLamp = () => prefab('mirrorLamp', () => {
+  const b = new Builder(0.84), RO = 0xff7ab8; b.detail = 0.7;
+  b.cyl(0.2, 0.26, 0.2, MGOLD_D, 0, 0.1, 0, 0, 0, 0, { sharp: true, seg: 10 }).sph(0.19, PEARL, 0, 0.3, 0, 1, 0.8, 1, { seg: 9 }).cyl(0.06, 0.12, 0.3, MGOLD, 0, 0.55, 0, 0, 0, 0, { sharp: true, seg: 9 });
+  b.cyl(0.05, 0.065, 2.7, MGOLD, 0, 2.0, 0, 0, 0, 0, { sharp: true, seg: 8 });
+  for (const y of [0.85, 1.7, 2.55]) b.cyl(0.095, 0.095, 0.09, RO, 0, y, 0, 0, 0, 0, { sharp: true, seg: 8 }).cyl(0.075, 0.075, 0.2, MGOLD_D, 0, y, 0, 0, 0, 0, { sharp: true, seg: 8 });
+  for (const sx of [-1, 1]) {
+    b.tor(0.3, 0.035, MGOLD, sx * 0.3, 3.1, 0, 0, 0, 0, { arc: PI, seg: 10, tseg: 5 }).sph(0.055, RO, sx * 0.6, 3.1, 0, 1, 1, 1, { seg: 6 });
+    b.add(new THREE.OctahedronGeometry(1), (x, y, z, i) => [0xffffff, 0xffe9c0, 0xffd6ec, 0xfff6dc][Math.floor(i / 3) % 4], sx * 0.6, 2.8, 0, 0, 0.4, 0, 0.13, 0.26, 0.13, { glow: true, grad: 1 });
+  }
+  b.cyl(0.42, 0.42, 0.07, RO, 0, 3.86, 0, PI / 2, 0, 0, { sharp: true, seg: 20 }).tor(0.42, 0.055, MGOLD, 0, 3.86, 0, 0, 0, 0, { seg: 20, tseg: 6 });
+  ovalGlassInto(b, 0.35, 0.35, 0, 3.86, 0.045); ovalGlassInto(b, 0.35, 0.35, 0, 3.86, -0.045);
+  b.sph(0.09, PEARL, 0, 4.36, 0, 1, 1, 1, { seg: 7 });
+  return b.build({ cast: true });
+});
+// Cut stones and little looking-glasses on a string.
+const mirrorGarland = () => prefab('mirrorGarland', () => {
+  const b = new Builder(1), N = 14, o = { glow: true, grad: 1 }, y = (t) => -2 * t * (1 - t);
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2, z = -tm * 20, yy = y(tm), c = GEMS[i % 5];
+    b.box(0.018, 0.018, Math.hypot(20 / N, y(t1) - y(t0)), 0xe8c25a, 0, yy, z, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, o);
+    if (i % 2) b.cyl(0.2, 0.2, 0.03, MGOLD, 0, yy - 0.27, z, 0, 0, PI / 2, { seg: 12, ...o }).cyl(0.155, 0.155, 0.04, 0xcfeaff, 0, yy - 0.27, z, 0, 0, PI / 2, { seg: 12, ...o }).box(0.045, 0.05, 0.2, 0xffffff, 0, yy - 0.24, z, 0.7, 0, 0, o);
+    else b.add(new THREE.OctahedronGeometry(1), (px, py, pz, k) => [c, tone(c, 0.5), tone(c, -0.18), tone(c, 0.25)][Math.floor(k / 3) % 4], 0, yy - 0.3, z, 0, 0.5, 0, 0.13, 0.27, 0.13, o);
+  }
+  return b.build({ receive: false });
+});
+// The water's edge beside the boards: pearl terraces like lily pads, with crystal flowers and rushes of glass growing on them.
+const pearlBankInto = (b, v) => {
+  const rng = makeRng(1840 + v);
+  for (let i = 0; i < 6; i++) {
+    const x = 6.5 + rng() * 1.9, z = -3.2 - i * 6.7 - rng() * 1.2, r = 1.0 + rng() * 0.75, y = WATER_Y;
+    b.cyl(r, r + 0.12, 0.34, i % 2 ? 0xf6e2f4 : PEARL, x, y + 0.12, z, 0, 0, 0, { seg: 14 }).cyl(r * 0.66, r * 0.72, 0.24, i % 2 ? PEARL : 0xdcecff, x - 0.1, y + 0.38, z, 0, 0, 0, { seg: 12 }).tor(r + 0.04, 0.05, MGOLD, x, y + 0.27, z, PI / 2, 0, 0, { seg: 14, tseg: 4 });
+    if (i % 3 === 0) { for (let k = 0; k < 4; k++) shardInto(b, x + (rng() - 0.5) * 0.8, y + 0.4, z + (rng() - 0.5) * 0.8, 1.0 + rng() * 1.5, 0.13 + rng() * 0.08, GEMS[(i + k + v) % 5], (rng() - 0.5) * 0.5, (rng() - 0.5) * 0.4); }
+    else for (let k = 0; k < 2; k++) {
+      // a crystal flower
+      const fx = x + (k - 0.5) * 0.9, fz = z + (rng() - 0.5) * 0.7, h = 1.0 + rng() * 0.8, c = GEMS[(i + k * 2 + v) % 5], top = y + 0.4 + h;
+      b.cyl(0.03, 0.045, h, 0x7fd8c0, fx, y + 0.4 + h / 2, fz, 0, 0, 0, { seg: 5 });
+      for (let p = 0; p < 6; p++) { const a = p * PI / 3; b.add(new THREE.OctahedronGeometry(1), p % 2 ? c : tone(c, 0.4), fx + Math.cos(a) * 0.24, top + 0.06, fz + Math.sin(a) * 0.24, 0, -a, 0.35, 0.25, 0.06, 0.12, { glow: true, grad: 0.9 }); }
+      b.sph(0.1, 0xffd86a, fx, top + 0.1, fz, 1, 1, 1, { seg: 6, glow: true, grad: 1 });
+    }
+  }
+};
 // Adds to a builder the mirror image of everything in it: left for right (sides), and upside down in the water.
 // The upside-down copies keep their normals, so the reflection is lit exactly like the real thing.
 function reflectInto(b, sides = true, waterY = WATER_Y) {
@@ -3170,14 +3220,24 @@ const isleInto = (b, r) => {
 // A giant arched looking-glass in a gold frame; it faces +z.
 const greatMirrorInto = (b) => {
   isleInto(b, 3.4);
-  for (const sx of [-1, 1]) b.cyl(0.26, 0.3, 6.2, MGOLD, sx * 2.25, 1.3, 0, 0, 0, 0, { seg: 8 }).sph(0.42, MGOLD_D, sx * 2.25, -1.6, 0, 1, 0.8, 1, { seg: 8 }).sph(0.36, MGOLD_D, sx * 2.25, 4.45, 0, 1, 1, 1, { seg: 8 });
-  b.tor(2.25, 0.28, MGOLD, 0, 4.4, 0, 0, 0, 0, { arc: PI, seg: 18 });
-  b.box(4.4, 6.1, 0.12, 0xb8c4d0, 0, 1.35, -0.1).cyl(2.2, 2.2, 0.12, 0xb8c4d0, 0, 4.4, -0.1, PI / 2, 0, 0, { seg: 24 });
-  glassInto(b, 4.2, 6.0, 0, -1.6, 0);
-  b.add(new THREE.SphereGeometry(1, 16, 10), glassCol(2.3, 4.2, 0.2), 0, 4.4, 0, 0, 0, 0, 2.1, 2.1, 0.02, { glow: true, grad: 1 });
-  gemInto(b, 0, 6.75, 0, 1.1, GEMS[0]);
-  for (let i = 1; i < 6; i++) { const a = i * PI / 6; b.sph(0.2, MGOLD_D, Math.cos(a) * 2.25, 4.4 + Math.sin(a) * 2.25, 0.22, 1, 1, 1, { seg: 6 }); }
-  sparkleInto(b, -1.2, 3.6, 0.2, 0.5); sparkleInto(b, 1.3, 0.6, 0.2, 0.3);
+  const V = 0x7a5ad8, RO = 0xff7ab8;
+  b.box(5.2, 0.6, 1.0, V, 0, -1.6, 0).box(5.4, 0.16, 1.1, MGOLD, 0, -1.26, 0);
+  for (const sx of [-1, 1]) {
+    // twisted columns: a stack of beads, gold and rose by turns
+    for (let i = 0; i < 9; i++) b.sph(0.34, i % 3 === 1 ? RO : i % 3 ? MGOLD_D : MGOLD, sx * 2.35, -0.9 + i * 0.62, 0, 1, 1.05, 1, { seg: 9 });
+    b.box(0.95, 0.3, 0.95, V, sx * 2.35, 4.55, 0).box(1.05, 0.12, 1.05, MGOLD, sx * 2.35, 4.75, 0);
+    // a scroll at the foot of each side
+    b.tor(0.55, 0.16, MGOLD, sx * 3.1, -0.6, 0, 0, 0, 0, { seg: 14 }).tor(0.26, 0.12, MGOLD_D, sx * 3.0, -0.5, 0, 0, 0, 0, { seg: 10 });
+    shardInto(b, sx * 2.35, 4.8, 0, 1.7, 0.26, GEMS[0], sx * -0.12);
+  }
+  b.box(4.3, 6.1, 0.12, V, 0, 1.55, -0.12).cyl(2.35, 2.35, 0.14, V, 0, 4.55, -0.12, PI / 2, 0, 0, { seg: 26 });
+  b.tor(2.3, 0.26, MGOLD, 0, 4.6, 0, 0, 0, 0, { arc: PI, seg: 22 }).tor(2.62, 0.14, RO, 0, 4.6, -0.05, 0, 0, 0, { arc: PI, seg: 22 });
+  paneInto(b, 4.1, 5.9, 0, -1.2, 0, 0.3); b.add(new THREE.CylinderGeometry(2.05, 2.05, 0.02, 20, 1, false, PI / 2, PI), 0x5aa6f3, 0, 4.68, 0, PI / 2, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+  for (let i = 0; i < 9; i++) { const a = (i + 0.5) * PI / 9; b.sph(0.17, i % 2 ? PEARL : MGOLD_D, Math.cos(a) * 2.32, 4.6 + Math.sin(a) * 2.32, 0.24, 1, 1, 1, { seg: 7 }); }
+  // the crown on top: a fan of beads round a great stone
+  for (let i = 0; i < 7; i++) { const a = PI * (i + 0.5) / 7; b.cap(0.15, 0.9, i % 2 ? RO : MGOLD, Math.cos(a) * 0.85, 7.1 + Math.sin(a) * 0.85, -0.05, 0, 0, a - PI / 2, { seg: 7 }); }
+  stoneInto(b, 0, 6.75, 0.1, 0.9, GEMS[1]);
+  sparkleInto(b, -1.1, 3.7, 0.2, 0.55); sparkleInto(b, 1.2, 0.8, 0.2, 0.34);
 };
 // A great round looking-glass on a stand, ringed with gems.
 const roundMirrorInto = (b) => {
@@ -3191,7 +3251,7 @@ const roundMirrorInto = (b) => {
 // Three tall panels that fold, like the mirror in a dressing room.
 const panelInto = (b, w, h) => {
   b.box(w, h, 0.18, MGOLD, 0, -1.8 + h / 2, 0).box(w + 0.2, 0.25, 0.3, MGOLD_D, 0, -1.8 + h, 0).sph(0.3, MGOLD_D, 0, -1.5 + h, 0, 1.4, 1, 0.8, { seg: 7 });
-  glassInto(b, w - 0.4, h - 0.4, 0, -1.6, 0.09, w);
+  paneInto(b, w - 0.4, h - 0.4, 0, -1.6, 0.1, w);
 };
 const tripleMirrorInto = (b) => {
   isleInto(b, 3.8);
@@ -3206,31 +3266,45 @@ const SHARDS = [
   [[0, 0, 6.4, 0, -0.04], [-1.1, 0.2, 4.2, 4, 0.2], [1.1, 0.3, 3.0, 1, -0.26], [0.4, -0.9, 3.6, 2, -0.1], [-0.5, 0.9, 2.2, 3, 0.14]],
 ];
 const crystalsInto = (b, v) => {
-  b.sph(2.3, PEARL, 0, -2.7, 0, 1, 0.42, 1, { seg: 12 });
+  b.sph(2.4, PEARL, 0, -2.7, 0, 1, 0.42, 1, { seg: 12 }).sph(1.1, 0xe4d6f6, 1.7, -2.6, 0.9, 1, 0.5, 1, { seg: 9 }).sph(0.9, 0xd6e8ff, -1.8, -2.6, 0.7, 1, 0.55, 1, { seg: 9 });
   for (const [x, z, h, i, rz] of SHARDS[v]) {
-    const r = 0.32 + h * 0.06;
-    b.add(new THREE.CylinderGeometry(r, r * 1.15, h * 0.82, 6), GEMS[i], x - Math.sin(rz) * h * 0.41, -2.4 + Math.cos(rz) * h * 0.41, z, 0, i, rz, 1, 1, 1, { glow: true, grad: 0.6 });
-    b.add(new THREE.ConeGeometry(r, h * 0.3, 6), 0xffffff, x - Math.sin(rz) * h * 0.97, -2.4 + Math.cos(rz) * h * 0.97, z, 0, i, rz, 1, 1, 1, { glow: true, grad: 0.78 });
+    const r = 0.26 + h * 0.055;
+    shardInto(b, x, -2.2, z, h, r, GEMS[i], rz, z * -0.12);
+    // a few small ones round the foot of each
+    for (let k = 0; k < 2; k++) shardInto(b, x * 1.5 + (k - 0.5) * 0.7, -2.2, z * 1.3 + (k ? 0.6 : -0.5), h * (0.28 + k * 0.1), r * 0.5, GEMS[(i + k + 1) % 5], rz * 1.6 + (k - 0.5) * 0.3, z * -0.2);
   }
-  sparkleInto(b, -0.9, 2.2, 0.6, 0.4);
+  sparkleInto(b, -0.9, 2.2, 0.6, 0.45); sparkleInto(b, 1.1, 0.8, 0.8, 0.28);
 };
 // The glass palace: pearl walls, looking-glass windows and a mirrored dome; the front faces +z.
 const palaceInto = (b) => {
-  b.box(14, 1.0, 9, PEARL, 0, -2.4, 0).box(10, 5.0, 5.6, 0xfdfaff, 0, 0.6, -0.5).box(10.5, 0.3, 6.1, MGOLD, 0, 3.25, -0.5);
-  for (let i = 0; i < 3; i++) b.box(4.4 - i * 0.6, 0.3, 1.2, 0xffffff, 0, -2.75 + i * 0.3, 4.9 - i * 0.5);
-  for (const i of [-2, -1, 1, 2]) { glassInto(b, 1.1, 2.6, i * 1.9, -0.8, 2.32, i * 0.3); b.box(1.3, 0.14, 0.1, MGOLD, i * 1.9, 1.9, 2.34).box(1.3, 0.14, 0.1, MGOLD, i * 1.9, -0.9, 2.34); }
-  b.box(2.0, 3.3, 0.2, MGOLD, 0, -0.25, 2.3).cyl(1.0, 1.0, 0.2, MGOLD, 0, 1.4, 2.3, PI / 2, 0, 0, { seg: 16 });
-  glassInto(b, 1.6, 3.0, 0, -1.8, 2.42, 0.5);
-  b.cyl(2.0, 2.0, 4.0, PEARL, 0, 5.3, -0.5, 0, 0, 0, { seg: 12 }).tor(2.05, 0.14, MGOLD, 0, 7.3, -0.5, PI / 2, 0, 0, { seg: 16 });
-  for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6; b.at(Math.sin(a) * 2.0, 0, -0.5 + Math.cos(a) * 2.0, a, () => glassInto(b, 0.8, 2.2, 0, 4.3, 0.02, i * 0.2)); }
-  b.add(new THREE.SphereGeometry(2.05, 16, 8, 0, PI * 2, 0, PI / 2), glassCol(7.3, 2.05, 0.1), 0, 7.3, -0.5, 0, 0, 0, 1, 1.15, 1, { glow: true, grad: 1 });
-  b.sph(0.34, MGOLD_D, 0, 9.75, -0.5, 1, 1, 1, { seg: 7 }).cone(0.2, 1.5, MGOLD, 0, 10.7, -0.5, 0, 0, 0, { seg: 6 });
-  for (const sx of [-1, 1]) {
-    b.cyl(1.3, 1.4, 7.8, PEARL, sx * 5.6, 2.1, 1.4, 0, 0, 0, { seg: 10 }).tor(1.35, 0.12, MGOLD, sx * 5.6, 6.0, 1.4, PI / 2, 0, 0, { seg: 12 });
-    b.add(new THREE.ConeGeometry(1.6, 3.0, 10, 4), glassCol(6.0, 3.0, sx), sx * 5.6, 7.5, 1.4, 0, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
-    b.sph(0.26, MGOLD_D, sx * 5.6, 9.1, 1.4, 1, 1, 1, { seg: 6 });
-    b.at(sx * 5.6, 0, 1.4, 0, () => { glassInto(b, 0.8, 2.0, 0, 2.6, 1.32, 0.2); glassInto(b, 0.8, 1.6, 0, -0.6, 1.36, 0.6); });
+  const V = 0x8a6ae0, RO = 0xff9acb, SK = 0xe8f2ff;
+  b.box(15, 1.0, 10, PEARL, 0, -2.4, 0).box(14, 0.3, 9, MGOLD, 0, -1.85, 0).box(10, 5.0, 5.6, SK, 0, 0.6, -0.5).box(10.5, 0.3, 6.1, MGOLD, 0, 3.25, -0.5).box(10.3, 0.5, 5.9, RO, 0, 2.86, -0.5);
+  for (let i = 0; i < 4; i++) b.box(5.0 - i * 0.7, 0.3, 1.0, i % 2 ? 0xffe6f3 : 0xffffff, 0, -2.85 + i * 0.3, 5.6 - i * 0.55);
+  // tall windows with round tops between slim columns
+  for (const i of [-2, -1, 1, 2]) {
+    const x = i * 1.9; b.box(1.5, 3.4, 0.12, V, x, 0.7, 2.32); paneInto(b, 1.1, 2.7, x, -0.8, 2.42, i * 0.3);
+    b.cyl(0.75, 0.75, 0.12, V, x, 2.0, 2.32, PI / 2, 0, 0, { seg: 14 }).add(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 14, 1, false, PI / 2, PI), glassCol(1.0, 1.6, i * 0.3), x, 1.9, 2.42, PI / 2, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+    b.box(0.06, 2.9, 0.08, MGOLD, x, 0.6, 2.46).box(1.1, 0.06, 0.08, MGOLD, x, 0.9, 2.46).box(1.7, 0.16, 0.4, MGOLD, x, -0.98, 2.4);
   }
+  for (const x of [-4.8, -2.85, -0.98, 0.98, 2.85, 4.8]) b.cyl(0.15, 0.17, 4.6, 0xffffff, x, 0.5, 2.55, 0, 0, 0, { seg: 8 }).sph(0.24, MGOLD, x, 2.85, 2.55, 1, 0.7, 1, { seg: 7 });
+  b.box(2.0, 3.3, 0.3, MGOLD, 0, -0.25, 2.4).cyl(1.0, 1.0, 0.3, MGOLD, 0, 1.4, 2.4, PI / 2, 0, 0, { seg: 18 });
+  b.box(1.6, 3.2, 0.1, 0x6fb8ff, 0, -0.2, 2.56, 0, 0, 0, { glow: true, grad: 0.7 }).cyl(0.8, 0.8, 0.1, 0xbfe4ff, 0, 1.4, 2.56, PI / 2, 0, 0, { seg: 16, glow: true, grad: 0.9 }).box(0.08, 3.2, 0.06, MGOLD, 0, -0.2, 2.64).sph(0.1, RO, 0.22, -0.3, 2.66, 1, 1, 1, { seg: 6 }).sph(0.1, RO, -0.22, -0.3, 2.66, 1, 1, 1, { seg: 6 });
+  // a balcony round the roof
+  for (let i = 0; i < 13; i++) b.cyl(0.09, 0.12, 0.7, 0xffffff, -4.8 + i * 0.8, 3.75, 2.3, 0, 0, 0, { seg: 6 }); b.box(10.2, 0.14, 0.3, MGOLD, 0, 4.12, 2.3);
+  b.cyl(2.1, 2.2, 4.0, SK, 0, 5.3, -0.5, 0, 0, 0, { seg: 16 }).cyl(2.26, 2.26, 0.4, RO, 0, 6.95, -0.5, 0, 0, 0, { seg: 16 }).tor(2.25, 0.15, MGOLD, 0, 7.25, -0.5, PI / 2, 0, 0, { seg: 20 });
+  for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8; b.at(Math.sin(a) * 2.14, 0, -0.5 + Math.cos(a) * 2.14, a, () => { b.box(1.0, 2.4, 0.06, V, 0, 5.4, 0); paneInto(b, 0.72, 2.0, 0, 4.4, 0.05, i * 0.2); }); }
+  // the dome: looking-glass, with gold ribs like a melon
+  b.add(new THREE.SphereGeometry(2.2, 20, 10, 0, PI * 2, 0, PI / 2), glassCol(7.3, 2.5, 0.1), 0, 7.3, -0.5, 0, 0, 0, 1, 1.25, 1, { glow: true, grad: 1 });
+  for (let i = 0; i < 4; i++) b.add(new THREE.TorusGeometry(2.22, 0.08, 5, 20, PI), MGOLD, 0, 7.3, -0.5, 0, i * PI / 4, 0, 1, 1.25, 1);
+  b.sph(0.36, RO, 0, 10.15, -0.5, 1, 1, 1, { seg: 8 }).cone(0.2, 1.6, MGOLD, 0, 11.2, -0.5, 0, 0, 0, { seg: 6 }); sparkleInto(b, 0, 12.2, -0.5, 0.6);
+  for (const sx of [-1, 1]) for (const [x, z, r, h] of [[5.8, 1.6, 1.35, 7.8], [4.3, -2.6, 1.0, 10.4]]) {
+    b.cyl(r, r * 1.08, h, SK, sx * x, h / 2 - 1.8, z, 0, 0, 0, { seg: 12 }).tor(r + 0.05, 0.13, MGOLD, sx * x, h - 1.9, z, PI / 2, 0, 0, { seg: 14 }).cyl(r + 0.1, r + 0.1, 0.4, RO, sx * x, h - 2.3, z, 0, 0, 0, { seg: 12 });
+    b.add(new THREE.ConeGeometry(r * 1.3, r * 2.5, 12, 1, true).toNonIndexed(), (px, py, pz, i) => (Math.floor(i / 6) % 2 ? 0x5fa8f5 : 0xcfeaff), sx * x, h - 1.8 + r * 1.25, z, 0, 0, 0, 1, 1, 1, { glow: true, grad: 0.8 });
+    b.sph(0.24, MGOLD_D, sx * x, h - 1.7 + r * 2.5, z, 1, 1, 1, { seg: 6 });
+    for (const yy of [h - 4.6, h - 7.6]) b.at(sx * x, 0, z, 0, () => { b.box(0.95, 1.9, 0.08, V, 0, yy + 0.85, r * 1.03); paneInto(b, 0.7, 1.6, 0, yy, r * 1.03 + 0.06, 0.2 + yy); });
+  }
+  // two round hedges of crystal by the steps
+  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) shardInto(b, sx * (3.4 + k * 0.7), -1.8, 4.0 - k * 0.2, 1.8 - k * 0.35, 0.26, GEMS[(k + 1) % 5], sx * -0.12 * k);
 };
 // Far out, a skyline of pale crystal peaks.
 const spiresInto = (b, v) => {
@@ -3244,12 +3318,13 @@ const spiresInto = (b, v) => {
 // Everything that stands still in one stretch of the Land of Mirrors: both sides and both reflections, as one model.
 const mirrorSet = (k) => prefab('mirrorSet' + k, () => {
   const b = new Builder(0.86);
-  if (k === 0) { b.at(11.5, 0, -15, -PI / 2, () => greatMirrorInto(b)); b.at(9, 0, -33, 0.6, () => crystalsInto(b, 0)); }
-  else if (k === 1) { b.at(25, 0, -20, -PI / 2, () => palaceInto(b)); b.at(10.4, 0, -6, -PI / 2 + 0.3, () => roundMirrorInto(b)); b.at(9.5, 0, -36, 2, () => crystalsInto(b, 1)); }
-  else { b.at(12.2, 0, -21, -PI / 2, () => tripleMirrorInto(b)); b.at(8.8, 0, -5, 1.2, () => crystalsInto(b, 2)); }
+  if (k === 0) { b.at(11.5, 0, -15, -PI / 2, () => greatMirrorInto(b)); b.at(9.6, 0, -33, 0.6, () => crystalsInto(b, 0)); }
+  else if (k === 1) { b.at(25, 0, -20, -PI / 2, () => palaceInto(b)); b.at(10.8, 0, -6, -PI / 2 + 0.3, () => roundMirrorInto(b)); b.at(10.2, 0, -36, 2, () => crystalsInto(b, 1)); }
+  else { b.at(12.2, 0, -21, -PI / 2, () => tripleMirrorInto(b)); b.at(9.6, 0, -5, 1.2, () => crystalsInto(b, 2)); }
+  pearlBankInto(b, k);
   if (k !== 1) spiresInto(b, k);
   reflectInto(b);
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 // A gold picture frame over the pier, to run through, with a mirror ball hanging in it.
 const mirrorGate = () => prefab('mirrorGate', () => {
@@ -3259,6 +3334,10 @@ const mirrorGate = () => prefab('mirrorGate', () => {
     b.sph(0.5, MGOLD_D, sx * 5.3, 7.05, 0, 1, 1, 0.8, { seg: 8 }).tor(0.5, 0.12, MGOLD, sx * 4.5, 6.2, 0, 0, 0, 0, { seg: 12 }).tor(0.34, 0.1, MGOLD, sx * 3.75, 6.5, 0, 0, 0, 0, { seg: 10 });
     gemInto(b, sx * 5.3, 7.4, 0, 0.7, GEMS[sx > 0 ? 0 : 1]);
   }
+  // rose panels let into the gold, pearls along them, and a swag of beads under the top bar
+  for (const sx of [-1, 1]) { b.box(0.3, 7.4, 0.66, 0xff7ab8, sx * 5.3, 2.4, 0); for (let i = 0; i < 6; i++) b.sph(0.11, PEARL, sx * 5.3, -0.6 + i * 1.2, 0.34, 1, 1, 0.6, { seg: 6 }); }
+  for (let i = 0; i < 9; i++) b.sph(0.12, i % 2 ? PEARL : 0xff7ab8, -4.0 + i, 7.02, 0.32, 1, 1, 0.6, { seg: 6 });
+  for (const sx of [-1, 1]) for (let i = 0; i <= 8; i++) { const u = i / 8; b.add(new THREE.OctahedronGeometry(i % 2 ? 0.1 : 0.15), GEMS[i % 5], sx * (0.8 + u * 2.4), 6.55 - Math.sin(u * PI) * 0.55, 0, 0, 0, 0, 1, 1.4, 1, { glow: true, grad: 1 }); }
   b.box(11.2, 0.6, 0.5, MGOLD, 0, 7.0, 0).box(11.2, 0.26, 0.6, MGOLD_D, 0, 7.0, 0).sph(0.7, MGOLD_D, 0, 7.5, 0, 1.5, 0.8, 0.7, { seg: 9 });
   gemInto(b, 0, 7.8, 0, 0.9, GEMS[3]);
   b.cyl(0.02, 0.02, 0.6, MSILV, 0, 6.4, 0, 0, 0, 0, { seg: 4 });
@@ -3300,28 +3379,110 @@ const glassSwan = () => prefab('glassSwan', () => {
 
 // ---------- the Museum ----------
 const MUS_W = 10.3, MUS_H = 9, GALLERY = 0x2f7f86, GALLERY_D = 0x266a70, STONEW = 0xeee4cc, STONEW_D = 0xd6c8a8;
+// What is on the walls of each stretch: great painted murals behind the exhibits, and arched niches with treasures in the bays between.
+// Everything here is built on a wall at z = 0 that faces +z.
+const muralInto = (b, kind) => {
+  const W = 8.2, Y0 = 1.62, H = 5.3, o = { grad: 1 }, z = 0.05;
+  const sheet = (w, h, c, x, y, d = 0) => b.box(w, h, 0.02, c, x, Y0 + y + h / 2, z + d, 0, 0, 0, { ...o, sharp: true });
+  const disc = (r, c, x, y, d = 0, sx = 1, sy = 1) => b.add(new THREE.CircleGeometry(r, r > 0.6 ? 26 : 14), c, x, Y0 + y, z + d + 0.012, 0, 0, 0, sx, sy, 1, o);
+  const tri = (x0, x1, xt, y0, y1, c, d) => b.flat([[[x0, Y0 + y0, z + d], [x1, Y0 + y0, z + d], [xt, Y0 + y1, z + d]]], c, 0, 0, 0, 0, 0, 0, o);
+  // the frame: a gold moulding with corner blocks
+  for (const sy of [0, 1]) b.box(W + 0.5, 0.26, 0.2, MGOLD, 0, Y0 + sy * H, 0.06); for (const sx of [-1, 1]) b.box(0.26, H, 0.2, MGOLD, sx * (W / 2 + 0.12), Y0 + H / 2, 0.06);
+  for (const sx of [-1, 1]) for (const sy of [0, 1]) b.box(0.5, 0.5, 0.26, MGOLD_D, sx * (W / 2 + 0.12), Y0 + sy * H, 0.06).sph(0.14, 0xe5503b, sx * (W / 2 + 0.12), Y0 + sy * H, 0.2, 1, 1, 0.5, { seg: 7 });
+  if (kind === 0) {      // long ago: a smoking mountain, ferns and two long-necks
+    sheet(W, H, 0xffd9a0, 0, 0); sheet(W, 2.0, 0xffc27a, 0, 2.2, 0.004); disc(0.75, 0xfff2b8, 2.6, 4.2, 0.02);
+    tri(-3.9, 0.6, -1.7, 1.4, 4.4, 0xb8604a, 0.03); tri(-2.35, -1.05, -1.7, 3.55, 4.4, 0xff7a3c, 0.036); for (let i = 0; i < 4; i++) disc(0.32 + i * 0.1, 0xfff0e0, -1.5 + i * 0.5, 4.5 + i * 0.12, 0.03);
+    disc(2.6, 0x8fbf5a, -2.4, 0.2, 0.05, 1.2, 0.6); disc(2.8, 0x6fa848, 2.4, 0.0, 0.06, 1.2, 0.62);
+    for (const [x, s, c] of [[1.6, 1, 0x3f8f8a], [-2.6, 0.7, 0x4f7fb8]]) { disc(0.8 * s, c, x, 1.75 * s + 0.35, 0.08, 1.25, 0.72); for (let i = 0; i < 6; i++) disc((0.3 - i * 0.025) * s, c, x + (0.8 + i * 0.16) * s, (2.0 + i * 0.34) * s + 0.35, 0.08); disc(0.3 * s, c, x + 1.85 * s, 4.05 * s + 0.35, 0.08, 1.4, 0.8); disc(0.05 * s, 0xffffff, x + 1.9 * s, 4.12 * s + 0.35, 0.1); for (const l of [-0.6, 0.55]) b.box(0.3 * s, 1.3 * s, 0.02, c, x + l * s, Y0 + 0.35 + 0.85 * s, z + 0.08, 0, 0, 0, o); }
+    for (const x of [-3.6, -0.5, 3.6]) for (let i = 0; i < 5; i++) b.cap(0.1, 0.9, i % 2 ? 0x2f7a3c : 0x3f9a4a, x + (i - 2) * 0.2, Y0 + 0.5, z + 0.1, 0, 0, (2 - i) * 0.4, { seg: 4, ...o });
+  } else if (kind === 1) {      // the night sky, with ringed planets and a comet
+    sheet(W, H, 0x24347a, 0, 0); disc(2.6, 0x34489a, -1.6, 2.4, 0.01, 1.4, 0.9);
+    for (let i = 0; i < 26; i++) b.box(0.09, 0.09, 0.02, i % 4 ? 0xffffff : 0xffe27a, -3.8 + (i * 2.71) % 7.6, Y0 + 0.4 + (i * 1.83) % 4.6, z + 0.03, 0, 0, 0.785, { glow: true, grad: 1 });
+    disc(0.95, 0xffa86a, 2.0, 3.4, 0.05); b.box(3.0, 0.16, 0.02, 0xffe8b8, 2.0, Y0 + 3.4, z + 0.1, 0, 0, 0.3, o); disc(0.55, 0x6fd8c8, -2.8, 1.5, 0.05); disc(0.36, 0xff8fb8, 0.2, 1.2, 0.05); disc(0.42, 0xffffff, -2.0, 4.2, 0.05); tri(-1.8, -1.9, 0.6, 4.05, 4.9, 0xbfe0ff, 0.045);
+  } else if (kind === 2) {      // Egypt: three pyramids, a red sun and a green river
+    sheet(W, H, 0xffcf8a, 0, 0); disc(0.95, 0xff7a4a, 0.4, 3.9, 0.02); sheet(W, 1.9, 0xf0b060, 0, 0, 0.02);
+    for (const [x, w, h] of [[-2.2, 1.9, 3.0], [1.8, 2.2, 3.4], [-0.2, 1.1, 2.4]]) { tri(x - w, x + w, x, 1.3, h + 0.9, 0xe8b868, 0.03); tri(x + w * 0.1, x + w, x, 1.3, h + 0.9, 0xc08a48, 0.034); }
+    sheet(W, 0.7, 0x3fa8a0, 0, 0.3, 0.05); for (const x of [-3.3, 3.3]) { b.box(0.18, 2.0, 0.02, 0x8a5a3c, x, Y0 + 1.7, z + 0.07, 0, 0, 0.06, o); for (let i = 0; i < 6; i++) b.cap(0.09, 0.8, 0x3f9a5a, x + Math.cos(i * 0.63) * 0.45, Y0 + 2.75 + Math.sin(i * 0.63) * 0.2, z + 0.08, 0, 0, i * 0.63 - PI / 2, { seg: 4, ...o }); }
+  } else if (kind === 3) {      // the deep blue sea, a sailing ship and a whale that has come up to look
+    sheet(W, H, 0xbfe6fa, 0, 0); disc(0.7, 0xfff0a8, -2.9, 4.3, 0.02); for (const [x, y] of [[1.0, 4.5], [3.2, 3.9]]) disc(0.6, 0xffffff, x, y, 0.02, 1.7, 0.5);
+    for (let k = 0; k < 3; k++) { sheet(W, 1.7 - k * 0.5, [0x5ab8e0, 0x3a90cc, 0x2a6cb0][k], 0, 0, 0.03 + k * 0.05); for (let i = 0; i < 8; i++) disc(0.52, [0x5ab8e0, 0x3a90cc, 0x2a6cb0][k], -3.6 + i * 1.03, 1.68 - k * 0.5, 0.03 + k * 0.05, 1, 0.42); }
+    b.box(2.0, 0.55, 0.03, 0x8a4a2e, 1.5, Y0 + 1.9, z + 0.05, 0, 0, 0, o).box(0.08, 2.6, 0.03, 0x6a3a22, 1.5, Y0 + 3.2, z + 0.05, 0, 0, 0, o); for (const [x, y, w, h] of [[1.5, 2.5, 1.5, 0.8], [1.5, 3.4, 1.1, 0.7]]) sheet(w, h, 0xfff8e8, x, y, 0.06); tri(1.5, 1.5, 2.1, 4.3, 4.6, 0xe5503b, 0.06);
+    disc(1.1, 0x34508a, -2.0, 1.35, 0.06, 1.35, 0.8); disc(0.1, 0xffffff, -2.9, 1.6, 0.09); disc(0.05, 0x101828, -2.92, 1.6, 0.11); for (const s of [-1, 1]) disc(0.22, 0xffffff, -2.0 + s * 0.24, 2.9, 0.06, 1.2, 0.8); b.box(0.1, 0.7, 0.02, 0xffffff, -2.0, Y0 + 2.5, z + 0.06, 0, 0, 0, o);
+  } else if (kind === 4) {      // knights: a castle on green hills
+    sheet(W, H, 0xa8d8f0, 0, 0); disc(2.8, 0x8fc46a, -2.4, 0.4, 0.02, 1.3, 0.62); disc(3.0, 0x6fae52, 2.6, 0.0, 0.03, 1.2, 0.6);
+    sheet(2.6, 1.5, 0xe8dcc8, -1.4, 1.7, 0.05); for (const x of [-2.9, -1.4, 0.1]) { sheet(0.8, x === -1.4 ? 3.0 : 2.3, 0xd8c8ac, x, 1.6, 0.06); tri(x - 0.55, x + 0.55, x, x === -1.4 ? 4.6 : 3.9, x === -1.4 ? 5.2 : 4.7, x === -1.4 ? 0xe5503b : 0x4f7fd8, 0.07); } b.box(0.7, 0.9, 0.02, 0x7a4a2e, -1.4, Y0 + 2.0, z + 0.09, 0, 0, 0, o);
+    // a small, sleepy dragon curled up on the other hill
+    disc(0.75, 0x9a5ac8, 2.4, 2.05, 0.06, 1.25, 0.8); disc(0.36, 0x9a5ac8, 1.45, 2.05, 0.08, 1.2, 0.85); tri(2.2, 3.1, 2.9, 2.5, 3.6, 0xc88ae8, 0.055); disc(0.05, 0x2a1a3a, 1.35, 2.12, 0.1, 1.8, 0.6); for (let i = 0; i < 3; i++) disc(0.09 + i * 0.05, 0xffffff, 1.0 - i * 0.22, 2.35 + i * 0.3, 0.06);
+  } else {      // a garden: rows of tulips and a windmill
+    sheet(W, H, 0xffe4ec, 0, 0); disc(0.7, 0xffd86a, 3.0, 4.2, 0.02); sheet(W, 2.2, 0x7fc466, 0, 0, 0.02);
+    tri(-3.3, -1.3, -2.3, 1.9, 5.0, 0xfff6e2, 0.03); for (let i = 0; i < 4; i++) b.box(0.3, 1.7, 0.02, 0xe5503b, -2.3 + Math.cos(i * PI / 2 + 0.5) * 0.85, Y0 + 4.0 + Math.sin(i * PI / 2 + 0.5) * 0.85, z + 0.06, 0, 0, i * PI / 2 + 0.5 - PI / 2, o);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 11; i++) { const x = -3.8 + i * 0.76, y = 1.5 - r * 0.5; b.box(0.05, 0.4, 0.02, 0x3f8f3c, x, Y0 + y - 0.1, z + 0.04 + r * 0.02, 0, 0, 0, o); disc(0.18, [0xe5405a, 0xffb52e, 0xb06ae0][r], x, y + 0.2, 0.05 + r * 0.02, 0.9, 1.2); }
+  }
+};
+const nicheInto = (b, kind) => {
+  // an arched recess, painted plum, with a gold scallop over the treasure
+  const y0 = 1.42;
+  b.box(3.0, 3.6, 0.04, 0x9a3a5a, 0, y0 + 1.8, 0.05).cyl(1.5, 1.5, 0.04, 0x9a3a5a, 0, y0 + 3.6, 0.05, PI / 2, 0, 0, { seg: 20 });
+  for (let i = 0; i < 7; i++) { const a = PI * (i + 0.5) / 7; b.cone(0.3, 1.15, i % 2 ? 0xffe9c0 : MGOLD, Math.cos(a) * 0.75, y0 + 3.62 + Math.sin(a) * 0.75, 0.1, 0, 0, a + PI / 2, { seg: 5 }); } b.sph(0.26, MGOLD_D, 0, y0 + 3.66, 0.14, 1, 1, 0.6, { seg: 8 });
+  b.tor(1.6, 0.16, STONEW, 0, y0 + 3.6, 0.1, 0, 0, 0, { arc: PI, seg: 16, tseg: 5 });
+  for (const sx of [-1, 1]) b.cyl(0.17, 0.2, 3.5, 0xffffff, sx * 1.6, y0 + 1.8, 0.14, 0, 0, 0, { seg: 8 }).box(0.55, 0.22, 0.45, MGOLD, sx * 1.6, y0 + 3.6, 0.14).box(0.55, 0.22, 0.45, MGOLD, sx * 1.6, y0 + 0.1, 0.14);
+  b.box(3.8, 0.24, 0.8, STONEW, 0, y0 + 0.02, 0.3);
+  if (kind === 0) bustInto(b, 0, y0 + 0.14, 0.42, 1.75);
+  else if (kind === 1) vaseInto(b, 0, y0 + 0.14, 0.42, 1.2, 0xffe9c0, 0x2f7f86);
+  else if (kind === 2) { b.sph(0.7, 0x5a4ab0, 0, y0 + 0.36, 0.42, 1.2, 0.4, 0.6, { seg: 10 }); b.add(new THREE.OctahedronGeometry(1, 0), (x, y, z, i) => [0x8fe6ff, 0xdff8ff, 0x4fb8e8, 0xb8f0ff][Math.floor(i / 3) % 4], 0, y0 + 1.5, 0.45, 0, 0.5, 0, 0.62, 0.95, 0.45, { glow: true, grad: 0.9 }); }
+  else { // a golden cup, won by somebody a very long time ago
+    b.cyl(0.42, 0.5, 0.3, 0x5a3420, 0, y0 + 0.28, 0.42, 0, 0, 0, { seg: 10 }).cyl(0.1, 0.26, 0.6, MGOLD, 0, y0 + 0.72, 0.42, 0, 0, 0, { seg: 8 }).cyl(0.68, 0.24, 1.1, MGOLD, 0, y0 + 1.5, 0.42, 0, 0, 0, { seg: 12 }).tor(0.68, 0.07, MGOLD_D, 0, y0 + 2.05, 0.42, PI / 2, 0, 0, { seg: 14, tseg: 5 });
+    for (const sx of [-1, 1]) b.tor(0.34, 0.07, MGOLD_D, sx * 0.72, y0 + 1.6, 0.42, 0, 0, 0, { seg: 12, tseg: 5 }); starInto(b, 0, y0 + 1.5, 0.98, 0.5, 0xfff3c8); }
+};
+const museumWalls = (v, first) => prefab('museumWalls' + v + (first ? 'f' : ''), () => {
+  const b = new Builder(0.92); b.detail = 0.7;
+  const at = (side, z, fn) => b.at(side * MUS_W, 0, z, -side * PI / 2, fn), M = (side, z, k) => at(side, z, () => muralInto(b, k)), N = (side, z, k) => at(side, z, () => nicheInto(b, k));
+  if (v === 0) { M(1, -20, 0); N(1, -10, 2); N(1, -30, 1); N(-1, -10, 3); N(-1, -30, 0); }
+  else if (v === 1) { M(1, -10, 4); M(1, -30, 2); M(-1, -20, 1); N(1, -20, 3); N(-1, -10, 1); N(-1, -30, 2); }
+  else if (v === 2) { N(1, -20, 0); M(-1, -10, 4); M(-1, -30, 5); N(-1, -20, 2); }
+  else { M(1, -10, 1); M(1, -20, 3); M(1, -30, 5); M(-1, -10, 2); N(-1, -20, 3); }
+  if (!first) { N(1, 0, (v + 1) % 4); N(-1, 0, (v + 3) % 4); }
+  return b.build({ receive: false });
+});
 // One stretch of the great hall: chequered marble either side of the boards, gallery walls, and arches overhead open to the sky.
 const museumHall = () => prefab('museumHall', () => {
-  const b = new Builder(0.88), g = new THREE.Group();
+  const b = new Builder(0.88), g = new THREE.Group(), WALL = 0x45aab0, WALL2 = 0x5cc0c2; b.detail = 0.6;
   for (const sx of [-1, 1]) {
-    const [fg, fc] = painted(new THREE.BoxGeometry(5.6, 0.3, CHUNK, 4, 1, 29), (x, y, z) => ((Math.floor((x + 2.8) / 1.4) + Math.floor((z + CHUNK / 2) / (CHUNK / 29))) & 1 ? 0xfbf8f0 : 0x56687a));
+    const [fg, fc] = painted(new THREE.BoxGeometry(5.6, 0.3, CHUNK, 4, 1, 29), (x, y, z) => ((Math.floor((x + 2.8) / 1.4) + Math.floor((z + CHUNK / 2) / (CHUNK / 29))) & 1 ? 0xfbf8f0 : 0x6a8fa8));
     b.add(fg, fc, sx * (DECK_HALF + 2.8), -0.15, -CHUNK / 2, 0, 0, 0, 1, 1, 1, { grad: 1 });
-    b.box(0.6, MUS_H, CHUNK, GALLERY, sx * (MUS_W + 0.3), MUS_H / 2, -CHUNK / 2, 0, 0, 0, { grad: 0.9 }).box(0.7, 1.3, CHUNK, STONEW, sx * (MUS_W + 0.28), 0.65, -CHUNK / 2).box(0.76, 0.12, CHUNK, STONEW_D, sx * (MUS_W + 0.28), 1.36, -CHUNK / 2);
+    b.box(0.24, 0.05, CHUNK, MGOLD, sx * (DECK_HALF + 0.02), 0.012, -CHUNK / 2).box(0.5, 0.05, CHUNK, 0x9a3a5a, sx * (MUS_W - 0.3), 0.012, -CHUNK / 2);
+    const wx = (d) => sx * (MUS_W - d);
+    b.box(0.6, MUS_H, CHUNK, WALL, sx * (MUS_W + 0.3), MUS_H / 2, -CHUNK / 2, 0, 0, 0, { grad: 0.94 }).box(0.7, 1.3, CHUNK, STONEW, sx * (MUS_W + 0.28), 0.65, -CHUNK / 2).box(0.76, 0.12, CHUNK, STONEW_D, sx * (MUS_W + 0.28), 1.36, -CHUNK / 2);
     b.box(0.9, 0.5, CHUNK, STONEW, sx * (MUS_W + 0.25), MUS_H - 0.05, -CHUNK / 2).box(0.96, 0.12, CHUNK, MGOLD, sx * (MUS_W + 0.22), MUS_H - 0.42, -CHUNK / 2);
+    // the wallpaper: paler stripes, each with a row of gold flowers; panels along the skirting; and a painted frieze up by the roof
+    for (let i = 0; i < 20; i++) {
+      const z = -1 - i * 2; if (i % 5 === 2) continue;      // (there is a pilaster here)
+      b.box(0.03, 5.7, 0.95, WALL2, wx(0), 4.3, z, 0, 0, 0, { grad: 0.96, sharp: true }); for (let k = 0; k < 3; k++) b.add(new THREE.OctahedronGeometry(0.17, 0), 0xffe6a0, wx(0.02), 2.7 + k * 1.7, z, 0, 0, 0, 0.25, 1.35, 0.8);
+      b.box(0.05, 0.75, 1.6, STONEW_D, wx(0.07), 0.68, z, 0, 0, 0, { sharp: true }).box(0.05, 0.55, 1.4, 0xfff8e6, wx(0.095), 0.68, z, 0, 0, 0, { sharp: true });
+    }
+    b.box(0.08, 0.95, CHUNK, 0xfff2d8, wx(0.02), 7.85, -CHUNK / 2).box(0.14, 0.1, CHUNK, MGOLD, wx(0.02), 7.35, -CHUNK / 2);
+    for (let i = 0; i < 20; i++) { const z = -1 - i * 2; b.cyl(0.3, 0.3, 0.08, i % 2 ? 0xe5503b : 0x3a7ad0, wx(0.06), 7.88, z, 0, 0, PI / 2, { seg: 10, sharp: true }).cyl(0.13, 0.13, 0.1, MGOLD, wx(0.07), 7.88, z, 0, 0, PI / 2, { seg: 8, sharp: true }).box(0.06, 0.1, 1.1, 0x45aab0, wx(0.05), 7.88, z - 1, 0, 0, 0, { sharp: true }).box(0.06, 0.4, 0.1, 0x45aab0, wx(0.05), 7.88, z - 1, 0, 0, 0, { sharp: true }); }
     b.box(3.2, 3.6, CHUNK, 0x8a7a66, sx * (MUS_W + 1.6), -1.9, -CHUNK / 2);
-    for (let i = 0; i < 4; i++) { const z = -5 - i * 10; b.box(0.5, MUS_H - 0.3, 1.0, STONEW, sx * (MUS_W - 0.2), (MUS_H - 0.3) / 2, z).box(0.6, 0.4, 1.2, STONEW_D, sx * (MUS_W - 0.2), 0.2, z).box(0.64, 0.3, 1.24, MGOLD, sx * (MUS_W - 0.2), MUS_H - 0.6, z); }
+    for (let i = 0; i < 4; i++) {
+      // fluted pilasters with gold capitals, and a lit globe on each
+      const z = -5 - i * 10; b.box(0.5, MUS_H - 0.3, 1.1, STONEW, sx * (MUS_W - 0.2), (MUS_H - 0.3) / 2, z, 0, 0, 0, { sharp: true }).box(0.64, 0.5, 1.3, STONEW_D, sx * (MUS_W - 0.2), 0.25, z).box(0.7, 0.4, 1.34, MGOLD, sx * (MUS_W - 0.2), MUS_H - 0.65, z).box(0.6, 0.16, 1.2, MGOLD_D, sx * (MUS_W - 0.2), MUS_H - 1.05, z);
+      for (const dz of [-0.33, 0, 0.33]) b.box(0.06, 6.2, 0.16, 0xfffaf0, wx(0.46), 4.2, z + dz, 0, 0, 0, { sharp: true });
+      b.cyl(0.05, 0.05, 0.5, MGOLD, wx(0.7), 5.4, z, 0, 0, PI / 2, { seg: 6 }).cyl(0.22, 0.12, 0.16, MGOLD, wx(0.95), 5.45, z, 0, 0, 0, { seg: 8 }).sph(0.26, 0xfff0c0, wx(0.95), 5.72, z, 1, 1.1, 1, { glow: true, seg: 7, grad: 1 });
+    }
     // the velvet rope along the edge of the boards
-    for (let i = 0; i < 8; i++) { stanchionInto(b, sx * (DECK_HALF + 0.3), -i * 5); ropeInto(b, sx * (DECK_HALF + 0.3), -i * 5, sx * (DECK_HALF + 0.3), -i * 5 - 5, 0.8, 0.16); }
+    for (let i = 0; i < 8; i++) { stanchionInto(b, sx * (DECK_HALF + 0.3), -i * 5); ropeInto(b, sx * (DECK_HALF + 0.3), -i * 5, sx * (DECK_HALF + 0.3), -i * 5 - 5, 0.8, 0.16, 0x3a62d0); }
     b.box(0.2, 0.24, CHUNK, 0x8a5a3c, sx * 6.5, 12.36, -CHUNK / 2);
   }
   b.box(0.3, 0.3, CHUNK, 0x8a5a3c, 0, 13.45, -CHUNK / 2);
   for (let i = 0; i < 4; i++) {
     const z = -5 - i * 10;
-    b.add(new THREE.TorusGeometry(MUS_W, 0.3, 6, 22, PI), STONEW, 0, MUS_H, z, 0, 0, 0, 1, 0.43, 1).add(new THREE.TorusGeometry(MUS_W - 0.36, 0.08, 5, 22, PI), MGOLD, 0, MUS_H, z, 0, 0, 0, 1, 0.43, 1);
+    b.add(new THREE.TorusGeometry(MUS_W, 0.3, 5, 16, PI), STONEW, 0, MUS_H, z, 0, 0, 0, 1, 0.43, 1).add(new THREE.TorusGeometry(MUS_W - 0.36, 0.08, 3, 16, PI), MGOLD, 0, MUS_H, z, 0, 0, 0, 1, 0.43, 1);
     for (const sx of [-1, 1]) {
-      const c = [0xc23b2e, 0x2f62c0, 0xf2c230, 0x4fae56][(i + (sx > 0 ? 0 : 2)) % 4];
-      b.box(1.1, 2.6, 0.05, c, sx * 6.5, 10.9, z).cone(0.55, 0.5, c, sx * 6.5, 9.36, z, PI, PI / 4, 0, { seg: 4 }).cyl(0.2, 0.2, 0.06, 0xfdf6e6, sx * 6.5, 11.2, z, PI / 2, 0, 0, { seg: 10 });
-      b.cyl(0.015, 0.015, 2.0, 0x6a747c, sx * 3.0, 12.2, z, 0, 0, 0, { seg: 4 }).sph(0.34, 0xfff3c8, sx * 3.0, 11.0, z, 1, 1, 1, { glow: true, seg: 8, grad: 1 }).cyl(0.2, 0.1, 0.14, MGOLD, sx * 3.0, 11.36, z, 0, 0, 0, { seg: 8 });
+      const c = [0xe04a3a, 0x3a7ad0, 0xffb52e, 0x4fae56][(i + (sx > 0 ? 0 : 2)) % 4];
+      b.box(1.1, 2.6, 0.05, c, sx * 6.5, 10.9, z).box(0.14, 2.6, 0.06, 0xfff2d8, sx * 6.5 - 0.38, 10.9, z, 0, 0, 0, { sharp: true }).box(0.14, 2.6, 0.06, 0xfff2d8, sx * 6.5 + 0.38, 10.9, z, 0, 0, 0, { sharp: true }).cone(0.55, 0.5, c, sx * 6.5, 9.36, z, PI, PI / 4, 0, { seg: 4 }).cyl(0.2, 0.2, 0.08, 0xfdf6e6, sx * 6.5, 11.2, z, PI / 2, 0, 0, { seg: 10 });
+      // a chandelier of three lamps
+      b.cyl(0.015, 0.015, 1.7, 0x6a747c, sx * 3.0, 12.3, z, 0, 0, 0, { seg: 4 }).cyl(0.5, 0.42, 0.1, MGOLD, sx * 3.0, 11.4, z, 0, 0, 0, { seg: 10 }).cone(0.16, 0.4, MGOLD_D, sx * 3.0, 11.2, z, PI, 0, 0, { seg: 6 });
+      for (let k = 0; k < 3; k++) b.sph(0.24, 0xfff3c8, sx * 3.0 + Math.cos(k * 2.094) * 0.46, 11.62, z + Math.sin(k * 2.094) * 0.46, 1, 1.15, 1, { glow: true, seg: 5, grad: 1 });
     }
   }
   g.add(b.build({ material: MAT.double }));
@@ -3436,6 +3597,65 @@ const exWhale = () => prefab('exWhale', () => {
 });
 
 // ---------- Dream Time ----------
+// The lamp-post of Dream Time: a striped bedpost with a hook at the top, a moon hanging on one side and a star on the other, and a nightcap on.
+const dreamLamp = () => prefab('dreamLamp', () => {
+  const b = new Builder(0.86); b.detail = 0.6; const WD = 0xfff4e0, o = { glow: true, grad: 0.95 };
+  for (const [x, z, r] of [[0, 0, 0.2], [-0.17, 0.06, 0.14], [0.17, -0.05, 0.15], [0.03, 0.17, 0.13]]) b.sph(r, 0xffffff, x, r * 0.6, z, 1, 0.8, 1, { seg: 8 });
+  for (let i = 0; i < 9; i++) b.cyl(0.062, 0.062, 0.36, i % 2 ? WD : DREAM.pink, 0, 0.4 + i * 0.36, 0, 0, 0, 0, { sharp: true, seg: 8 });
+  b.sph(0.12, DREAM.star, 0, 0.62, 0, 1, 0.7, 1, { seg: 8 }).sph(0.12, DREAM.star, 0, 3.42, 0, 1, 0.8, 1, { seg: 8 });
+  for (const sx of [-1, 1]) { b.tor(0.29, 0.04, WD, sx * 0.29, 3.52, 0, 0, 0, 0, { arc: PI, seg: 10, tseg: 5 }).cyl(0.012, 0.012, 0.2, 0xffffff, sx * 0.58, 3.42, 0, 0, 0, 0, { sharp: true, seg: 4 }); }
+  moonInto(b, -0.56, 3.05, 0, 0.62, 0xe8cc80, o); starInto(b, 0.58, 3.08, 0, 0.42, DREAM.star, o);
+  b.cyl(0.15, 0.17, 0.09, 0xffffff, 0, 3.62, 0, 0, 0, 0, { sharp: true, seg: 9 }).cone(0.145, 0.5, DREAM.blue, 0.03, 3.9, 0, 0, 0, -0.14, { sharp: true, seg: 9 }).cap(0.035, 0.16, DREAM.blue, 0.13, 4.14, 0, 0, 0, -1.2, { seg: 6 }).sph(0.075, 0xffffff, 0.25, 4.1, 0, 1, 1, 1, { seg: 7 });
+  return b.build({ cast: true });
+});
+// The washing line of the night: stars, moons and odd socks, pegged out.
+const dreamGarland = () => prefab('dreamGarland', () => {
+  const b = new Builder(1), N = 14, o = { glow: true, grad: 1 }, y = (t) => -2 * t * (1 - t), S = [0xff9ac4, 0x8fd0ff, 0xa8f0cf]; b.detail = 0.5;
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2, z = -tm * 20, yy = y(tm);
+    b.box(0.016, 0.016, Math.hypot(20 / N, y(t1) - y(t0)), 0xd8c8ff, 0, yy, z, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, o);
+    b.at(0, yy, z, PI / 2, () => {
+      if (i % 3 === 0) starInto(b, 0, -0.3, 0, 0.42, 0xe6c258, { ...o, seg: 6 });
+      else if (i % 3 === 1) { const c = S[Math.floor(i / 3) % 3]; for (let k = 0; k < 4; k++) b.box(0.19, 0.1, 0.05, k % 2 ? 0xffffff : c, 0, -0.08 - k * 0.1, 0, 0, 0, 0, o); b.box(0.34, 0.14, 0.05, c, 0.08, -0.5, 0, 0, 0, 0, o).box(0.1, 0.14, 0.055, 0xffffff, 0.24, -0.5, 0, 0, 0, 0, o); }
+      else b.tor(0.18, 0.055, 0xe8d08a, 0, -0.3, 0, 0, 0, 0.9, { arc: 4.5, seg: 7, tseg: 4, ...o });
+    });
+  }
+  return b.build({ receive: false });
+});
+// A soft patchwork hill: every square of the quilt its own colour, with a button sewn on where they meet.
+const quiltInto = (b, x, y, z, r, flat, k) => {
+  const Q = [0xff9fc8, 0x8fc0ff, 0xa4ecca, 0xfff0c8, 0xc4a8ff, 0xffc49a], S = 14, R = 7, g = new THREE.SphereGeometry(r, S, R, 0, PI * 2, 0, PI / 2).toNonIndexed();
+  b.add(g, (px, py, pz, i) => { const t = Math.floor(i / 3), q = t < S ? t : t - S >> 1, ring = t < S ? 0 : 1 + Math.floor(q / S), seg = q % S; return Q[(Math.floor(seg / (ring < 2 ? 2 : 1)) * 2 + ring * 3 + k) % 6]; }, x, y, z, 0, k * 0.7, 0, 1.2, flat, 1, { grad: 0.78 });
+};
+// Toys that somebody left out on the clouds, close beside the boards: 0 a rocking horse, 1 a stacking ring tower and a ball, 2 a drum and a toy train, 3 giant bricks.
+const toyInto = (b, kind) => {
+  const R = 0xff7a94, B = 0x7fb4ff, Y = 0xffd86a, G = 0x8fe6b8, V = 0xb48af0, W = 0xffffff;
+  if (kind === 0) {
+    for (const sz of [-1, 1]) b.add(new THREE.TorusGeometry(1.7, 0.09, 6, 14, PI * 0.62), R, 0, 1.75, sz * 0.42, 0, 0, PI * 1.19);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cap(0.12, 0.8, W, sx * 0.55, 0.72, sz * 0.36, sz * 0.12, 0, sx * 0.25, { seg: 7 });
+    b.cap(0.42, 0.9, W, 0, 1.35, 0, 0, 0, PI / 2, { seg: 11 }).cap(0.24, 0.7, W, 0.8, 1.95, 0, 0, 0, -0.5, { seg: 9 }).cap(0.2, 0.36, W, 1.2, 2.3, 0, 0, 0, 1.1, { seg: 9 }).sph(0.1, 0xffc4d4, 1.42, 2.2, 0, 1, 1, 1.4, { seg: 6 });
+    b.box(0.62, 0.12, 0.94, V, -0.05, 1.72, 0).box(0.5, 0.3, 0.9, R, -0.05, 1.62, 0); for (let i = 0; i < 5; i++) b.sph(0.17, Y, 0.72 + i * 0.09 - 0.12, 1.75 + i * 0.2, 0, 0.9, 1, 1, { seg: 7 }); for (let i = 0; i < 4; i++) b.sph(0.15, Y, -0.95 - i * 0.08, 1.45 - i * 0.2, 0, 0.8, 1.2, 0.9, { seg: 6 });
+    for (const sz of [-1, 1]) b.sph(0.05, 0x3a2a5a, 1.22, 2.42, sz * 0.17, 1, 1, 0.6, { seg: 6 }).cone(0.07, 0.2, W, 1.05, 2.6, sz * 0.1, 0, 0, 0, { seg: 5 });
+  } else if (kind === 1) {
+    b.cyl(1.0, 1.05, 0.24, W, 0, 0.12, 0, 0, 0, 0, { seg: 16 }); [R, 0xffb070, Y, G, B].forEach((c, i) => b.tor(0.78 - i * 0.12, 0.24, c, 0, 0.46 + i * 0.42, 0, PI / 2, 0, 0, { seg: 16, tseg: 8 })); b.sph(0.3, V, 0, 2.6, 0, 1, 1, 1, { seg: 10 }); starInto(b, 0, 3.05, 0, 0.7, DREAM.star, { glow: true, grad: 1 });
+    b.add(new THREE.SphereGeometry(0.6, 12, 8).toNonIndexed(), (x, y, z, i) => { const t = Math.floor(i / 3), q = t < 12 ? t : t - 12 >> 1; return [R, W, B, W, Y, W][Math.floor((q % 12) / 2)]; }, 1.7, 0.6, 0.4, 0.4, 0, 0.5);
+  } else if (kind === 2) {
+    b.cyl(0.85, 0.85, 0.9, B, -1.1, 0.5, 0, 0, 0, 0, { seg: 18 }).cyl(0.9, 0.9, 0.12, Y, -1.1, 0.95, 0, 0, 0, 0, { seg: 18 }).cyl(0.9, 0.9, 0.12, Y, -1.1, 0.08, 0, 0, 0, 0, { seg: 18 }).cyl(0.78, 0.78, 0.04, 0xfff8ea, -1.1, 1.02, 0, 0, 0, 0, { seg: 18 }); for (let i = 0; i < 10; i++) b.cyl(0.025, 0.025, 0.86, W, -1.1 + Math.cos(i * 0.628) * 0.87, 0.5, Math.sin(i * 0.628) * 0.87, 0, -i * 0.628, i % 2 ? 0.36 : -0.36, { seg: 3 });
+    for (const [x, c] of [[1.0, R], [2.6, G]]) { b.box(1.3, 0.5, 0.9, c, x, 0.55, 0).box(1.4, 0.14, 1.0, W, x, 0.3, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.24, 0.24, 0.14, Y, x + sx * 0.42, 0.24, sz * 0.48, PI / 2, 0, 0, { seg: 12 }); }
+    b.cyl(0.34, 0.34, 0.8, V, 0.7, 1.05, 0, 0, 0, PI / 2, { seg: 12 }).box(0.5, 0.8, 0.8, B, 1.35, 1.1, 0).box(0.66, 0.1, 0.96, Y, 1.35, 1.54, 0).cyl(0.17, 0.1, 0.4, Y, 0.55, 1.55, 0, 0, 0, 0, { seg: 9 }); for (let i = 0; i < 3; i++) b.sph(0.17 + i * 0.08, W, 0.5 - i * 0.2, 1.95 + i * 0.34, 0, 1, 0.9, 1, { seg: 7 }); teddyInto(b, 2.6, 0.75, 0, 0.8, { ry: 0, cap: DREAM.blue });
+  } else {
+    for (const [x, y, z, c, ry] of [[-0.75, 0.6, 0, R, 0.2], [0.72, 0.6, 0.1, B, -0.15], [0.0, 1.8, 0, G, 0.35]]) b.at(x, y, z, ry, () => { b.box(1.2, 1.2, 1.2, 0xfff8ea, 0, 0, 0); for (const sy of [-1, 1]) b.box(1.26, 0.16, 1.26, c, 0, sy * 0.54, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.16, 1.2, 0.16, c, sx * 0.55, 0, sz * 0.55); zedInto(b, 0, 0, 0.62, 1.05, c); b.at(0, 0, 0, PI / 2, () => starInto(b, 0, 0, 0.6, 0.7, c)); });
+  }
+};
+const toyBankInto = (b, v) => {
+  const rng = makeRng(2040 + v);
+  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) {
+    const z = -8 - i * 19 - (sd > 0 ? 9 : 0) + rng() * 2, k = (v * 2 + i + (sd > 0 ? 2 : 0)) % 4, x = sd * 7.7;
+    if ((sd > 0 && v === 2 && i === 0) || (sd < 0 && v === 0 && i === 0)) continue;      // (the sheep jump their fence here)
+    puffInto(b, x, CL - 0.15, z, 1.9, 0xffffff); puffInto(b, x + sd * 1.2, CL - 0.5, z - 3.2, 1.3, 0xf0e8ff);
+    b.at(x, CL + 0.85, z, sd > 0 ? -PI / 2 + 0.5 : PI / 2 - 0.5, () => toyInto(b, k), 0.92);
+  }
+};
 // A puffy cloud to stand things on, about 2 s across; its top is near y + 0.5 s.
 const puffInto = (b, x, y, z, s = 1, col = 0xffffff) => {
   for (const [dx, dy, dz, r] of [[0, 0, 0, 1], [-0.9, -0.1, 0.2, 0.7], [0.9, -0.12, -0.1, 0.72], [0.3, -0.05, 0.8, 0.66], [-0.4, -0.08, -0.8, 0.68], [1.5, -0.25, 0.4, 0.45], [-1.5, -0.22, -0.3, 0.48]]) b.sph(r * s, col, x + dx * s, y + dy * s, z + dz * s, 1, 0.55, 1, { seg: 9 });
@@ -3473,7 +3693,7 @@ const clockInto = (b) => {
 // The moon in a nightcap, fishing for stars from a cloud; it faces +z.
 const moonSeatInto = (b) => {
   puffInto(b, 0, CL, 0, 2.6); puffInto(b, 1.0, CL + 3.4, 0, 1.6, 0xf0e8ff);
-  moonInto(b, 0, CL + 7.6, 0, 7.0);
+  moonInto(b, 0, CL + 7.6, 0, 7.0, 0xe6c878);
   b.cone(1.0, 2.2, DREAM.blue, 0.2, CL + 11.5, 0, 0, 0, 0.5, { seg: 10 }).sph(0.4, 0xffffff, -0.5, CL + 12.4, 0, 1, 1, 1, { seg: 7 }).tor(0.95, 0.2, 0xffffff, 0.55, CL + 10.6, 0, PI / 2, 0, 0.5, { seg: 12 });
   b.cyl(0.04, 0.03, 4.4, 0x8a5a3c, -2.6, CL + 7.6, 0.3, 0, 0, 1.0, { seg: 5 }).cyl(0.012, 0.012, 3.6, 0xffffff, -4.45, CL + 7.0, 0.3, 0, 0, 0, { seg: 3 });
   starInto(b, -4.45, CL + 4.9, 0.3, 0.8, DREAM.star, { glow: true, grad: 1 });
@@ -3487,21 +3707,21 @@ const storyTeddyInto = (b) => {
 };
 // Far out on the clouds: hills like plumped-up pillows and a patchwork quilt.
 const quiltHillsInto = (b, v) => {
-  const rng = makeRng(2010 + v), cols = [DREAM.pink, DREAM.blue, DREAM.mint, DREAM.lilac, DREAM.cream];
+  const rng = makeRng(2010 + v);
   for (const sd of [-1, 1]) {
-    for (let i = 0; i < 4; i++) { const x = sd * (30 + rng() * 14), z = -3 - i * 10 - rng() * 4, r = 6 + rng() * 5; b.sph(r, cols[(i + (sd > 0 ? 0 : 2) + v) % 5], x, WATER_Y - 0.5, z, 1.2, 0.5 + rng() * 0.3, 1, { seg: 10, grad: 0.7 }); if (i % 2) for (let k = 0; k < 4; k++) b.sph(0.4, 0xffffff, x - sd * r * 0.5 + (k - 1.5) * 1.6, WATER_Y - 0.5 + r * 0.45, z + 2, 1, 0.5, 1, { seg: 5 }); }
-    for (let i = 0; i < 4; i++) puffInto(b, sd * (7 + rng() * 16), CL - 0.5, -rng() * CHUNK, 1.0 + rng() * 1.2, i % 2 ? 0xf0e8ff : 0xffffff);
+    for (let i = 0; i < 4; i++) { const x = sd * (27 + rng() * 15), z = -3 - i * 10 - rng() * 4, r = 6 + rng() * 5; quiltInto(b, x, WATER_Y - 0.6, z, r, 0.55 + rng() * 0.35, i * 2 + v + (sd > 0 ? 3 : 0)); puffInto(b, x - sd * r * 1.1, CL - 0.6, z + 2, 1.7); }
+    for (let i = 0; i < 3; i++) puffInto(b, sd * (15 + rng() * 9), CL - 0.5, -rng() * CHUNK, 1.0 + rng() * 1.2, i % 2 ? 0xf0e8ff : 0xffffff);
     for (let i = 0; i < 3; i++) starInto(b, sd * (10 + rng() * 22), 7 + rng() * 9, -rng() * CHUNK, 0.6 + rng() * 0.5, i % 2 ? DREAM.star : 0xffffff, { glow: true, grad: 1 });
   }
 };
 // Everything that stands still in one stretch of Dream Time, as one model.
 const dreamSet = (k) => prefab('dreamSet' + k, () => {
-  const b = new Builder(0.86);
+  const b = new Builder(0.86); b.detail = 0.62;
   if (k === 0) { b.at(13, 0, -14, -PI / 2, () => bedInto(b, 'teddy')); b.at(-12.5, 0, -31, PI / 2 - 0.3, () => clockInto(b)); }
   else if (k === 1) { b.at(14.5, 0, -24, -PI / 2 + 0.2, () => moonSeatInto(b)); b.at(-13, 0, -13, PI / 2, () => storyTeddyInto(b)); }
   else { b.at(-13, 0, -22, PI / 2, () => bedInto(b, 'sheep')); b.at(12.5, 0, -30, -PI / 2 + 0.3, () => clockInto(b)); }
-  quiltHillsInto(b, k);
-  return b.build({ cast: true, receive: false });
+  quiltHillsInto(b, k); toyBankInto(b, k);
+  return b.build({ cast: false, receive: false });
 });
 // Counting sheep: a fence on a cloud, and a sheep (a part named 'leap') that jumps over it, again and again; it jumps along x.
 const sheepJump = () => prefab('sheepJump', () => {
@@ -3538,31 +3758,101 @@ const dreamLantern = (v) => prefab('dreamLantern' + v, () => {
 });
 
 // ---------- Pixel Land ----------
-const PXGRASS = 0x5fbf4a, PXGRASS2 = 0x4fa540, PXEARTH = 0x8a5a3c, PXSTONE = 0x9aa6ae, PXSTONE2 = 0x7c8890;
+// (some of these are brighter than white paint would be: big flat blocks seen from the side come out dark otherwise)
+const PXGRASS = new THREE.Color(0.24, 0.85, 0.13), PXGRASS2 = new THREE.Color(0.16, 0.62, 0.13), PXEARTH = 0xb57a4c, PXSTONE = 0xc4d0d8, PXSTONE2 = 0x9aa8b4, PXLAWN = new THREE.Color(0.36, 1.05, 0.2);
 // A block island standing in the sea: grass on earth, with its top at y.
+// Blades of grass hanging over the edge of a block of earth, w by d, whose grass is at y (only the sides that show: the front and the two ends).
+const pxFringe = (b, x, y, z, w, d, c, st = 0.8) => {
+  let k = 1; const h = () => 0.25 + ((k = (k * 7 + 3) % 11) / 11) * 0.6;
+  for (const sx of [-1, 1]) for (let i = 0; i < Math.floor(d / st); i += 2) { const q = h(); b.box(0.12, q, st, c, x + sx * (w / 2 + 0.02), y - q / 2, z - d / 2 + (i + 0.5 + (k % 2)) * st, 0, 0, 0, { grad: 1 }); }
+  for (let i = 0; i < Math.floor(w / st); i += 2) { const q = h(); b.box(st, q, 0.12, c, x - w / 2 + (i + 0.5 + (k % 2)) * st, y - q / 2, z + d / 2 + 0.02, 0, 0, 0, { grad: 1 }); }
+};
+// Darker and lighter blocks of earth showing in the sides.
+const pxSpeckle = (b, x, y0, y1, z, w, d, cs) => {
+  let k = 5; const r = () => (k = (k * 13 + 7) % 31) / 31, n = Math.round((w + d) * (y1 - y0) / 5);
+  for (let i = 0; i < n; i++) { const s = 0.4 + r() * 0.5, y = y0 + s / 2 + r() * (y1 - y0 - s), c = cs[i % cs.length], e = i % 3; if (e === 2) b.box(s * 1.6, s, 0.1, c, x + (r() - 0.5) * (w - 1.4), y, z + d / 2 + 0.03, 0, 0, 0, { grad: 1 }); else b.box(0.1, s, s * 1.6, c, x + (e ? 1 : -1) * (w / 2 + 0.03), y, z + (r() - 0.5) * (d - 1.4), 0, 0, 0, { grad: 1 }); }
+};
+// A flower made of five cubes on a stalk, or (k = 3) a square mushroom.
+const pxBloom = (b, x, y, z, k, s = 1) => {
+  if (k === 3) { b.box(0.3 * s, 0.4 * s, 0.3 * s, 0xfff0d8, x, y + 0.2 * s, z).box(0.9 * s, 0.3 * s, 0.9 * s, 0x9a5ad8, x, y + 0.5 * s, z).box(0.6 * s, 0.2 * s, 0.6 * s, 0xb47af0, x, y + 0.74 * s, z).box(0.2 * s, 0.12 * s, 0.94 * s, 0xffffff, x + 0.2 * s, y + 0.52 * s, z); return; }
+  const c = [0xff8fb0, 0xffffff, 0xffb347][k % 3];
+  b.box(0.12 * s, 0.7 * s, 0.12 * s, 0x2f8f3c, x, y + 0.35 * s, z).box(0.3 * s, 0.12 * s, 0.12 * s, 0x2f8f3c, x + 0.12 * s, y + 0.25 * s, z).box(0.6 * s, 0.2 * s, 0.2 * s, c, x, y + 0.8 * s, z).box(0.2 * s, 0.6 * s, 0.2 * s, c, x, y + 0.8 * s, z).box(0.2 * s, 0.2 * s, 0.26 * s, 0xffd23f, x, y + 0.8 * s, z).box(0.26 * s, 0.2 * s, 0.2 * s, 0xffd23f, x, y + 0.8 * s, z);
+};
 const pxIsleInto = (b, x, z, w, d, y = -0.7) => {
   const y0 = WATER_Y - 1.2;
   b.box(w, y - 0.5 - y0, d, PXEARTH, x, (y - 0.5 + y0) / 2, z, 0, 0, 0, { grad: 0.8 }).box(w + 0.4, 0.5, d + 0.4, PXGRASS, x, y - 0.25, z, 0, 0, 0, { grad: 1 });
-  b.box(w * 0.4, 0.06, d * 0.4, PXGRASS2, x - w * 0.2, y + 0.03, z + d * 0.2, 0, 0, 0, { grad: 1 }).box(w * 0.3, 0.06, d * 0.3, PXGRASS2, x + w * 0.25, y + 0.03, z - d * 0.2, 0, 0, 0, { grad: 1 });
+  // a beach of sand round the foot, foam, a fringe of grass and a chequered lawn
+  b.box(w + 2.0, 0.3, d + 2.0, 0xf2dca0, x, WATER_Y + 0.02, z, 0, 0, 0, { grad: 1 }).box(w + 2.8, 0.1, d + 2.8, 0xd8f6ff, x, WATER_Y + 0.02, z, 0, 0, 0, { grad: 1 });
+  pxFringe(b, x, y - 0.45, z, w + 0.3, d + 0.3, PXGRASS2); pxSpeckle(b, x, WATER_Y + 0.2, y - 0.6, z, w, d, [0x94603c, 0xcf9668, PXSTONE2]);
+  const n = Math.floor(w / 2), m = Math.floor(d / 2); for (let i = 0; i < n; i++) for (let j = (i % 2); j < m; j += 2) b.box(w / n, 0.06, d / m, PXLAWN, x - w / 2 + (i + 0.5) * w / n, y + 0.02, z - d / 2 + (j + 0.5) * d / m, 0, 0, 0, { grad: 1 });
+  for (let i = 0; i < 6; i++) pxBloom(b, x + (((i * 37) % 11) / 11 - 0.5) * (w - 0.8), y, z + (((i * 53) % 13) / 13 - 0.5) * (d - 0.8), i % 4);
 };
 // A hill in steps, like a wedding cake: earth with grass on every step (or stone with snow on top). Returns where its top is.
 const pxHillInto = (b, x, z, w, d, n, rng, snow = false) => {
   let cx = x, cz = z; const h = 2.4;
   for (let i = 0; i < n; i++) {
-    const k = 1 - (i / n) * 0.78, y0 = WATER_Y - 1 + i * h;
-    b.box(w * k, h, d * k, snow ? PXSTONE : PXEARTH, cx, y0 + h / 2, cz, 0, 0, 0, { grad: 0.85 }).box(w * k + 0.5, 0.6, d * k + 0.5, snow ? (i >= n - 2 ? 0xffffff : PXSTONE2) : (i % 2 ? PXGRASS : PXGRASS2), cx, y0 + h + 0.3, cz, 0, 0, 0, { grad: 1 });
+    const k = 1 - (i / n) * 0.78, y0 = WATER_Y - 1 + i * h, W = w * k, D = d * k, g = snow ? (i >= n - 2 ? 0xffffff : PXSTONE2) : (i % 2 ? PXGRASS : PXGRASS2);
+    b.box(W, h, D, snow ? PXSTONE : PXEARTH, cx, y0 + h / 2, cz, 0, 0, 0, { grad: 0.85 }).box(W + 0.5, 0.6, D + 0.5, g, cx, y0 + h + 0.3, cz, 0, 0, 0, { grad: 1 });
+    if (W > 4) { pxFringe(b, cx, y0 + h + 0.05, cz, W + 0.4, D + 0.4, g, 1.2); pxSpeckle(b, cx, y0 + 0.3, y0 + h - 0.4, cz, W, D, snow ? [0x7c8890, 0xb8c4d0] : [0x94603c, 0xcf9668]); }
     if (i < n - 1) { cx += (rng() - 0.5) * w * 0.1; cz += (rng() - 0.5) * d * 0.1; }
   }
   return [cx, WATER_Y - 1 + n * h + 0.6, cz];
 };
+// A cottage of blocks with a stepped roof; the door is on +z.
+const pxHouseInto = (b, x, y, z, ry, roof = 0xf04a4a, s = 1) => b.at(x, y, z, ry, () => {
+  b.box(3.0, 2.0, 2.6, 0xfff0d0, 0, 1.0, 0, 0, 0, 0, { grad: 0.92 }).box(3.1, 0.4, 2.7, PXSTONE, 0, 0.2, 0); for (const sx of [-1, 1]) b.box(0.3, 2.0, 2.7, 0xb8743c, sx * 1.4, 1.0, 0);
+  for (let i = 0; i < 4; i++) b.box(3.8 - i * 0.9, 0.5, 3.2, i % 2 ? roof : new THREE.Color(roof).multiplyScalar(0.8).getHex(), 0, 2.2 + i * 0.5, 0, 0, 0, 0, { grad: 1 }); b.box(0.5, 1.3, 0.5, PXSTONE2, 0.9, 3.7, -0.4).box(0.6, 0.5, 0.6, 0xffffff, 1.1, 4.8, -0.4).box(0.9, 0.7, 0.8, 0xffffff, 1.5, 5.6, -0.4);
+  b.box(0.8, 1.3, 0.16, 0x7a4826, 0, 0.65, 1.32).box(0.14, 0.14, 0.2, 0xffd23f, 0.22, 0.65, 1.34); for (const sx of [-1, 1]) b.box(0.66, 0.66, 0.12, 0x5a3420, sx * 0.92, 1.25, 1.32).box(0.5, 0.5, 0.14, 0xffe680, sx * 0.92, 1.25, 1.34, 0, 0, 0, { glow: true, grad: 1 }).box(0.1, 0.5, 0.18, 0x5a3420, sx * 0.92, 1.25, 1.34).box(0.8, 0.2, 0.36, 0x5fbf4a, sx * 0.92, 0.82, 1.42).box(0.2, 0.2, 0.2, 0xff8fb0, sx * 0.92 - 0.2, 1.0, 1.46).box(0.2, 0.2, 0.2, 0xffd23f, sx * 0.92 + 0.2, 1.0, 1.46);
+}, s);
+// The shore close beside the boards: steps of sand, grass and stone rising out of the sea, with flowers, square rushes and somebody sunbathing.
+const pxShoreInto = (b, v) => {
+  const rng = makeRng(2140 + v);
+  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const z = -4 - i * 10 - rng() * 2, w = 2.4 + rng() * 1.0, d = 4.0 + rng() * 2.6, x = sd * (5.3 + w / 2), k = (i + v + (sd > 0 ? 1 : 0)) % 3, y = [-1.5, -1.9, -1.2][k], top = [PXGRASS, 0xf2dca0, PXGRASS2][k];
+    b.box(w, y + 4, d, k === 1 ? 0xd8b878 : PXEARTH, x, (y - 4) / 2, z, 0, 0, 0, { grad: 0.85 }).box(w + 0.3, 0.4, d + 0.3, top, x, y - 0.1, z, 0, 0, 0, { grad: 1 }).box(w + 1.2, 0.12, d + 1.4, 0xd8f6ff, x, WATER_Y + 0.02, z, 0, 0, 0, { grad: 1 }).box(w * 0.55, 0.36, d * 0.5, k === 1 ? 0xffecb8 : PXLAWN, x + sd * 0.3, y + 0.26, z + 0.6, 0, 0, 0, { grad: 1 });
+    if (k !== 1) { pxFringe(b, x, y - 0.25, z, w + 0.2, d + 0.2, top); for (let q = 0; q < 4; q++) pxBloom(b, x + (rng() - 0.5) * (w - 0.7), y + 0.1, z + (rng() - 0.5) * (d - 0.8), Math.floor(rng() * 4), 0.95); }
+    else if (i % 2) { b.box(0.8, 0.3, 0.6, 0xf0564a, x, y + 0.3, z - 1.2).box(0.2, 0.3, 0.2, 0xf0564a, x - 0.45, y + 0.62, z - 1.0).box(0.2, 0.3, 0.2, 0xf0564a, x + 0.45, y + 0.62, z - 1.0); for (const s of [-1, 1]) b.box(0.12, 0.16, 0.12, 0xffffff, x + s * 0.18, y + 0.54, z - 1.0).box(0.06, 0.08, 0.04, 0x1b1f24, x + s * 0.18, y + 0.54, z - 0.93).box(0.3, 0.1, 0.12, 0xc43a34, x + s * 0.5, y + 0.16, z - 1.3); }      // a crab
+    else { b.box(0.2, 1.8, 0.2, 0xffffff, x, y + 0.9, z - 1.2); for (let q = 0; q < 3; q++) b.box(2.0 - q * 0.6, 0.24, 2.0 - q * 0.6, q % 2 ? 0xffffff : 0xf04a4a, x, y + 1.7 + q * 0.24, z - 1.2); b.box(0.9, 0.08, 1.5, 0x5ad0e0, x + 0.3, y + 0.14, z - 1.2); }      // a sunshade and a towel
+    for (let q = 0; q < 2; q++) { const rx = sd * (5.6 + rng() * 2.6), rz = z - d / 2 - 1.0 - rng() * 1.5; for (let u = 0; u < 3; u++) b.box(0.12, 0.8 + u * 0.35, 0.12, 0x4fa540, rx + u * 0.26, WATER_Y + 0.5 + u * 0.17, rz).box(0.2, 0.4, 0.2, 0x9a6640, rx + u * 0.26, WATER_Y + 1.0 + u * 0.35, rz); }
+  }
+};
+// The lamp-post of Pixel Land: stacked blocks and two square lanterns. (The middle of each lantern is lit.)
+const pixelLamp = () => prefab('pixelLamp', () => squareEdges(() => {
+  const b = new Builder(0.86), S = 0x8a78f0, SD = 0x6a58d0;
+  b.box(0.5, 0.24, 0.5, SD, 0, 0.12, 0).box(0.36, 0.24, 0.36, S, 0, 0.36, 0); for (let i = 0; i < 8; i++) b.box(0.16, 0.36, 0.16, i % 2 ? 0xffffff : S, 0, 0.66 + i * 0.36, 0);
+  b.box(1.36, 0.14, 0.14, SD, 0, 3.6, 0).box(0.34, 0.3, 0.34, S, 0, 3.6, 0);
+  for (const [i, c] of [[-1, 0], [1, 0]]) b.box(0.08, 0.16, 0.08, SD, i * 0.6, 3.46, 0).box(0.44, 0.1, 0.44, SD, i * 0.6, 3.36, 0).box(0.32, 0.32, 0.32, 0xffe680, i * 0.6, 3.15, 0, 0, 0, 0, { glow: true, grad: 1 }).box(0.36, 0.08, 0.36, SD, i * 0.6, 2.96, 0);
+  pixelArtInto(b, PXART.heart, 0, 3.8, 0, 0.075, 0, 1.6);
+  return b.build({ cast: true });
+}));
+// Square flags with a stepped point, each with a picture made of two or three pixels.
+const pixelGarland = () => prefab('pixelGarland', () => squareEdges(() => {
+  const b = new Builder(1), N = 16, y = (t) => -2 * t * (1 - t), cs = [0xf04a4a, 0xffd23f, 0x4f9cf0, 0x62c84e, 0xff86c0], o = { grad: 1 };
+  for (let i = 0; i < N; i++) {
+    const t = (i + 0.5) / N, z = -t * 20, yy = Math.round(y(t) * 8) / 8, c = cs[i % 5];
+    b.box(0.05, 0.05, 20 / N, 0xffffff, 0, yy, z, 0, 0, 0, o).box(0.05, 0.3, 0.72, c, 0, yy - 0.17, z, 0, 0, 0, o).box(0.05, 0.14, 0.44, c, 0, yy - 0.39, z, 0, 0, 0, o).box(0.05, 0.12, 0.16, c, 0, yy - 0.52, z, 0, 0, 0, o).box(0.07, 0.12, 0.12, 0xffffff, 0, yy - 0.2, z, 0, 0, 0, o).box(0.07, 0.06, 0.28, 0xffffff, 0, yy - 0.2, z, 0, 0, 0, o);
+  }
+  return b.build({ receive: false });
+}));
+// A windmill of blocks on its own island; the sails (the part named 'whirl') go round. It faces +z.
+const pixelMill = () => prefab('pixelMill', () => squareEdges(() => {
+  const b = new Builder(0.9), g = new THREE.Group();
+  pxIsleInto(b, 0, 0, 8, 8); for (let i = 0; i < 5; i++) b.box(3.6 - i * 0.4, 1.3, 3.6 - i * 0.4, i % 2 ? 0xfff0d0 : 0xffffff, 0, -0.05 + i * 1.3, 0, 0, 0, 0, { grad: 0.94 }); b.box(2.6, 0.5, 2.6, 0xf04a4a, 0, 6.0, 0).box(1.7, 0.5, 1.7, 0xc43a34, 0, 6.5, 0).box(0.8, 0.5, 0.8, 0xf04a4a, 0, 7.0, 0);
+  b.box(1.0, 1.6, 0.3, 0x7a4826, 0, 0.1, 1.8).box(0.7, 0.7, 0.2, 0xffe680, 0, 2.7, 1.45, 0, 0, 0, { glow: true, grad: 1 }).box(0.3, 0.3, 1.0, PXSTONE2, 0, 5.2, 1.4); pxHouseInto(b, 2.7, -0.7, 1.6, 0.0, 0x4f9cf0, 0.6);
+  g.add(b.build({ receive: false }));
+  const s = new Builder(1); s.box(0.6, 0.6, 0.3, 0xffd23f, 0, 0, 0.1);
+  for (let i = 0; i < 4; i++) { const a = i * PI / 2, c = Math.cos(a), q = Math.sin(a), at = (r, o, w, h, col) => s.box(w, h, 0.12, col, c * r - q * o, q * r + c * o, 0, 0, 0, a, { grad: 1 }); at(1.9, 0, 3.4, 0.2, 0x7a4826); for (let k = 0; k < 4; k++) at(1.1 + k * 0.75, 0.5, 0.6, 0.8, k % 2 ? 0xffffff : [0xf04a4a, 0xffd23f, 0x4f9cf0, 0x62c84e][i]); }
+  const m = s.build({ receive: false }); m.name = 'whirl'; m.position.set(0, 5.2, 2.0); g.add(m);
+  return g;
+}));
 // A castle built out of blocks, with flags.
 const pxCastleInto = (b) => {
-  b.box(6, 3.2, 5, PXSTONE, 0, 1.6, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 2.0, 0.2, 0x6f4630, 0, 1.0, 2.5).box(1.0, 0.5, 0.22, 0x6f4630, 0, 2.2, 2.5);
+  b.box(6, 3.2, 5, PXSTONE, 0, 1.6, 0, 0, 0, 0, { grad: 0.9 }).box(1.6, 2.0, 0.2, 0x94603c, 0, 1.0, 2.5).box(1.0, 0.5, 0.22, 0x94603c, 0, 2.2, 2.5);
   for (let i = -3; i <= 3; i += 2) b.box(0.7, 0.6, 0.7, PXSTONE2, i * 0.85, 3.5, 2.15);
   for (const [x, z, c] of [[-3, 2.5, 0xe5383b], [3, 2.5, 0x4f8fe0], [-3, -2.5, 0xffd23f], [3, -2.5, 0x7fe04a]]) {
     b.box(1.8, 5.4, 1.8, PXSTONE2, x, 2.7, z, 0, 0, 0, { grad: 0.9 }).box(2.2, 0.5, 2.2, PXSTONE, x, 5.65, z);
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(0.6, 0.6, 0.6, PXSTONE, x + dx * 0.8, 6.2, z + dz * 0.8);
-    b.box(0.5, 0.7, 0.1, 0x24262c, x, 3.8, z + (z > 0 ? 0.91 : -0.91)).box(0.12, 1.6, 0.12, 0x6f4630, x, 6.7, z).box(0.9, 0.5, 0.08, c, x + 0.5, 7.2, z);
+    b.box(0.5, 0.7, 0.1, 0x24262c, x, 3.8, z + (z > 0 ? 0.91 : -0.91)).box(0.12, 1.6, 0.12, 0x94603c, x, 6.7, z).box(0.9, 0.5, 0.08, c, x + 0.5, 7.2, z);
   }
   b.box(2.4, 3.6, 2.4, PXSTONE, 0, 4.8, -0.6, 0, 0, 0, { grad: 0.9 }).box(2.8, 0.5, 2.8, PXSTONE2, 0, 6.85, -0.6).box(0.6, 0.8, 0.1, 0xffd23f, 0, 5.4, 0.61, 0, 0, 0, { glow: true, grad: 1 });
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(0.7, 0.7, 0.7, PXSTONE, dx * 1.05, 7.45, -0.6 + dz * 1.05);
@@ -3575,7 +3865,7 @@ const pxFallInto = (b, x, z, d, n) => {
 // A picture board: pixel art standing on two posts, facing +z.
 const pxBoardInto = (b, art, s = 0.62) => {
   const w = PXART[art][0].length * s, h = PXART[art].length * s;
-  for (const sx of [-1, 1]) b.box(0.4, 2.4, 0.4, 0x6f4630, sx * w * 0.3, 1.2, -0.1);
+  for (const sx of [-1, 1]) b.box(0.4, 2.4, 0.4, 0x94603c, sx * w * 0.3, 1.2, -0.1);
   b.box(w + 1.0, h + 1.0, 0.3, 0x24323f, 0, 2.0 + h / 2 + 0.5, -0.2, 0, 0, 0, { grad: 0.9 }).box(w + 1.4, 0.4, 0.5, 0xffd23f, 0, 2.0 + h + 1.1, -0.2).box(w + 1.4, 0.4, 0.5, 0xffd23f, 0, 1.9, -0.2);
   pixelArtInto(b, PXART[art], 0, 2.5, 0.1, s, 0, 0.7);
 };
@@ -3595,6 +3885,8 @@ const pixelSet = (k) => prefab('pixelSet' + k, () => squareEdges(() => {
     pxIsleInto(b, 13.5, -24, 9, 12); b.at(13.5, -0.7, -24, -PI / 2, () => { pixelArtInto(b, PXART.heart, -3.4, 0, 0, 0.5, 0, 2); pixelArtInto(b, PXART.star, 3.2, 0, 0, 0.5, 0, 2); for (let i = 0; i < 4; i++) pixelArtInto(b, PXART.flower, -2.4 + i * 1.6, 0, 3.2, 0.24, 0, 1); });
     const top = pxHillInto(b, -19, -16, 16, 14, 4, rng); pxFallInto(b, -19, -16, 14, 4); cubeTreeInto(b, top[0] + 1.2, top[1], top[2] - 1, 1.2);
   }
+  pxShoreInto(b, k);
+  if (k === 0) { pxHouseInto(b, 16.2, -0.7, -10.6, -PI / 2, 0xf04a4a, 0.8); } else if (k === 1) { pxHouseInto(b, -16.6, -0.7, -9.4, PI / 2, 0x4f9cf0, 0.8); pxHouseInto(b, 16.6, -0.7, -25.2, -PI / 2, 0xffb347, 0.8); }
   // the hills far off, some with snow on, and little trees on their steps
   for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) {
     const x = sd * (34 + rng() * 12), z = -4 - i * 13 - rng() * 4, n = 3 + ((i + k + (sd > 0 ? 1 : 0)) % 3), snow = (i + k) % 3 === 0 && n > 3;
@@ -3603,11 +3895,11 @@ const pixelSet = (k) => prefab('pixelSet' + k, () => squareEdges(() => {
   }
   // square stepping stones in the sea, and square lily pads
   for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const x = sd * (7 + rng() * 14), z = -rng() * CHUNK; b.box(1.2, 0.3, 1.2, i % 2 ? 0x7fe04a : PXSTONE, x, WATER_Y + 0.12, z, 0, 0, 0, { grad: 1 }); if (i % 2) b.box(0.3, 0.3, 0.3, 0xff8fb0, x + 0.2, WATER_Y + 0.4, z); }
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 }));
 // A rainbow over the pier, built out of blocks, with a heart on top and two stars hanging from it.
 const pixelArch = () => prefab('pixelArch', () => squareEdges(() => {
-  const b = new Builder(0.92), cols = [0x4f8fe0, 0x7fe04a, 0xffd23f, 0xe5383b], g = 0.6;
+  const b = new Builder(0.92), cols = [0x4f8fe0, 0x7fe04a, 0xffd23f, 0xf0463e].map((c) => new THREE.Color(c).multiplyScalar(2)), g = 0.6;
   for (let i = -13; i <= 13; i++) {
     // each column of blocks, joined up into runs of one colour
     let run = null; const x = i * g;
@@ -3626,8 +3918,8 @@ const pixelArch = () => prefab('pixelArch', () => squareEdges(() => {
 }));
 // A square cloud (it bobs), three sizes.
 const pixelCloud = (v) => prefab('pixelCloud' + v, () => squareEdges(() => {
-  const b = new Builder(1), s = 1 + v * 0.35;
-  b.box(5 * s, 1.2 * s, 2.4 * s, 0xffffff, 0, 0, 0, 0, 0, 0, { grad: 0.92 }).box(2.6 * s, 1.0 * s, 2.0 * s, 0xffffff, -0.5 * s, 1.0 * s, 0, 0, 0, 0, { grad: 0.92 }).box(1.4 * s, 0.8 * s, 1.6 * s, 0xf0f6ff, 1.6 * s, 0.8 * s, 0.1, 0, 0, 0, { grad: 0.92 }).box(1.6 * s, 0.6 * s, 1.8 * s, 0xf0f6ff, -2.6 * s, -0.5 * s, 0, 0, 0, 0, { grad: 0.92 });
+  const b = new Builder(1), s = 1 + v * 0.35, W = new THREE.Color(1.9, 1.95, 2.05);
+  b.box(5 * s, 1.2 * s, 2.4 * s, W, 0, 0, 0, 0, 0, 0, { grad: 0.92 }).box(2.6 * s, 1.0 * s, 2.0 * s, W, -0.5 * s, 1.0 * s, 0, 0, 0, 0, { grad: 0.92 }).box(1.4 * s, 0.8 * s, 1.6 * s, W, 1.6 * s, 0.8 * s, 0.1, 0, 0, 0, { grad: 0.92 }).box(1.6 * s, 0.6 * s, 1.8 * s, W, -2.6 * s, -0.5 * s, 0, 0, 0, 0, { grad: 0.92 });
   return b.build({ cast: false, receive: false });
 }));
 // A duck made of blocks, paddling about (it bobs on the sea); it faces +x.
@@ -3762,16 +4054,56 @@ const neonFloat = (v) => prefab('neonFloat' + v, () => {
   else starInto(b, 0, 0, 0, 2.2, NEON.pink, DGLOW);
   return b.build({ cast: false, receive: false });
 });
+// A neon palm tree, about 4.4 s high: a dark trunk with rings of light, and leaves made of bent tube.
+const DSHARP = { ...DGLOW, sharp: true };
+const neonPalmInto = (b, x, y, z, s = 1, col = NEON.green, lean = 0.2) => {
+  for (let i = 0; i < 6; i++) { const t = i / 6; b.cyl(0.13 * s, 0.17 * s, 0.6 * s, 0x5a4a96, x + lean * t * t * 2 * s, y + (0.3 + i * 0.55) * s, z, 0, 0, -lean * t * 1.2, { seg: 7 }).tor(0.16 * s, 0.035 * s, NEON.pink, x + lean * t * t * 2 * s, y + (0.55 + i * 0.55) * s, z, PI / 2, 0, 0, { seg: 8, tseg: 3, ...DGLOW }); }
+  const tx = x + lean * 1.9 * s, ty = y + 3.5 * s;
+  for (let i = 0; i < 7; i++) { const a = i * 0.898 + 0.3; b.at(tx, ty, z, a, () => { b.tor(0.8 * s, 0.05 * s, col, 0.8 * s, -0.15 * s, 0, 0, 0, 0.35, { arc: PI * 0.72, seg: 8, tseg: 4, ...DGLOW }); for (let q = 0; q < 4; q++) { const w = 0.6 + q * 0.5; b.box(0.05 * s, 0.34 * s, 0.05 * s, col, (0.8 + Math.cos(w + 0.35) * 0.8) * s, (-0.32 + Math.sin(w + 0.35) * 0.8) * s, 0, 0, 0, 0, DSHARP); } }); }
+  for (let i = 0; i < 3; i++) b.sph(0.16 * s, NEON.orange, tx + Math.cos(i * 2.1) * 0.2 * s, ty - 0.12 * s, z + Math.sin(i * 2.1) * 0.2 * s, 1, 1, 1, { seg: 6 });
+};
+// A block of the town: a stepped tower with fins of light up the front, a canopy over the door and a neon sign. The front is on +z.
+const decoInto = (b, x, z, ry, w, h, c, c2, wall, sign, rng) => b.at(x, WATER_Y - 1, z, ry, () => {
+  const d = w * 0.9, f = d / 2, W2 = wall[1];
+  b.box(w, h * 0.72, d, wall[0], 0, h * 0.36, 0, 0, 0, 0, { grad: 0.7 }).box(w * 0.7, h * 0.18, d * 0.7, W2, 0, h * 0.81, 0).box(w * 0.4, h * 0.12, d * 0.4, wall[0], 0, h * 0.96, 0);
+  for (const [k, q] of [[1, 0.72], [0.7, 0.9], [0.4, 1.02]]) b.box(w * k + 0.24, 0.2, d * k + 0.24, c, 0, h * q, 0, 0, 0, 0, DSHARP);
+  // rounded shoulders either side, a middle rib that runs right up, and rows of windows
+  for (const sx of [-1, 1]) b.cyl(w * 0.16, w * 0.16, h * 0.6, W2, sx * w * 0.42, h * 0.3, f - 0.1, 0, 0, 0, { sharp: true, seg: 10 }).box(0.14, h * 0.5, 0.14, c2, sx * w * 0.42, h * 0.32, f + w * 0.16 - 0.1, 0, 0, 0, DSHARP);
+  b.box(w * 0.16, h * 0.3, 0.5, W2, 0, h * 0.85, f * 0.7);
+  for (let r = 0; r < Math.floor(h * 0.64 / 1.9) - 1; r++) for (const q of [-1, 0, 1]) if (rng() < 0.72) b.box(w * 0.13, 0.8, 0.1, rng() < 0.6 ? 0xe8c070 : c, q * w * 0.2, 4.4 + r * 1.9, f + 0.04, 0, 0, 0, DSHARP);
+  b.box(w * 0.8, 0.5, 1.6, W2, 0, 3.1, f + 0.6).box(w * 0.84, 0.14, 1.66, c2, 0, 3.0, f + 0.62, 0, 0, 0, DSHARP).box(w * 0.3, 1.6, 0.1, 0xe8c070, 0, 1.9, f + 0.04, 0, 0, 0, DSHARP);
+  const sy = h * 1.02 + 1.6;
+  b.cyl(0.08, 0.08, 1.4, DCHROME, 0, h * 1.04, 0, 0, 0, 0, { sharp: true, seg: 5 });
+  if (sign === 0) starInto(b, 0, sy, 0, 1.5, c2, DGLOW); else if (sign === 1) noteInto(b, -1.0, sy - 1.0, 0, 2.3, c2, true);
+  else if (sign === 2) b.tor(1.4, 0.14, c2, 0, sy + 0.2, 0, 0, 0, 0, { seg: 20, tseg: 4, ...DGLOW }).tor(0.95, 0.09, c, 0, sy + 0.2, 0, 0, 0, 0, { seg: 18, tseg: 4, ...DGLOW }).cyl(0.4, 0.4, 0.14, NEON.yellow, 0, sy + 0.2, 0, PI / 2, 0, 0, { sharp: true, seg: 12, ...DGLOW });
+  else { for (const sx of [-1, 1]) b.sph(0.62, c2, sx * 0.55, sy + 0.5, 0, 1, 1, 0.35, { seg: 10, ...DGLOW }); b.cone(1.08, 1.5, c2, 0, sy - 0.45, 0, PI, 0, 0, { sharp: true, seg: 12, ...DGLOW }); }
+});
+// Something beside the boards: a dark little terrace with a strip of light round it, and on it 0 palms and a pile of records, 1 a cassette
+// and a stereo as big as sheds, 2 palms and a bar shaped like a pineapple.
+const discoTerraceInto = (b, sd, z, kind) => {
+  const x = sd * 7.4; discoStageInto(b, x, z, 4.0, 8.4, [NEON.cyan, NEON.pink, NEON.yellow][kind]);
+  if (kind === 0) {
+    neonPalmInto(b, x + sd * 0.4, 0, z - 2.6, 1.15, NEON.green, sd * 0.2); neonPalmInto(b, x - sd * 0.6, 0, z + 2.9, 0.85, NEON.cyan, sd * -0.16);
+    for (let i = 0; i < 9; i++) recordInto(b, 1.2, x + Math.sin(i * 2.3) * 0.14, 0.12 + i * 0.16, z + Math.cos(i * 1.7) * 0.14, 0, 0, 0, NEONS[i % 6]);
+  } else if (kind === 1) {
+    b.at(x, 0, z + 1.8, sd * -PI / 2 + sd * 0.35, () => { b.box(3.4, 2.1, 0.6, 0xff5fb4, 0, 1.1, 0, -0.14, 0, 0, { grad: 0.88 }).box(3.0, 1.2, 0.66, 0xffffff, 0, 1.3, 0, -0.14, 0, 0).box(2.2, 0.7, 0.72, 0x4a3f78, 0, 1.2, 0.02, -0.14, 0, 0).box(3.0, 0.16, 0.68, NEON.cyan, 0, 1.74, -0.06, -0.14, 0, 0); for (const sx of [-1, 1]) b.cyl(0.3, 0.3, 0.8, 0xffffff, sx * 0.66, 1.2, 0.02, PI / 2 - 0.14, 0, 0, { sharp: true, seg: 12 }).cyl(0.12, 0.12, 0.84, 0x2a2440, sx * 0.66, 1.2, 0.02, PI / 2 - 0.14, 0, 0, { sharp: true, seg: 8 }); });
+    b.at(x, 0, z - 2.2, sd * -PI / 2 - sd * 0.3, () => { b.box(3.4, 1.8, 1.0, 0x7a5fd8, 0, 0.95, 0, 0, 0, 0, { grad: 0.88 }).box(3.5, 0.2, 1.06, 0xffffff, 0, 1.9, 0); for (const sx of [-1, 1]) b.cyl(0.68, 0.68, 0.1, 0x2a2440, sx * 0.96, 0.95, 0.5, PI / 2, 0, 0, { sharp: true, seg: 16 }).tor(0.68, 0.08, sx > 0 ? NEON.pink : NEON.cyan, sx * 0.96, 0.95, 0.56, 0, 0, 0, { seg: 16, tseg: 4, ...DGLOW }).sph(0.3, 0xffffff, sx * 0.96, 0.95, 0.54, 1, 1, 0.5, { seg: 8 }).cyl(0.06, 0.06, 0.5, DCHROME, sx * 1.3, 2.2, 0, 0, 0, 0, { sharp: true, seg: 5 }); b.box(2.7, 0.12, 0.12, DCHROME, 0, 2.44, 0); for (let i = 0; i < 4; i++) b.box(0.12, 0.3 + (i % 3) * 0.22, 0.06, NEONS[i], -0.24 + i * 0.16, 0.7 + (i % 3) * 0.11, 0.53, 0, 0, 0, DSHARP); });
+  } else {
+    neonPalmInto(b, x + sd * 0.7, 0, z + 3.1, 1.0, NEON.yellow, sd * -0.18);
+    b.sph(1.4, 0xf0a83a, x, 1.5, z - 0.6, 1, 1.15, 1, { seg: 12 }); for (let i = 0; i < 4; i++) b.tor(1.36 - Math.abs(i - 1.5) * 0.16, 0.05, 0xc87820, x, 0.7 + i * 0.55, z - 0.6, PI / 2 + (i % 2 ? 0.25 : -0.25), 0, 0, { seg: 14, tseg: 3 });
+    b.box(0.5, 0.9, 2.0, 0x4a3f78, x - sd * 1.16, 1.5, z - 0.6).box(0.7, 0.14, 2.3, 0xffffff, x - sd * 1.4, 1.0, z - 0.6).box(0.12, 0.7, 1.8, 0xe8c070, x - sd * 1.38, 1.5, z - 0.6, 0, 0, 0, DSHARP); for (let i = 0; i < 3; i++) b.cone(0.13, 0.3, NEONS[i], x - sd * 1.5, 1.24, z - 1.3 + i * 0.7, PI, 0, 0, { sharp: true, seg: 7, ...DGLOW });
+    for (let i = 0; i < 9; i++) { const a = i * 0.698; b.cone(0.26, 1.6, 0x4fc870, x + Math.cos(a) * 0.4, 3.5, z - 0.6 + Math.sin(a) * 0.4, Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55, { sharp: true, seg: 5 }); }
+    recordInto(b, 0.7, x + sd * 0.4, 0.7, z - 3.3, PI / 2 - 0.2, sd * -PI / 2, 0, NEON.pink);
+  }
+};
 // Everything that stands still in one stretch of Disco Land, as one model: the town all lit up for the night, and a few big things nearer by.
 const discoSet = (k) => prefab('discoSet' + k, () => {
-  const b = new Builder(0.86), rng = makeRng(2210 + k);
-  for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) {
-    const w = 4 + rng() * 3, h = 9 + rng() * 16, x = sd * (30 + rng() * 16), z = -2 - i * 8 - rng() * 3, c = NEONS[(i + k * 2 + (sd > 0 ? 3 : 0)) % 6];
-    b.box(w, h, w, [0x2c2050, 0x3a2468, 0x241a44][i % 3], x, WATER_Y + h / 2 - 1, z, 0, 0, 0, { grad: 0.7 });
-    // lit windows on the side that faces the pier
-    for (let r = 0; r < Math.floor(h / 2.2) - 1; r++) for (let q = 0; q < 2; q++) if (rng() < 0.7) b.box(0.08, 0.9, w * 0.3, rng() < 0.6 ? c : 0xfff0a0, x - sd * (w / 2 + 0.03), WATER_Y + 1.6 + r * 2.2, z + (q - 0.5) * w * 0.46, 0, 0, 0, DGLOW);
-    b.box(w + 0.2, 0.2, w + 0.2, c, x, WATER_Y + h - 1, z, 0, 0, 0, DGLOW);
+  const b = new Builder(0.66), rng = makeRng(2210 + k), WALLS = [[0x3a2c78, 0x5a45a8], [0x6a2f78, 0x8f48a0], [0x243f80, 0x3a62b0]]; b.detail = 0.62;
+  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const w = 5.4 + rng() * 2.6, h = 11 + rng() * 11, x = sd * (26 + rng() * 14), z = -4 - i * 10 - rng() * 3, q = i + k * 2 + (sd > 0 ? 3 : 0);
+    decoInto(b, x, z, -sd * PI / 2 + sd * 0.3, w, h, NEONS[q % 6], NEONS[(q + 1) % 6], WALLS[(i + k + (sd > 0 ? 1 : 0)) % 3], (i + k + (sd > 0 ? 2 : 0)) % 4, rng);
   }
+  for (const [sd, z, kind] of [[[1, -23, 0], [1, -34, 2], [-1, -7, 1], [-1, -17, 0]], [[-1, -25, 2], [-1, -35, 0], [1, -7, 1], [1, -17, 0]], [[-1, -7, 0], [-1, -18, 1], [1, -7, 2], [1, -33, 0]]][k]) discoTerraceInto(b, sd, z, kind);
   if (k === 2) {
     // a giant roller boot, and two lava lamps as tall as houses
     discoStageInto(b, 12.5, -20, 10, 12, NEON.green);
@@ -3781,6 +4113,7 @@ const discoSet = (k) => prefab('discoSet' + k, () => {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.95, 0.95, 0.7, NEON.yellow, sx * 2.1, 0.95, sz * 1.4, PI / 2, 0, 0, { seg: 14 }).cyl(0.36, 0.36, 0.76, 0xffffff, sx * 2.1, 0.95, sz * 1.4, PI / 2, 0, 0, { seg: 8 });
       b.cyl(0.5, 0.65, 0.9, NEON.orange, 3.6, 1.0, 0, 0, 0, -0.5, { seg: 8 });
       for (let i = 0; i < 4; i++) b.box(0.2, 0.2, 1.5, NEON.pink, -0.3 + i * 0.5, 4.0 + i * 0.5 - i * i * 0.2, 0);
+      for (const sz of [-1, 1]) starInto(b, -1.5, 4.6, sz * 1.36, 0.8, NEON.yellow, DGLOW);
     });
     for (const dz of [-5, 5]) {
       b.cyl(0.6, 1.0, 1.2, DCHROME, 15.5, 0.6, -20 + dz, 0, 0, 0, { seg: 12 }).cyl(0.5, 0.9, 4.0, dz > 0 ? NEON.purple : NEON.orange, 15.5, 3.2, -20 + dz, 0, 0, 0, { seg: 12, ...DGLOW }).cyl(0.34, 0.5, 0.8, DCHROME, 15.5, 5.6, -20 + dz, 0, 0, 0, { seg: 12 });
@@ -3788,8 +4121,28 @@ const discoSet = (k) => prefab('discoSet' + k, () => {
     }
   }
   // glitter balls bobbing in the sea like buoys
-  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) { const x = sd * (17 + rng() * 9), z = -rng() * CHUNK; discoBallInto(b, 0.9, x, WATER_Y + 0.5, z); }
-  return b.build({ cast: true, receive: false });
+  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) { const x = sd * (17 + rng() * 6), z = -rng() * CHUNK; discoBallInto(b, 0.9, x, WATER_Y + 0.5, z); }
+  return b.build({ cast: false, receive: false });
+});
+// The lamp-post of Disco Land: a chrome stalk with a twist of neon round it, two spotlights, and a glitter ball on the top.
+const discoLamp = () => prefab('discoLamp', () => {
+  const b = new Builder(0.8), P = 0x7a68c0, W = 0xe8e0f4; b.detail = 0.6;
+  b.cyl(0.3, 0.36, 0.2, P, 0, 0.1, 0, 0, 0, 0, { sharp: true, seg: 10 }).cyl(0.14, 0.26, 0.3, W, 0, 0.35, 0, 0, 0, 0, { sharp: true, seg: 10 }).cyl(0.06, 0.07, 3.1, W, 0, 2.0, 0, 0, 0, 0, { sharp: true, seg: 8 });
+  for (let i = 0; i < 7; i++) b.tor(0.12, 0.028, i % 2 ? 0xc83080 : 0x20a0c0, 0, 0.8 + i * 0.36, 0, PI / 2 + 0.35, 0, 0, { seg: 9, tseg: 3, ...DGLOW });
+  b.cap(0.05, 1.1, W, 0, 3.4, 0, 0, 0, PI / 2, { seg: 6 });
+  for (const sx of [-1, 1]) b.cyl(0.2, 0.13, 0.36, sx > 0 ? 0xff5fb4 : 0x35c4e0, sx * 0.62, 3.2, 0, PI, 0, sx * -0.3, { sharp: true, seg: 10 }).cyl(0.17, 0.17, 0.04, 0xe8c070, sx * 0.68, 3.02, 0, 0, 0, sx * 0.3, { sharp: true, seg: 10, ...DGLOW });
+  b.add(new THREE.IcosahedronGeometry(0.3, 1), (px, py, pz, i) => [0xffffff, 0xffb8e4, 0xb8f0ff, 0xfff0a0, 0xd8c0ff, 0xc8c8e0][(Math.floor(i / 3) * 5) % 6], 0, 3.86, 0).cyl(0.05, 0.12, 0.14, P, 0, 3.52, 0, 0, 0, 0, { sharp: true, seg: 7 });
+  return b.build({ cast: true });
+});
+// A string of neon shapes: stars, notes and round bulbs.
+const discoGarland = () => prefab('discoGarland', () => {
+  const b = new Builder(1), N = 12, y = (t) => -2 * t * (1 - t), C = [0xc83080, 0x20a0c0, 0xc8a828, 0x7a40c8, 0x40b868]; b.detail = 0.55;
+  for (let i = 0; i < N; i++) {
+    const t = (i + 0.5) / N, z = -t * 20, yy = y(t), c = C[i % 5];
+    b.box(0.03, 0.03, 20 / N + 0.02, 0x8a7ac0, 0, yy, z, Math.atan2(y(t - 0.5 / N) - y(t + 0.5 / N), 20 / N) * -1, 0, 0, { ...DGLOW, sharp: true });
+    b.at(0, yy - 0.3, z, PI / 2, () => { if (i % 3 === 0) starInto(b, 0, 0, 0, 0.27, c, { ...DGLOW, seg: 6 }); else if (i % 3 === 1) b.sph(0.13, c, 0, 0.08, 0, 1, 1.2, 1, { seg: 7, ...DGLOW }); else noteInto(b, -0.18, -0.2, 0, 0.45, c, true, DGLOW); });
+  }
+  return b.build({ cast: false, receive: false });
 });
 
 // ---------- the Upside-Down World ----------
@@ -3803,14 +4156,26 @@ function hang(parent, obj, x, y, z, ry = 0, s = 1) {
   return obj;
 }
 // The ground of an island (built the right way up: grass on top at y = 0, rock underneath) with a few flowers.
+const UPG = [new THREE.Color(0.55, 1.45, 0.4), new THREE.Color(0.75, 1.75, 0.5), new THREE.Color(0.4, 1.05, 0.35)], UPE = [new THREE.Color(0.95, 0.55, 0.3), new THREE.Color(0.72, 0.4, 0.24), new THREE.Color(0.55, 0.36, 0.3)];
 const isleBaseInto = (b, r, rng) => {
-  b.cyl(r, r * 0.92, 0.7, UPS.leaf, 0, -0.35, 0, 0, 0, 0, { seg: 14, grad: 1 }).cone(r * 0.92, r * 0.9, UPS.earth, 0, -0.7 - r * 0.45, 0, PI, 0, 0, { seg: 9 });
-  for (let i = 0; i < 4; i++) { const a = rng() * 6.28, d = r * (0.3 + rng() * 0.35); b.cone(r * 0.25, r * 0.5, UPS.rock, Math.cos(a) * d, -0.7 - r * 0.32, Math.sin(a) * d, PI, 0, 0, { seg: 6 }); }
-  for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = r * rng() * 0.85; b.sph(0.13, [0xffffff, 0xffd23f, 0xff8fb0][i % 3], Math.cos(a) * d, 0.06, Math.sin(a) * d, 1, 0.6, 1, { seg: 5 }); }
+  // turf with a mown pattern and a shaggy edge, then layers of earth and stone, ending in a point with roots sticking out
+  b.cyl(r, r * 0.95, 0.5, UPG[0], 0, -0.25, 0, 0, 0, 0, { seg: 18, grad: 1 }).cyl(r * 0.8, r * 0.8, 0.06, UPG[1], 0, 0.01, 0, 0, 0, 0, { seg: 18, grad: 1 }).cyl(r * 0.6, r * 0.6, 0.06, UPG[0], 0, 0.03, 0, 0, 0, 0, { seg: 16, grad: 1 }).cyl(r * 0.36, r * 0.36, 0.06, UPG[1], 0, 0.05, 0, 0, 0, 0, { seg: 14, grad: 1 });
+  const n = r > 4 ? 18 : 10; for (let i = 0; i < n; i++) { const a = i / n * 6.283; b.sph(r * 0.2, UPG[i % 2 ? 0 : 2], Math.cos(a) * r * 0.9, -0.34, Math.sin(a) * r * 0.9, 1, 0.42 + rng() * 0.3, 1, { seg: 7 }); }
+  b.cyl(r * 0.9, r * 0.74, r * 0.2, UPE[0], 0, -0.45 - r * 0.1, 0, 0, 0, 0, { seg: 11 }).cyl(r * 0.76, r * 0.52, r * 0.2, UPE[1], 0, -0.45 - r * 0.29, 0, 0, 0.3, 0, { seg: 10 }).cyl(r * 0.5, r * 0.28, r * 0.2, UPE[0], 0, -0.45 - r * 0.48, 0, 0, 0.6, 0, { seg: 9 }).cone(r * 0.28, r * 0.4, UPE[2], 0, -0.45 - r * 0.77, 0, PI, 0, 0, { seg: 7 });
+  for (let i = 0; i < 5; i++) { const a = rng() * 6.28, d = r * (0.45 + rng() * 0.3); b.sph(r * 0.13, UPS.rock, Math.cos(a) * d, -0.6 - r * (0.42 - d / r * 0.3), Math.sin(a) * d, 1, 0.8, 1, { seg: 6 }); }
+  // flowers in clumps, big enough to see from the pier
+  for (let i = 0; i < (r > 4 ? 9 : 5); i++) { const a = rng() * 6.28, d = r * (0.35 + rng() * 0.5), c = [0xffffff, 0xffd84a, 0xff86c0, 0xf0564a][i % 4]; for (let k = 0; k < 3; k++) b.add(new THREE.OctahedronGeometry(0.25, 0), c, Math.cos(a) * d + Math.cos(k * 2.1) * 0.24, 0.16, Math.sin(a) * d + Math.sin(k * 2.1) * 0.24, 0, k, 0, 1, 0.8, 1); b.sph(0.26, UPG[2], Math.cos(a) * d, 0.06, Math.sin(a) * d, 1.4, 0.6, 1.4, { seg: 6 }); }
 };
-// An island to hang upside down: 0 a village, 1 a lighthouse and a pond, 2 a park with a bandstand, 3 a farm.
+// Water that runs off the edge of an island at the angle a, over the turf and away down the rock: which, up there, means that it falls up.
+const upFallInto = (b, r, a, w = 1.5) => b.at(0, 0, 0, -a, () => {
+  const W = new THREE.Color(0.5, 1.25, 1.5), F = new THREE.Color(1.5, 1.6, 1.7);
+  b.box(r * 0.5, 0.08, w, W, r * 0.76, 0.09, 0, 0, 0, 0, { grad: 1 }).cyl(0.34, 0.34, w, W, r + 0.02, -0.22, 0, PI / 2, 0, 0, { seg: 9, grad: 1 }).box(0.22, r * 1.15, w, W, r + 0.26, -0.2 - r * 0.57, 0, 0, 0, 0, { grad: 1 });
+  for (let i = -1; i <= 1; i++) b.box(0.26, r * (0.8 + i * 0.12), w * 0.1, F, r + 0.28, -0.3 - r * 0.42, i * w * 0.3, 0, 0, 0, { grad: 1 });
+  for (let i = 0; i < 6; i++) b.sph(0.34 + (i % 3) * 0.1, F, r + 0.3 + (i % 2) * 0.3, -0.3 - r * 1.15 - (i % 3) * 0.18, (i - 2.5) * w * 0.24, 1, 1, 1, { seg: 7 });
+});
+// An island to hang upside down: 0 a village, 1 a lighthouse and a pond, 2 a park with a bandstand, 3 a farm, 4 a funfair.
 const upIsle = (v) => prefab('upIsle' + v, () => {
-  const b = new Builder(0.88), rng = makeRng(2310 + v), r = 6.2;
+  const b = new Builder(0.8), rng = makeRng(2310 + v), r = 6.2; b.detail = 0.6;
   isleBaseInto(b, r, rng);
   if (v === 0) {
     cottageInto(b, -2.6, 0, 1.6, 0.3, 2.6, UPS.roofs[0]); cottageInto(b, 2.4, 0, 2.2, -0.4, 2.2, UPS.roofs[1]); cottageInto(b, 0.4, 0, -2.6, 0.1, 2.4, UPS.roofs[2]);
@@ -3821,6 +4186,7 @@ const upIsle = (v) => prefab('upIsle' + v, () => {
     b.cyl(0.8, 0.8, 0.12, 0x3a4252, -1.4, 6.06, -1, 0, 0, 0, { seg: 12 }).cyl(0.4, 0.4, 0.7, 0xfff3c0, -1.4, 6.47, -1, 0, 0, 0, { seg: 8, glow: true, grad: 1 }).cone(0.6, 0.6, 0xe5383b, -1.4, 7.12, -1, 0, 0, 0, { seg: 10 });
     cottageInto(b, 2.6, 0, -1.8, -0.3, 2.2, UPS.roofs[3]);
     b.cyl(2.2, 2.2, 0.06, 0x5ad0e0, 1.2, 0.04, 2.6, 0, 0, 0, { seg: 14 });
+    upFallInto(b, r, 0.75, 1.6);
     b.sph(0.8, 0xe5383b, 1.4, 0.1, 2.8, 0.55, 0.4, 1.1, { seg: 9 }).box(0.8, 0.06, 0.2, 0xfff3d6, 1.4, 0.36, 2.8);
     for (const [x, z] of [[0.2, 2.0], [2.4, 3.4]]) b.sph(0.2, 0xffd23f, x, 0.2, z, 1.2, 0.8, 1, { seg: 7 }).sph(0.13, 0xffd23f, x + 0.16, 0.38, z, 1, 1, 1, { seg: 6 }).cone(0.05, 0.12, 0xff8a3c, x + 0.3, 0.36, z, 0, 0, -PI / 2, { seg: 5 });
     roundTreeInto(b, -3.9, 0, 2.2, 1.0);
@@ -3831,7 +4197,17 @@ const upIsle = (v) => prefab('upIsle' + v, () => {
     roundTreeInto(b, -3.9, 0, 1.4, 1.1, UPS.leaf, 0xff8fb0); roundTreeInto(b, 3.6, 0, 2.4, 0.9); roundTreeInto(b, 3.2, 0, -3.0, 1.2, UPS.leafD);
     for (const [x, z] of [[-3.0, -3.0], [0.6, 4.2]]) b.cyl(0.07, 0.1, 2.6, 0x1f4a44, x, 1.3, z, 0, 0, 0, { seg: 6 }).sph(0.26, 0xfff3c0, x, 2.75, z, 1, 1, 1, { seg: 8, glow: true, grad: 1 });
     b.box(1.4, 0.1, 0.4, 0x8a5a3c, -1.2, 0.5, 3.6).box(1.4, 0.4, 0.08, 0x8a5a3c, -1.2, 0.8, 3.4).box(0.1, 0.5, 0.4, 0x1f4a44, -1.8, 0.25, 3.6).box(0.1, 0.5, 0.4, 0x1f4a44, -0.6, 0.25, 3.6);
+  } else if (v === 4) {
+    // the funfair: a big wheel with everybody still aboard, a helter-skelter and a striped tent
+    const W = [0xf0564a, 0xffd84a, 0x35b8c8, 0xff86c0, 0x66c850, 0xa070e0];
+    for (const sz of [-1, 1]) { for (const sx of [-1, 1]) b.cyl(0.11, 0.14, 5.0, 0xffffff, -1.2 + sx * 0.9, 2.3, sz * 0.7, 0, 0, sx * 0.38, { seg: 6 }); b.tor(3.4, 0.12, 0xffffff, -1.2, 4.5, sz * 0.5, 0, 0, 0, { seg: 26, tseg: 5 }).tor(2.2, 0.07, 0xffd84a, -1.2, 4.5, sz * 0.5, 0, 0, 0, { seg: 20, tseg: 4 }); }
+    b.cyl(0.4, 0.4, 1.5, 0xf0564a, -1.2, 4.5, 0, PI / 2, 0, 0, { seg: 10 });
+    for (let i = 0; i < 8; i++) { const a = i * PI / 4, x = -1.2 + Math.cos(a) * 3.4, y = 4.5 + Math.sin(a) * 3.4; for (const sz of [-1, 1]) b.box(3.4, 0.08, 0.08, 0xffffff, -1.2 + Math.cos(a) * 1.7, 4.5 + Math.sin(a) * 1.7, sz * 0.5, 0, 0, a, { sharp: true }); b.cyl(0.55, 0.4, 0.55, W[i % 6], x, y - 0.5, 0, 0, 0, 0, { seg: 9 }).cone(0.65, 0.4, 0xffffff, x, y + 0.4, 0, 0, 0, 0, { seg: 9 }).sph(0.22, 0xf0c8a0, x, y, 0, 1, 1, 1, { seg: 7 }); }
+    b.cyl(0.6, 1.0, 4.4, 0xfff3d6, 3.6, 2.2, -1.6, 0, 0, 0, { seg: 12 }).cone(1.0, 1.3, 0xf0564a, 3.6, 5.2, -1.6, 0, 0, 0, { seg: 12 }).sph(0.2, 0xffd84a, 3.6, 5.95, -1.6, 1, 1, 1, { seg: 6 }); for (let i = 0; i < 22; i++) { const a = i * 0.62, h = 4.0 - i * 0.18, R = 0.95 + i * 0.024; b.box(0.75, 0.12, 0.62, i % 2 ? 0x35b8c8 : 0x4fc8d8, 3.6 + Math.cos(a) * R, h, -1.6 + Math.sin(a) * R, 0, -a, 0, { sharp: true }); }
+    b.cyl(1.5, 1.5, 1.4, 0xffffff, 2.2, 0.7, 3.4, 0, 0, 0, { seg: 10 }).cone(1.9, 1.5, 0xf0564a, 2.2, 2.15, 3.4, 0, 0, 0, { seg: 10 }).sph(0.2, 0xffd84a, 2.2, 3.0, 3.4, 1, 1, 1, { seg: 6 }).box(0.8, 1.0, 0.1, 0x7a2a2a, 2.2, 0.5, 4.88);
+    roundTreeInto(b, -4.4, 0, 2.6, 0.9, UPS.leaf, 0xffd23f);
   } else {
+    upFallInto(b, r, 2.5, 1.3);
     cottageInto(b, -2.2, 0, -1.6, 0.2, 3.0, UPS.roofs[0], 0xc94a3a);
     for (const [x, z] of [[2.2, 2.2], [3.2, 1.2], [2.9, 3.0]]) b.cyl(0.55, 0.55, 0.8, 0xe8c070, x, 0.4, z, 0, 0, PI / 2, { seg: 10 });
     for (let i = 0; i < 6; i++) { const a = -0.6 + i * 0.5; b.box(0.1, 0.8, 0.1, 0xffffff, Math.cos(a) * 5.2, 0.4, Math.sin(a) * 5.2); if (i < 5) b.box(0.06, 0.1, 2.6, 0xffffff, Math.cos(a + 0.25) * 5.1, 0.55, Math.sin(a + 0.25) * 5.1, 0, -(a + 0.25), 0); }
@@ -3842,7 +4218,7 @@ const upIsle = (v) => prefab('upIsle' + v, () => {
 });
 // A little island with just one thing on it: 0 a tree, 1 a cottage, 2 a cow.
 const upIslet = (v) => prefab('upIslet' + v, () => {
-  const b = new Builder(0.88), rng = makeRng(2330 + v);
+  const b = new Builder(0.88), rng = makeRng(2330 + v); b.detail = 0.75;
   isleBaseInto(b, 2.6, rng);
   if (v === 0) roundTreeInto(b, 0, 0, 0, 1.3); else if (v === 1) { cottageInto(b, 0, 0, 0, 0.3, 2.4, UPS.roofs[1]); roundTreeInto(b, 1.7, 0, -1.0, 0.6); } else { cowInto(b, 0, 0, 0.2, 0.5, 1.3); roundTreeInto(b, -1.6, 0, -0.8, 0.7); }
   return b.build({ cast: false, receive: false });
@@ -3863,18 +4239,61 @@ const upPier = () => prefab('upPier', () => {
 });
 // A bunch of balloons tied to the rail: it is the balloons that hold the pier up, now that there is no sea under it.
 const liftBalloons = (v) => prefab('liftBalloons' + v, () => {
-  const b = new Builder(0.9), cols = v ? [0xffd23f, 0x5ad0e0, 0xff8fb0] : [0xe5383b, 0x7fc46a, 0xa070e0];
-  for (let i = 0; i < 3; i++) {
-    const x = (i - 1) * 0.5, y = 3.3 + (i % 2) * 0.5, z = (i - 1) * 0.2;
-    b.sph(0.42, cols[i], x, y, z, 1, 1.2, 1, { seg: 9 }).cone(0.07, 0.1, cols[i], x, y - 0.54, z, 0, 0, 0, { seg: 5 });
-    b.cyl(0.008, 0.008, y - 0.5, 0xffffff, x / 2, (y - 0.5) / 2, z / 2, z / (y - 0.5), 0, -x / (y - 0.5), { seg: 3 });
+  const b = new Builder(0.9), cols = v ? [0xffd23f, 0x5ad0e0, 0xff8fb0, 0x7fc46a, 0xffffff] : [0xf0564a, 0x7fc46a, 0xa070e0, 0xffd23f, 0x4fa8f8];
+  for (let i = 0; i < 5; i++) {
+    const x = [-0.55, 0.5, 0, -0.3, 0.35][i], y = [3.2, 3.3, 3.9, 4.35, 4.5][i], z = [0.1, -0.1, 0.3, -0.25, 0.1][i], c = cols[i];
+    b.sph(0.42, c, x, y, z, 1, 1.2, 1, { seg: 10 }).cone(0.07, 0.1, c, x, y - 0.54, z, 0, 0, 0, { seg: 5 }).sph(0.09, 0xffffff, x - 0.16, y + 0.2, z + 0.32, 1, 1.4, 0.5, { seg: 5 });
+    b.cyl(0.012, 0.012, y - 0.5, 0xffffff, x / 2, (y - 0.5) / 2, z / 2, z / (y - 0.5), 0, -x / (y - 0.5), { seg: 3 });
   }
+  b.sph(0.1, 0xf0564a, -0.12, 0.05, 0.06, 1.3, 0.8, 0.8, { seg: 6 }).sph(0.1, 0xf0564a, 0.12, 0.05, 0.06, 1.3, 0.8, 0.8, { seg: 6 }).sph(0.06, 0xffd23f, 0, 0.05, 0.1, 1, 1, 1, { seg: 5 });
   return b.build({ cast: false, receive: false });
 });
+// The lamp-post of the Upside-Down World: it stands on its lantern, and there are flowers growing out of its foot, up in the air.
+const upsideLamp = () => prefab('upsideLamp', () => {
+  const b = new Builder(0.84), G = 0xf07a4a, D = 0xc8502e, Y = 0xffd84a; b.detail = 0.6;
+  b.cone(0.3, 0.2, D, 0, 0.1, 0, PI, 0, 0, { sharp: true, seg: 8 }).cyl(0.36, 0.28, 0.08, G, 0, 0.22, 0, 0, 0, 0, { sharp: true, seg: 8 }).cyl(0.2, 0.26, 0.6, 0xffe08a, 0, 0.56, 0, 0, 0, 0, { sharp: true, seg: 8, glow: true, grad: 1 }).cyl(0.3, 0.24, 0.09, G, 0, 0.9, 0, 0, 0, 0, { sharp: true, seg: 8 });
+  for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; b.cyl(0.02, 0.02, 0.66, D, Math.cos(a) * 0.25, 0.56, Math.sin(a) * 0.25, 0, 0, 0, { sharp: true, seg: 4 }); }
+  b.cyl(0.06, 0.08, 2.3, 0xffffff, 0, 2.08, 0, 0, 0, 0, { sharp: true, seg: 8 }); for (let i = 0; i < 5; i++) b.tor(0.075, 0.03, i % 2 ? Y : G, 0, 1.2 + i * 0.42, 0, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+  b.cyl(0.3, 0.09, 0.26, D, 0, 3.32, 0, 0, 0, 0, { sharp: true, seg: 9 }).cyl(0.34, 0.34, 0.1, G, 0, 3.5, 0, 0, 0, 0, { sharp: true, seg: 9 }).sph(0.34, 0x66c850, 0, 3.54, 0, 1, 0.42, 1, { seg: 9 });
+  for (const [x, z, h, c] of [[-0.17, 0.06, 0.28, 0xff86c0], [0.15, 0.1, 0.36, 0xffffff], [0.02, -0.14, 0.46, 0x8fc8ff], [0.02, 0.2, 0.2, 0xffffff]]) { b.cyl(0.015, 0.015, h, 0x46a848, x, 3.62 + h / 2, z, 0, 0, 0, { sharp: true, seg: 4 }).sph(0.05, Y, x, 3.64 + h, z, 1, 1, 1.4, { seg: 5 }); for (let i = 0; i < 5; i++) b.add(new THREE.OctahedronGeometry(0.075, 0), c, x + Math.cos(i * 1.257) * 0.09, 3.64 + h + Math.sin(i * 1.257) * 0.09, z, 0, 0, 0, 1, 1, 0.6); }
+  return b.build({ cast: true });
+});
+// Flags that fly straight up from their string, and a little balloon here and there doing the pulling.
+const upsideGarland = () => prefab('upsideGarland', () => {
+  const b = new Builder(1), N = 18, y = (t) => -2 * t * (1 - t), C = [0xf0564a, 0xffd84a, 0x35b8c8, 0xff86c0, 0x66c850], o = { grad: 1 }; b.detail = 0.6;
+  for (let i = 0; i < N; i++) {
+    const t = (i + 0.5) / N, z = -t * 20, yy = y(t), c = C[i % 5], r = Math.atan2(y(t - 0.5 / N) - y(t + 0.5 / N), 20 / N);
+    b.box(0.035, 0.035, 20 / N + 0.02, 0xffffff, 0, yy, z, -r, 0, 0, { grad: 1, sharp: true });
+    if (i % 6 === 3) b.cyl(0.012, 0.012, 0.5, 0xffffff, 0, yy + 0.25, z, 0, 0, 0, { seg: 3 }).sph(0.2, c, 0, yy + 0.68, z, 1, 1.2, 1, { seg: 6 });
+    else b.at(0, yy, z, PI / 2, () => { b.cone(0.36, 0.56, c, 0, 0.29, 0, 0, 0, 0, { seg: 3 }); });
+  }
+  const g = b.build({ receive: false }); return g;
+});
+// Things standing about on the clouds beside the boards, all of them the wrong way up: 0 a teapot pouring its tea up into the sky,
+// 1 a beach hut on the point of its roof, 2 a goldfish in a bowl, 3 a sandcastle and its bucket, 4 deckchairs and a brolly.
+const upCloudInto = (b, x, z, kind, sd) => {
+  const y = -1.0; puffInto(b, x, y - 0.75, z, 1.6); puffInto(b, x + sd * 1.0, y - 1.0, z - 1.8, 1.3, 0xeef6ff);
+  b.at(x, y, z, sd * -0.6, () => {
+    if (kind === 0) {
+      b.sph(1.15, 0x35b8c8, 0, 1.15, 0, 1.1, 0.85, 1.1, { seg: 14 }).cyl(0.6, 0.7, 0.2, 0xffffff, 0, 2.1, 0, 0, 0, 0, { seg: 12 }).sph(0.62, 0x35b8c8, 0, 0.32, 0, 1, 0.4, 1, { seg: 10 }).sph(0.2, 0xffd84a, 0, 0.05, 0, 1, 1, 1, { seg: 7 }).tor(0.5, 0.12, 0x35b8c8, -1.35, 1.2, 0, 0, 0, 0, { seg: 12, tseg: 6 }).cyl(0.14, 0.3, 1.1, 0x35b8c8, 1.35, 1.4, 0, 0, 0, -0.75, { seg: 9 });
+      for (let i = 0; i < 7; i++) b.sph(0.17 - i * 0.012, 0xe89048, 1.8 + Math.sin(i * 0.4) * 0.3, 2.0 + i * 0.42, 0, 1, 1.5, 1, { seg: 6 }); for (let i = 0; i < 6; i++) b.sph(0.18, 0xffffff, Math.cos(i * 1.047) * 0.92, 1.2, Math.sin(i * 1.047) * 0.92 * 1.05, 1, 1, 0.5, { seg: 6 });
+    } else if (kind === 1) {
+      b.at(0, 0, 0, sd > 0 ? -0.8 : 0.8, () => b.flip(0, 3.5, 0, () => { b.box(1.7, 2.1, 1.5, 0xffffff, 0, 1.05, 0, 0, 0, 0, { grad: 0.94 }).prism(2.0, 1.1, 1.8, 0xf0564a, 0, 2.1, 0, 0).box(0.6, 1.3, 0.06, 0xffd84a, 0, 0.65, 0.78).box(1.9, 0.14, 1.7, 0xa87048, 0, -0.07, 0); for (const i of [-1, 1]) b.box(0.3, 2.1, 0.05, 0xf0564a, i * 0.6, 1.05, 0.76); }));
+    } else if (kind === 2) {
+      b.sph(1.25, 0x9fe4f4, 0, 1.25, 0, 1, 0.9, 1, { seg: 14 }).cyl(0.75, 0.75, 0.16, 0xffffff, 0, 0.12, 0, 0, 0, 0, { seg: 14 }); b.sph(0.5, 0xff8a3c, 0.0, 2.75, 0, 1.3, 0.8, 0.7, { seg: 11 }).cone(0.4, 0.55, 0xffa850, -0.85, 2.8, 0, 0, 0, -PI / 2, { seg: 5 }).cone(0.2, 0.4, 0xffa850, 0, 2.3, 0, PI, 0, 0, { seg: 5 });
+      for (const s of [-1, 1]) b.sph(0.13, 0xffffff, 0.36, 2.66, s * 0.27, 1, 1, 0.6, { seg: 7 }).sph(0.07, 0x1b1f24, 0.4, 2.66, s * 0.33, 1, 1, 0.6, { seg: 5 }); for (let i = 0; i < 3; i++) b.sph(0.12 + i * 0.05, 0xd8f4ff, 0.9 + i * 0.2, 2.5 - i * 0.5, 0.2, 1, 1, 1, { seg: 6 });
+    } else if (kind === 3) {
+      const S = 0xf5d890; b.flip(0, 3.0, 0, () => { b.box(2.6, 0.5, 2.0, S, 0, 0.25, 0).cyl(0.55, 0.7, 1.4, S, 0, 1.2, 0, 0, 0, 0, { seg: 10 }).cone(0.6, 0.9, 0xff86c0, 0, 2.4, 0, 0, 0, 0, { seg: 10 }); for (const s of [-1, 1]) { b.cyl(0.42, 0.5, 1.0, S, s * 0.95, 0.95, 0.3, 0, 0, 0, { seg: 9 }).cone(0.48, 0.7, 0x4fa8f8, s * 0.95, 1.8, 0.3, 0, 0, 0, { seg: 9 }); } b.box(0.4, 0.7, 0.06, 0x7a4a2e, 0, 0.9, 0.68); });
+    } else {
+      for (const s of [-1, 1]) b.at(s * 0.8, 0, s * 0.3, s * 0.2, () => { for (const q of [-1, 1]) b.box(0.09, 1.9, 0.09, 0xc89058, q * 0.45, 0.8, 0, 0.6, 0, 0).box(0.09, 1.5, 0.09, 0xc89058, q * 0.45, 0.66, 0, -0.6, 0, 0); for (let i = 0; i < 5; i++) b.box(0.17, 1.5, 0.05, i % 2 ? 0xffffff : (s > 0 ? 0xf0564a : 0x35b8c8), (i - 2) * 0.17, 0.8, 0.1, 0.6, 0, 0); });
+      b.cyl(0.05, 0.05, 2.6, 0xffffff, 0, 1.9, -0.8, 0, 0, 0, { seg: 6 }); for (let i = 0; i < 8; i++) b.at(0, 3.5, -0.8, i * PI / 4, () => b.cone(0.52, 0.9, i % 2 ? 0xffffff : 0xffd84a, 0.62, 0, 0, PI, 0, 0.5, { seg: 4 }));
+    }
+  });
+};
 // Everything that stays still in one stretch of the Upside-Down World, as one model: clouds underneath, where the sea used to be, and
 // rainbows the wrong way up (they smile).
 const upSet = (k) => prefab('upSet' + k, () => {
-  const b = new Builder(0.9), rng = makeRng(2350 + k);
+  const b = new Builder(0.9), rng = makeRng(2350 + k); b.detail = 0.65;
   for (const sd of [-1, 1]) {
     for (let i = 0; i < 5; i++) puffInto(b, sd * (8 + rng() * 26), -4 - rng() * 9, -rng() * CHUNK, 1.6 + rng() * 2.2, i % 2 ? 0xf0f6ff : 0xffffff);
     if ((k + (sd > 0 ? 1 : 0)) % 2 === 0) {
@@ -3884,6 +4303,8 @@ const upSet = (k) => prefab('upSet' + k, () => {
     }
   }
   puffInto(b, (k - 1) * 2.5, -7, -20, 3.2);
+  // things standing on clouds, right beside the boards
+  for (const [sd, z, kind] of [[[1, -5, 0], [-1, -14, 1], [1, -22, 2], [-1, -35, 4]], [[-1, -5, 3], [1, -14, 4], [-1, -22, 0], [1, -36, 1]], [[1, -5, 1], [-1, -15, 2], [1, -23, 3], [-1, -36, 0]]][k]) upCloudInto(b, sd * 7.6, z, kind, sd);
   // the beams under the deck (there are no legs: there is nothing for them to stand in)
   for (const sx of [-1, 1]) b.box(0.3, 0.45, CHUNK, C.woodDeep, sx * (DECK_HALF - 0.4), -0.5, -CHUNK / 2);
   for (let i = 0; i < 8; i++) b.box(DECK_HALF * 2, 0.3, 0.22, C.woodDark, 0, -0.42, -2.5 - i * 5);
@@ -5263,12 +5684,12 @@ const LAMPS = {
   15: null,
   16: rdChocLamp,
   17: rdCowLamp,
-  18: null,
+  18: mirrorLamp,
   19: null,
-  20: null,
-  21: null,
-  22: null,
-  23: null,
+  20: dreamLamp,
+  21: pixelLamp,
+  22: discoLamp,
+  23: upsideLamp,
   24: null,
   25: null,
   26: null,
@@ -5299,12 +5720,12 @@ const GARLANDS = {
   15: null,
   16: rdSweetString,
   17: rdMooBunting,
-  18: null,
+  18: mirrorGarland,
   19: null,
-  20: null,
-  21: null,
-  22: null,
-  23: null,
+  20: dreamGarland,
+  21: pixelGarland,
+  22: discoGarland,
+  23: upsideGarland,
   24: null,
   25: null,
   26: null,
@@ -5514,6 +5935,7 @@ export function populate(group, rawIndex, zone, anim) {
     // the Museum: a great hall of treasures built over the pier, with a different show in every bay
     place(group, museumHall(), 0, 0, 0);
     const k = index % ZONE_CHUNKS, v = index % 4, R = (o, z, x = 8.3) => place(group, o, x, 0, z, -PI / 2), Lf = (o, z, x = 8.3) => place(group, o, -x, 0, z, PI / 2);
+    place(group, museumWalls(v, k === 0), 0, 0, 0);
     if (k === 0) place(group, museumFront(), 0, 0, 1.0);
     if (k === ZONE_CHUNKS - 1) place(group, museumFront(), 0, 0, -CHUNK - 1.0, PI);
     if (v === 0) { R(exDino(), -20, 8.2); Lf(exPaintings(0), -20, MUS_W); place(group, exWhale(), -6.6, 8.7, -20); }
@@ -5532,6 +5954,7 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, pixelSet(index % 3), 0, 0, 0);
     if (index % 2 === 1) place(group, pixelArch(), 0, 0, -20);
     for (let i = 0; i < 3; i++) { const sd = (index + i) % 2 ? 1 : -1; anim.push({ o: place(group, pixelCloud((index + i) % 3), sd * (9 + rng() * 16), 9 + rng() * 6, -4 - i * 13 - rng() * 5, rng() < 0.5 ? 0 : PI), kind: 'bob', p: rng() * 6, amp: 1.6 }); }
+    if (index % 3 === 2) anim.push({ o: place(group, pixelMill(), -12.5, 0, -33, PI / 2 - 0.5), kind: 'whirl', v: 0.9 });
     if (index % 3 === 0) anim.push({ o: place(group, pixelDuck(), -9.5, WATER_Y - 0.1, -10, 0.4), kind: 'bob', p: rng() * 6, amp: 1.2 });
     else if (index % 3 === 1) anim.push({ o: place(group, pixelGem(), 11.5, 0, -10), kind: 'spin', v: 0.9 });
     else { anim.push({ o: place(group, pixelHop(), 10.5, 0, -8, -PI / 2), kind: 'leap', p: rng() }); anim.push({ o: place(group, pixelDuck(), 9, WATER_Y - 0.1, -36, 2.6), kind: 'bob', p: rng() * 6, amp: 1.2 }); }
@@ -5552,8 +5975,8 @@ export function populate(group, rawIndex, zone, anim) {
     for (const z of [-10, -30]) for (const sd of [-1, 1]) place(group, liftBalloons((index + (z < -20 ? 1 : 0) + (sd > 0 ? 1 : 0)) % 2), sd * 4.62, 1.05, z);
     const bob = (o, amp = 1) => anim.push({ o, kind: 'bob', p: rng() * 6, amp });
     const side = index % 2 ? 1 : -1;
-    bob(hang(group, upIsle(index % 4), side * 12, UP_H, -12, rng() * 6.28), 1.2);
-    bob(hang(group, upIsle((index + 2) % 4), -side * 13, UP_H + 1.5, -31, rng() * 6.28), 1.2);
+    bob(hang(group, upIsle((index * 2) % 5), side * 12, UP_H, -12, rng() * 6.28), 1.2);
+    bob(hang(group, upIsle((index * 2 + 1) % 5), -side * 13, UP_H + 1.5, -31, rng() * 6.28), 1.2);
     bob(hang(group, upIslet(index % 3), -side * 8.5, UP_H + 3.5, -8, rng() * 6.28), 1.6);
     for (const sd of [-1, 1]) bob(hang(group, upIsle((index + (sd > 0 ? 1 : 3)) % 4), sd * (27 + rng() * 6), UP_H + 7 + rng() * 5, -6 - rng() * 28, rng() * 6.28, 1.7), 1);
     if (index % 3 === 1) hang(group, upPier(), 0, 17.5, -20);
