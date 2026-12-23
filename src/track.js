@@ -309,8 +309,8 @@ export class Track {
       // (on Christmas Pier it is Grumpy Santa in his sleigh instead, and he always turns up)
       // (and in Izzi World and Pixel World it is the giant Izzi or Pixel head, who always turns up too)
       const santa = zone === 10, izzi = zone === IZZI, pixel = zone === PIXW, head = izzi || pixel, star = santa || head;
-      // (an optional wave needs two quiet levels since the last visitors, so that they stay a treat)
-      if (!ROOFED(zone) && (run > 520 || star) && (zone === 9 || star || this.waveAlways || (lvl0 - (g.lastWave ?? -9) >= 3 && rng() < 0.4))) {
+      // (an optional wave needs four quiet levels since the last visitors, so that they stay a treat: a level with one has no room for its set piece)
+      if (!ROOFED(zone) && (run > 520 || star) && (zone === 9 || star || this.waveAlways || (lvl0 - (g.lastWave ?? -9) >= 5 && rng() < 0.4))) {
         // (Santa waits for the level's name to clear, and makes do with a shorter visit if the level is nearly over)
         const s0 = s + (star ? 40 : 14), room = (lvl0 + 1) * ZONE_LEN - 6 - s0, want = Math.min(v * (santa ? 9 : head ? 10 : 7.5), 215), len = star ? Math.min(want, room - 1) : want;
         if (len < room && len > v * 5) { this.waves.push({ s0, s1: s0 + len, done: false, santa, izzi, pixel, head }); g.lastWave = lvl0; }
@@ -323,6 +323,12 @@ export class Track {
     // one thing at a time: after any special row come a couple of plain ones
     const calm = (g.quiet || 0) > 0;
 
+    // each level's own set piece (src/levels/) comes once a visit: is it still to come, and is there room for it?
+    const sp = SETPIECES[zone], lvlS = lvl0 * ZONE_LEN;
+    if (g.pieceFor !== lvl0) { g.pieceFor = lvl0; g.pieceAt = lvlS + 30 + rng() * 40; }
+    const s1 = s + v * (sp ? sp.secs ?? 5 : 0);
+    const pieceDue = !!sp && g.pieceLevel !== lvl0 && run >= (sp.after ?? 200) && s1 < lvlS + ZONE_LEN - 12 && (sp.withShow || !this.waves.some((w) => s1 > w.s0 - 20 && s < w.s1 + 10));
+
     let type = 'scatter';
     if (!g.plat) {
       const early = run < 200, cl = !!g.clear;
@@ -331,7 +337,7 @@ export class Track {
         breather: g.last === 'breather' ? 0 : 7,
         barrier: early || calm || g.last === 'barrier' || cl ? 0 : 7 + 6 * diff,
         gap: !GAPS || early || calm || s < this.noGapBefore || g.last === 'gap' || cl ? 0 : (9 + 5 * diff) * (zone === 4 || zone === 6 ? 1.3 : zone === 15 ? 0 : 1),     // (no holes in the floor of the Glass Tunnel)
-        platform: run < 230 || calm || nearWave || g.last === 'platform' || cl ? 0 : 9,
+        platform: run < 230 || pieceDue || calm || nearWave || g.last === 'platform' || cl ? 0 : 9,
         roller: (run < 290 && !inWave) || calm || g.last === 'gap' || g.last === 'roller' || cl ? 0 : (6 + 6 * diff) * (zone === 9 || (inWave && !wave.head) ? 3.5 : zone === 3 ? 1.3 : 1.8),
         trolley: run < 380 || calm || nearWave || g.last === 'trolley' || cl ? 0 : (5 + 4 * diff) * (zone === 8 ? 2 : 1.4),
         pad: run < 150 || calm || nearWave || g.last === 'pad' || g.last === 'gap' || cl ? 0 : zone === 3 || zone === 5 || zone === 11 ? 9 : 4.5,
@@ -350,12 +356,7 @@ export class Track {
 
     // one chance per level of its own set piece (src/levels/), once there is clear deck for all of it before the next gateway,
     // and never while visitors are overhead (unless the set piece says it gets on with them)
-    const sp = SETPIECES[zone], lvlS = lvl0 * ZONE_LEN;
-    if (sp && !g.plat && !g.clear && type !== 'portal' && g.pieceLevel !== lvl0) {
-      const s1 = s + v * (sp.secs ?? 5);
-      if (g.pieceAt === undefined || g.pieceFor !== lvl0) { g.pieceFor = lvl0; g.pieceAt = lvlS + 45 + rng() * 50; }
-      if (s >= g.pieceAt && run >= (sp.after ?? 200) && s1 < lvlS + ZONE_LEN - 12 && (sp.withShow || !this.waves.some((w) => s1 > w.s0 - 20 && s < w.s1 + 10))) type = 'special';
-    }
+    if (pieceDue && !g.plat && !g.clear && type !== 'portal' && s >= g.pieceAt) type = 'special';
     if (this.force && this.force.length && !g.plat) type = this.force.shift();
     if (type === 'special' && !sp) type = 'scatter';
     let newSafe = prevSafe, extra = 0, skip = [], needJump = false, rowAt = s;

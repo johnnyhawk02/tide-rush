@@ -798,7 +798,7 @@ class Game {
     }
     if (!this.bestBeat && this.best > 0 && this.score > this.best && !this.bot) { this.bestBeat = true; this.ui.popup('New best score!', 'gold'); this.ui.bestBeat(); this.audio.multUp(); }
     // a level's own set piece (src/levels/), run through without a stumble
-    for (const q of tr.pieces) if (!q.done && s > q.s1) { q.done = true; if (!q.failed && q.seen) { this.score += PIECE_BONUS; this.ui.popup(`${q.name}! +${PIECE_BONUS}`, 'gold'); this.audio.multUp(); } }
+    for (const q of tr.pieces) if (!q.done && s > q.s1) { q.done = true; if (!q.failed && q.seen) { this.score += PIECE_BONUS; this.ui.popup(`${q.name.replace(/!$/, '')}! +${PIECE_BONUS}`, 'gold'); this.audio.multUp(); } }
       else if (!q.done && s > q.s0) { q.seen = true; if (this.warp || fly) q.failed = true; }
     if (!this.coached && !this.bot && !this.warp && !fly) this.coach(s, run);
     this.ui.score(this.score, run, this.level); this.ui.shells(this.shells); this.ui.mult(this.mult, this.combo, this.x2 > 1); this.ui.tide(this.tide, this.mode === 'dying' || this.mode === 'over' ? 0 : this.stumblesLeft());
