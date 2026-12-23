@@ -2101,6 +2101,56 @@ const cowBoat = () => prefab('cowboat', () => {
 });
 
 // ---------- the Land of Mirrors ----------
+import { tone, shardInto, stoneInto } from './obstacles.js';
+// A plain pane of looking-glass for windows: blue sky fading to pearl, and two streaks of light (a handful of triangles).
+const paneInto = (b, w, h, x, y, z, k = 0) => {
+  const q = (ax, bx, cx, dx, y0, y1, c, dz) => b.flat([...[[[ax, y0, dz], [bx, y0, dz], [cx, y1, dz]], [[ax, y0, dz], [cx, y1, dz], [dx, y1, dz]]]], c, x, y, z, 0, 0, 0, { glow: true, grad: 1 });
+  const W = w / 2, C3 = [0xdff3ff, 0xa8d6fb, 0x78bbf7, 0x5aa6f3];
+  for (let i = 0; i < 4; i++) q(-W, W, W, -W, h * i / 4, h * (i + 1) / 4, C3[i], 0);
+  const s0 = -W + w * (0.05 + (k * 0.37) % 0.2); q(s0, s0 + w * 0.2, s0 + w * 0.5, s0 + w * 0.3, h * 0.12, h * 0.94, 0xf4fbff, 0.012); q(s0 + w * 0.3, s0 + w * 0.37, s0 + w * 0.62, s0 + w * 0.55, h * 0.2, h * 0.86, 0xe6f5ff, 0.012);
+};
+// The lamp-post of the Land of Mirrors: a gold stem with rose bands, a round looking-glass at the top and two lit crystals hanging from its arms.
+const mirrorLamp = () => prefab('mirrorLamp', () => {
+  const b = new Builder(0.84), RO = 0xff7ab8;
+  b.cyl(0.2, 0.26, 0.2, MGOLD_D, 0, 0.1, 0, 0, 0, 0, { seg: 10 }).sph(0.19, PEARL, 0, 0.3, 0, 1, 0.8, 1, { seg: 9 }).cyl(0.06, 0.12, 0.3, MGOLD, 0, 0.55, 0, 0, 0, 0, { seg: 9 });
+  b.cyl(0.05, 0.065, 2.7, MGOLD, 0, 2.0, 0, 0, 0, 0, { seg: 8 });
+  for (const y of [0.85, 1.7, 2.55]) b.cyl(0.095, 0.095, 0.09, RO, 0, y, 0, 0, 0, 0, { seg: 8 }).cyl(0.075, 0.075, 0.2, MGOLD_D, 0, y, 0, 0, 0, 0, { seg: 8 });
+  for (const sx of [-1, 1]) {
+    b.tor(0.3, 0.035, MGOLD, sx * 0.3, 3.1, 0, 0, 0, 0, { arc: PI, seg: 10, tseg: 5 }).sph(0.055, RO, sx * 0.6, 3.1, 0, 1, 1, 1, { seg: 6 });
+    b.add(new THREE.OctahedronGeometry(1), (x, y, z, i) => [0xffffff, 0xffe9c0, 0xffd6ec, 0xfff6dc][Math.floor(i / 3) % 4], sx * 0.6, 2.8, 0, 0, 0.4, 0, 0.13, 0.26, 0.13, { glow: true, grad: 1 });
+  }
+  b.cyl(0.42, 0.42, 0.07, RO, 0, 3.86, 0, PI / 2, 0, 0, { seg: 20 }).tor(0.42, 0.055, MGOLD, 0, 3.86, 0, 0, 0, 0, { seg: 20, tseg: 6 });
+  ovalGlassInto(b, 0.35, 0.35, 0, 3.86, 0.045); ovalGlassInto(b, 0.35, 0.35, 0, 3.86, -0.045);
+  b.sph(0.09, PEARL, 0, 4.36, 0, 1, 1, 1, { seg: 7 });
+  return b.build({ cast: true });
+});
+// Cut stones and little looking-glasses on a string.
+const mirrorGarland = () => prefab('mirrorGarland', () => {
+  const b = new Builder(1), N = 14, o = { glow: true, grad: 1 }, y = (t) => -2 * t * (1 - t);
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2, z = -tm * 20, yy = y(tm), c = GEMS[i % 5];
+    b.box(0.018, 0.018, Math.hypot(20 / N, y(t1) - y(t0)), 0xe8c25a, 0, yy, z, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, o);
+    if (i % 2) b.cyl(0.2, 0.2, 0.03, MGOLD, 0, yy - 0.27, z, 0, 0, PI / 2, { seg: 12, ...o }).cyl(0.155, 0.155, 0.04, 0xcfeaff, 0, yy - 0.27, z, 0, 0, PI / 2, { seg: 12, ...o }).box(0.045, 0.05, 0.2, 0xffffff, 0, yy - 0.24, z, 0.7, 0, 0, o);
+    else b.add(new THREE.OctahedronGeometry(1), (px, py, pz, k) => [c, tone(c, 0.5), tone(c, -0.18), tone(c, 0.25)][Math.floor(k / 3) % 4], 0, yy - 0.3, z, 0, 0.5, 0, 0.13, 0.27, 0.13, o);
+  }
+  return b.build({ receive: false });
+});
+// The water's edge beside the boards: pearl terraces like lily pads, with crystal flowers and rushes of glass growing on them.
+const pearlBankInto = (b, v) => {
+  const rng = makeRng(1840 + v);
+  for (let i = 0; i < 6; i++) {
+    const x = 6.5 + rng() * 1.9, z = -3.2 - i * 6.7 - rng() * 1.2, r = 1.0 + rng() * 0.75, y = WATER_Y;
+    b.cyl(r, r + 0.12, 0.34, i % 2 ? 0xf6e2f4 : PEARL, x, y + 0.12, z, 0, 0, 0, { seg: 14 }).cyl(r * 0.66, r * 0.72, 0.24, i % 2 ? PEARL : 0xdcecff, x - 0.1, y + 0.38, z, 0, 0, 0, { seg: 12 }).tor(r + 0.04, 0.05, MGOLD, x, y + 0.27, z, PI / 2, 0, 0, { seg: 14, tseg: 4 });
+    if (i % 3 === 0) { for (let k = 0; k < 4; k++) shardInto(b, x + (rng() - 0.5) * 0.8, y + 0.4, z + (rng() - 0.5) * 0.8, 1.0 + rng() * 1.5, 0.13 + rng() * 0.08, GEMS[(i + k + v) % 5], (rng() - 0.5) * 0.5, (rng() - 0.5) * 0.4); }
+    else for (let k = 0; k < 2; k++) {
+      // a crystal flower
+      const fx = x + (k - 0.5) * 0.9, fz = z + (rng() - 0.5) * 0.7, h = 1.0 + rng() * 0.8, c = GEMS[(i + k * 2 + v) % 5], top = y + 0.4 + h;
+      b.cyl(0.03, 0.045, h, 0x7fd8c0, fx, y + 0.4 + h / 2, fz, 0, 0, 0, { seg: 5 });
+      for (let p = 0; p < 6; p++) { const a = p * PI / 3; b.add(new THREE.OctahedronGeometry(1), p % 2 ? c : tone(c, 0.4), fx + Math.cos(a) * 0.24, top + 0.06, fz + Math.sin(a) * 0.24, 0, -a, 0.35, 0.25, 0.06, 0.12, { glow: true, grad: 0.9 }); }
+      b.sph(0.1, 0xffd86a, fx, top + 0.1, fz, 1, 1, 1, { seg: 6, glow: true, grad: 1 });
+    }
+  }
+};
 // Adds to a builder the mirror image of everything in it: left for right (sides), and upside down in the water.
 // The upside-down copies keep their normals, so the reflection is lit exactly like the real thing.
 function reflectInto(b, sides = true, waterY = WATER_Y) {
@@ -2120,14 +2170,24 @@ const isleInto = (b, r) => {
 // A giant arched looking-glass in a gold frame; it faces +z.
 const greatMirrorInto = (b) => {
   isleInto(b, 3.4);
-  for (const sx of [-1, 1]) b.cyl(0.26, 0.3, 6.2, MGOLD, sx * 2.25, 1.3, 0, 0, 0, 0, { seg: 8 }).sph(0.42, MGOLD_D, sx * 2.25, -1.6, 0, 1, 0.8, 1, { seg: 8 }).sph(0.36, MGOLD_D, sx * 2.25, 4.45, 0, 1, 1, 1, { seg: 8 });
-  b.tor(2.25, 0.28, MGOLD, 0, 4.4, 0, 0, 0, 0, { arc: PI, seg: 18 });
-  b.box(4.4, 6.1, 0.12, 0xb8c4d0, 0, 1.35, -0.1).cyl(2.2, 2.2, 0.12, 0xb8c4d0, 0, 4.4, -0.1, PI / 2, 0, 0, { seg: 24 });
-  glassInto(b, 4.2, 6.0, 0, -1.6, 0);
-  b.add(new THREE.SphereGeometry(1, 16, 10), glassCol(2.3, 4.2, 0.2), 0, 4.4, 0, 0, 0, 0, 2.1, 2.1, 0.02, { glow: true, grad: 1 });
-  gemInto(b, 0, 6.75, 0, 1.1, GEMS[0]);
-  for (let i = 1; i < 6; i++) { const a = i * PI / 6; b.sph(0.2, MGOLD_D, Math.cos(a) * 2.25, 4.4 + Math.sin(a) * 2.25, 0.22, 1, 1, 1, { seg: 6 }); }
-  sparkleInto(b, -1.2, 3.6, 0.2, 0.5); sparkleInto(b, 1.3, 0.6, 0.2, 0.3);
+  const V = 0x7a5ad8, RO = 0xff7ab8;
+  b.box(5.2, 0.6, 1.0, V, 0, -1.6, 0).box(5.4, 0.16, 1.1, MGOLD, 0, -1.26, 0);
+  for (const sx of [-1, 1]) {
+    // twisted columns: a stack of beads, gold and rose by turns
+    for (let i = 0; i < 9; i++) b.sph(0.34, i % 3 === 1 ? RO : i % 3 ? MGOLD_D : MGOLD, sx * 2.35, -0.9 + i * 0.62, 0, 1, 1.05, 1, { seg: 9 });
+    b.box(0.95, 0.3, 0.95, V, sx * 2.35, 4.55, 0).box(1.05, 0.12, 1.05, MGOLD, sx * 2.35, 4.75, 0);
+    // a scroll at the foot of each side
+    b.tor(0.55, 0.16, MGOLD, sx * 3.1, -0.6, 0, 0, 0, 0, { seg: 14 }).tor(0.26, 0.12, MGOLD_D, sx * 3.0, -0.5, 0, 0, 0, 0, { seg: 10 });
+    shardInto(b, sx * 2.35, 4.8, 0, 1.7, 0.26, GEMS[0], sx * -0.12);
+  }
+  b.box(4.3, 6.1, 0.12, V, 0, 1.55, -0.12).cyl(2.35, 2.35, 0.14, V, 0, 4.55, -0.12, PI / 2, 0, 0, { seg: 26 });
+  b.tor(2.3, 0.26, MGOLD, 0, 4.6, 0, 0, 0, 0, { arc: PI, seg: 22 }).tor(2.62, 0.14, RO, 0, 4.6, -0.05, 0, 0, 0, { arc: PI, seg: 22 });
+  paneInto(b, 4.1, 5.9, 0, -1.2, 0, 0.3); b.add(new THREE.CylinderGeometry(2.05, 2.05, 0.02, 20, 1, false, PI / 2, PI), 0x5aa6f3, 0, 4.68, 0, PI / 2, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+  for (let i = 0; i < 9; i++) { const a = (i + 0.5) * PI / 9; b.sph(0.17, i % 2 ? PEARL : MGOLD_D, Math.cos(a) * 2.32, 4.6 + Math.sin(a) * 2.32, 0.24, 1, 1, 1, { seg: 7 }); }
+  // the crown on top: a fan of beads round a great stone
+  for (let i = 0; i < 7; i++) { const a = PI * (i + 0.5) / 7; b.cap(0.15, 0.9, i % 2 ? RO : MGOLD, Math.cos(a) * 0.85, 7.1 + Math.sin(a) * 0.85, -0.05, 0, 0, a - PI / 2, { seg: 7 }); }
+  stoneInto(b, 0, 6.75, 0.1, 0.9, GEMS[1]);
+  sparkleInto(b, -1.1, 3.7, 0.2, 0.55); sparkleInto(b, 1.2, 0.8, 0.2, 0.34);
 };
 // A great round looking-glass on a stand, ringed with gems.
 const roundMirrorInto = (b) => {
@@ -2141,7 +2201,7 @@ const roundMirrorInto = (b) => {
 // Three tall panels that fold, like the mirror in a dressing room.
 const panelInto = (b, w, h) => {
   b.box(w, h, 0.18, MGOLD, 0, -1.8 + h / 2, 0).box(w + 0.2, 0.25, 0.3, MGOLD_D, 0, -1.8 + h, 0).sph(0.3, MGOLD_D, 0, -1.5 + h, 0, 1.4, 1, 0.8, { seg: 7 });
-  glassInto(b, w - 0.4, h - 0.4, 0, -1.6, 0.09, w);
+  paneInto(b, w - 0.4, h - 0.4, 0, -1.6, 0.1, w);
 };
 const tripleMirrorInto = (b) => {
   isleInto(b, 3.8);
@@ -2156,31 +2216,45 @@ const SHARDS = [
   [[0, 0, 6.4, 0, -0.04], [-1.1, 0.2, 4.2, 4, 0.2], [1.1, 0.3, 3.0, 1, -0.26], [0.4, -0.9, 3.6, 2, -0.1], [-0.5, 0.9, 2.2, 3, 0.14]],
 ];
 const crystalsInto = (b, v) => {
-  b.sph(2.3, PEARL, 0, -2.7, 0, 1, 0.42, 1, { seg: 12 });
+  b.sph(2.4, PEARL, 0, -2.7, 0, 1, 0.42, 1, { seg: 12 }).sph(1.1, 0xe4d6f6, 1.7, -2.6, 0.9, 1, 0.5, 1, { seg: 9 }).sph(0.9, 0xd6e8ff, -1.8, -2.6, 0.7, 1, 0.55, 1, { seg: 9 });
   for (const [x, z, h, i, rz] of SHARDS[v]) {
-    const r = 0.32 + h * 0.06;
-    b.add(new THREE.CylinderGeometry(r, r * 1.15, h * 0.82, 6), GEMS[i], x - Math.sin(rz) * h * 0.41, -2.4 + Math.cos(rz) * h * 0.41, z, 0, i, rz, 1, 1, 1, { glow: true, grad: 0.6 });
-    b.add(new THREE.ConeGeometry(r, h * 0.3, 6), 0xffffff, x - Math.sin(rz) * h * 0.97, -2.4 + Math.cos(rz) * h * 0.97, z, 0, i, rz, 1, 1, 1, { glow: true, grad: 0.78 });
+    const r = 0.26 + h * 0.055;
+    shardInto(b, x, -2.2, z, h, r, GEMS[i], rz, z * -0.12);
+    // a few small ones round the foot of each
+    for (let k = 0; k < 2; k++) shardInto(b, x * 1.5 + (k - 0.5) * 0.7, -2.2, z * 1.3 + (k ? 0.6 : -0.5), h * (0.28 + k * 0.1), r * 0.5, GEMS[(i + k + 1) % 5], rz * 1.6 + (k - 0.5) * 0.3, z * -0.2);
   }
-  sparkleInto(b, -0.9, 2.2, 0.6, 0.4);
+  sparkleInto(b, -0.9, 2.2, 0.6, 0.45); sparkleInto(b, 1.1, 0.8, 0.8, 0.28);
 };
 // The glass palace: pearl walls, looking-glass windows and a mirrored dome; the front faces +z.
 const palaceInto = (b) => {
-  b.box(14, 1.0, 9, PEARL, 0, -2.4, 0).box(10, 5.0, 5.6, 0xfdfaff, 0, 0.6, -0.5).box(10.5, 0.3, 6.1, MGOLD, 0, 3.25, -0.5);
-  for (let i = 0; i < 3; i++) b.box(4.4 - i * 0.6, 0.3, 1.2, 0xffffff, 0, -2.75 + i * 0.3, 4.9 - i * 0.5);
-  for (const i of [-2, -1, 1, 2]) { glassInto(b, 1.1, 2.6, i * 1.9, -0.8, 2.32, i * 0.3); b.box(1.3, 0.14, 0.1, MGOLD, i * 1.9, 1.9, 2.34).box(1.3, 0.14, 0.1, MGOLD, i * 1.9, -0.9, 2.34); }
-  b.box(2.0, 3.3, 0.2, MGOLD, 0, -0.25, 2.3).cyl(1.0, 1.0, 0.2, MGOLD, 0, 1.4, 2.3, PI / 2, 0, 0, { seg: 16 });
-  glassInto(b, 1.6, 3.0, 0, -1.8, 2.42, 0.5);
-  b.cyl(2.0, 2.0, 4.0, PEARL, 0, 5.3, -0.5, 0, 0, 0, { seg: 12 }).tor(2.05, 0.14, MGOLD, 0, 7.3, -0.5, PI / 2, 0, 0, { seg: 16 });
-  for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6; b.at(Math.sin(a) * 2.0, 0, -0.5 + Math.cos(a) * 2.0, a, () => glassInto(b, 0.8, 2.2, 0, 4.3, 0.02, i * 0.2)); }
-  b.add(new THREE.SphereGeometry(2.05, 16, 8, 0, PI * 2, 0, PI / 2), glassCol(7.3, 2.05, 0.1), 0, 7.3, -0.5, 0, 0, 0, 1, 1.15, 1, { glow: true, grad: 1 });
-  b.sph(0.34, MGOLD_D, 0, 9.75, -0.5, 1, 1, 1, { seg: 7 }).cone(0.2, 1.5, MGOLD, 0, 10.7, -0.5, 0, 0, 0, { seg: 6 });
-  for (const sx of [-1, 1]) {
-    b.cyl(1.3, 1.4, 7.8, PEARL, sx * 5.6, 2.1, 1.4, 0, 0, 0, { seg: 10 }).tor(1.35, 0.12, MGOLD, sx * 5.6, 6.0, 1.4, PI / 2, 0, 0, { seg: 12 });
-    b.add(new THREE.ConeGeometry(1.6, 3.0, 10, 4), glassCol(6.0, 3.0, sx), sx * 5.6, 7.5, 1.4, 0, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
-    b.sph(0.26, MGOLD_D, sx * 5.6, 9.1, 1.4, 1, 1, 1, { seg: 6 });
-    b.at(sx * 5.6, 0, 1.4, 0, () => { glassInto(b, 0.8, 2.0, 0, 2.6, 1.32, 0.2); glassInto(b, 0.8, 1.6, 0, -0.6, 1.36, 0.6); });
+  const V = 0x8a6ae0, RO = 0xff9acb, SK = 0xe8f2ff;
+  b.box(15, 1.0, 10, PEARL, 0, -2.4, 0).box(14, 0.3, 9, MGOLD, 0, -1.85, 0).box(10, 5.0, 5.6, SK, 0, 0.6, -0.5).box(10.5, 0.3, 6.1, MGOLD, 0, 3.25, -0.5).box(10.3, 0.5, 5.9, RO, 0, 2.86, -0.5);
+  for (let i = 0; i < 4; i++) b.box(5.0 - i * 0.7, 0.3, 1.0, i % 2 ? 0xffe6f3 : 0xffffff, 0, -2.85 + i * 0.3, 5.6 - i * 0.55);
+  // tall windows with round tops between slim columns
+  for (const i of [-2, -1, 1, 2]) {
+    const x = i * 1.9; b.box(1.5, 3.4, 0.12, V, x, 0.7, 2.32); paneInto(b, 1.1, 2.7, x, -0.8, 2.42, i * 0.3);
+    b.cyl(0.75, 0.75, 0.12, V, x, 2.0, 2.32, PI / 2, 0, 0, { seg: 14 }).add(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 14, 1, false, PI / 2, PI), glassCol(1.0, 1.6, i * 0.3), x, 1.9, 2.42, PI / 2, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+    b.box(0.06, 2.9, 0.08, MGOLD, x, 0.6, 2.46).box(1.1, 0.06, 0.08, MGOLD, x, 0.9, 2.46).box(1.7, 0.16, 0.4, MGOLD, x, -0.98, 2.4);
   }
+  for (const x of [-4.8, -2.85, -0.98, 0.98, 2.85, 4.8]) b.cyl(0.15, 0.17, 4.6, 0xffffff, x, 0.5, 2.55, 0, 0, 0, { seg: 8 }).sph(0.24, MGOLD, x, 2.85, 2.55, 1, 0.7, 1, { seg: 7 });
+  b.box(2.0, 3.3, 0.3, MGOLD, 0, -0.25, 2.4).cyl(1.0, 1.0, 0.3, MGOLD, 0, 1.4, 2.4, PI / 2, 0, 0, { seg: 18 });
+  b.box(1.6, 3.2, 0.1, 0x6fb8ff, 0, -0.2, 2.56, 0, 0, 0, { glow: true, grad: 0.7 }).cyl(0.8, 0.8, 0.1, 0xbfe4ff, 0, 1.4, 2.56, PI / 2, 0, 0, { seg: 16, glow: true, grad: 0.9 }).box(0.08, 3.2, 0.06, MGOLD, 0, -0.2, 2.64).sph(0.1, RO, 0.22, -0.3, 2.66, 1, 1, 1, { seg: 6 }).sph(0.1, RO, -0.22, -0.3, 2.66, 1, 1, 1, { seg: 6 });
+  // a balcony round the roof
+  for (let i = 0; i < 13; i++) b.cyl(0.09, 0.12, 0.7, 0xffffff, -4.8 + i * 0.8, 3.75, 2.3, 0, 0, 0, { seg: 6 }); b.box(10.2, 0.14, 0.3, MGOLD, 0, 4.12, 2.3);
+  b.cyl(2.1, 2.2, 4.0, SK, 0, 5.3, -0.5, 0, 0, 0, { seg: 16 }).cyl(2.26, 2.26, 0.4, RO, 0, 6.95, -0.5, 0, 0, 0, { seg: 16 }).tor(2.25, 0.15, MGOLD, 0, 7.25, -0.5, PI / 2, 0, 0, { seg: 20 });
+  for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8; b.at(Math.sin(a) * 2.14, 0, -0.5 + Math.cos(a) * 2.14, a, () => { b.box(1.0, 2.4, 0.06, V, 0, 5.4, 0); paneInto(b, 0.72, 2.0, 0, 4.4, 0.05, i * 0.2); }); }
+  // the dome: looking-glass, with gold ribs like a melon
+  b.add(new THREE.SphereGeometry(2.2, 20, 10, 0, PI * 2, 0, PI / 2), glassCol(7.3, 2.5, 0.1), 0, 7.3, -0.5, 0, 0, 0, 1, 1.25, 1, { glow: true, grad: 1 });
+  for (let i = 0; i < 4; i++) b.add(new THREE.TorusGeometry(2.22, 0.08, 5, 20, PI), MGOLD, 0, 7.3, -0.5, 0, i * PI / 4, 0, 1, 1.25, 1);
+  b.sph(0.36, RO, 0, 10.15, -0.5, 1, 1, 1, { seg: 8 }).cone(0.2, 1.6, MGOLD, 0, 11.2, -0.5, 0, 0, 0, { seg: 6 }); sparkleInto(b, 0, 12.2, -0.5, 0.6);
+  for (const sx of [-1, 1]) for (const [x, z, r, h] of [[5.8, 1.6, 1.35, 7.8], [4.3, -2.6, 1.0, 10.4]]) {
+    b.cyl(r, r * 1.08, h, SK, sx * x, h / 2 - 1.8, z, 0, 0, 0, { seg: 12 }).tor(r + 0.05, 0.13, MGOLD, sx * x, h - 1.9, z, PI / 2, 0, 0, { seg: 14 }).cyl(r + 0.1, r + 0.1, 0.4, RO, sx * x, h - 2.3, z, 0, 0, 0, { seg: 12 });
+    b.add(new THREE.ConeGeometry(r * 1.3, r * 2.5, 12, 1, true).toNonIndexed(), (px, py, pz, i) => (Math.floor(i / 6) % 2 ? 0x5fa8f5 : 0xcfeaff), sx * x, h - 1.8 + r * 1.25, z, 0, 0, 0, 1, 1, 1, { glow: true, grad: 0.8 });
+    b.sph(0.24, MGOLD_D, sx * x, h - 1.7 + r * 2.5, z, 1, 1, 1, { seg: 6 });
+    for (const yy of [h - 4.6, h - 7.6]) b.at(sx * x, 0, z, 0, () => { b.box(0.95, 1.9, 0.08, V, 0, yy + 0.85, r * 1.03); paneInto(b, 0.7, 1.6, 0, yy, r * 1.03 + 0.06, 0.2 + yy); });
+  }
+  // two round hedges of crystal by the steps
+  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) shardInto(b, sx * (3.4 + k * 0.7), -1.8, 4.0 - k * 0.2, 1.8 - k * 0.35, 0.26, GEMS[(k + 1) % 5], sx * -0.12 * k);
 };
 // Far out, a skyline of pale crystal peaks.
 const spiresInto = (b, v) => {
@@ -2194,12 +2268,13 @@ const spiresInto = (b, v) => {
 // Everything that stands still in one stretch of the Land of Mirrors: both sides and both reflections, as one model.
 const mirrorSet = (k) => prefab('mirrorSet' + k, () => {
   const b = new Builder(0.86);
-  if (k === 0) { b.at(11.5, 0, -15, -PI / 2, () => greatMirrorInto(b)); b.at(9, 0, -33, 0.6, () => crystalsInto(b, 0)); }
-  else if (k === 1) { b.at(25, 0, -20, -PI / 2, () => palaceInto(b)); b.at(10.4, 0, -6, -PI / 2 + 0.3, () => roundMirrorInto(b)); b.at(9.5, 0, -36, 2, () => crystalsInto(b, 1)); }
-  else { b.at(12.2, 0, -21, -PI / 2, () => tripleMirrorInto(b)); b.at(8.8, 0, -5, 1.2, () => crystalsInto(b, 2)); }
+  if (k === 0) { b.at(11.5, 0, -15, -PI / 2, () => greatMirrorInto(b)); b.at(9.6, 0, -33, 0.6, () => crystalsInto(b, 0)); }
+  else if (k === 1) { b.at(25, 0, -20, -PI / 2, () => palaceInto(b)); b.at(10.8, 0, -6, -PI / 2 + 0.3, () => roundMirrorInto(b)); b.at(10.2, 0, -36, 2, () => crystalsInto(b, 1)); }
+  else { b.at(12.2, 0, -21, -PI / 2, () => tripleMirrorInto(b)); b.at(9.6, 0, -5, 1.2, () => crystalsInto(b, 2)); }
+  pearlBankInto(b, k);
   if (k !== 1) spiresInto(b, k);
   reflectInto(b);
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 // A gold picture frame over the pier, to run through, with a mirror ball hanging in it.
 const mirrorGate = () => prefab('mirrorGate', () => {
@@ -2209,6 +2284,10 @@ const mirrorGate = () => prefab('mirrorGate', () => {
     b.sph(0.5, MGOLD_D, sx * 5.3, 7.05, 0, 1, 1, 0.8, { seg: 8 }).tor(0.5, 0.12, MGOLD, sx * 4.5, 6.2, 0, 0, 0, 0, { seg: 12 }).tor(0.34, 0.1, MGOLD, sx * 3.75, 6.5, 0, 0, 0, 0, { seg: 10 });
     gemInto(b, sx * 5.3, 7.4, 0, 0.7, GEMS[sx > 0 ? 0 : 1]);
   }
+  // rose panels let into the gold, pearls along them, and a swag of beads under the top bar
+  for (const sx of [-1, 1]) { b.box(0.3, 7.4, 0.66, 0xff7ab8, sx * 5.3, 2.4, 0); for (let i = 0; i < 6; i++) b.sph(0.11, PEARL, sx * 5.3, -0.6 + i * 1.2, 0.34, 1, 1, 0.6, { seg: 6 }); }
+  for (let i = 0; i < 9; i++) b.sph(0.12, i % 2 ? PEARL : 0xff7ab8, -4.0 + i, 7.02, 0.32, 1, 1, 0.6, { seg: 6 });
+  for (const sx of [-1, 1]) for (let i = 0; i <= 8; i++) { const u = i / 8; b.add(new THREE.OctahedronGeometry(i % 2 ? 0.1 : 0.15), GEMS[i % 5], sx * (0.8 + u * 2.4), 6.55 - Math.sin(u * PI) * 0.55, 0, 0, 0, 0, 1, 1.4, 1, { glow: true, grad: 1 }); }
   b.box(11.2, 0.6, 0.5, MGOLD, 0, 7.0, 0).box(11.2, 0.26, 0.6, MGOLD_D, 0, 7.0, 0).sph(0.7, MGOLD_D, 0, 7.5, 0, 1.5, 0.8, 0.7, { seg: 9 });
   gemInto(b, 0, 7.8, 0, 0.9, GEMS[3]);
   b.cyl(0.02, 0.02, 0.6, MSILV, 0, 6.4, 0, 0, 0, 0, { seg: 4 });
@@ -2250,18 +2329,98 @@ const glassSwan = () => prefab('glassSwan', () => {
 
 // ---------- the Museum ----------
 const MUS_W = 10.3, MUS_H = 9, GALLERY = 0x2f7f86, GALLERY_D = 0x266a70, STONEW = 0xeee4cc, STONEW_D = 0xd6c8a8;
+// What is on the walls of each stretch: great painted murals behind the exhibits, and arched niches with treasures in the bays between.
+// Everything here is built on a wall at z = 0 that faces +z.
+const muralInto = (b, kind) => {
+  const W = 8.2, Y0 = 1.62, H = 5.3, o = { grad: 1 }, z = 0.05;
+  const sheet = (w, h, c, x, y, d = 0) => b.box(w, h, 0.02, c, x, Y0 + y + h / 2, z + d, 0, 0, 0, { ...o, sharp: true });
+  const disc = (r, c, x, y, d = 0, sx = 1, sy = 1) => b.add(new THREE.CircleGeometry(r, r > 0.6 ? 26 : 14), c, x, Y0 + y, z + d + 0.012, 0, 0, 0, sx, sy, 1, o);
+  const tri = (x0, x1, xt, y0, y1, c, d) => b.flat([[[x0, Y0 + y0, z + d], [x1, Y0 + y0, z + d], [xt, Y0 + y1, z + d]]], c, 0, 0, 0, 0, 0, 0, o);
+  // the frame: a gold moulding with corner blocks
+  for (const sy of [0, 1]) b.box(W + 0.5, 0.26, 0.2, MGOLD, 0, Y0 + sy * H, 0.06); for (const sx of [-1, 1]) b.box(0.26, H, 0.2, MGOLD, sx * (W / 2 + 0.12), Y0 + H / 2, 0.06);
+  for (const sx of [-1, 1]) for (const sy of [0, 1]) b.box(0.5, 0.5, 0.26, MGOLD_D, sx * (W / 2 + 0.12), Y0 + sy * H, 0.06).sph(0.14, 0xe5503b, sx * (W / 2 + 0.12), Y0 + sy * H, 0.2, 1, 1, 0.5, { seg: 7 });
+  if (kind === 0) {      // long ago: a smoking mountain, ferns and two long-necks
+    sheet(W, H, 0xffd9a0, 0, 0); sheet(W, 2.0, 0xffc27a, 0, 2.2, 0.004); disc(0.75, 0xfff2b8, 2.6, 4.2, 0.02);
+    tri(-3.9, 0.6, -1.7, 1.4, 4.4, 0xb8604a, 0.03); tri(-2.35, -1.05, -1.7, 3.55, 4.4, 0xff7a3c, 0.036); for (let i = 0; i < 4; i++) disc(0.32 + i * 0.1, 0xfff0e0, -1.5 + i * 0.5, 4.5 + i * 0.12, 0.03);
+    disc(2.6, 0x8fbf5a, -2.4, 0.2, 0.05, 1.2, 0.6); disc(2.8, 0x6fa848, 2.4, 0.0, 0.06, 1.2, 0.62);
+    for (const [x, s, c] of [[1.6, 1, 0x3f8f8a], [-2.6, 0.7, 0x4f7fb8]]) { disc(0.8 * s, c, x, 1.75 * s + 0.35, 0.08, 1.25, 0.72); for (let i = 0; i < 6; i++) disc((0.3 - i * 0.025) * s, c, x + (0.8 + i * 0.16) * s, (2.0 + i * 0.34) * s + 0.35, 0.08); disc(0.3 * s, c, x + 1.85 * s, 4.05 * s + 0.35, 0.08, 1.4, 0.8); disc(0.05 * s, 0xffffff, x + 1.9 * s, 4.12 * s + 0.35, 0.1); for (const l of [-0.6, 0.55]) b.box(0.3 * s, 1.3 * s, 0.02, c, x + l * s, Y0 + 0.35 + 0.85 * s, z + 0.08, 0, 0, 0, o); }
+    for (const x of [-3.6, -0.5, 3.6]) for (let i = 0; i < 5; i++) b.cap(0.1, 0.9, i % 2 ? 0x2f7a3c : 0x3f9a4a, x + (i - 2) * 0.2, Y0 + 0.5, z + 0.1, 0, 0, (2 - i) * 0.4, { seg: 4, ...o });
+  } else if (kind === 1) {      // the night sky, with ringed planets and a comet
+    sheet(W, H, 0x24347a, 0, 0); disc(2.6, 0x34489a, -1.6, 2.4, 0.01, 1.4, 0.9);
+    for (let i = 0; i < 26; i++) b.box(0.09, 0.09, 0.02, i % 4 ? 0xffffff : 0xffe27a, -3.8 + (i * 2.71) % 7.6, Y0 + 0.4 + (i * 1.83) % 4.6, z + 0.03, 0, 0, 0.785, { glow: true, grad: 1 });
+    disc(0.95, 0xffa86a, 2.0, 3.4, 0.05); b.box(3.0, 0.16, 0.02, 0xffe8b8, 2.0, Y0 + 3.4, z + 0.1, 0, 0, 0.3, o); disc(0.55, 0x6fd8c8, -2.8, 1.5, 0.05); disc(0.36, 0xff8fb8, 0.2, 1.2, 0.05); disc(0.42, 0xffffff, -2.0, 4.2, 0.05); tri(-1.8, -1.9, 0.6, 4.05, 4.9, 0xbfe0ff, 0.045);
+  } else if (kind === 2) {      // Egypt: three pyramids, a red sun and a green river
+    sheet(W, H, 0xffcf8a, 0, 0); disc(0.95, 0xff7a4a, 0.4, 3.9, 0.02); sheet(W, 1.9, 0xf0b060, 0, 0, 0.02);
+    for (const [x, w, h] of [[-2.2, 1.9, 3.0], [1.8, 2.2, 3.4], [-0.2, 1.1, 2.4]]) { tri(x - w, x + w, x, 1.3, h + 0.9, 0xe8b868, 0.03); tri(x + w * 0.1, x + w, x, 1.3, h + 0.9, 0xc08a48, 0.034); }
+    sheet(W, 0.7, 0x3fa8a0, 0, 0.3, 0.05); for (const x of [-3.3, 3.3]) { b.box(0.18, 2.0, 0.02, 0x8a5a3c, x, Y0 + 1.7, z + 0.07, 0, 0, 0.06, o); for (let i = 0; i < 6; i++) b.cap(0.09, 0.8, 0x3f9a5a, x + Math.cos(i * 0.63) * 0.45, Y0 + 2.75 + Math.sin(i * 0.63) * 0.2, z + 0.08, 0, 0, i * 0.63 - PI / 2, { seg: 4, ...o }); }
+  } else if (kind === 3) {      // the deep blue sea, a sailing ship and a whale that has come up to look
+    sheet(W, H, 0xbfe6fa, 0, 0); disc(0.7, 0xfff0a8, -2.9, 4.3, 0.02); for (const [x, y] of [[1.0, 4.5], [3.2, 3.9]]) disc(0.6, 0xffffff, x, y, 0.02, 1.7, 0.5);
+    for (let k = 0; k < 3; k++) { sheet(W, 1.7 - k * 0.5, [0x5ab8e0, 0x3a90cc, 0x2a6cb0][k], 0, 0, 0.03 + k * 0.05); for (let i = 0; i < 8; i++) disc(0.52, [0x5ab8e0, 0x3a90cc, 0x2a6cb0][k], -3.6 + i * 1.03, 1.68 - k * 0.5, 0.03 + k * 0.05, 1, 0.42); }
+    b.box(2.0, 0.55, 0.03, 0x8a4a2e, 1.5, Y0 + 1.9, z + 0.05, 0, 0, 0, o).box(0.08, 2.6, 0.03, 0x6a3a22, 1.5, Y0 + 3.2, z + 0.05, 0, 0, 0, o); for (const [x, y, w, h] of [[1.5, 2.5, 1.5, 0.8], [1.5, 3.4, 1.1, 0.7]]) sheet(w, h, 0xfff8e8, x, y, 0.06); tri(1.5, 1.5, 2.1, 4.3, 4.6, 0xe5503b, 0.06);
+    disc(1.1, 0x34508a, -2.0, 1.35, 0.06, 1.35, 0.8); disc(0.1, 0xffffff, -2.9, 1.6, 0.09); disc(0.05, 0x101828, -2.92, 1.6, 0.11); for (const s of [-1, 1]) disc(0.22, 0xffffff, -2.0 + s * 0.24, 2.9, 0.06, 1.2, 0.8); b.box(0.1, 0.7, 0.02, 0xffffff, -2.0, Y0 + 2.5, z + 0.06, 0, 0, 0, o);
+  } else if (kind === 4) {      // knights: a castle on green hills
+    sheet(W, H, 0xa8d8f0, 0, 0); disc(2.8, 0x8fc46a, -2.4, 0.4, 0.02, 1.3, 0.62); disc(3.0, 0x6fae52, 2.6, 0.0, 0.03, 1.2, 0.6);
+    sheet(2.6, 1.5, 0xe8dcc8, -1.4, 1.7, 0.05); for (const x of [-2.9, -1.4, 0.1]) { sheet(0.8, x === -1.4 ? 3.0 : 2.3, 0xd8c8ac, x, 1.6, 0.06); tri(x - 0.55, x + 0.55, x, x === -1.4 ? 4.6 : 3.9, x === -1.4 ? 5.2 : 4.7, x === -1.4 ? 0xe5503b : 0x4f7fd8, 0.07); } b.box(0.7, 0.9, 0.02, 0x7a4a2e, -1.4, Y0 + 2.0, z + 0.09, 0, 0, 0, o);
+    // a small, sleepy dragon curled up on the other hill
+    disc(0.75, 0x9a5ac8, 2.4, 2.05, 0.06, 1.25, 0.8); disc(0.36, 0x9a5ac8, 1.45, 2.05, 0.08, 1.2, 0.85); tri(2.2, 3.1, 2.9, 2.5, 3.6, 0xc88ae8, 0.055); disc(0.05, 0x2a1a3a, 1.35, 2.12, 0.1, 1.8, 0.6); for (let i = 0; i < 3; i++) disc(0.09 + i * 0.05, 0xffffff, 1.0 - i * 0.22, 2.35 + i * 0.3, 0.06);
+  } else {      // a garden: rows of tulips and a windmill
+    sheet(W, H, 0xffe4ec, 0, 0); disc(0.7, 0xffd86a, 3.0, 4.2, 0.02); sheet(W, 2.2, 0x7fc466, 0, 0, 0.02);
+    tri(-3.3, -1.3, -2.3, 1.9, 5.0, 0xfff6e2, 0.03); for (let i = 0; i < 4; i++) b.box(0.3, 1.7, 0.02, 0xe5503b, -2.3 + Math.cos(i * PI / 2 + 0.5) * 0.85, Y0 + 4.0 + Math.sin(i * PI / 2 + 0.5) * 0.85, z + 0.06, 0, 0, i * PI / 2 + 0.5 - PI / 2, o);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 11; i++) { const x = -3.8 + i * 0.76, y = 1.5 - r * 0.5; b.box(0.05, 0.4, 0.02, 0x3f8f3c, x, Y0 + y - 0.1, z + 0.04 + r * 0.02, 0, 0, 0, o); disc(0.18, [0xe5405a, 0xffb52e, 0xb06ae0][r], x, y + 0.2, 0.05 + r * 0.02, 0.9, 1.2); }
+  }
+};
+const nicheInto = (b, kind) => {
+  // an arched recess, painted plum, with a gold scallop over the treasure
+  const y0 = 1.42;
+  b.box(3.0, 3.6, 0.04, 0x9a3a5a, 0, y0 + 1.8, 0.05).cyl(1.5, 1.5, 0.04, 0x9a3a5a, 0, y0 + 3.6, 0.05, PI / 2, 0, 0, { seg: 20 });
+  for (let i = 0; i < 7; i++) { const a = PI * (i + 0.5) / 7; b.cone(0.3, 1.15, i % 2 ? 0xffe9c0 : MGOLD, Math.cos(a) * 0.75, y0 + 3.62 + Math.sin(a) * 0.75, 0.1, 0, 0, a + PI / 2, { seg: 5 }); } b.sph(0.26, MGOLD_D, 0, y0 + 3.66, 0.14, 1, 1, 0.6, { seg: 8 });
+  b.tor(1.6, 0.16, STONEW, 0, y0 + 3.6, 0.1, 0, 0, 0, { arc: PI, seg: 16, tseg: 5 });
+  for (const sx of [-1, 1]) b.cyl(0.17, 0.2, 3.5, 0xffffff, sx * 1.6, y0 + 1.8, 0.14, 0, 0, 0, { seg: 8 }).box(0.55, 0.22, 0.45, MGOLD, sx * 1.6, y0 + 3.6, 0.14).box(0.55, 0.22, 0.45, MGOLD, sx * 1.6, y0 + 0.1, 0.14);
+  b.box(3.8, 0.24, 0.8, STONEW, 0, y0 + 0.02, 0.3);
+  if (kind === 0) bustInto(b, 0, y0 + 0.14, 0.42, 1.75);
+  else if (kind === 1) vaseInto(b, 0, y0 + 0.14, 0.42, 1.2, 0xffe9c0, 0x2f7f86);
+  else if (kind === 2) { b.sph(0.7, 0x5a4ab0, 0, y0 + 0.36, 0.42, 1.2, 0.4, 0.6, { seg: 10 }); b.add(new THREE.OctahedronGeometry(1, 0), (x, y, z, i) => [0x8fe6ff, 0xdff8ff, 0x4fb8e8, 0xb8f0ff][Math.floor(i / 3) % 4], 0, y0 + 1.5, 0.45, 0, 0.5, 0, 0.62, 0.95, 0.45, { glow: true, grad: 0.9 }); }
+  else { // a golden cup, won by somebody a very long time ago
+    b.cyl(0.42, 0.5, 0.3, 0x5a3420, 0, y0 + 0.28, 0.42, 0, 0, 0, { seg: 10 }).cyl(0.1, 0.26, 0.6, MGOLD, 0, y0 + 0.72, 0.42, 0, 0, 0, { seg: 8 }).cyl(0.68, 0.24, 1.1, MGOLD, 0, y0 + 1.5, 0.42, 0, 0, 0, { seg: 12 }).tor(0.68, 0.07, MGOLD_D, 0, y0 + 2.05, 0.42, PI / 2, 0, 0, { seg: 14, tseg: 5 });
+    for (const sx of [-1, 1]) b.tor(0.34, 0.07, MGOLD_D, sx * 0.72, y0 + 1.6, 0.42, 0, 0, 0, { seg: 12, tseg: 5 }); starInto(b, 0, y0 + 1.5, 0.98, 0.5, 0xfff3c8); }
+};
+const museumWalls = (v, first) => prefab('museumWalls' + v + (first ? 'f' : ''), () => {
+  const b = new Builder(0.92);
+  const at = (side, z, fn) => b.at(side * MUS_W, 0, z, -side * PI / 2, fn), M = (side, z, k) => at(side, z, () => muralInto(b, k)), N = (side, z, k) => at(side, z, () => nicheInto(b, k));
+  if (v === 0) { M(1, -20, 0); N(1, -10, 2); N(1, -30, 1); N(-1, -10, 3); N(-1, -30, 0); }
+  else if (v === 1) { M(1, -10, 4); M(1, -30, 2); M(-1, -20, 1); N(1, -20, 3); N(-1, -10, 1); N(-1, -30, 2); }
+  else if (v === 2) { N(1, -20, 0); M(-1, -10, 4); M(-1, -30, 5); N(-1, -20, 2); }
+  else { M(1, -10, 1); M(1, -20, 3); M(1, -30, 5); M(-1, -10, 2); N(-1, -20, 3); }
+  if (!first) { N(1, 0, (v + 1) % 4); N(-1, 0, (v + 3) % 4); }
+  return b.build({ receive: false });
+});
 // One stretch of the great hall: chequered marble either side of the boards, gallery walls, and arches overhead open to the sky.
 const museumHall = () => prefab('museumHall', () => {
-  const b = new Builder(0.88), g = new THREE.Group();
+  const b = new Builder(0.88), g = new THREE.Group(), WALL = 0x45aab0, WALL2 = 0x5cc0c2;
   for (const sx of [-1, 1]) {
-    const [fg, fc] = painted(new THREE.BoxGeometry(5.6, 0.3, CHUNK, 4, 1, 29), (x, y, z) => ((Math.floor((x + 2.8) / 1.4) + Math.floor((z + CHUNK / 2) / (CHUNK / 29))) & 1 ? 0xfbf8f0 : 0x56687a));
+    const [fg, fc] = painted(new THREE.BoxGeometry(5.6, 0.3, CHUNK, 4, 1, 29), (x, y, z) => ((Math.floor((x + 2.8) / 1.4) + Math.floor((z + CHUNK / 2) / (CHUNK / 29))) & 1 ? 0xfbf8f0 : 0x6a8fa8));
     b.add(fg, fc, sx * (DECK_HALF + 2.8), -0.15, -CHUNK / 2, 0, 0, 0, 1, 1, 1, { grad: 1 });
-    b.box(0.6, MUS_H, CHUNK, GALLERY, sx * (MUS_W + 0.3), MUS_H / 2, -CHUNK / 2, 0, 0, 0, { grad: 0.9 }).box(0.7, 1.3, CHUNK, STONEW, sx * (MUS_W + 0.28), 0.65, -CHUNK / 2).box(0.76, 0.12, CHUNK, STONEW_D, sx * (MUS_W + 0.28), 1.36, -CHUNK / 2);
+    b.box(0.24, 0.05, CHUNK, MGOLD, sx * (DECK_HALF + 0.02), 0.012, -CHUNK / 2).box(0.5, 0.05, CHUNK, 0x9a3a5a, sx * (MUS_W - 0.3), 0.012, -CHUNK / 2);
+    const wx = (d) => sx * (MUS_W - d);
+    b.box(0.6, MUS_H, CHUNK, WALL, sx * (MUS_W + 0.3), MUS_H / 2, -CHUNK / 2, 0, 0, 0, { grad: 0.94 }).box(0.7, 1.3, CHUNK, STONEW, sx * (MUS_W + 0.28), 0.65, -CHUNK / 2).box(0.76, 0.12, CHUNK, STONEW_D, sx * (MUS_W + 0.28), 1.36, -CHUNK / 2);
     b.box(0.9, 0.5, CHUNK, STONEW, sx * (MUS_W + 0.25), MUS_H - 0.05, -CHUNK / 2).box(0.96, 0.12, CHUNK, MGOLD, sx * (MUS_W + 0.22), MUS_H - 0.42, -CHUNK / 2);
+    // the wallpaper: paler stripes, each with a row of gold flowers; panels along the skirting; and a painted frieze up by the roof
+    for (let i = 0; i < 20; i++) {
+      const z = -1 - i * 2; if (i % 5 === 2) continue;      // (there is a pilaster here)
+      b.box(0.03, 5.7, 0.95, WALL2, wx(0), 4.3, z, 0, 0, 0, { grad: 0.96, sharp: true }); for (let k = 0; k < 3; k++) b.add(new THREE.OctahedronGeometry(0.17, 0), 0xffe6a0, wx(0.02), 2.7 + k * 1.7, z, 0, 0, 0, 0.25, 1.35, 0.8);
+      b.box(0.05, 0.75, 1.6, STONEW_D, wx(0.07), 0.68, z, 0, 0, 0, { sharp: true }).box(0.05, 0.55, 1.4, 0xfff8e6, wx(0.095), 0.68, z, 0, 0, 0, { sharp: true });
+    }
+    b.box(0.08, 0.95, CHUNK, 0xfff2d8, wx(0.02), 7.85, -CHUNK / 2).box(0.14, 0.1, CHUNK, MGOLD, wx(0.02), 7.35, -CHUNK / 2);
+    for (let i = 0; i < 20; i++) { const z = -1 - i * 2; b.cyl(0.3, 0.3, 0.08, i % 2 ? 0xe5503b : 0x3a7ad0, wx(0.06), 7.88, z, 0, 0, PI / 2, { seg: 10, sharp: true }).cyl(0.13, 0.13, 0.1, MGOLD, wx(0.07), 7.88, z, 0, 0, PI / 2, { seg: 8, sharp: true }).box(0.06, 0.1, 1.1, 0x45aab0, wx(0.05), 7.88, z - 1, 0, 0, 0, { sharp: true }).box(0.06, 0.4, 0.1, 0x45aab0, wx(0.05), 7.88, z - 1, 0, 0, 0, { sharp: true }); }
     b.box(3.2, 3.6, CHUNK, 0x8a7a66, sx * (MUS_W + 1.6), -1.9, -CHUNK / 2);
-    for (let i = 0; i < 4; i++) { const z = -5 - i * 10; b.box(0.5, MUS_H - 0.3, 1.0, STONEW, sx * (MUS_W - 0.2), (MUS_H - 0.3) / 2, z).box(0.6, 0.4, 1.2, STONEW_D, sx * (MUS_W - 0.2), 0.2, z).box(0.64, 0.3, 1.24, MGOLD, sx * (MUS_W - 0.2), MUS_H - 0.6, z); }
+    for (let i = 0; i < 4; i++) {
+      // fluted pilasters with gold capitals, and a lit globe on each
+      const z = -5 - i * 10; b.box(0.5, MUS_H - 0.3, 1.1, STONEW, sx * (MUS_W - 0.2), (MUS_H - 0.3) / 2, z).box(0.64, 0.5, 1.3, STONEW_D, sx * (MUS_W - 0.2), 0.25, z).box(0.7, 0.4, 1.34, MGOLD, sx * (MUS_W - 0.2), MUS_H - 0.65, z).box(0.6, 0.16, 1.2, MGOLD_D, sx * (MUS_W - 0.2), MUS_H - 1.05, z);
+      for (const dz of [-0.33, 0, 0.33]) b.box(0.06, 6.2, 0.16, 0xfffaf0, wx(0.46), 4.2, z + dz, 0, 0, 0, { sharp: true });
+      b.cyl(0.05, 0.05, 0.5, MGOLD, wx(0.7), 5.4, z, 0, 0, PI / 2, { seg: 6 }).cyl(0.22, 0.12, 0.16, MGOLD, wx(0.95), 5.45, z, 0, 0, 0, { seg: 8 }).sph(0.26, 0xfff0c0, wx(0.95), 5.72, z, 1, 1.1, 1, { glow: true, seg: 9, grad: 1 });
+    }
     // the velvet rope along the edge of the boards
-    for (let i = 0; i < 8; i++) { stanchionInto(b, sx * (DECK_HALF + 0.3), -i * 5); ropeInto(b, sx * (DECK_HALF + 0.3), -i * 5, sx * (DECK_HALF + 0.3), -i * 5 - 5, 0.8, 0.16); }
+    for (let i = 0; i < 8; i++) { stanchionInto(b, sx * (DECK_HALF + 0.3), -i * 5); ropeInto(b, sx * (DECK_HALF + 0.3), -i * 5, sx * (DECK_HALF + 0.3), -i * 5 - 5, 0.8, 0.16, 0x3a62d0); }
     b.box(0.2, 0.24, CHUNK, 0x8a5a3c, sx * 6.5, 12.36, -CHUNK / 2);
   }
   b.box(0.3, 0.3, CHUNK, 0x8a5a3c, 0, 13.45, -CHUNK / 2);
@@ -2269,9 +2428,11 @@ const museumHall = () => prefab('museumHall', () => {
     const z = -5 - i * 10;
     b.add(new THREE.TorusGeometry(MUS_W, 0.3, 6, 22, PI), STONEW, 0, MUS_H, z, 0, 0, 0, 1, 0.43, 1).add(new THREE.TorusGeometry(MUS_W - 0.36, 0.08, 5, 22, PI), MGOLD, 0, MUS_H, z, 0, 0, 0, 1, 0.43, 1);
     for (const sx of [-1, 1]) {
-      const c = [0xc23b2e, 0x2f62c0, 0xf2c230, 0x4fae56][(i + (sx > 0 ? 0 : 2)) % 4];
-      b.box(1.1, 2.6, 0.05, c, sx * 6.5, 10.9, z).cone(0.55, 0.5, c, sx * 6.5, 9.36, z, PI, PI / 4, 0, { seg: 4 }).cyl(0.2, 0.2, 0.06, 0xfdf6e6, sx * 6.5, 11.2, z, PI / 2, 0, 0, { seg: 10 });
-      b.cyl(0.015, 0.015, 2.0, 0x6a747c, sx * 3.0, 12.2, z, 0, 0, 0, { seg: 4 }).sph(0.34, 0xfff3c8, sx * 3.0, 11.0, z, 1, 1, 1, { glow: true, seg: 8, grad: 1 }).cyl(0.2, 0.1, 0.14, MGOLD, sx * 3.0, 11.36, z, 0, 0, 0, { seg: 8 });
+      const c = [0xe04a3a, 0x3a7ad0, 0xffb52e, 0x4fae56][(i + (sx > 0 ? 0 : 2)) % 4];
+      b.box(1.1, 2.6, 0.05, c, sx * 6.5, 10.9, z).box(0.14, 2.6, 0.06, 0xfff2d8, sx * 6.5 - 0.38, 10.9, z).box(0.14, 2.6, 0.06, 0xfff2d8, sx * 6.5 + 0.38, 10.9, z).cone(0.55, 0.5, c, sx * 6.5, 9.36, z, PI, PI / 4, 0, { seg: 4 }).cyl(0.2, 0.2, 0.08, 0xfdf6e6, sx * 6.5, 11.2, z, PI / 2, 0, 0, { seg: 10 });
+      // a chandelier of three lamps
+      b.cyl(0.015, 0.015, 1.7, 0x6a747c, sx * 3.0, 12.3, z, 0, 0, 0, { seg: 4 }).cyl(0.5, 0.42, 0.1, MGOLD, sx * 3.0, 11.4, z, 0, 0, 0, { seg: 10 }).cone(0.16, 0.4, MGOLD_D, sx * 3.0, 11.2, z, PI, 0, 0, { seg: 6 });
+      for (let k = 0; k < 3; k++) b.sph(0.24, 0xfff3c8, sx * 3.0 + Math.cos(k * 2.094) * 0.46, 11.62, z + Math.sin(k * 2.094) * 0.46, 1, 1.15, 1, { glow: true, seg: 7, grad: 1 });
     }
   }
   g.add(b.build({ material: MAT.double }));
@@ -4213,7 +4374,7 @@ const LAMPS = {
   15: null,
   16: null,
   17: null,
-  18: null,
+  18: mirrorLamp,
   19: null,
   20: null,
   21: null,
@@ -4249,7 +4410,7 @@ const GARLANDS = {
   15: null,
   16: null,
   17: null,
-  18: null,
+  18: mirrorGarland,
   19: null,
   20: null,
   21: null,
@@ -4456,6 +4617,7 @@ export function populate(group, rawIndex, zone, anim) {
     // the Museum: a great hall of treasures built over the pier, with a different show in every bay
     place(group, museumHall(), 0, 0, 0);
     const k = index % ZONE_CHUNKS, v = index % 4, R = (o, z, x = 8.3) => place(group, o, x, 0, z, -PI / 2), Lf = (o, z, x = 8.3) => place(group, o, -x, 0, z, PI / 2);
+    place(group, museumWalls(v, k === 0), 0, 0, 0);
     if (k === 0) place(group, museumFront(), 0, 0, 1.0);
     if (k === ZONE_CHUNKS - 1) place(group, museumFront(), 0, 0, -CHUNK - 1.0, PI);
     if (v === 0) { R(exDino(), -20, 8.2); Lf(exPaintings(0), -20, MUS_W); place(group, exWhale(), -6.6, 8.7, -20); }

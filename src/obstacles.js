@@ -1281,7 +1281,7 @@ def('crow', 'deco', 2.4, 1.0, 1.5, (b) => {
 });
 
 // ---------- the Land of Mirrors ----------
-export const MGOLD = 0xf2c230, MGOLD_D = 0xc9962a, MSILV = 0xe2eaf4, PEARL = 0xfbf6ff, GEMS = [0xff8fc8, 0x8fe6ff, 0xfff3a8, 0xc8a8ff, 0x9ff5c8];
+export const MGOLD = 0xffd257, MGOLD_D = 0xe3a63a, MSILV = 0xe2eaf4, PEARL = 0xfbf6ff, GEMS = [0xff8fc8, 0x8fe6ff, 0xfff3a8, 0xc8a8ff, 0x9ff5c8];
 const _g1 = new THREE.Color(), _g2 = new THREE.Color(), _gw = new THREE.Color(0xffffff);
 // The colour of looking-glass: sky blue at the top fading to pearl at the foot, with streaks of light slanting across it.
 export const glassCol = (y0, h, ph = 0) => (x, y, z) => {
@@ -1312,30 +1312,61 @@ export function sparkleInto(b, x, y, z, s, col = 0xffffff) {
   b.add(new THREE.OctahedronGeometry(1), col, x, y, z, 0, 0, 0, s * 0.16, s, s * 0.16, { glow: true, grad: 1 });
   b.add(new THREE.OctahedronGeometry(1), col, x, y, z, 0, 0, 0, s, s * 0.16, s * 0.16, { glow: true, grad: 1 });
 }
-def('handMirror', 'low', 1.45, 0.95, 1.0, (b) => {
-  // a giant hand mirror, propped up on a little gold easel
-  b.cyl(0.05, 0.05, 1.0, MGOLD_D, 0, 0.4, -0.3, -0.55, 0, 0, { seg: 6 });
-  for (const sx of [-1, 1]) b.cyl(0.045, 0.045, 0.9, MGOLD_D, sx * 0.36, 0.42, 0.05, 0.32, 0, sx * 0.1, { seg: 6 });
-  b.box(1.0, 0.07, 0.16, MGOLD, 0, 0.16, 0.22);
-  b.at(0.1, 0.52, 0.07, 0, () => {
-    b.cyl(0.42, 0.42, 0.07, MGOLD, 0, 0, 0, PI / 2 - 0.32, 0, 0, { seg: 18 }).tor(0.42, 0.05, MGOLD_D, 0, 0, 0.0, -0.32, 0, 0, { seg: 18 });
-    b.add(new THREE.SphereGeometry(1, 14, 10), glassCol(0.2, 0.75), 0, 0.012, 0.04, -0.32, 0, 0, 0.36, 0.36, 0.02, { glow: true, grad: 1 });
+// A colour mixed towards white (k above 0) or darkened (k below 0).
+export const tone = (c, k) => { const q = new THREE.Color(c); return (k > 0 ? q.lerp(_gw, k) : q.multiplyScalar(1 + k)).getHex(); };
+// Colours for the faces of a cut stone: every flat face (n corners each) takes the next of a few tones, so it sparkles like a gem.
+const facets = (c, n = 3) => { const T = [0.05, 0.42, -0.2, 0.68, -0.08, 0.26, -0.3, 0.5].map((k) => tone(c, k)); return (x, y, z, i) => T[(Math.floor(i / n) * 3) % 8]; };
+// A six-sided crystal growing up from (x, y, z), h high, leaning by rz and rx.
+export function shardInto(b, x, y, z, h, r, col, rz = 0, rx = 0) {
+  const o = { glow: true, grad: 0.78 }, e = new THREE.Euler(rx, 0, rz), up = (k) => new THREE.Vector3(0, k, 0).applyEuler(e);
+  const p = up(h * 0.36), q = up(h * 0.86);
+  b.add(new THREE.CylinderGeometry(r, r * 0.86, h * 0.72, 6, 1, true).toNonIndexed(), facets(col, 6), x + p.x, y + p.y, z + p.z, rx, 0, rz, 1, 1, 1, o);
+  b.add(new THREE.ConeGeometry(r, h * 0.28, 6, 1, true).toNonIndexed(), facets(tone(col, 0.45), 6), x + q.x, y + q.y, z + q.z, rx, 0, rz, 1, 1, 1, o);
+}
+// A cut stone, s across, sitting at (x, y, z).
+export function stoneInto(b, x, y, z, s, col, ry = 0, rz = 0) {
+  b.add(new THREE.IcosahedronGeometry(0.5, 0), facets(col), x, y + s * 0.42, z, 0.3, ry, rz, s, s * 0.9, s, { glow: true, grad: 0.85 });
+}
+// A gold scallop shell of beads, to crown a frame: n beads fanned out over radius r.
+const fanInto = (b, x, y, z, r, n = 5, c = MGOLD) => { for (let i = 0; i < n; i++) { const a = PI * (i + 0.5) / n; b.cap(r * 0.2, r * 0.5, i % 2 ? MGOLD_D : c, x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, z, 0, 0, a - PI / 2, { seg: 6 }); } b.sph(r * 0.28, 0xff8fc8, x, y + r * 0.08, z + r * 0.16, 1, 1, 0.7, { seg: 8 }); };
+def('handMirror', 'low', 1.5, 0.98, 1.0, (b) => {
+  // a giant hand mirror having a rest on a velvet cushion; it has seen itself, and likes what it sees
+  b.add(new THREE.SphereGeometry(1, 14, 8), 0x8a5ae0, 0, 0.17, -0.02, 0, 0, 0, 0.74, 0.2, 0.46);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.sph(0.08, MGOLD, sx * 0.62, 0.15, sz * 0.34 - 0.02, 1, 1, 1, { seg: 7 }).cone(0.05, 0.12, MGOLD_D, sx * 0.7, 0.07, sz * 0.4 - 0.02, 0, 0, sx * 0.5, { seg: 6 });
+  b.at(0, 0.58, 0, 0, () => {
+    const t = -0.42;
+    b.cyl(0.47, 0.47, 0.12, 0xff7ab8, 0, 0, -0.03, PI / 2 + t, 0, 0, { seg: 22 }).tor(0.44, 0.065, MGOLD, 0, 0, 0.02, t, 0, 0, { seg: 24 });
+    for (let i = 0; i < 12; i++) { const a = i * PI / 6 + 0.26, yy = Math.sin(a) * 0.445; b.sph(0.045, PEARL, Math.cos(a) * 0.445, yy * Math.cos(t) - 0.085 * Math.sin(t), 0.085 * Math.cos(t) + yy * Math.sin(t), 1, 1, 1, { seg: 6 }); }
+    b.add(new THREE.SphereGeometry(1, 18, 10), glassCol(-0.4, 0.8), 0, 0.02, 0.05, t, 0, 0, 0.385, 0.385, 0.03, { glow: true, grad: 1 });
+    for (const sx of [-1, 1]) b.sph(0.05, 0x2a3a6a, sx * 0.13, 0.1, 0.075, 1, 1.5, 0.5, { glow: true, seg: 7, grad: 1 }).sph(0.055, 0xff9fc8, sx * 0.23, -0.02, 0.115, 1.2, 0.7, 0.3, { glow: true, seg: 6, grad: 1 });
+    b.tor(0.1, 0.02, 0x2a3a6a, 0, -0.01, 0.125, t, 0, PI, { arc: PI, seg: 8, glow: true, grad: 1 });
   });
-  b.cap(0.07, 0.4, MGOLD, -0.5, 0.3, 0.2, 0, 0, 1.1, { seg: 8 }).sph(0.1, MGOLD_D, -0.74, 0.19, 0.2, 1, 1, 1, { seg: 7 });
+  b.cyl(0.075, 0.1, 0.44, MGOLD, 0, 0.13, 0.42, PI / 2 - 0.25, 0, 0, { seg: 9 }).sph(0.1, MGOLD_D, 0, 0.21, 0.26, 1.5, 1, 0.8, { seg: 8 });
 });
-def('gemPile', 'low', 1.45, 0.95, 1.0, (b) => {
-  // a heap of cut gems, each as big as a football
-  b.cyl(0.7, 0.76, 0.1, PEARL, 0, 0.05, 0, 0, 0, 0, { seg: 14 });
-  for (const [x, z, s, i, r] of [[-0.4, 0.1, 0.5, 0, 0.3], [0.4, 0.12, 0.52, 1, -0.2], [0, 0.2, 0.62, 2, 0], [-0.15, -0.25, 0.5, 3, 0.2], [0.25, -0.2, 0.46, 4, -0.3]]) gemInto(b, x, 0.08, z, s, GEMS[i], i * 0.7, r);
-  gemInto(b, 0.02, 0.42, 0, 0.42, 0xffffff, 0.4, 0);
+def('gemPile', 'low', 1.5, 0.98, 1.0, (b) => {
+  // a jewel box, open, with a looking-glass in its lid and cut stones piled up in it
+  const P = 0x7a5ad8, D = 0x5a3cb0;
+  b.box(1.42, 0.42, 0.84, P, 0, 0.27, 0.02).box(1.48, 0.08, 0.9, MGOLD, 0, 0.48, 0.02).box(1.48, 0.08, 0.9, MGOLD, 0, 0.08, 0.02).box(1.2, 0.05, 0.62, 0xff7ab8, 0, 0.5, 0.02);
+  for (const sx of [-1, 1]) { b.box(0.1, 0.44, 0.88, MGOLD_D, sx * 0.44, 0.27, 0.025); for (const sz of [-1, 1]) b.sph(0.08, MGOLD_D, sx * 0.64, 0.05, sz * 0.36, 1, 0.8, 1, { seg: 6 }); }
+  b.cyl(0.13, 0.13, 0.05, MGOLD, 0, 0.34, 0.46, PI / 2, 0, 0, { seg: 12 }).box(0.05, 0.1, 0.03, D, 0, 0.33, 0.49);
+  b.box(1.42, 0.52, 0.09, P, 0, 0.72, -0.44, -0.12, 0, 0).box(1.46, 0.06, 0.12, MGOLD, 0, 0.96, -0.47, -0.12, 0, 0);
+  b.add(new THREE.BoxGeometry(1.22, 0.4, 0.03, 8, 4, 1), glassCol(0.5, 0.45), 0, 0.72, -0.385, -0.12, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+  for (const [x, z, s, i] of [[-0.42, 0.1, 0.4, 0], [0.43, 0.12, 0.42, 1], [-0.06, 0.18, 0.46, 3], [-0.24, -0.16, 0.36, 4], [0.24, -0.16, 0.38, 2]]) stoneInto(b, x, 0.44, z, s, GEMS[i], i * 0.9, i * 0.3);
+  stoneInto(b, 0.12, 0.62, 0.02, 0.32, 0xff5fa8, 0.4, 0.3);
+  for (let i = 0; i < 6; i++) b.sph(0.055, PEARL, 0.5 + Math.sin(i * 0.5) * 0.09, 0.5 - i * 0.075, 0.46 + Math.sin(i) * 0.02, 1, 1, 1, { seg: 6 });
+  sparkleInto(b, 0.16, 0.84, 0.2, 0.13);
 });
-def('glassBricks', 'low', 1.6, 0.92, 0.9, (b) => {
-  // a little wall of glass bricks
+def('glassBricks', 'low', 1.6, 0.96, 0.9, (b) => {
+  // a little wall of coloured glass bricks, lit up from inside, with a snail made of crystal having a slide along the top
+  const cs = [0x6fc8ff, 0xff9fd0, 0xb89cff, 0x7fe6c8, 0xffc48f];
   for (let j = 0; j < 2; j++) for (let i = 0; i < 3 - j; i++) {
-    const x = (i - (2 - j) / 2) * 0.5, y = 0.22 + j * 0.44, c = [0xbfeaff, 0xd8f4ff, 0xa8dcf8][(i + j) % 3];
-    b.box(0.46, 0.4, 0.46, c, x, y, 0, 0, 0, 0, { grad: 0.9 }).box(0.3, 0.26, 0.48, 0xf4fcff, x, y, 0).box(0.1, 0.05, 0.49, 0xffffff, x - 0.07, y + 0.07, 0, 0, 0, 0.6, { glow: true, grad: 1 });
+    const x = (i - (2 - j) / 2) * 0.52, y = 0.21 + j * 0.36, c = cs[(i + j * 3) % 5];
+    b.box(0.5, 0.35, 0.56, tone(c, -0.25), x, y, 0).box(0.42, 0.27, 0.58, c, x, y, 0, 0, 0, 0, { glow: true, grad: 0.8 }).box(0.26, 0.13, 0.6, tone(c, 0.62), x + 0.02, y + 0.02, 0, 0, 0, 0, { glow: true, grad: 1 });
+    b.box(0.1, 0.04, 0.61, 0xffffff, x - 0.13, y + 0.09, 0, 0, 0, 0.5, { glow: true, grad: 1 });
   }
-  sparkleInto(b, 0.55, 0.78, 0.2, 0.16);
+  b.box(1.6, 0.06, 0.7, MGOLD, 0, 0.03, 0);
+  b.cap(0.06, 0.3, 0xdff3ff, 0.0, 0.8, 0, 0, 0, PI / 2, { seg: 7 }).sph(0.15, 0xc8a8ff, 0.04, 0.88, 0, 1, 1, 0.7, { seg: 9 }).tor(0.09, 0.022, 0xffffff, 0.04, 0.88, 0.09, 0, 0, 0, { seg: 10, tseg: 4 });
+  for (const sz of [-1, 1]) b.cyl(0.012, 0.012, 0.12, 0xdff3ff, -0.22, 0.9, sz * 0.05, 0, 0, 0.3, { seg: 4 }).sph(0.03, 0x2a3a6a, -0.24, 0.96, sz * 0.05, 1, 1, 1, { seg: 5 });
 });
 def('miniBall', 'low', 1.2, 0.98, 1.0, (b) => {
   // a little mirror ball in a gold cradle
@@ -1343,17 +1374,20 @@ def('miniBall', 'low', 1.2, 0.98, 1.0, (b) => {
   mirrorBallInto(b, 0.36, 0, 0.6, 0);
   sparkleInto(b, 0.3, 0.86, 0.22, 0.14); sparkleInto(b, -0.32, 0.5, 0.26, 0.1);
 });
-def('standMirror', 'tall', 1.5, 2.8, 1.0, (b) => {
-  // a tall dressing mirror in a gold frame
+def('standMirror', 'tall', 1.7, 2.9, 1.0, (b) => {
+  // a tall dressing mirror in a gold and rose frame, crowned with a shell and standing on lion's feet
   for (const sx of [-1, 1]) {
-    b.cyl(0.08, 0.08, 2.1, MGOLD, sx * 0.64, 1.15, 0, 0, 0, 0, { seg: 8 }).sph(0.11, MGOLD_D, sx * 0.64, 2.22, 0, 1, 1, 1, { seg: 7 });
-    b.box(0.14, 0.1, 0.9, MGOLD_D, sx * 0.64, 0.06, 0).sph(0.08, MGOLD, sx * 0.64, 0.08, 0.45, 1, 1, 1, { seg: 6 }).sph(0.08, MGOLD, sx * 0.64, 0.08, -0.45, 1, 1, 1, { seg: 6 });
+    b.cyl(0.1, 0.12, 2.0, MGOLD, sx * 0.68, 1.2, 0, 0, 0, 0, { seg: 9 }).cyl(0.13, 0.13, 0.1, 0xff7ab8, sx * 0.68, 1.2, 0, 0, 0, 0, { seg: 9 }).sph(0.15, MGOLD_D, sx * 0.68, 2.24, 0, 1, 1, 1, { seg: 8 }).sph(0.07, PEARL, sx * 0.68, 2.42, 0, 1, 1, 1, { seg: 6 });
+    b.cap(0.09, 0.7, MGOLD_D, sx * 0.68, 0.16, 0, PI / 2, 0, 0, { seg: 7 });
+    for (const sz of [-1, 1]) { b.sph(0.13, MGOLD, sx * 0.68, 0.1, sz * 0.4, 1, 0.75, 1.2, { seg: 8 }); for (let i = -1; i <= 1; i++) b.sph(0.045, PEARL, sx * 0.68 + i * 0.08, 0.05, sz * 0.52, 1, 0.8, 1, { seg: 5 }); }
+    b.tor(0.13, 0.035, MGOLD, sx * 0.5, 0.36, 0.05, 0, 0, 0, { seg: 10 });
   }
-  b.tor(0.64, 0.08, MGOLD, 0, 2.15, 0, 0, 0, 0, { arc: PI, seg: 14 }).box(1.36, 0.12, 0.12, MGOLD, 0, 0.34, 0);
-  b.cyl(0.6, 0.6, 0.05, 0xb8c4d0, 0, 2.15, -0.03, PI / 2, 0, 0, { seg: 20 }).box(1.2, 1.8, 0.05, 0xb8c4d0, 0, 1.28, -0.03);
-  glassInto(b, 1.16, 1.78, 0, 0.4, 0.01);
-  b.add(new THREE.CylinderGeometry(0.58, 0.58, 0.03, 20, 1, false, -PI / 2, PI), glassCol(0.4, 2.33), 0, 2.17, 0.01, PI / 2, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
-  b.sph(0.14, MGOLD_D, 0, 2.82, 0, 1, 1, 0.7, { seg: 8 }).cone(0.08, 0.2, MGOLD, 0, 2.98, 0, 0, 0, 0, { seg: 6 });
+  b.box(1.34, 0.16, 0.16, MGOLD, 0, 0.36, 0).box(1.24, 1.86, 0.1, 0xff7ab8, 0, 1.34, -0.04).cyl(0.64, 0.64, 0.1, 0xff7ab8, 0, 2.2, -0.04, PI / 2, 0, 0, { seg: 24 });
+  b.tor(0.62, 0.07, MGOLD, 0, 2.2, 0.02, 0, 0, 0, { arc: PI, seg: 18 });
+  glassInto(b, 1.1, 1.8, 0, 0.44, 0.02);
+  b.add(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 20, 1, false, PI / 2, PI), glassCol(0.44, 2.3), 0, 2.22, 0.02, PI / 2, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
+  fanInto(b, 0, 2.72, 0.02, 0.34);
+  sparkleInto(b, -0.3, 2.3, 0.08, 0.17);
 });
 def('mirrorPillar', 'tall', 1.3, 2.9, 1.3, (b) => {
   // an obelisk of looking-glass
@@ -1373,14 +1407,32 @@ def('wonkyMirror', 'tall', 1.6, 2.7, 1.0, (b) => {
   b.add(new THREE.BoxGeometry(1.2, 2.3, 0.03, 8, 16, 1), glassCol(0.18, 2.3, 0.3), 0, 1.33, 0, 0, 0, 0, 1, 1, 1, { glow: true, grad: 1 });
   for (const [y, r, c] of [[0.75, 0.42, 0xd8f0ff], [1.5, 0.3, 0xffffff], [2.1, 0.22, 0xd8f0ff]]) b.add(new THREE.SphereGeometry(1, 12, 8), glassCol(y - r, r * 2, y), 0, y, 0.02, 0, 0, 0, r * 1.15, r, 0.05, { glow: true, grad: 1 });
 });
-def('prismTower', 'tall', 1.4, 2.8, 1.2, (b) => {
-  // crystals growing out of a pearl rock, shining in every colour
-  b.sph(0.66, PEARL, 0, 0.12, 0, 1, 0.34, 0.9, { seg: 10 });
-  for (const [x, z, s, i, rz] of [[0, 0, 2.05, 1, 0], [-0.36, 0.1, 1.3, 0, 0.22], [0.38, 0.05, 1.45, 3, -0.2], [0.1, 0.34, 0.9, 2, -0.08], [-0.12, -0.3, 1.1, 4, 0.1]]) {
-    b.add(new THREE.CylinderGeometry(0.2, 0.24, s * 0.82, 6), GEMS[i], x + Math.sin(-rz) * s * 0.4, 0.1 + s * 0.41, z, 0, i, rz, 1, 1, 1, { glow: true, grad: 0.62 });
-    b.add(new THREE.ConeGeometry(0.2, s * 0.3, 6), 0xffffff, x + Math.sin(-rz) * s * 0.96, 0.1 + s * 0.96, z, 0, i, rz, 1, 1, 1, { glow: true, grad: 0.8 });
-  }
-  sparkleInto(b, -0.45, 2.1, 0.3, 0.2); sparkleInto(b, 0.5, 1.2, 0.4, 0.13);
+def('prismTower', 'tall', 1.5, 2.85, 1.2, (b) => {
+  // crystals growing out of a pearl rock, every face a different shade
+  b.sph(0.7, PEARL, 0, 0.1, 0, 1, 0.36, 0.86, { seg: 10 }).sph(0.3, 0xe0d4f5, 0.5, 0.1, 0.3, 1, 0.6, 1, { seg: 7 }).sph(0.24, 0xe0d4f5, -0.52, 0.08, 0.32, 1, 0.6, 1, { seg: 7 });
+  for (const [x, z, h, r, i, rz, rx] of [[0, -0.05, 2.7, 0.3, 1, 0.02, 0], [-0.32, 0.04, 1.8, 0.22, 0, 0.22, 0], [0.34, 0, 2.0, 0.23, 3, -0.2, 0], [0.12, 0.3, 1.15, 0.18, 4, -0.08, 0.2], [-0.2, 0.32, 0.85, 0.15, 2, 0.2, 0.3], [-0.12, -0.3, 1.5, 0.2, 4, 0.1, -0.15]]) shardInto(b, x, 0.12, z, h, r, GEMS[i], rz, rx);
+  sparkleInto(b, -0.5, 2.0, 0.3, 0.22); sparkleInto(b, 0.55, 1.3, 0.35, 0.15);
+});
+// The three pieces of the set piece (see src/levels/wonders.js). A looking-glass on wheels that turns a ray of light round a corner:
+// it stands on the shoulder of the pier, so it is never in a lane.
+def('rayMirror', 'deco', 0.6, 0.05, 3.0, (b) => {
+  // (the glass faces +x, and is 2.4 m wide along z)
+  b.box(0.5, 0.12, 2.6, MGOLD_D, 0, 0.2, 0);
+  for (const sz of [-1, 1]) { b.cyl(0.16, 0.16, 0.12, 0x5a3cb0, 0, 0.16, sz * 1.0, PI / 2, 0, 0, { seg: 12 }).cyl(0.09, 0.11, 2.7, MGOLD, 0, 1.55, sz * 1.24, 0, 0, 0, { seg: 8 }).sph(0.19, 0xff7ab8, 0, 2.98, sz * 1.24, 1, 1, 1, { seg: 8 }).sph(0.09, PEARL, 0, 3.2, sz * 1.24, 1, 1, 1, { seg: 6 }); }
+  b.box(0.12, 2.5, 2.36, 0x7a5ad8, 0, 1.58, 0).box(0.18, 0.14, 2.5, MGOLD, 0, 0.36, 0).box(0.18, 0.14, 2.5, MGOLD, 0, 2.84, 0);
+  b.at(0.07, 0, 0, PI / 2, () => { glassInto(b, 2.2, 2.32, 0, 0.44, 0); fanInto(b, 0, 2.9, 0, 0.55, 7); });
+}, {});
+def('lightRay', 'deco', 0.5, 0.03, 3.0, (b) => {
+  // a ray of light lying along the boards, one metre long (it is stretched to fit): white in the middle, with the rainbow down its sides
+  const C7 = [0xff6f9f, 0xffb06a, 0xfff08a, 0xffffff, 0x8ff5b8, 0x7fd8ff, 0xb89cff];
+  for (let k = 0; k < 8; k++) C7.forEach((c, i) => b.box(0.105, 0.012, 0.126, c, (i - 3) * 0.1, 0.03, -0.0625 - k * 0.125, 0, 0, 0, { glow: true, grad: 1, sharp: true }));
+}, {});
+def('prismBlock', 'tall', 1.5, 2.7, 1.3, (b) => {
+  // the great prism that splits the light in two
+  b.cyl(0.78, 0.84, 0.24, MGOLD_D, 0, 0.12, 0, 0, 0, 0, { seg: 14 }).cyl(0.66, 0.7, 0.16, MGOLD, 0, 0.32, 0, 0, 0, 0, { seg: 14 });
+  b.add(new THREE.CylinderGeometry(0.62, 0.62, 1.8, 3, 1, true).toNonIndexed(), (x, y, z, i) => [0x8fe6ff, 0xffa8d8, 0xc8b0ff][Math.floor(i / 6) % 3], 0, 1.3, 0, 0, PI, 0, 1, 1, 1, { glow: true, grad: 0.75 });
+  b.add(new THREE.ConeGeometry(0.62, 0.42, 3, 1, true).toNonIndexed(), (x, y, z, i) => [0xdff8ff, 0xffe0f2, 0xe8dcff][Math.floor(i / 6) % 3], 0, 2.41, 0, 0, PI, 0, 1, 1, 1, { glow: true, grad: 0.9 });
+  sparkleInto(b, 0, 1.6, 0.66, 0.34); sparkleInto(b, 0.3, 2.5, 0.2, 0.2);
 });
 def('vanity', 'tall', 1.8, 2.6, 1.1, (b) => {
   // a dressing table with a round mirror ringed with light bulbs
@@ -1433,7 +1485,7 @@ def('flashMirror', 'deco', 2.2, 1.6, 1.3, (b) => {
 export const MARBLE = 0xf4f0e8, MARBLE_D = 0xd9d2c4, VELVET = 0xb0203a, BONE = 0xf6eed8, BONE_D = 0xdccfae, STEEL = 0xc4ccd6, STEEL_D = 0x8c96a4;
 // A brass post for a velvet rope.
 export function stanchionInto(b, x, z, h = 0.92) {
-  b.cyl(0.2, 0.22, 0.06, MGOLD_D, x, 0.03, z, 0, 0, 0, { seg: 10 }).cyl(0.04, 0.05, h - 0.1, MGOLD, x, h / 2, z, 0, 0, 0, { seg: 7 }).sph(0.085, MGOLD, x, h - 0.03, z, 1, 1, 1, { seg: 8 });
+  b.cyl(0.2, 0.23, 0.07, MGOLD_D, x, 0.035, z, 0, 0, 0, { seg: 9, sharp: true }).cyl(0.1, 0.16, 0.08, MGOLD, x, 0.11, z, 0, 0, 0, { seg: 7, sharp: true }).cyl(0.045, 0.055, h - 0.1, MGOLD, x, h / 2, z, 0, 0, 0, { seg: 6, sharp: true }).cyl(0.08, 0.06, 0.07, MGOLD_D, x, h - 0.14, z, 0, 0, 0, { seg: 6, sharp: true }).sph(0.095, MGOLD, x, h - 0.03, z, 1, 1, 1, { seg: 7 });
 }
 // A velvet rope sagging between (x0, z0) and (x1, z1), hung at height y.
 export function ropeInto(b, x0, z0, x1, z1, y = 0.8, sag = 0.2, col = VELVET) {
@@ -1451,12 +1503,20 @@ export function columnInto(b, r, h, x, y, z) {
 }
 // A marble head and shoulders; it faces +z and is about 1.15 s high.
 export function bustInto(b, x, y, z, s = 1, col = MARBLE) {
+  // a jolly old Roman with curls, a big nose, a moustache and a gold laurel
+  const SH = 0xd6cdbd, INK = 0x5a5248;
   b.at(x, y, z, 0, () => {
-    b.sph(0.46, col, 0, 0.2, 0, 1, 0.5, 0.6, { seg: 12 }).cyl(0.22, 0.3, 0.14, col, 0, 0.04, 0, 0, 0, 0, { seg: 10 }).cyl(0.12, 0.15, 0.24, col, 0, 0.5, 0, 0, 0, 0, { seg: 8 });
-    b.sph(0.27, col, 0, 0.82, 0.02, 0.92, 1.05, 1, { seg: 12 }).sph(0.05, col, 0, 0.8, 0.28, 0.8, 1.3, 1, { seg: 6 }).sph(0.29, MARBLE_D, 0, 0.9, -0.05, 0.98, 0.9, 0.95, { seg: 10 });
-    for (const sx of [-1, 1]) b.sph(0.035, 0x6a6258, sx * 0.1, 0.86, 0.25, 1, 1, 0.5, { seg: 5 }).sph(0.06, col, sx * 0.27, 0.8, 0, 0.5, 1, 0.8, { seg: 5 });
-    b.tor(0.07, 0.014, 0x6a6258, 0, 0.72, 0.25, 0, 0, PI, { arc: PI, seg: 6 });
-    for (let i = 0; i < 7; i++) b.sph(0.06, MGOLD, Math.cos(PI * i / 6) * 0.25, 1.0 + Math.sin(PI * i / 6) * 0.07, Math.sin(PI * i / 6) * 0.1 - 0.02, 1, 0.6, 1.2, { seg: 5 });
+    b.cyl(0.2, 0.3, 0.14, SH, 0, 0.06, 0, 0, 0, 0, { seg: 10 }).sph(0.48, col, 0, 0.3, 0, 1, 0.52, 0.6, { seg: 12 }).cyl(0.13, 0.17, 0.26, col, 0, 0.56, 0, 0, 0, 0, { seg: 8 });
+    for (let i = 0; i < 4; i++) b.tor(0.3 - i * 0.045, 0.028, SH, 0.02, 0.36 + i * 0.045, 0.06, PI / 2 - 0.5, 0.15, 0, { seg: 12, tseg: 4 });      // folds of a toga
+    b.sph(0.29, col, 0, 0.86, 0.02, 0.94, 1.08, 1, { seg: 12 }).sph(0.075, col, 0, 0.84, 0.31, 0.85, 1.25, 1.1, { seg: 7 }).sph(0.08, col, 0, 0.66, 0.24, 1.2, 0.8, 0.8, { seg: 7 });
+    for (let i = 0; i < 12; i++) { const a = i * PI / 5.5 - 0.35, k = i < 11; if (k) b.sph(0.1, i % 2 ? SH : col, Math.cos(a) * 0.24, 1.03 + Math.sin(i * 2.1) * 0.03, Math.sin(a) * -0.24 + 0.02, 1, 0.9, 1, { seg: 6 }); }
+    b.sph(0.2, SH, 0, 1.1, -0.02, 1.1, 0.7, 1.1, { seg: 8 });
+    for (const sx of [-1, 1]) {
+      b.sph(0.05, 0xffffff, sx * 0.11, 0.92, 0.265, 1, 1.15, 0.5, { seg: 7, grad: 1 }).sph(0.027, INK, sx * 0.105, 0.915, 0.295, 1, 1.2, 0.5, { seg: 5, grad: 1 }).box(0.13, 0.03, 0.05, SH, sx * 0.12, 1.0, 0.27, 0, 0, sx * -0.25);
+      b.sph(0.065, SH, sx * 0.09, 0.745, 0.29, 1.5, 0.6, 0.7, { seg: 6 }).sph(0.07, col, sx * 0.285, 0.85, 0, 0.5, 1, 0.8, { seg: 6 });
+      for (let i = 0; i < 4; i++) b.sph(0.06, MGOLD, sx * (0.29 - i * 0.055), 1.0 + i * 0.055, 0.1 + i * 0.05, 0.6, 1.3, 0.5, { seg: 5 });
+    }
+    b.tor(0.06, 0.014, INK, 0, 0.7, 0.29, 0, 0, PI, { arc: PI, seg: 6, tseg: 4 });
   }, s);
 }
 // A big painted vase, about 2 s high.
@@ -1516,19 +1576,24 @@ export function pictureInto(b, w, h, x, y, z, ry = 0, kind = 0) {
     else { b.box(w, h * 0.25, 0.05, 0x6fc24a, 0, -h * 0.375, 0.045, 0, 0, 0, { grad: 1 }); for (const [px, py] of [[-0.2, 0.08], [0.12, 0.2], [0.24, -0.08]]) { b.box(0.03 * u, 0.4 * u, 0.02, 0x3f9a4a, px * u, (py - 0.22) * u, f - 0.01); for (let i = 0; i < 8; i++) d(0.05, 0xffd23f, px + Math.cos(i * 0.785) * 0.1, py + Math.sin(i * 0.785) * 0.1); d(0.07, 0x6a4326, px, py); } }
   });
 }
-def('ropeBarrier', 'low', 1.6, 0.96, 0.6, (b) => {
-  // "keep back, please": a velvet rope between two brass posts
-  for (const sx of [-1, 1]) stanchionInto(b, sx * 0.68, 0);
-  ropeInto(b, -0.68, 0, 0.68, 0, 0.82, 0.2);
+def('ropeBarrier', 'low', 1.7, 0.98, 0.7, (b) => {
+  // "keep back, please": two fat velvet ropes between brass posts, with a little sign hung on them
+  for (const sx of [-1, 1]) { stanchionInto(b, sx * 0.7, 0); b.cyl(0.085, 0.085, 0.72, 0x2f4fb0, sx * 0.7, 0.44, 0, 0, 0, 0, { seg: 9 }).tor(0.09, 0.02, MGOLD, sx * 0.7, 0.8, 0, PI / 2, 0, 0, { seg: 9, tseg: 4 }); }
+  for (const [y, sag] of [[0.8, 0.16], [0.48, 0.14]]) for (let i = 0; i < 8; i++) { const u = i / 8, v = (i + 1) / 8, y0 = y - sag * Math.sin(PI * u), y1 = y - sag * Math.sin(PI * v); b.cyl(0.075, 0.075, Math.hypot(0.175, y1 - y0) + 0.05, i % 2 ? 0x4f7fe8 : 0x3a62d0, -0.7 + (u + v) * 0.7, (y0 + y1) / 2, 0, 0, 0, Math.atan2(y1 - y0, 0.175) - PI / 2, { seg: 8 }); }
+  b.box(0.5, 0.34, 0.05, 0xfff6e2, 0, 0.44, 0.12, -0.06, 0, 0.04).box(0.56, 0.4, 0.03, MGOLD_D, 0, 0.44, 0.095, -0.06, 0, 0.04);
+  // (a hand held up, on the sign)
+  b.sph(0.075, 0xe5383b, 0, 0.4, 0.15, 1, 1, 0.3, { seg: 8 }); for (let i = 0; i < 4; i++) b.cap(0.018, 0.07, 0xe5383b, -0.05 + i * 0.034, 0.5, 0.15, 0, 0, (1.5 - i) * 0.12, { seg: 5 }); b.cap(0.018, 0.05, 0xe5383b, 0.09, 0.42, 0.15, 0, 0, -0.9, { seg: 5 });
 });
-def('displayCase', 'low', 1.4, 0.96, 1.0, (b) => {
-  // a show case with a crown in it
-  b.box(1.3, 0.42, 0.9, 0x6a4326, 0, 0.21, 0).box(1.36, 0.06, 0.96, 0x8a5a3c, 0, 0.45, 0).box(1.1, 0.07, 0.7, VELVET, 0, 0.5, 0);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.035, 0.46, 0.035, MGOLD, sx * 0.64, 0.7, sz * 0.44);
-  b.box(1.32, 0.035, 0.035, MGOLD, 0, 0.93, 0.44).box(1.32, 0.035, 0.035, MGOLD, 0, 0.93, -0.44).box(0.035, 0.035, 0.92, MGOLD, 0.64, 0.93, 0).box(0.035, 0.035, 0.92, MGOLD, -0.64, 0.93, 0);
-  b.cyl(0.2, 0.2, 0.14, MGOLD, 0, 0.6, 0, 0, 0, 0, { seg: 12 });
-  for (let i = 0; i < 6; i++) { const a = i * PI / 3; b.cone(0.06, 0.16, MGOLD, Math.cos(a) * 0.18, 0.74, Math.sin(a) * 0.18, 0, 0, 0, { seg: 5 }).sph(0.035, [0xe5283b, 0x3f8fe0, 0x4fae56][i % 3], Math.cos(a) * 0.2, 0.6, Math.sin(a) * 0.2, 1, 1, 1, { seg: 5 }); }
-  b.box(0.3, 0.02, 0.003, 0xffffff, -0.3, 0.75, 0.45, 0, 0, 0.7, { glow: true, grad: 1 }).box(0.16, 0.02, 0.003, 0xffffff, -0.16, 0.72, 0.45, 0, 0, 0.7, { glow: true, grad: 1 });
+def('displayCase', 'low', 1.5, 0.98, 1.0, (b) => {
+  // the crown jewel, singular: one enormous crown on a cushion, in a case with gold corners
+  b.box(1.36, 0.28, 0.92, 0x7a4a2e, 0, 0.16, 0).box(1.44, 0.07, 1.0, 0xa0683e, 0, 0.32, 0).box(1.44, 0.06, 1.0, 0x5a3420, 0, 0.03, 0);
+  for (const sx of [-1, 1]) b.box(0.44, 0.13, 0.03, 0xa0683e, sx * 0.32, 0.17, 0.465).sph(0.03, MGOLD, sx * 0.32, 0.17, 0.49, 1, 1, 1, { seg: 5 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(0.05, 0.6, 0.05, MGOLD, sx * 0.67, 0.65, sz * 0.45).sph(0.05, MGOLD_D, sx * 0.67, 0.95, sz * 0.45, 1, 0.7, 1, { seg: 6 });
+  for (const sz of [-1, 1]) b.box(1.34, 0.04, 0.05, MGOLD, 0, 0.94, sz * 0.45); for (const sx of [-1, 1]) b.box(0.05, 0.04, 0.9, MGOLD, sx * 0.67, 0.94, 0);
+  b.sph(0.42, 0x8a4fd0, 0, 0.42, 0, 1.05, 0.26, 0.86, { seg: 12 }); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.sph(0.05, MGOLD, sx * 0.34, 0.41, sz * 0.27, 1, 1, 1, { seg: 5 });
+  b.cyl(0.3, 0.27, 0.13, MGOLD, 0, 0.55, 0, 0, 0, 0, { seg: 14 }).sph(0.25, VELVET, 0, 0.62, 0, 1, 0.75, 1, { seg: 10 });
+  for (let i = 0; i < 8; i++) { const a = i * PI / 4 + 0.39, x = Math.cos(a) * 0.29, z = Math.sin(a) * 0.29; b.cone(0.085, 0.24, MGOLD, x, 0.72, z, Math.sin(a) * 0.15, 0, -Math.cos(a) * 0.15, { seg: 5 }).sph(0.042, 0xfffaf0, x * 1.1, 0.85, z * 1.1, 1, 1, 1, { seg: 6 }).sph(0.045, [0xe5283b, 0x3f8fe0, 0x4fae56, 0xff8fd0][i % 4], x * 1.02, 0.55, z * 1.02, 1, 1, 1, { seg: 6, glow: true, grad: 1 }); }
+  for (const [x, w] of [[-0.42, 0.34], [-0.26, 0.16]]) b.box(w, 0.025, 0.006, 0xffffff, x, 0.72, 0.475, 0, 0, 0.9, { glow: true, grad: 1 });
 });
 def('dinoEggs', 'low', 1.4, 0.95, 1.1, (b) => {
   // a nest of dinosaur eggs, and one of them is hatching
@@ -1540,14 +1605,18 @@ def('dinoEggs', 'low', 1.4, 0.95, 1.1, (b) => {
   for (const sx of [-1, 1]) b.sph(0.05, 0xffffff, 0.02 + sx * 0.08, 0.7, -0.07, 1, 1, 0.6, { seg: 6, grad: 1 }).sph(0.026, 0x1b1f24, 0.02 + sx * 0.08, 0.7, -0.035, 1, 1, 0.6, { seg: 5, grad: 1 });
   b.sph(0.08, 0xfdf3dc, 0.04, 0.8, -0.24, 1.2, 0.5, 1.2, { seg: 6 });
 });
-def('noTouch', 'low', 1.2, 0.98, 0.8, (b) => {
-  // "please do not touch"
-  b.cyl(0.28, 0.3, 0.06, MGOLD_D, 0, 0.03, 0, 0, 0, 0, { seg: 12 }).cyl(0.035, 0.035, 0.42, MGOLD, 0, 0.24, 0, 0, 0, 0, { seg: 6 });
-  b.box(0.96, 0.56, 0.05, 0xfdfaf2, 0, 0.68, 0, -0.12, 0, 0).box(1.02, 0.62, 0.03, MGOLD, 0, 0.68, -0.02, -0.12, 0, 0);
-  b.at(0, 0.68, 0.04, 0, () => {
-    b.box(0.16, 0.14, 0.02, 0xf2c98a, 0, -0.06, 0); for (let i = 0; i < 4; i++) b.box(0.03, 0.14 - Math.abs(i - 1.5) * 0.02, 0.02, 0xf2c98a, -0.06 + i * 0.04, 0.07, 0);
-    b.box(0.035, 0.09, 0.02, 0xf2c98a, 0.1, -0.03, 0, 0, 0, -0.7);
-    b.tor(0.2, 0.03, 0xd2302c, 0, 0, 0.01, 0, 0, 0, { seg: 18, tseg: 5 }).box(0.38, 0.04, 0.02, 0xd2302c, 0, 0, 0.012, 0, 0, 0.785);
+def('noTouch', 'low', 1.4, 1.0, 0.8, (b) => {
+  // "please do not touch": and somebody has, with jam
+  b.cyl(0.32, 0.36, 0.08, MGOLD_D, 0, 0.04, 0, 0, 0, 0, { seg: 14 }).cyl(0.06, 0.09, 0.3, MGOLD, 0, 0.2, 0, 0, 0, 0, { seg: 8 });
+  b.box(1.24, 0.66, 0.05, MGOLD, 0, 0.63, -0.03, -0.12, 0, 0).box(1.14, 0.56, 0.06, 0xfffdf6, 0, 0.63, 0.0, -0.12, 0, 0, { grad: 1 });
+  b.at(0, 0.63, 0.045, 0, () => {
+    const H = 0xffc49a, o = { grad: 1 };
+    b.box(0.2, 0.17, 0.02, H, -0.26, -0.09, 0.01, 0, 0, 0, o); for (let i = 0; i < 4; i++) b.cap(0.022, 0.12 - Math.abs(i - 1.4) * 0.02, H, -0.335 + i * 0.05, 0.06, 0.0, 0, 0, 0, { seg: 5, ...o });
+    b.cap(0.022, 0.08, H, -0.13, -0.05, 0.01, 0, 0, -0.7, { seg: 5, ...o });
+    b.tor(0.235, 0.035, 0xe5283b, -0.25, -0.01, 0.025, -0.12, 0, 0, { seg: 20, tseg: 5, ...o }).box(0.44, 0.055, 0.025, 0xe5283b, -0.25, -0.01, 0.04, -0.12, 0, 0.785, o);
+    // a sticky red handprint
+    b.sph(0.085, 0xc22a5a, 0.3, -0.06, 0.012, 1, 1, 0.12, { seg: 8, ...o }); for (let i = 0; i < 4; i++) b.sph(0.03, 0xc22a5a, 0.215 + i * 0.056, 0.075 - Math.abs(i - 1.5) * 0.018, 0.0, 0.8, 1.7, 0.2, { seg: 5, ...o });
+    b.sph(0.03, 0xc22a5a, 0.42, -0.03, 0.01, 1.6, 0.8, 0.2, { seg: 5, ...o }).sph(0.02, 0xc22a5a, 0.28, -0.19, 0.03, 1, 2.2, 0.3, { seg: 5, ...o });
   });
 });
 def('artCrate', 'low', 1.4, 0.94, 1.1, (b) => {
@@ -1557,10 +1626,53 @@ def('artCrate', 'low', 1.4, 0.94, 1.1, (b) => {
   for (let i = 0; i < 6; i++) b.box(0.4, 0.025, 0.025, STRAW, -0.25 + (i % 3) * 0.15, 0.86 + (i % 2) * 0.03, -0.2 + i * 0.07, 0, i * 1.1, 0.25);
   b.cone(0.09, 0.14, 0xd2302c, -0.3, 0.52, 0.51, PI, -0.12, 0, { seg: 8 }).cyl(0.012, 0.012, 0.14, 0xd2302c, -0.3, 0.4, 0.51, 0, 0, 0, { seg: 4 }).cyl(0.06, 0.06, 0.015, 0xd2302c, -0.3, 0.33, 0.51, 0, 0, 0, { seg: 8 });
 });
-def('statueBust', 'tall', 1.3, 2.8, 1.3, (b) => {
-  // a marble head on a column
-  columnInto(b, 0.34, 1.6, 0, 0, 0);
-  bustInto(b, 0, 1.6, 0, 1.05);
+def('statueBust', 'tall', 1.4, 2.9, 1.3, (b) => {
+  // a marble Roman on a column, with a pigeon that has made itself at home
+  columnInto(b, 0.38, 1.5, 0, 0, 0);
+  for (let i = 0; i < 9; i++) b.box(0.06, 0.86, 0.04, MARBLE_D, Math.sin((i - 4) * 0.36) * 0.36, 0.76, Math.cos((i - 4) * 0.36) * 0.36, 0, (i - 4) * 0.36, 0);
+  bustInto(b, 0, 1.5, 0, 1.1);
+  b.at(0.02, 2.72, 0, -0.5, () => {
+    b.sph(0.13, 0x8f9fb8, 0, 0.09, 0, 0.85, 0.85, 1.3, { seg: 8 }).sph(0.085, 0x7a8aa8, 0, 0.22, 0.12, 1, 1, 1, { seg: 7 }).cone(0.025, 0.07, 0xffb347, 0, 0.21, 0.22, PI / 2, 0, 0, { seg: 5 }).box(0.12, 0.02, 0.16, 0x5a6a88, 0, 0.1, -0.2, 0.2, 0, 0);
+    for (const sx of [-1, 1]) b.sph(0.02, 0x1b1f24, sx * 0.055, 0.25, 0.18, 1, 1, 1, { seg: 5 }).sph(0.09, 0x6a7a98, sx * 0.09, 0.1, -0.03, 0.4, 0.8, 1.3, { seg: 6 });
+  });
+});
+// The pieces of the set piece (see src/levels/wonders.js): Robyn hops into a friendly old dinosaur's mouth and runs right through it.
+// Its head, high over the boards, facing the player; its cheeks come down either side of the lanes.
+const DB = 0xfff4dc, DB2 = 0xe9d8b0, DB3 = 0xdcc99c;
+def('dinoHead', 'deco', 0.5, 0.05, 3.0, (b) => {
+  b.sph(2.5, DB, 0, 8.1, -1.4, 1.12, 0.78, 1.0, { seg: 16 }).sph(2.0, DB, 0, 6.95, 1.2, 1.18, 0.5, 1.1, { seg: 16 }).sph(1.5, DB2, 0, 6.5, 0.9, 1.3, 0.4, 1.2, { seg: 12 });
+  for (const sx of [-1, 1]) {
+    b.sph(0.26, 0x6a5a44, sx * 0.62, 7.55, 2.9, 1, 1.2, 0.6, { seg: 8 });                                         // nostrils
+    b.sph(0.8, 0x8a7656, sx * 1.3, 8.35, 0.55, 1, 1, 0.7, { seg: 12 }).sph(0.74, 0xffffff, sx * 1.3, 8.35, 0.75, 1, 1, 0.7, { seg: 12, grad: 1 }).sph(0.38, 0x2a4a8a, sx * 1.14, 8.25, 1.2, 1, 1.1, 0.5, { seg: 10, grad: 1 }).sph(0.13, 0xffffff, sx * 1.0, 8.42, 1.4, 1, 1, 0.5, { seg: 6, grad: 1 });
+    b.cap(0.24, 1.1, DB2, sx * 1.4, 9.4, 0.6, 0, 0, PI / 2 + sx * -0.42, { seg: 8 });                             // brows
+    b.cap(0.42, 1.6, DB, sx * 3.0, 6.2, -1.2, 0, 0, sx * 0.75, { seg: 9 }).cap(0.34, 4.4, DB2, sx * 3.85, 3.0, -1.2, 0, 0, sx * 0.04, { seg: 9 }).sph(0.62, DB, sx * 3.86, 0.55, -1.0, 0.8, 1, 1.2, { seg: 10 });
+    b.cap(0.3, 2.6, DB, sx * 3.75, 0.36, 0.9, PI / 2, 0, 0, { seg: 8 }).sph(0.4, DB2, sx * 3.72, 0.36, 2.5, 1, 1, 1, { seg: 8 });                                     // the lower jaw, along the shoulder of the pier
+    for (let i = 0; i < 3; i++) b.cone(0.3, 0.7, DB3, sx * (0.8 + i * 0.8), 10.0 - i * 0.35, -1.6, 0, 0, sx * -(0.2 + i * 0.25), { seg: 7 });      // a frill of little horns
+  }
+  // top teeth, round and rather gappy
+  for (let i = 0; i < 9; i++) { const a = -1.15 + i * 0.2875; if (i !== 5) b.cap(0.2, 0.28, 0xffffff, Math.sin(a) * 2.2, 6.3, 1.0 + Math.cos(a) * 1.95, 0, 0, 0, { seg: 8 }); }
+});
+def('dinoTeeth', 'low', 2.2, 0.92, 0.8, (b) => {
+  // three of the bottom teeth, in their gum
+  b.cap(0.26, 1.7, 0xf59aa8, 0, 0.2, 0, 0, 0, PI / 2, { seg: 10 }).box(2.2, 0.22, 0.5, DB2, 0, 0.1, 0);
+  for (let i = -1; i <= 1; i++) b.cap(0.25, 0.3, 0xffffff, i * 0.72, 0.52, 0, 0, 0, i * -0.05, { seg: 10 }).sph(0.07, 0xfff4d0, i * 0.72 - 0.09, 0.62, 0.22, 1, 1.6, 0.4, { seg: 6 });
+});
+def('dinoRib', 'deco', 0.5, 0.05, 3.0, (b) => {
+  // a pair of ribs that meet at the backbone, overhead
+  const R = 3.95, o = { seg: 8 };
+  b.add(new THREE.TorusGeometry(R, 0.23, 7, 20, PI), (x, y, z) => (y > 5.4 ? DB : y > 2.2 ? DB2 : DB3), 0, 0, 0, 0, 0, 0, 1, 1.68, 1);
+  for (const sx of [-1, 1]) b.sph(0.36, DB, sx * R, 0.22, 0, 1, 0.9, 1.1, o);
+  b.sph(0.62, DB, 0, 6.75, 0, 1, 0.85, 1.1, { seg: 10 }).cone(0.3, 0.95, DB2, 0, 7.5, 0, 0, 0, 0, { seg: 7 }); for (const sx of [-1, 1]) b.cap(0.17, 0.5, DB2, sx * 0.7, 6.85, 0, 0, 0, sx * -1.1, { seg: 7 });
+});
+def('dinoSpine', 'deco', 0.5, 0.05, 3.0, (b) => {
+  // one metre of backbone (it is stretched to reach from rib to rib)
+  for (let i = 0; i < 3; i++) b.cyl(0.3, 0.3, 0.22, i % 2 ? DB : DB2, 0, 6.72, -0.17 - i * 0.33, PI / 2, 0, 0, { seg: 9 });
+  b.cyl(0.17, 0.17, 1, DB3, 0, 6.72, -0.5, PI / 2, 0, 0, { seg: 7 });
+});
+def('dinoBone', 'low', 2.1, 0.86, 0.7, (b) => {
+  // a big old bone, fallen across the lane
+  b.cap(0.2, 1.1, DB, 0, 0.38, 0, 0, 0, PI / 2, { seg: 10 }).cyl(0.24, 0.24, 0.16, DB2, 0, 0.38, 0, 0, 0, PI / 2, { seg: 10 });
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) b.sph(0.27, sy > 0 ? DB : DB2, sx * 0.76, 0.38 + sy * 0.19, sy * 0.05, 1, 1, 1, { seg: 10 });
 });
 def('bigVase', 'tall', 1.4, 2.6, 1.4, (b) => {
   // a priceless vase (mind your elbows)
