@@ -11,7 +11,7 @@ import { WATER_Y } from './config.js';
 // Shadows are untouched because the shadow camera is orthographic.
 // Materials with the define FAR_BEND (the far coastline, sails, lightning) are set down on the curved sea horizon instead,
 // and NO_BEND leaves a material alone.
-export const BEND_K = 0.0008, BEND_START = 6;
+export const BEND_K = 0.0012, BEND_START = 6;
 // The spiral world also twists everything ahead of Robyn around a line that runs up the middle of the track, so the pier
 // corkscrews away into the distance. TWIST.value is (turn in radians per metre, height of the line, sideways curve: the
 // rollercoaster level uses that to swing the road ahead to the left and right); it is zero
@@ -76,7 +76,7 @@ const FINISH_F_BODY = `
   }
 `;
 function addFinish(shader) {
-  if (!shader.fragmentShader.includes('#define LAMBERT') || !shader.vertexShader.includes('#include <project_vertex>')) return;
+  if (!/#define (LAMBERT|PHONG)/.test(shader.fragmentShader) || !shader.vertexShader.includes('#include <project_vertex>')) return;
   shader.uniforms.uFinish = FINISH;
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + FINISH_V_DECL).replace('#include <project_vertex>', FINISH_V_BODY + '#include <project_vertex>');
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + FINISH_F_DECL).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + FINISH_F_BODY);
@@ -174,6 +174,8 @@ export const MAT = {
   double: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   glossy: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.0 }),
   glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  // the obstacles: painted wood, metal and plastic with a soft sheen that catches the sun on their rounded edges
+  sheen: new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x242424, shininess: 34 }),
 };
 
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion();
@@ -199,9 +201,144 @@ export function prismGeo(w, h, d) {
   return flatGeo([[A, B, T], [B2, A2, T2], ...quad(B, B2, T2, T), ...quad(A2, A, T, T2), ...quad(A, A2, B2, B)]);
 }
 
+// ---------- softened edges ----------
+// Real things never have razor edges, and a soft edge catching the light is most of what makes a model look finished
+// instead of built from blocks. Builder.box and Builder.cyl therefore round off their edges with a narrow chamfer whose
+// normals bend from one face to the next, so it shades like a rounded edge for 32 more triangles a box.
+// BEVEL.on turns it off everywhere; { sharp: true } on a piece keeps that piece square (Pixel World's pixels).
+// The chamfer is a small share of the piece's thinnest side, capped, and left out on very thin or tiny pieces.
+export const BEVEL = { on: true, share: 0.14, max: 0.05, min: 0.009 };
+// Build something with square edges everywhere (Pixel Land, where the whole picture is drawn in chunky pixels anyway).
+export function squareEdges(fn) { const was = BEVEL.on; BEVEL.on = false; try { return fn(); } finally { BEVEL.on = was; } }
+export const bevelSize = (thin) => { const r = Math.min(BEVEL.max, thin * BEVEL.share); return r >= BEVEL.min ? r : 0; };
+export function bevelBoxGeo(w, h, d, r) {
+  const hx = w / 2, hy = h / 2, hz = d / 2, P = [], N = [], I = [];
+  const v = (x, y, z, nx, ny, nz) => { P.push(x, y, z); N.push(nx, ny, nz); return P.length / 3 - 1; };
+  const face = (a, b, c, dd) => { I.push(a, b, c, a, c, dd); };
+  // inner extents: each face is inset by r along its other two axes
+  const ix = hx - r, iy = hy - r, iz = hz - r, ext = [hx, hy, hz], inn = [ix, iy, iz];
+  // a point on the face whose normal is axis a (sign s), at the inset corner (u, v signs on the other two axes)
+  const pt = (a, s, su, sv) => { const p = [0, 0, 0], o = [(a + 1) % 3, (a + 2) % 3]; p[a] = s * ext[a]; p[o[0]] = su * inn[o[0]]; p[o[1]] = sv * inn[o[1]]; return p; };
+  const nrm = (a, s) => { const n = [0, 0, 0]; n[a] = s; return n; };
+  const V = (p, n) => v(p[0], p[1], p[2], n[0], n[1], n[2]);
+  // six faces
+  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) {
+    const n = nrm(a, s), q = [V(pt(a, s, -1, -1), n), V(pt(a, s, 1, -1), n), V(pt(a, s, 1, 1), n), V(pt(a, s, -1, 1), n)];
+    if (s > 0) face(q[0], q[1], q[2], q[3]); else face(q[0], q[3], q[2], q[1]);
+  }
+  // twelve edge strips, between the faces of axes a and b
+  const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3();
+  const strip = (pa, na, pb, nb, pc, nc, pd, nd, out) => {
+    // orient so the triangles face outward (out = a point direction away from the box centre)
+    tmp.fromArray(pb).sub(tmp3.fromArray(pa)); tmp2.fromArray(pc).sub(tmp3.fromArray(pa));
+    const flip = tmp.cross(tmp2).dot(tmp3.fromArray(out)) < 0;
+    const i0 = V(pa, na), i1 = V(pb, nb), i2 = V(pc, nc), i3 = V(pd, nd);
+    if (flip) face(i0, i3, i2, i1); else face(i0, i1, i2, i3);
+  };
+  for (let a = 0; a < 3; a++) {
+    const b = (a + 1) % 3, c = (a + 2) % 3;
+    for (const sa of [-1, 1]) for (const sb of [-1, 1]) {
+      // edge along axis c, where face a (sign sa) meets face b (sign sb)
+      const pA = (sc) => { const p = [0, 0, 0]; p[a] = sa * ext[a]; p[b] = sb * inn[b]; p[c] = sc * inn[c]; return p; };
+      const pB = (sc) => { const p = [0, 0, 0]; p[a] = sa * inn[a]; p[b] = sb * ext[b]; p[c] = sc * inn[c]; return p; };
+      const out = [0, 0, 0]; out[a] = sa; out[b] = sb;
+      strip(pA(-1), nrm(a, sa), pB(-1), nrm(b, sb), pB(1), nrm(b, sb), pA(1), nrm(a, sa), out);
+    }
+  }
+  // eight corner triangles
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    const pa = [sx * hx, sy * iy, sz * iz], pb = [sx * ix, sy * hy, sz * iz], pc = [sx * ix, sy * iy, sz * hz];
+    tmp.fromArray(pb).sub(tmp3.fromArray(pa)); tmp2.fromArray(pc).sub(tmp3.fromArray(pa));
+    const i0 = V(pa, [sx, 0, 0]), i1 = V(pb, [0, sy, 0]), i2 = V(pc, [0, 0, sz]);
+    if (tmp.cross(tmp2).dot(tmp3.set(sx, sy, sz)) < 0) I.push(i0, i2, i1); else I.push(i0, i1, i2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+  g.setIndex(I);
+  return g;
+}
+// A rock: a ball of twenty-odd faces pushed in and out a little at each corner, so it reads as a chunky, chiselled stone
+// instead of a regular solid. The same corner always moves the same way, so the faces stay joined; each face is flat.
+export function rockGeo(r) {
+  const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position;
+  const h = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + (h(Math.round(x / r * 100), Math.round(y / r * 100), Math.round(z / r * 100)) - 0.5) * 0.26;
+    p.setXYZ(i, x * k, y * k * (y > 0 ? 0.92 : 1), z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+// A cylinder (or a tapered one) whose two rims are rounded off by r, built like CylinderGeometry: centred, along y.
+export function bevelCylGeo(rt, rb, h, seg, r) {
+  const P = [], N = [], I = [], hy = h / 2, slope = (rb - rt) / h, k = 1 / Math.hypot(1, slope);
+  // rings, bottom to top: [radius, y, normal y, side normal?]
+  const rings = [[0, -hy, -1, 0], [rb - r, -hy, -1, 0], [rb - slope * r, -hy + r, slope * k, 1], [rt + slope * r, hy - r, slope * k, 1], [rt - r, hy, 1, 0], [0, hy, 1, 0]];
+  for (const [rad, y, ny, side] of rings) for (let i = 0; i <= seg; i++) {
+    const t = (i / seg) * Math.PI * 2, sx = Math.sin(t), cz = Math.cos(t);
+    P.push(rad * sx, y, rad * cz);
+    if (side) N.push(sx * k, ny, cz * k); else N.push(0, ny, 0);
+  }
+  const row = seg + 1;
+  for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < seg; i++) {
+    const a = j * row + i, b = a + 1, c = a + row, d = c + 1;
+    if (j === 0) I.push(a, d, c); else if (j === rings.length - 2) I.push(a, b, d); else I.push(a, b, d, a, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+  g.setIndex(I);
+  return g;
+}
+
+// Paint a geometry with a colour function so that where the colour changes (a stripe, a check, a band) the edge is clean
+// and straight instead of smeared across a triangle: a triangle whose corners disagree is cut along the line where the
+// colour changes (found by halving along its sides), and each piece takes the colour of its own side. Gentle gradients
+// are left as they are. Returns a non-indexed geometry (position, normal, uv) and the colour of each of its corners.
+const CRISP_DEPTH = 10, CRISP_DIFF = 0.1, _cc = new THREE.Color();
+function crispen(g, fn) {
+  const pos = g.attributes.position, nor = g.attributes.normal, idx = g.index ? g.index.array : null;
+  const tri = idx ? idx.length / 3 : pos.count / 3;
+  const colAt = (p) => { _cc.set(fn(p[0], p[1], p[2])); return [_cc.r, _cc.g, _cc.b]; };
+  const P = [], N = [], B = [];
+  const far = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) > CRISP_DIFF;
+  const lerp = (a, b, t) => { const p = a.p.map((v, k) => v + (b.p[k] - v) * t), n = a.n.map((v, k) => v + (b.n[k] - v) * t), l = Math.hypot(...n) || 1; return { p, n: n.map((v) => v / l) }; };
+  // the colour a little way in from a corner, so a corner that sits on an edge between colours takes its piece's side
+  const inner = (v, m) => colAt(v.p.map((x, k) => x + (m[k] - x) * 0.02));
+  // where along a to b the colour first stops matching a's
+  const cut = (a, b) => { const ca = colAt(a.p); let lo = 0, hi = 1; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (far(colAt(lerp(a, b, m).p), ca)) hi = m; else lo = m; } return lerp(a, b, (lo + hi) / 2); };
+  let budget = tri * 3 + 400;
+  const emit = (vs) => { const m = [0, 1, 2].map((k) => (vs[0].p[k] + vs[1].p[k] + vs[2].p[k]) / 3); for (const v of vs) { P.push(...v.p); N.push(...v.n); B.push(...inner(v, m)); } };
+  const go = (a, b, c, depth) => {
+    const m = [0, 1, 2].map((k) => (a.p[k] + b.p[k] + c.p[k]) / 3), ca = inner(a, m), cb = inner(b, m), cc = inner(c, m), cm = colAt(m);
+    if ((!far(ca, cb) && !far(cb, cc) && !far(ca, cc) && !far(ca, cm)) || depth >= CRISP_DEPTH || --budget < 0) { emit([a, b, c]); return; }
+    // the odd corner out: the one whose colour differs from both others (or from the middle)
+    let o = [a, b, c], cs = [ca, cb, cc];
+    let k = !far(cb, cc) && far(ca, cb) ? 0 : !far(ca, cc) && far(cb, ca) ? 1 : !far(ca, cb) && far(cc, ca) ? 2 : (far(ca, cm) ? 0 : far(cb, cm) ? 1 : 2);
+    const v0 = o[k], v1 = o[(k + 1) % 3], v2 = o[(k + 2) % 3];
+    const p1 = cut(v0, v1), p2 = cut(v0, v2);
+    go(v0, p1, p2, depth + 1); go(p1, v1, v2, depth + 1); go(p1, v2, p2, depth + 1);
+  };
+  const vert = (i) => ({ p: [pos.getX(i), pos.getY(i), pos.getZ(i)], n: [nor.getX(i), nor.getY(i), nor.getZ(i)] });
+  for (let t = 0; t < tri; t++) go(vert(idx ? idx[t * 3] : t * 3), vert(idx ? idx[t * 3 + 1] : t * 3 + 1), vert(idx ? idx[t * 3 + 2] : t * 3 + 2), 0);
+  // a busy pattern (mottling, fine streaks) would need too many pieces: keep its soft painting instead
+  if (P.length / 9 > tri * 3 + 120) return { g, base: null };
+  const out = new THREE.BufferGeometry(), n = P.length / 3;
+  out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
+  const ix = new Array(n); for (let i = 0; i < n; i++) ix[i] = i; out.setIndex(ix);
+  g.dispose();
+  return { g: out, base: new Float32Array(B) };
+}
+
 export class Builder {
   constructor(grad = 0.82) {
-    this.solid = []; this.glowParts = []; this.grad = grad;
+    this.solid = []; this.glowParts = []; this.grad = grad; this.detail = 1;
     this.cur = new THREE.Matrix4(); this.stack = [];
   }
   // Run fn with everything it adds placed relative to (x,y,z) and rotated by ry (and optionally scaled).
@@ -225,6 +362,7 @@ export class Builder {
     return this;
   }
   add(g, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, o) {
+    if (g.type === 'DodecahedronGeometry' && BEVEL.on) { const r = g.parameters.radius; g.dispose(); g = rockGeo(r); }
     if (!g.index) {
       const n = g.attributes.position.count, idx = new Array(n);
       for (let i = 0; i < n; i++) idx[i] = i;
@@ -237,15 +375,19 @@ export class Builder {
     _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz));
     _m.premultiply(this.cur);
     g.applyMatrix4(_m);
+    const fn = typeof color === 'function' ? color : null;
+    // patterns painted by position (stripes, checks, bands) get clean edges instead of colours smeared across a triangle
+    let base = null;
+    if (fn && fn.length < 4) ({ g, base } = crispen(g, fn));
     const pos = g.attributes.position, n = pos.count, arr = new Float32Array(n * 3);
     const grad = o && o.grad !== undefined ? o.grad : this.grad;
     let y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < n; i++) { const v = pos.getY(i); if (v < y0) y0 = v; if (v > y1) y1 = v; }
     const span = Math.max(1e-4, y1 - y0);
-    const fn = typeof color === 'function' ? color : null;
     if (!fn) _c.set(color);
     for (let i = 0; i < n; i++) {
-      if (fn) _c.set(fn(pos.getX(i), pos.getY(i), pos.getZ(i), i));
+      if (base) _c.setRGB(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]);
+      else if (fn) _c.set(fn(pos.getX(i), pos.getY(i), pos.getZ(i), i));
       const k = grad + (1 - grad) * ((pos.getY(i) - y0) / span);
       arr[i * 3] = _c.r * k; arr[i * 3 + 1] = _c.g * k; arr[i * 3 + 2] = _c.b * k;
     }
@@ -253,24 +395,35 @@ export class Builder {
     (o && o.glow ? this.glowParts : this.solid).push(g);
     return this;
   }
-  box(w, h, d, c, x, y, z, rx, ry, rz, o) { return this.add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz, 1, 1, 1, o); }
-  cyl(rt, rb, h, c, x, y, z, rx, ry, rz, o) {
-    return this.add(new THREE.CylinderGeometry(rt, rb, h, (o && o.seg) || 12, 1, !!(o && o.open)), c, x, y, z, rx, ry, rz, 1, 1, 1, o);
+  box(w, h, d, c, x, y, z, rx, ry, rz, o) {
+    const r = BEVEL.on && !(o && o.sharp) ? bevelSize(Math.min(w, h, d) * this.scaleNow()) / this.scaleNow() : 0;
+    return this.add(r ? bevelBoxGeo(w, h, d, r) : new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz, 1, 1, 1, o);
   }
+  cyl(rt, rb, h, c, x, y, z, rx, ry, rz, o) {
+    const seg = this.sg((o && o.seg) || 12), sc = this.scaleNow();
+    // rims are rounded only on closed cylinders that are wide at both ends (not cones or thin rods)
+    const r = BEVEL.on && !(o && (o.sharp || o.open)) && Math.min(rt, rb) * sc > 0.05 ? bevelSize(Math.min(h, 2 * Math.min(rt, rb)) * sc) / sc : 0;
+    return this.add(r ? bevelCylGeo(rt, rb, h, seg, Math.min(r, Math.min(rt, rb) * 0.4)) : new THREE.CylinderGeometry(rt, rb, h, seg, 1, !!(o && o.open)), c, x, y, z, rx, ry, rz, 1, 1, 1, o);
+  }
+  // Round pieces get more sides when the model is seen close up (detail > 1). Pieces with only a few sides on purpose
+  // (hexagons, gems, faceted rocks) keep them.
+  sg(n, from = 8) { return n >= from ? Math.round(n * this.detail) : n; }
+  // the scale the pieces are being added at (Builder.at can scale a whole sub-model)
+  scaleNow() { return Math.cbrt(Math.abs(this.cur.determinant())) || 1; }
   sph(r, c, x, y, z, sx = 1, sy = 1, sz = 1, o) {
-    const seg = (o && o.seg) || 12;
+    const seg = this.sg((o && o.seg) || 12);
     return this.add(new THREE.SphereGeometry(r, seg, Math.max(6, Math.round(seg * 0.7))), c, x, y, z, 0, 0, 0, sx, sy, sz, o);
   }
   // Partial sphere: top dome by default (theta 0..thetaLen).
   dome(r, c, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, o) {
-    const seg = (o && o.seg) || 14;
+    const seg = this.sg((o && o.seg) || 14);
     const g = new THREE.SphereGeometry(r, seg, 8, 0, Math.PI * 2, (o && o.t0) || 0, (o && o.tl) || Math.PI / 2);
     return this.add(g, c, x, y, z, rx, ry, rz, sx, sy, sz, o);
   }
-  cone(r, h, c, x, y, z, rx, ry, rz, o) { return this.add(new THREE.ConeGeometry(r, h, (o && o.seg) || 12), c, x, y, z, rx, ry, rz, 1, 1, 1, o); }
-  cap(r, len, c, x, y, z, rx, ry, rz, o) { return this.add(new THREE.CapsuleGeometry(r, len, 4, (o && o.seg) || 10), c, x, y, z, rx, ry, rz, 1, 1, 1, o); }
+  cone(r, h, c, x, y, z, rx, ry, rz, o) { return this.add(new THREE.ConeGeometry(r, h, this.sg((o && o.seg) || 12)), c, x, y, z, rx, ry, rz, 1, 1, 1, o); }
+  cap(r, len, c, x, y, z, rx, ry, rz, o) { return this.add(new THREE.CapsuleGeometry(r, len, 4, this.sg((o && o.seg) || 10)), c, x, y, z, rx, ry, rz, 1, 1, 1, o); }
   tor(r, tube, c, x, y, z, rx, ry, rz, o) {
-    return this.add(new THREE.TorusGeometry(r, tube, (o && o.tseg) || 6, (o && o.seg) || 16, (o && o.arc) || Math.PI * 2), c, x, y, z, rx, ry, rz, 1, 1, 1, o);
+    return this.add(new THREE.TorusGeometry(r, tube, this.sg((o && o.tseg) || 6, 6), this.sg((o && o.seg) || 16), (o && o.arc) || Math.PI * 2), c, x, y, z, rx, ry, rz, 1, 1, 1, o);
   }
   prism(w, h, d, c, x, y, z, ry, o) { return this.add(prismGeo(w, h, d), c, x, y, z, 0, ry || 0, 0, 1, 1, 1, o); }
   flat(tris, c, x, y, z, rx, ry, rz, o) { return this.add(flatGeo(tris), c, x, y, z, rx, ry, rz, 1, 1, 1, o); }
@@ -300,39 +453,66 @@ export function setMaxAniso(v) { MAX_ANISO = Math.min(8, v || 1); }
 
 // Deck planks. One tile covers 4.4 m across (u) and 4 m along the walk (v): 16 planks.
 export function plankTexture() {
-  const S = 512, cv = canvas(S, S), g = cv.getContext('2d');
+  // One tile is two lanes wide (4.4 m) and 4 m long: 16 rows of boards. Each lane has its own run of boards, cut at the lane
+  // seams (u = 0.25 and 0.75), and down each seam runs a painted iron strip with rivets, so the three lanes read at a glance
+  // and their lines race away to the horizon. Lane middles (u = 0, 0.5, 1) carry a worn, paler running line.
+  const S = 1024, cv = canvas(S, S), g = cv.getContext('2d');
   const rng = makeRng(77);
-  const n = 16, ph = S / n;
+  const n = 16, ph = S / n, seam = [0.25, 0.75], strip = 15;
   for (let i = 0; i < n; i++) {
-    const l = 52 + rng() * 14, hue = 27 + rng() * 8, sat = 34 + rng() * 10;
-    g.fillStyle = `hsl(${hue} ${sat}% ${l}%)`;
-    g.fillRect(0, i * ph, S, ph);
-    // grain streaks
-    for (let k = 0; k < 26; k++) {
-      const y = i * ph + 2 + rng() * (ph - 4), x = rng() * S, len = 40 + rng() * 160;
-      g.strokeStyle = `hsla(${hue} ${sat}% ${l + (rng() < 0.5 ? -9 : 7)}% / ${0.25 + rng() * 0.3})`;
-      g.lineWidth = 1;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y + (rng() - 0.5) * 2);
-      g.stroke();
-      if (x + len > S) { g.beginPath(); g.moveTo(x - S, y); g.lineTo(x + len - S, y); g.stroke(); }
+    const y = i * ph;
+    // two boards per row, each spanning one lane between the seams (the second wraps round the edge of the tile)
+    for (const [u0, u1] of [[0.25, 0.75], [0.75, 1.25]]) {
+      const l = 52 + rng() * 14, hue = 26 + rng() * 9, sat = 30 + rng() * 10;
+      const x0 = u0 * S, w = (u1 - u0) * S;
+      const paint = (x, wd, style) => { g.fillStyle = style; g.fillRect(x, y, wd, ph); if (x + wd > S) g.fillRect(x - S, y, wd, ph); };
+      paint(x0, w, `hsl(${hue} ${sat}% ${l}%)`);
+      // a soft bow of light across each board, so it looks rounded rather than printed
+      const gr = g.createLinearGradient(0, y, 0, y + ph);
+      gr.addColorStop(0, 'rgba(255,238,205,0.20)'); gr.addColorStop(0.35, 'rgba(255,238,205,0.05)'); gr.addColorStop(1, 'rgba(60,32,12,0.20)');
+      paint(x0, w, gr);
+      // grain streaks
+      for (let k = 0; k < 30; k++) {
+        const yy = y + 4 + rng() * (ph - 8), x = x0 + rng() * w, len = 50 + rng() * 220;
+        g.strokeStyle = `hsla(${hue} ${sat}% ${l + (rng() < 0.55 ? -11 : 8)}% / ${0.25 + rng() * 0.35})`;
+        g.lineWidth = 1 + rng() * 1.2;
+        const x1 = Math.min(x + len, x0 + w);
+        for (const sh of [0, -S]) { g.beginPath(); g.moveTo(x + sh, yy); g.quadraticCurveTo((x + x1) / 2 + sh, yy + (rng() - 0.5) * 3, x1 + sh, yy + (rng() - 0.5) * 2); g.stroke(); }
+      }
+      // a knot now and then
+      if (rng() < 0.3) { const kx = x0 + 30 + rng() * (w - 60), ky = y + ph * (0.3 + rng() * 0.4); g.fillStyle = `hsla(${hue - 4} ${sat}% ${l - 22}% / 0.55)`; g.beginPath(); g.ellipse(kx % S, ky, 7, 3.5, 0, 0, 7); g.fill(); }
+      // a butt joint part-way along some boards
+      if (rng() < 0.45) { const j = x0 + w * (0.3 + rng() * 0.4); g.fillStyle = 'rgba(40,24,12,0.6)'; g.fillRect(j % S, y, 3, ph); g.fillStyle = 'rgba(255,236,200,0.18)'; g.fillRect((j + 3) % S, y, 2, ph); }
     }
-    // butt joints
-    const j = Math.floor(rng() * 4) * (S / 4) + (i % 2) * (S / 8);
-    g.fillStyle = 'rgba(40,26,14,0.55)'; g.fillRect(j, i * ph, 2, ph);
-    // gap between planks with a soft highlight on the leading edge
-    g.fillStyle = 'rgba(30,20,12,0.85)'; g.fillRect(0, i * ph, S, 2.2);
-    g.fillStyle = 'rgba(255,240,210,0.16)'; g.fillRect(0, i * ph + 2.2, S, 1.5);
-    // nails along the joists (lane seams sit at u = 0.25 and 0.75 of the tile)
-    for (const u of [0.25, 0.75]) {
-      g.fillStyle = 'rgba(35,30,28,0.8)';
-      g.beginPath(); g.arc(u * S - 5, i * ph + ph / 2, 1.7, 0, 7); g.arc(u * S + 5, i * ph + ph / 2, 1.7, 0, 7); g.fill();
+    // the dark line between rows of boards, with a lit leading edge
+    g.fillStyle = 'rgba(34,20,10,0.9)'; g.fillRect(0, y, S, 4);
+    g.fillStyle = 'rgba(255,240,210,0.22)'; g.fillRect(0, y + 4, S, 2.5);
+    // two nails at each end of each board, beside the seams
+    for (const u of seam) for (const dx of [-strip - 14, strip + 14]) {
+      g.fillStyle = 'rgba(40,32,28,0.85)';
+      for (const dy of [0.3, 0.7]) { g.beginPath(); g.arc(u * S + dx, y + ph * dy, 3, 0, 7); g.fill(); }
     }
   }
   // worn running lines down the middle of each lane
   for (const u of [0.0, 0.5, 1.0]) {
-    const gr = g.createLinearGradient(u * S - 70, 0, u * S + 70, 0);
-    gr.addColorStop(0, 'rgba(255,236,200,0)'); gr.addColorStop(0.5, 'rgba(255,236,200,0.13)'); gr.addColorStop(1, 'rgba(255,236,200,0)');
-    g.fillStyle = gr; g.fillRect(u * S - 70, 0, 140, S);
+    const gr = g.createLinearGradient(u * S - 150, 0, u * S + 150, 0);
+    gr.addColorStop(0, 'rgba(255,236,200,0)'); gr.addColorStop(0.5, 'rgba(255,236,200,0.17)'); gr.addColorStop(1, 'rgba(255,236,200,0)');
+    g.fillStyle = gr; g.fillRect(u * S - 150, 0, 300, S);
+  }
+  // the iron strips down the lane seams: painted pier green, a bright top edge, a shadow either side, and a rivet every board
+  for (const u of seam) {
+    const cx = u * S;
+    g.fillStyle = 'rgba(30,18,8,0.45)'; g.fillRect(cx - strip - 6, 0, strip * 2 + 12, S);
+    const gr = g.createLinearGradient(cx - strip, 0, cx + strip, 0);
+    gr.addColorStop(0, '#0f4a45'); gr.addColorStop(0.3, '#2c8a7c'); gr.addColorStop(0.5, '#45a897'); gr.addColorStop(0.75, '#1d6b62'); gr.addColorStop(1, '#0b3a36');
+    g.fillStyle = gr; g.fillRect(cx - strip, 0, strip * 2, S);
+    g.fillStyle = 'rgba(210,255,240,0.35)'; g.fillRect(cx - strip * 0.35, 0, 3, S);
+    for (let i = 0; i < n; i++) {
+      const ry = i * ph + ph / 2;
+      g.fillStyle = 'rgba(5,30,28,0.7)'; g.beginPath(); g.arc(cx + 1, ry + 1.5, 6, 0, 7); g.fill();
+      g.fillStyle = '#5cc2ae'; g.beginPath(); g.arc(cx, ry, 5, 0, 7); g.fill();
+      g.fillStyle = 'rgba(235,255,248,0.8)'; g.beginPath(); g.arc(cx - 1.5, ry - 1.5, 1.8, 0, 7); g.fill();
+    }
   }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;

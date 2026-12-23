@@ -371,6 +371,8 @@ export class GameAudio {
   tick() { if (this.ok) { const t = this.ctx.currentTime; this.tone('square', 1320, t, 0.05, 0.075, null, { lp: 3200 }); } }
   tideWarn() { if (this.ok) { const t = this.ctx.currentTime + 0.25; for (let i = 0; i < 2; i++) this.tone('sawtooth', 233, t + i * 0.3, 0.26, 0.14, null, { slide: 175, lp: 1200, att: 0.03 }); this.noise(t, 0.9, 0.12, { type: 'lowpass', f: 300, fTo: 900, att: 0.6 }); } }
   fall() { if (this.ok) { const t = this.ctx.currentTime; this.tone('sine', 1250, t, 0.7, 0.12, null, { slide: 190, vib: 0.02, vibHz: 9 }); } }
+  // the 3, 2, 1 after a pause: a soft beep for each number, and a brighter one, an octave up, for Go
+  count(go) { if (this.ok) { const t = this.ctx.currentTime; this.tone('triangle', go ? 1046 : 523, t, go ? 0.28 : 0.12, 0.14); this.tone('sine', go ? 2093 : 1046, t, go ? 0.2 : 0.08, 0.05); } }
   click() { if (this.ok) { const t = this.ctx.currentTime; this.tone('triangle', 620, t, 0.05, 0.12, null, { slide: 880 }); } }
   go() { if (this.ok) { const t = this.ctx.currentTime; [[81, 0, 0.1], [81, 0.13, 0.1], [88, 0.26, 0.3]].forEach(([n, d, l]) => { this.tone('square', midi(n), t + d, l, 0.07, null, { lp: 3800 }); this.tone('triangle', midi(n + 12), t + d, l, 0.08); }); } }
   newBest() {

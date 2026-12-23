@@ -34,6 +34,17 @@ On a touch screen one swipe is one move: however long or fast the swipe is, Roby
 
 Jumps are buffered and you can change lane in mid-air.
 
+## Game feel
+
+Version 44 made the game feel more finished to play, without changing the controls, the obstacles or the models:
+
+- **3, 2, 1 after a pause.** "Keep running" puts the menu away and counts down (with a beep on each number) before the world moves again, so a player is never caught out the moment they come back. Pausing again during the count, or leaving the page, brings the menu back (`resume` and `countdown` in `src/main.js`, `COUNT`).
+- **A stumble you can feel.** The world freezes for a split second (a hit-stop, `HIT_STOP`) and the edges of the screen glow red, on top of the shake, the sound and Robyn's shocked look. A popped shield or a wiped-out board does a shorter freeze.
+- **Hints for a new player.** On the first runs, when something is coming up in Robyn's lane, a hint low on the screen says "Swipe up to jump" or "Swipe left or right to dodge" (keys on a computer). It goes as soon as the player does it, stops for good once each has been done twice or after the first 900 m, and is remembered in the browser (`coach` in `src/main.js`, `tiderush.coached`).
+- **A livelier score.** The score rolls up to its new value instead of jumping, the shell counter pops on each shell, power-up chips slide in, and once a run beats the best score a "New best score!" message shows and the score box turns gold.
+- **Messages that can be read anywhere.** Pop-up messages sit on a small dark pill, so they read against a bright sky as well as a dark tunnel.
+- **A proper end of run.** The cards spring in; on the "tide got you" card the score counts up, the four numbers arrive one after another and a new best is stamped on. The buttons wake up after 0.7 s, so a tap meant for the game cannot start the next run by accident.
+
 ## Rules
 
 - Low obstacles (crates, lobster pots, barriers, deckchairs, rolling barrels, beach balls and snowballs, a crossing trolley) are jumped or dodged. There are no gaps in the planks anywhere: the deck is solid from end to end (`GAPS` in `src/config.js`).
@@ -94,7 +105,8 @@ Jumps are buffered and you can change lane in mid-air.
 | `src/camera.js` | The camera views, the survey of what hangs over the pier, and the flight planner that keeps a high view clear of it |
 | `src/track.js` | Endless track: scenery chunks, the deck, the fair pattern generator (obstacles, pads, portals, letters) |
 | `src/obstacles.js` | Obstacle, platform, pad, portal, shell, pearl, letter and power-up models, with pooling |
-| `src/scenery.js` | Scenery for the thirty-three levels |
+| `src/scenery.js` | Scenery for the thirty-four levels |
+| `src/levels/` | Each level's set piece and board colours, in six files of neighbouring levels |
 | `src/pets.js` | Izzi and Pixel: their models, their running, wagging and ear-flicking, and when they join and leave |
 | `src/invaders.js` | The alien invader waves: the marching formation and which one Robyn shoots next |
 | `src/izzihead.js` | Big Izzi and Big Pixel: the giant pet heads of Izzi World and Pixel World, their laser eyes, how each one aims, the beams, and when a beam reaches Robyn (her glow is `setGlow` in `src/robyn.js`) |
@@ -125,11 +137,11 @@ Robyn, Izzi and Pixel are chunky cartoon figures sculpted in code, with no model
 
 ## The camera views
 
-There are three views, and the camera button (or the C key) steps through them: Classic, the view the game has always had and the one it starts with; Sky view, high up and looking down the pier, so more of what is coming can be seen; and Close-up, low and near, just behind Robyn. The same three are in the pause menu, where picking one shows it straight away behind the menu. The choice is remembered. The lanes, swipes and the fair path are exactly the same in every view, because a view only moves the camera.
+There are three views, and the camera button (or the C key) steps through them: Classic, the main view and the one it starts with (close behind Robyn since Version 45, see "The runner look"); Sky view, high up and looking down the pier, so more of what is coming can be seen; and Close-up, low and near, just behind Robyn. The same three are in the pause menu, where picking one shows it straight away behind the menu. The choice is remembered. The lanes, swipes and the fair path are exactly the same in every view, because a view only moves the camera.
 
 A view is a set of numbers (`VIEWS` in `src/camera.js`): how far back and how high the camera sits, where it looks, how much it follows a lane change, a jump and the rocket, how far it pulls back when the tide is close, and how wide the lens is. Changing view glides from one set to the next. To add a view, add a set there and a button in `index.html`.
 
-Sky view flies higher than the roofs and arches, so it has to keep clear of them. When a chunk of scenery is built, `surveyOverhead` notes, metre by metre, the underside and top of everything that hangs over the lanes (light beams and see-through things do not count). Each frame the planner (`Headroom`) looks about two seconds ahead and picks the smoothest flight that stays near the height the view asks for without passing through any of it: over a low arch, under a long roof such as the Glass Tunnel's or the Museum's, and back up afterwards. Heights are measured from the road under the camera, so hills need no special care, and in the Star Tunnel the camera stays inside the tunnel and is already at the right height for whatever waits at the far end. Classic and Close-up sit below everything, so they do not use the planner and Classic is exactly as it was.
+Sky view flies higher than the roofs and arches, so it has to keep clear of them. When a chunk of scenery is built, `surveyOverhead` notes, metre by metre, the underside and top of everything that hangs over the lanes (light beams and see-through things do not count). Each frame the planner (`Headroom`) looks about two seconds ahead and picks the smoothest flight that stays near the height the view asks for without passing through any of it: over a low arch, under a long roof such as the Glass Tunnel's or the Museum's, and back up afterwards. Heights are measured from the road under the camera, so hills need no special care, and in the Star Tunnel the camera stays inside the tunnel and is already at the right height for whatever waits at the far end. Classic and Close-up sit below everything, so they do not use the planner. A view can also carry `wide` numbers, which it glides to on a landscape screen (`wideView`), so the picture is framed well both ways up.
 
 ## The tide and the sea
 
@@ -143,9 +155,21 @@ The sea and the tide are drawn by the same water code (`src/water.js`), so they 
 
 ## Light, colour and the night glow
 
-- **Colour**: the picture is tone mapped with three.js's Neutral curve (`main.js`, exposure 0.88), which keeps the cartoon colours clean; ACES, used before, washed them out and turned them hazy. `LIGHT` in `sky.js` scales every level's sky light (0.85) and sunlight (1.15), so shadows have some depth without changing each level's palette.
+- **Colour**: the picture is tone mapped with three.js's Neutral curve (`main.js`, exposure 0.9, then the colour grade, see "The runner look"), which keeps the cartoon colours clean; ACES, used before, washed them out and turned them hazy. `LIGHT` in `sky.js` scales every level's sky light (0.85) and sunlight (1.15), so shadows have some depth without changing each level's palette.
 - **Finish on the scenery** (`FINISH` in `kit.js`): every plain (Lambert) material gets a soft contact shadow where walls, posts, benches and props meet the boards (anything within about half a metre of the deck that does not face up), and a faint sky-coloured light round the edges of things seen side-on. `FINISH.value` is (contact strength, edge strength); zero turns either off.
 - **Night glow** (`makeGlow` in `main.js`): after dark (and underground) `Sky` turns up the glowing parts of the models (`MAT.glow`) above white and `sky.glow` says how dark the level is; a bloom pass then gives lamps, windows and neon a soft halo. By day, in Pixel Land and in the Star Tunnel it is skipped altogether, so it costs nothing there. A level's palette can set `glow` to ask for more or less (Blackpool asks for 0.55). Phones never get it, and a device that struggles turns it off before it lowers the resolution.
+
+## How the models are finished
+
+Every model is built in code from simple pieces (`Builder` in `src/kit.js`), and the kit finishes them all the same way, so a new model gets the same finish without extra work:
+
+- **Soft edges**: boxes and closed cylinders have a narrow rounded edge (`bevelBoxGeo`, `bevelCylGeo`) that catches the light, instead of a razor edge. The size follows the piece's thinnest side (`BEVEL`), and thin or tiny pieces stay square. `{ sharp: true }` keeps one piece square, and `squareEdges(fn)` keeps everything `fn` builds square. Pixel Land uses that, because everything there is meant to be made of blocks.
+- **Clean patterns**: a colour given as a function of position (stripes, checks, bands) is cut along the line where the colour changes (`crispen`), so stripes have straight, sharp edges instead of colours smeared across a triangle. Busy patterns that would need too many pieces keep their soft painting.
+- **Rounder parts up close**: obstacles are seen close up, so their round parts get 1.4 times as many sides (`OB_DETAIL` in `src/obstacles.js`, `Builder.sg`). Pieces with fewer than 8 sides on purpose (hexagons, gems) keep them.
+- **Chiselled rocks**: a dodecahedron given to the kit becomes a lumpy, many-faced stone (`rockGeo`).
+- **Sheen**: obstacles use `MAT.sheen`, a soft shine on painted wood, metal and plastic. It gets the same contact shading and edge light as the scenery.
+
+Together these add about 15 to 35% more triangles in a frame and no extra draw calls.
 
 ## Music and sound
 
@@ -193,9 +217,65 @@ Every level has its own original tune, and the Star Tunnel and the rocket each h
 
 Nobody can listen in the build environment, so the tunes and effects are checked by rendering them offline and measuring how loud each one is. If something sounds off, the notes and volumes are all in those two files.
 
+## Every level its own
+
+Version 46 gave each of the thirty-four levels better models and its own way to play.
+
+- **Set pieces** (`src/levels/`): once a visit, each level has a short stretch of play found nowhere else, three to five seconds long and built from the level's own models. Running it without a stumble shows its name and gives 250 points (`PIECE_BONUS` in `src/main.js`). The generator lays it once there is clear deck for all of it (`pieceDue` in `genRow`, `src/track.js`); a level with alien invaders does without, unless the set piece says it gets on with visitors (`withShow`). `src/levels/index.js` explains how to write one, and holds the fairness rules it must keep.
+- **Boards**: every level shares one picture of planks, tinted by the shader to the level's own colours (`DECKS`, in the same files), with the strips between the lanes in a colour that stands out.
+- **Lamp-posts and strings** (`LAMPS` and `GARLANDS` in `src/scenery.js`): each level has its own in place of the pier's green lamp and flags.
+
+| Level | Set piece |
+|---|---|
+| The Promenade | **Ice-cream dash** weave between giant smiling cornets, then hop a dropped cone |
+| Blackpool | **Parade of lights** run between lit trams and paddle steamers, and hop the marching donkeys |
+| Izzi World | **Agility star** a collie pup leads the way over jumps, through weaving poles and past a tyre |
+| Pixel World | **Mind the paws!** giant white-socked paws reach over the wall, and there is a giant tail to jump |
+| The Glass Tunnel | **Follow the turtle** she glides ahead and picks the way through the jellyfish |
+| Chocolate Coast | **Chocolate works** stamping presses in two lanes, chocolate bars to hop between them |
+| Moo Town | **Moo Town parade** the band marches down both sides while Robyn hops bales up the middle |
+| The Museum | **Dino Dash** weave through a friendly dinosaur's skeleton |
+| Dream Time | **Bedtime Bounce** bounce from bed to bed |
+| Pixel Land | **Block Drop** smiling blocks fall on to marked squares, then a low row to jump |
+| Disco Land | **Dance-Off** hop, hop between the dancers on a lit floor, change lane, hop, hop |
+| The Upside-Down World | **Up, Up and Away** run at the thing tied to balloons, and it floats off just in time |
+| Giraffe World | **Under the giraffes** run between the legs of three giants in wellies |
+| Orchard Land | **Scrumping** bounce from pad to pad among the boughs while apples roll down the far lane |
+| The Friendly Ghost World | **Peekaboo** three ghosts block the boards, and the one in the safe lane floats up out of the way |
+| Ancient Greece | **The tortoise and the hare** evenly spaced hurdles, past a plodding tortoise to the ribbon |
+| Ancient Time | **Dinosaur ride** up a tail and along the backs of three long-necks |
+| Ancient Egypt | **The mummies' maze** zigzag between painted walls as the cases open and the mummies wave |
+| Ancient Rome | **Chariot race!** overtake goose chariots, hop the hurdles and cross the line first |
+| Spiral Bay | **Corkscrew!** shells wind from side to side between spinning lollipops |
+| The Sewers | **Geyser dash** ducks on slime fountains pop out of the manholes |
+| The Land of Mirrors | **Bouncing Rainbow** follow a ray of light zigzagging between mirrors, until a prism splits it |
+| Sky-High Mountain | **Snowball alley!** pairs of giant snowballs roll down with a gap that moves |
+| Christmas Pier | **Toy soldier parade** drummers march down both sides; hop presents up the middle |
+| Rollercoaster World | **Big Dipper!** three bounce pads over humps of shells, with a train riding alongside |
+| Marshmallow Shore | **Runaway doughnuts** giant doughnuts bounce over the railings and settle in a lane |
+| Grand Pier | **Pier parade** gull bandsmen march down the outer lanes; hop two drums up the middle |
+| Space Pier | **Moon hop** three bounce pads, changing lane in mid-air |
+| Sandcastle Bay | **Storm the sandcastle** through the gate, over the wall and round the keep |
+| Old Harbour | **Container canyon** a corridor, then a choice of an easy lane or one with pearls |
+| Midnight Funfair | **Carousel bounce** a chain of bounce pads over teacups and rocking horses |
+| Smugglers' Cove | **Smugglers' hoard** a ridge of gold splits the pier; pick the calm side or the chests and pearls |
+| Storm Point | **Wave hop** smiling waves roll across all three lanes |
+| Frosty Pier | **Penguin slide** penguin sledges sway across the lanes, jumped to a steady beat |
+
+## The runner look
+
+Version 45 set out to make Tide Rush look as polished as the best mobile lane runners, while keeping its own characters, worlds and art. Looking at the game afresh on an iPad screen, the gaps were that Robyn was small in the middle of a wide, empty floor, the three lanes could not be seen on the boards, the colours were a little soft and the shells got lost on the wood. So:
+
+- **Camera** (`VIEWS` in `src/camera.js`): Classic now sits closer behind Robyn (4.8 m back, 3.6 m up) and looks further down the track (10 m ahead, 2.1 m up), so she is big in the lower part of the picture and the lanes race away above her. On a landscape screen it glides to its `wide` numbers (5.2 m back, 3.2 m up, looking 8 m ahead and 0.35 m up), so she is never cut off at the bottom. `wideK` in `main.js` says how landscape the screen is.
+- **Robyn** is drawn 1.1 times her modelled size (`SIZE` in `src/robyn.js`). Collisions use her lane and height, not her model, so nothing about play changes.
+- **Three lanes on the boards** (`plankTexture` in `src/kit.js`): each lane has its own run of boards, with its own tones, knots and joints, and a painted pier-green iron strip with rivets runs down each lane seam. The four strips frame the three lanes and race to the horizon. The texture is now 1024 pixels, so it stays sharp close to the camera.
+- **Colour grade** (`GRADE` in `src/main.js`): Neutral tone mapping, then a lift in colour (1.12) and a gentle S-curve (0.1), done as three.js's custom tone mapping so the night glow's OutputPass applies it too.
+- **Shells** (`buildShell` and `coinMat` in `src/obstacles.js`): drawn 1.18 times larger than they are collected, in a brighter yellow-gold with pale ribs, a deeper rim and a white glint, so they stand out on the wood.
+- **Curve**: the world bends away a little more strongly (`BEND_K` 0.0012, was 0.0008), so the horizon rolls away as she runs.
+
 ## The curved world
 
-The coast curves down and away ahead of Robyn, so things rise over the horizon as she runs. It is a vertex-shader bend (`BEND_K` and `BEND_START` in `src/kit.js`), flat for the first few metres in front of her, so collisions and the pattern generator still work in a flat world. Built-in three.js materials get it through a patched `project_vertex` shader chunk, and custom shaders call `bendWorld()`. `Builder.build()` splits long triangles (`sliceZ`) so the deck, rails and sea walls follow the curve.
+The coast curves down and away ahead of Robyn, so things rise over the horizon as she runs. It is a vertex-shader bend (`BEND_K` and `BEND_START` in `src/kit.js`; Version 45 made it a little stronger, 0.0012), flat for the first few metres in front of her, so collisions and the pattern generator still work in a flat world. Built-in three.js materials get it through a patched `project_vertex` shader chunk, and custom shaders call `bendWorld()`. `Builder.build()` splits long triangles (`sliceZ`) so the deck, rails and sea walls follow the curve.
 
 ## How fairness is guaranteed
 

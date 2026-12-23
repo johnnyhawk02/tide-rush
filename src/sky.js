@@ -10,13 +10,13 @@ const PI = Math.PI;
 const PAL = [
   { top: 0x4a7fc4, hor: 0xffd3a1, sun: 0xffd9a8, sunI: 2.5, hemiS: 0xcfe3ff, hemiG: 0xd8b48e, hemiI: 1.25, deep: 0x1f6f95, shal: 0x63c1c6, cloud: 0xffe6d0, el: 0.3, az: -0.75, stars: 0, storm: 0 },   // promenade: sunrise
   { top: 0x2f83dc, hor: 0xc6e9fb, sun: 0xfff5e0, sunI: 2.9, hemiS: 0xd6ecff, hemiG: 0xc9c2a8, hemiI: 1.35, deep: 0x12689a, shal: 0x45c6cf, cloud: 0xffffff, el: 0.85, az: -0.2, stars: 0, storm: 0 },   // pier: midday
-  { top: 0x41468f, hor: 0xffa173, sun: 0xffb27a, sunI: 2.3, hemiS: 0xc9c4ff, hemiG: 0xd9a58a, hemiI: 1.15, deep: 0x27507f, shal: 0xe08f84, cloud: 0xffc1a6, el: 0.2, az: 0.7, stars: 0, storm: 0 },     // harbour: sunset
+  { top: 0x41468f, hor: 0xffa173, sun: 0xffb27a, sunI: 2.3, hemiS: 0xd6ccff, hemiG: 0xe0b094, hemiI: 1.5, deep: 0x27507f, shal: 0xe08f84, cloud: 0xffc1a6, el: 0.2, az: 0.7, stars: 0, storm: 0 },     // harbour: sunset
   { top: 0x070b2e, hor: 0x35256e, sun: 0xcfdcff, sunI: 1.75, hemiS: 0x9aa8ff, hemiG: 0x6b5a94, hemiI: 1.3, deep: 0x0a1a44, shal: 0x2c4f96, cloud: 0x3d3a78, el: 0.62, az: -0.38, stars: 1, storm: 0, fun: 1 },  // funfair: night
-  { top: 0x353d4a, hor: 0x77858f, sun: 0xcbd8e2, sunI: 1.5, hemiS: 0xb3c2cf, hemiG: 0x70777a, hemiI: 1.4, deep: 0x1c3948, shal: 0x4f838c, cloud: 0x4c5560, el: 0.75, az: 0.2, stars: 0, storm: 1 },     // storm point
+  { top: 0x3c4a60, hor: 0x8fa3ad, sun: 0xe2e6e0, sunI: 1.7, hemiS: 0xbfd0dc, hemiG: 0x808a8c, hemiI: 1.7, deep: 0x1c3948, shal: 0x4f838c, cloud: 0x4c5560, el: 0.75, az: 0.2, stars: 0, storm: 1 },     // storm point
   { top: 0x1e90e6, hor: 0xbff3ff, sun: 0xfff2c8, sunI: 3.0, hemiS: 0xdff3ff, hemiG: 0xe8d5a8, hemiI: 1.4, deep: 0x0f8fb5, shal: 0x4fe0d8, cloud: 0xffffff, el: 0.95, az: 0.35, stars: 0, storm: 0 },    // sandcastle bay: high summer
-  { top: 0x06202e, hor: 0x0f4a5a, sun: 0x9ff0e0, sunI: 1.5, hemiS: 0x8fe6e0, hemiG: 0x3a5a6a, hemiI: 1.35, deep: 0x04202e, shal: 0x1fd6c0, cloud: 0x14424e, el: 0.7, az: 0.3, stars: 1, storm: 0 },    // smugglers' cove: glowing sea cave
+  { top: 0x062a3e, hor: 0x14586e, sun: 0xb8dcdc, sunI: 1.6, hemiS: 0xa8dcf0, hemiG: 0x6a6a80, hemiI: 1.6, deep: 0x04202e, shal: 0x1fd6c0, cloud: 0x14424e, el: 0.7, az: 0.3, stars: 1, storm: 0 },    // smugglers' cove: glowing sea cave
   { top: 0x16245a, hor: 0x9fb4e0, sun: 0xdfe8ff, sunI: 1.9, hemiS: 0xcfe0ff, hemiG: 0xaab8d8, hemiI: 1.45, deep: 0x1d4a7a, shal: 0x8fd0e8, cloud: 0x6f80b0, el: 0.55, az: -0.5, stars: 0.6, storm: 0, aurora: 1, snow: 1 },   // frosty pier: winter dusk
-  { top: 0x07100b, hor: 0x1c3524, sun: 0xd9f0b0, sunI: 1.25, hemiS: 0xb4e6a8, hemiG: 0x55664a, hemiI: 1.6, deep: 0x0d2414, shal: 0x7fe04a, cloud: 0x12281a, el: 0.9, az: 0.1, stars: 0, storm: 0, under: 1 },   // the sewers: underground, lit green
+  { top: 0x0a1512, hor: 0x24403a, sun: 0xffe8c4, sunI: 1.5, hemiS: 0xc8ecd8, hemiG: 0x8a8a70, hemiI: 1.9, deep: 0x0d2414, shal: 0x7fe04a, cloud: 0x12281a, el: 0.9, az: 0.1, stars: 0, storm: 0, under: 1 },   // the sewers: underground, lit green
   { top: 0x03031a, hor: 0x2b1660, sun: 0xdfe6ff, sunI: 2.1, hemiS: 0xbcaaff, hemiG: 0x6a5aa0, hemiI: 1.45, deep: 0x0a0630, shal: 0x7a4ae0, cloud: 0x3a2a80, el: 0.6, az: -0.4, stars: 1, storm: 0, space: 1 },   // space pier: deep space
   { top: 0x0a1036, hor: 0x6a3a5e, sun: 0xffe6c4, sunI: 2.0, hemiS: 0xffe1cf, hemiG: 0x9a7f96, hemiI: 1.5, deep: 0x10244f, shal: 0x6fa6d8, cloud: 0x4a3a6a, el: 0.6, az: 0.45, stars: 0.9, storm: 0, snow: 1 },   // Christmas pier: a snowy night lit by fairy lights
   { top: 0x86c8f7, hor: 0xffd3e9, sun: 0xfff1dc, sunI: 2.8, hemiS: 0xffe9f4, hemiG: 0xf3c6d8, hemiI: 1.4, deep: 0xdb5f9c, shal: 0xffc6e0, cloud: 0xffbfdd, el: 0.8, az: 0.3, stars: 0, storm: 0 },   // Marshmallow Shore: candyfloss clouds over a strawberry-milkshake sea
@@ -24,7 +24,7 @@ const PAL = [
   { top: 0x1f6fdc, hor: 0xd8ecff, sun: 0xfff6e0, sunI: 3.0, hemiS: 0xdfeeff, hemiG: 0xa8b89a, hemiI: 1.4, deep: 0x155a8a, shal: 0x4fb6c8, cloud: 0xffffff, el: 0.8, az: 0.45, stars: 0, storm: 0 },   // Sky-High Mountain: clear, bright mountain air
   { top: 0x1a9be8, hor: 0xfff0c8, sun: 0xfff4d8, sunI: 2.9, hemiS: 0xe6f4ff, hemiG: 0xd8c8a0, hemiI: 1.4, deep: 0x0f7fa8, shal: 0x4fd8d0, cloud: 0xffffff, el: 0.7, az: -0.5, stars: 0, storm: 0 },   // Rollercoaster World: a bright afternoon at the theme park
   { top: 0x1689e0, hor: 0xc8f0ff, sun: 0xfff6dc, sunI: 2.9, hemiS: 0xdff4ff, hemiG: 0xd8d0a8, hemiI: 1.4, deep: 0x0d6fa8, shal: 0x3fd0d8, cloud: 0xffffff, el: 0.9, az: 0.25, stars: 0, storm: 0 },   // the Glass Tunnel: a clear tropical day up top (under the water the dive takes over; see update)
-  { top: 0xe9a85c, hor: 0xfff1d2, sun: 0xfff3dc, sunI: 2.7, hemiS: 0xfff0dc, hemiG: 0xc08a5a, hemiI: 1.45, deep: 0x3a1a0c, shal: 0x7d4420, foam: 0xb98552, cloud: 0xfff8ea, el: 0.72, az: 0.4, stars: 0, storm: 0 },   // Chocolate Coast: a caramel sky with whipped-cream clouds over a sea of melted chocolate
+  { top: 0xf6a468, hor: 0xffeedd, sun: 0xfff3dc, sunI: 2.7, hemiS: 0xfff0dc, hemiG: 0xc08a5a, hemiI: 1.45, deep: 0x3a1a0c, shal: 0x7d4420, foam: 0xb98552, cloud: 0xffffff, el: 0.72, az: 0.4, stars: 0, storm: 0 },   // Chocolate Coast: a caramel sky with whipped-cream clouds over a sea of melted chocolate
   { top: 0x3f9be8, hor: 0xdff5ff, sun: 0xfffbe8, sunI: 3.0, hemiS: 0xeaf6ff, hemiG: 0x9fc878, hemiI: 1.4, deep: 0x1a78b0, shal: 0x58c8d8, cloud: 0xffffff, el: 0.8, az: -0.4, stars: 0, storm: 0 },   // Moo Town: a bright spring morning over green meadows
   { top: 0x2f7fe0, hor: 0xcbe4ff, sun: 0xfffaf0, sunI: 2.9, hemiS: 0xe6f0ff, hemiG: 0xc8d8f0, hemiI: 1.4, deep: 0x4f90d0, shal: 0xa8d4f0, cloud: 0xffffff, el: 0.6, az: 0.5, stars: 0, storm: 0, mirror: 1 },   // the Land of Mirrors: a clear pearly sky, and a sea as still as glass
   { top: 0x4f93e6, hor: 0xe2eefa, sun: 0xfff4dc, sunI: 2.6, hemiS: 0xfff6e6, hemiG: 0xd8c8a8, hemiI: 1.5, deep: 0x12689a, shal: 0x45c6cf, cloud: 0xffffff, el: 0.95, az: 0.05, stars: 0, storm: 0 },   // the Museum: high noon, pouring in through the open roof
@@ -54,7 +54,7 @@ const PAL = [
   // 32 Pixel World: golden hour in a cottage garden, a warm lilac sky with honey-coloured light, the time cats like best
   { top: 0x6a7ad8, hor: 0xffd0b0, sun: 0xffe0b0, sunI: 2.9, hemiS: 0xfff0e8, hemiG: 0xa8c078, hemiI: 1.35, deep: 0x3a6ab0, shal: 0x88c0d8, foam: 0xfff8f0, cloud: 0xffe8f0, el: 0.42, az: 0.45, stars: 0, storm: 0 },
   // 33 Blackpool: early evening by the sea, a pink and violet sky with the sun going down over the water and the lights coming on
-  { top: 0x3a3a8f, hor: 0xffa088, sun: 0xffb890, sunI: 2.3, hemiS: 0xffdcec, hemiG: 0x9a8aa8, hemiI: 1.35, deep: 0x2a4a8a, shal: 0x7a8ac8, foam: 0xfff4f4, cloud: 0xffbcc8, el: 0.14, az: -0.55, stars: 0.25, storm: 0, glow: 0.55 },
+  { top: 0x1f2468, hor: 0xf08a8a, sun: 0xffb08a, sunI: 1.75, hemiS: 0xe0ccff, hemiG: 0x8a7ab0, hemiI: 1.3, deep: 0x22407f, shal: 0x7a80c8, foam: 0xfff4f4, cloud: 0xd890b8, el: 0.14, az: -0.55, stars: 0.6, storm: 0, glow: 0.5 },
 ];
 const BLEND = 0.2;   // share of a level over which the sky changes to the next palette
 

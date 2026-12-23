@@ -11,13 +11,25 @@ import * as THREE from 'three';
 //   tideBack, tideUp  how far the camera pulls back and up when the tide is at her heels, so that the wave is in the picture
 //   zoom              1 is the normal lens; less is a longer one, which makes everything bigger and flatter
 //   clear             1 if the camera flies high enough to meet arches and roofs, and so has to keep clear of them (Headroom, below)
-// Classic is the camera the game has always had, and its numbers must stay as they are.
+// Classic is the main camera. Since Version 45 it sits closer behind Robyn and a little higher, looking further down the
+// track, so that she is big in the lower part of the picture with the three lanes racing away above her (it used to be
+// back 6.3, up 3.45, ahead 7.5, aim 1.25, which left her small in the middle of a wide floor).
+// `wide` holds the numbers a view uses on a wide screen (an iPad held sideways), where the picture is short: the view glides
+// towards them as the screen gets wider than it is tall (wideView, below), so that Robyn is never cut off at the bottom.
 export const VIEWS = [
-  { id: 'classic', name: 'Classic', back: 6.3, up: 3.45, ahead: 7.5, aim: 1.25, side: 0.58, sideAim: 0.78, hop: 0.42, hopAim: 0.5, fly: 3.0, flyAim: 1.6, tideBack: 2.3, tideUp: 1.0, zoom: 1, clear: 0 },
+  { id: 'classic', name: 'Classic', back: 4.8, up: 3.6, ahead: 10, aim: 2.1, side: 0.58, sideAim: 0.78, hop: 0.42, hopAim: 0.5, fly: 3.0, flyAim: 1.6, tideBack: 2.3, tideUp: 1.0, zoom: 1, clear: 0,
+    wide: { back: 5.2, up: 3.2, ahead: 8, aim: 0.35 } },
   { id: 'sky', name: 'Sky view', back: 11.5, up: 10.5, ahead: 7.5, aim: 0.5, side: 0.5, sideAim: 0.7, hop: 0.3, hopAim: 0.45, fly: 2.0, flyAim: 1.6, tideBack: 4.0, tideUp: 0.5, zoom: 0.75, clear: 1 },
   { id: 'close', name: 'Close-up', back: 3.8, up: 2.5, ahead: 2.2, aim: 1.0, side: 0.7, sideAim: 0.85, hop: 0.5, hopAim: 0.55, fly: 3.0, flyAim: 1.8, tideBack: 2.3, tideUp: 1.0, zoom: 1, clear: 0 },
 ];
 export const VIEW_KEYS = Object.keys(VIEWS[0]).filter((k) => typeof VIEWS[0][k] === 'number');
+// The numbers of view `i` on a screen whose wideness is k (0 for portrait or square, 1 for a landscape iPad and wider).
+const _wv = {};
+export function wideView(i, k) {
+  const v = VIEWS[i];
+  for (const key of VIEW_KEYS) _wv[key] = v.wide && key in v.wide ? v[key] + (v.wide[key] - v[key]) * k : v[key];
+  return _wv;
+}
 export const viewIndex = (id) => Math.max(0, VIEWS.findIndex((v) => v.id === id));
 
 // ---------- what hangs over the pier ----------
