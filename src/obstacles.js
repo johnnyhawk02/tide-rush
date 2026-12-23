@@ -807,9 +807,27 @@ def('log', 'low', 1.7, 0.86, 0.9, (b) => {
   b.cyl(0.07, 0.09, 0.4, BARK, -0.36, 0.78, -0.05, 0.2, 0, 0.5, { seg: 6 }).sph(0.14, 0x6fae52, -0.52, 0.95, -0.08, 1.2, 0.5, 0.9, { seg: 6 });
   for (const [x, c] of [[0.2, 0xe5383b], [0.42, 0xfff1dc]]) b.cyl(0.03, 0.035, 0.12, 0xfff6ee, x, 0.8, 0.12, 0, 0, 0, { seg: 5 }).sph(0.09, c, x, 0.88, 0.12, 1, 0.6, 1, { seg: 7 });   // toadstools
 });
-def('boulder', 'low', 1.45, 0.95, 1.2, (b) => {
-  boulderInto(b, -0.1, 0, 0, 0.56, 1);
-  for (let i = 0; i < 3; i++) b.sph(0.045, [0xffe24a, 0xffffff, 0xff8fd0][i], -0.35 + i * 0.22, 0.68 - Math.abs(i - 1) * 0.04, 0.2 + (i % 2) * 0.12, 1, 0.7, 1, { seg: 5 });   // alpine flowers in the moss
+// Soft rounded stone: a ball with a few flat knocks in it. (x, y, z) is its middle.
+function rdStoneInto(b, x, y, z, rx, ry, rz, c, seed = 0) {
+  const g = new THREE.SphereGeometry(1, 12, 9), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = 1 + 0.09 * Math.sin(X * 4 + seed) * Math.cos(Z * 4 + seed * 2) - 0.05 * Math.abs(Y); p.setXYZ(i, X * k, Y * k, Z * k); } g.computeVertexNormals();
+  b.add(g, c, x, y, z, 0, seed, 0, rx, ry, rz);
+}
+def('boulder', 'low', 1.6, 1.02, 1.2, (b) => {
+  // a mossy old boulder, fast asleep: hill folk say they are trolls
+  rdStoneInto(b, 0, 0.42, 0, 0.72, 0.5, 0.56, STONE, 1); rdStoneInto(b, 0, 0.4, 0.5, 0.17, 0.14, 0.17, 0x9ea5ab, 2);      // the nose
+  b.sph(0.5, MOSS, 0, 0.72, -0.04, 1.12, 0.42, 0.9, { seg: 12 }); for (let i = 0; i < 7; i++) b.cone(0.09, 0.26, i % 2 ? 0x5f9a46 : MOSS, -0.48 + i * 0.16, 0.7 - Math.abs(i - 3) * 0.035, 0.4 - Math.abs(i - 3) * 0.05, PI - 0.5, 0, (i - 3) * 0.08, { seg: 5 });
+  for (const sx of [-1, 1]) { b.tor(0.085, 0.022, 0x3a3e44, sx * 0.27, 0.5, 0.52, 0, sx * 0.3, PI, { arc: PI, seg: 8, tseg: 4, grad: 1 }).sph(0.09, 0xf0a0a0, sx * 0.4, 0.36, 0.44, 1, 0.7, 0.4, { seg: 7, grad: 1 }); rdStoneInto(b, sx * 0.66, 0.16, 0.22, 0.22, 0.17, 0.26, STONE_D, 3 + sx); b.sph(0.13, STONE, sx * 0.74, 0.5, 0, 0.6, 1.1, 0.8, { seg: 8 }); }
+  b.tor(0.13, 0.024, 0x3a3e44, 0, 0.25, 0.53, 0, 0, PI, { arc: PI, seg: 8, tseg: 4, grad: 1 });
+  for (let i = 0; i < 4; i++) { const x = -0.33 + i * 0.22, y = 0.93 - Math.abs(i - 1.5) * 0.05; for (let k = 0; k < 5; k++) rdDot(b, 0.05, [0xffffff, 0xff8fd0, 0xffe24a, 0x9a8fff][i], x + Math.cos(k * 1.257) * 0.06, y, 0.08 + Math.sin(k * 1.257) * 0.06, 1, 0.6, 1); rdDot(b, 0.045, 0xffb52a, x, y + 0.03, 0.08); }
+});
+def('rdSledge', 'low', 1.5, 1.05, 1.2, (b) => {
+  // a wooden sledge stopped crosswise, with a marmot in a woolly hat aboard
+  const M = 0xb8865a, L = 0xe8c89a;
+  for (const sz of [-1, 1]) { b.add(...rdTube([[-0.66, 0.07, sz * 0.32], [0.45, 0.07, sz * 0.32], [0.66, 0.16, sz * 0.32], [0.72, 0.36, sz * 0.32], [0.6, 0.44, sz * 0.32]], () => 0.045, 6, [0xe5483b])); for (const x of [-0.5, 0.3]) b.box(0.07, 0.22, 0.07, WOOD_END, x, 0.2, sz * 0.32); }
+  for (let i = 0; i < 4; i++) b.box(1.24, 0.05, 0.17, i % 2 ? 0xd9a864 : WOOD_END, -0.06, 0.34, -0.3 + i * 0.2);
+  b.sph(0.26, M, -0.1, 0.56, 0.02, 1.05, 1.05, 0.95, { seg: 12 }).sph(0.19, L, -0.1, 0.52, 0.16, 0.95, 1.1, 0.7, { seg: 10 }).sph(0.21, M, -0.1, 0.8, 0.08, 1.1, 0.95, 1, { seg: 12 }).sph(0.12, L, -0.1, 0.76, 0.24, 1.15, 0.8, 0.8, { seg: 9 }).sph(0.045, 0x3a2416, -0.1, 0.8, 0.345, 1.2, 0.9, 1, { seg: 6 }).box(0.07, 0.07, 0.03, 0xffffff, -0.1, 0.7, 0.33, 0, 0, 0, { sharp: true });
+  for (const sx of [-1, 1]) b.sph(0.045, 0x1b1420, -0.1 + sx * 0.1, 0.86, 0.255, 1, 1.2, 0.6, { seg: 7, grad: 1 }).sph(0.06, M, -0.1 + sx * 0.2, 0.86, 0.04, 0.7, 1, 0.7, { seg: 6 }).cap(0.06, 0.14, M, -0.1 + sx * 0.27, 0.6, 0.14, 0.7, 0, sx * 0.7, { seg: 6 });
+  b.add(...rdPole(new THREE.SphereGeometry(0.2, 12, 5, 0, PI * 2, 0, PI / 2), 0x2f8fd0, 0xffffff, 6, 0), -0.1, 0.87, 0.05, -0.15, 0, 0, 1, 0.85, 1).tor(0.19, 0.045, 0xffffff, -0.1, 0.88, 0.05, PI / 2 - 0.15, 0, 0, { seg: 12, tseg: 5 }).sph(0.07, 0xe5483b, -0.1, 1.05, 0.02, 1, 1, 1, { seg: 7 });
 });
 def('cheese', 'low', 1.35, 0.92, 1.35, (b) => {
   // two wheels of mountain cheese, one with a wedge out of it
@@ -826,19 +844,69 @@ def('hay', 'low', 1.5, 0.98, 1.0, (b) => {
   for (const x of [-0.3, 0.3]) b.tor(0.5, 0.02, 0xc0563a, x, 0.49, 0, 0, PI / 2, 0, { seg: 16, tseg: 4 });
 });
 def('pineOb', 'tall', 1.8, 3.4, 1.8, (b) => {
-  b.sph(0.7, MOSS, 0, 0, 0, 1, 0.12, 1, { seg: 9 });
-  pineInto(b, 0, 0, 0, 3.4);
-  for (let i = 0; i < 5; i++) b.sph(0.06, 0x8a5a3a, Math.cos(i * 1.4) * (0.6 - i * 0.08), 0.95 + i * 0.42, Math.sin(i * 1.4) * (0.6 - i * 0.08) + 0.1, 0.8, 1.4, 0.8, { seg: 5 });   // cones
+  // a snowy pine with a lantern hung in it and a robin keeping watch
+  b.sph(0.8, 0xf4f8ff, 0, 0, 0, 1, 0.16, 1, { seg: 12 }).cyl(0.13, 0.17, 0.7, BARK_D, 0, 0.35, 0, 0, 0, 0, { seg: 8 });
+  for (let i = 0; i < 4; i++) {
+    const r = 0.86 * (1 - i * 0.21), y = 0.62 + i * 0.6, h = 1.05, N = 9;
+    b.cone(r, h, i % 2 ? PINE : PINE_D, 0, y + h / 2, 0, 0, i * 0.35, 0, { seg: N });
+    for (let k = 0; k < N; k++) { const a = (k / N) * PI * 2 + i * 0.35; b.cone(r * 0.27, r * 0.5, i % 2 ? PINE : PINE_D, Math.sin(a) * r * 0.86, y + 0.02, Math.cos(a) * r * 0.86, PI * 0.62, a, 0, { seg: 5 }); }
+    b.cone(r * 0.66, h * 0.66, 0xf4f8ff, 0, y + h * 0.7, 0, 0, i * 0.35, 0, { seg: N });
+  }
+  b.cyl(0.015, 0.015, 0.2, 0x3a3e44, 0.38, 1.36, 0.62, 0, 0, 0, { seg: 4 }).cyl(0.1, 0.1, 0.2, 0xffe08a, 0.38, 1.16, 0.62, 0, 0, 0, { seg: 8, glow: true, grad: 1 }).cone(0.14, 0.12, 0xe5483b, 0.38, 1.32, 0.62, 0, 0, 0, { seg: 8 }).cyl(0.12, 0.12, 0.04, 0xe5483b, 0.38, 1.05, 0.62, 0, 0, 0, { seg: 8 });
+  b.sph(0.14, 0x9a6a44, -0.3, 1.82, 0.52, 1, 1, 1.05, { seg: 10 }).sph(0.11, 0xf0603a, -0.3, 1.79, 0.6, 0.95, 1, 0.75, { seg: 8 }).cone(0.03, 0.08, 0xffb52a, -0.3, 1.86, 0.7, PI / 2, 0, 0, { seg: 5 }).sph(0.05, 0x7a5030, -0.3, 1.83, 0.36, 0.7, 0.5, 2, { seg: 6 }); for (const sx of [-1, 1]) b.sph(0.024, 0x1b1420, -0.3 + sx * 0.06, 1.89, 0.635, 1, 1, 0.6, { seg: 5, grad: 1 });
+  b.sph(0.1, 0xf4f8ff, 0, 3.42, 0, 1, 1, 1, { seg: 7 });
 });
-def('cairn', 'tall', 1.6, 3.0, 1.6, (b) => {
-  // a walkers' cairn: stones balanced one on top of another, with a little flag
-  let y = 0;
-  [[0.78, 0.5], [0.66, 0.46], [0.56, 0.42], [0.46, 0.38], [0.36, 0.34], [0.27, 0.3], [0.19, 0.24]].forEach(([r, h], i) => {
-    b.add(new THREE.DodecahedronGeometry(1), i % 2 ? STONE : STONE_D, Math.sin(i * 2.1) * 0.07, y + h * 0.5, Math.cos(i * 1.7) * 0.06, i * 1.3, i * 2.1, 0.2, r, h * 0.62, r * 0.92);
-    y += h * 0.86;
-  });
-  b.cyl(0.02, 0.02, 0.6, BARK_D, 0, y + 0.25, 0, 0, 0, 0, { seg: 5 }).flat([[[0, y + 0.55, 0], [0, y + 0.3, 0], [0.42, y + 0.42, 0]]], 0xe5383b);
+def('cairn', 'tall', 1.6, 3.1, 1.5, (b) => {
+  // a walkers' cairn: smooth stones balanced one on another, painted by the people who came this way, and a flag on top
+  let y = 0; const cs = [STONE_D, 0x9aa8b4, 0xb09a86, STONE, 0x8a9c8c, 0xb4aca4];
+  [[0.78, 0.5], [0.66, 0.46], [0.57, 0.44], [0.46, 0.38], [0.36, 0.34], [0.25, 0.28]].forEach(([r, h], i) => { rdStoneInto(b, Math.sin(i * 2.1) * 0.07, y + h * 0.5, Math.cos(i * 1.7) * 0.04, r, h * 0.56, r * 0.86, cs[i], i * 1.3); y += h * 0.93; });
+  b.sph(0.8, MOSS, 0, 0.02, 0, 1, 0.14, 0.95, { seg: 10 });
+  rdFaceInto(b, 0.05, 1.18, 0.5, 0.9, { ink: 0x3a3e44 });
+  for (let k = 0; k < 5; k++) rdDot(b, 0.06, 0xffffff, -0.1 + Math.cos(k * 1.257) * 0.08, 0.72 + Math.sin(k * 1.257) * 0.08, 0.57, 1, 1, 0.4); rdDot(b, 0.055, 0xffc83a, -0.1, 0.72, 0.59, 1, 1, 0.5);
+  b.cyl(0.022, 0.022, 0.8, BARK_D, 0, y + 0.3, 0, 0, 0, 0, { seg: 5 }).box(0.5, 0.3, 0.02, 0xe5483b, 0.26, y + 0.52, 0, 0, 0, 0.06).box(0.12, 0.31, 0.03, 0xffffff, 0.26, y + 0.52, 0, 0, 0, 0.06, { sharp: true });
 });
+// A friendly yeti standing at (x, y, z), s = 1 is 3.1 m tall; pose 0 waves, 1 has both arms up.
+export function rdYetiInto(b, x, y, z, s = 1, pose = 0, hat = 0xe5483b, ry = 0) {
+  b.at(x, y, z, ry, () => {
+    const W = 0xf6faff, D = 0xd4e2f4, F = 0x9fc8ea;
+    b.sph(0.62, W, 0, 1.12, 0, 1.08, 1.18, 0.9, { seg: 16 });
+    for (const [n, r, yy, c] of [[13, 0.62, 0.72, D], [13, 0.68, 1.08, W], [12, 0.6, 1.46, D]]) for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2 + yy; b.cone(0.13, 0.36, c, Math.sin(a) * r * 0.98, yy - 0.1, Math.cos(a) * r * 0.82, PI - 0.22, a, 0, { seg: 5 }); }
+    b.sph(0.42, D, 0, 1.0, 0.36, 0.9, 1.05, 0.62, { seg: 12 });
+    for (const sx of [-1, 1]) b.cyl(0.2, 0.22, 0.4, W, sx * 0.3, 0.3, 0.02, 0, 0, 0, { seg: 10 }).sph(0.26, F, sx * 0.33, 0.1, 0.14, 1, 0.45, 1.3, { seg: 10 });
+    b.sph(0.52, W, 0, 2.06, 0.02, 1.12, 0.98, 0.95, { seg: 16 }).sph(0.4, F, 0, 1.98, 0.28, 1.08, 0.86, 0.62, { seg: 14 });
+    for (let i = 0; i < 9; i++) { const a = -0.3 + i * 0.468; b.cone(0.11, 0.3, i % 2 ? W : D, Math.cos(a) * -0.52, 2.0 - Math.sin(a) * 0.42, 0.2, 0, 0, -a - PI / 2 + PI, { seg: 5 }); }
+    rdFaceInto(b, 0, 2.02, 0.52, 1.15, { open: true, ink: 0x20304a }); b.sph(0.07, 0x4a86b8, 0, 1.99, 0.57, 1.2, 0.85, 0.8, { seg: 8 });
+    const arm = (sx, up) => { const h = up ? [sx * 1.0, 2.3, 0.1] : [sx * 0.86, 0.86, 0.16]; b.add(...rdTube([[sx * 0.52, 1.55, 0], [sx * 0.86, up ? 1.62 : 1.3, 0.06], h], (t) => 0.2 - t * 0.03, 9, [W])).sph(0.2, F, h[0], h[1] + (up ? 0.12 : -0.1), h[2] + 0.02, 1, 1.1, 0.75, { seg: 10 }); for (let k = 0; k < 3; k++) b.sph(0.07, F, h[0] + (k - 1) * 0.12, h[1] + (up ? 0.32 : -0.3), h[2] + 0.04, 1, 1.3, 1, { seg: 6 }); };
+    arm(1, true); arm(-1, pose === 1);
+    b.add(...rdPole(new THREE.SphereGeometry(0.56, 16, 6, 0, PI * 2, 0, PI / 2), hat, 0xffffff, 8, 0), 0, 2.3, -0.02, -0.12, 0, 0, 1.02, 0.92, 0.92).tor(0.54, 0.1, 0xffffff, 0, 2.32, 0, PI / 2 - 0.12, 0, 0, { seg: 18, tseg: 6 }).sph(0.16, hat, 0, 2.88, -0.08, 1, 1, 1, { seg: 9 });
+    b.tor(0.48, 0.12, hat, 0, 1.63, 0.03, PI / 2, 0, 0, { seg: 16, tseg: 6 }).box(0.22, 0.6, 0.08, hat, 0.26, 1.34, 0.56, -0.12, 0, 0.12).box(0.23, 0.1, 0.09, 0xffffff, 0.29, 1.14, 0.585, -0.12, 0, 0.12, { sharp: true });
+  }, s);
+}
+def('rdYeti', 'tall', 1.9, 3.05, 1.4, (b) => { b.detail = 1.05; rdYetiInto(b, 0, 0, 0, 1); });
+// The front of a cuckoo clock (w wide, standing at y): carved gable, dial, and the bird out on its perch.
+export function rdCuckooInto(b, x, y, z, w) {
+  b.at(x, y, z, 0, () => {
+    const W = 0x9a5f38, D = 0x6e4024, R1 = 0xe5483b;
+    b.box(0.8, 0.92, 0.42, W, 0, 0.5, 0).prism(1.16, 0.5, 0.62, R1, 0, 0.94, 0).box(1.2, 0.07, 0.66, 0xfff3dc, 0, 0.95, 0).box(0.94, 0.09, 0.5, D, 0, 0.05, 0);
+    for (let i = 0; i < 7; i++) b.sph(0.055, 0xffffff, -0.48 + i * 0.16, 0.9, 0.32, 1, 1.2, 0.6, { seg: 6 });
+    b.cyl(0.27, 0.27, 0.05, 0xfff8e8, 0, 0.42, 0.22, PI / 2, 0, 0, { seg: 18, grad: 1 }).tor(0.27, 0.035, D, 0, 0.42, 0.24, 0, 0, 0, { seg: 18, tseg: 5 }); for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.box(0.02, i % 3 ? 0.03 : 0.06, 0.02, D, Math.sin(a) * 0.22, 0.42 + Math.cos(a) * 0.22, 0.25, 0, 0, -a, { sharp: true }); }
+    b.box(0.035, 0.18, 0.02, D, 0.03, 0.49, 0.262, 0, 0, -0.4, { sharp: true }).box(0.03, 0.14, 0.02, D, -0.05, 0.42, 0.262, 0, 0, 1.5, { sharp: true });
+    b.box(0.26, 0.24, 0.04, 0x3a2416, 0, 0.8, 0.21).sph(0.12, 0xffd23f, 0, 0.84, 0.34, 1, 1, 1.1, { seg: 10 }).cone(0.04, 0.1, 0xff7a3c, 0, 0.84, 0.5, PI / 2, 0, 0, { seg: 6 }).box(0.14, 0.03, 0.26, D, 0, 0.71, 0.32); for (const sx of [-1, 1]) b.sph(0.024, 0x1b1420, sx * 0.055, 0.88, 0.435, 1, 1, 0.6, { seg: 5, grad: 1 }).box(0.13, 0.25, 0.03, 0x4fae6a, sx * 0.2, 0.8, 0.24, 0, sx * 0.6, 0).sph(0.12, 0x4fae6a, sx * 0.42, 0.26, 0.22, 0.5, 1.4, 0.4, { seg: 7 });
+  }, w);
+}
+def('rdCuckoo', 'tall', 1.8, 3.3, 1.1, (b) => {
+  // a cuckoo clock on a tree stump, pine cones and pendulum and all
+  b.cyl(0.42, 0.52, 0.5, BARK, 0, 0.25, 0, 0, 0, 0, { seg: 12 }).cyl(0.38, 0.38, 0.02, WOOD_END, 0, 0.51, 0, 0, 0, 0, { seg: 12, grad: 1 }).box(0.34, 0.9, 0.26, 0x6e4024, 0, 0.9, -0.08);
+  rdCuckooInto(b, 0, 1.25, 0, 1.38);
+  b.box(0.03, 0.55, 0.02, 0xffc83a, 0, 1.02, 0.2, 0, 0, 0.18, { sharp: true }).cyl(0.13, 0.13, 0.04, 0xffc83a, 0.05, 0.74, 0.21, PI / 2, 0, 0, { seg: 12 }); for (const sx of [-1, 1]) b.cyl(0.012, 0.012, 0.3, 0xffc83a, sx * 0.36, 1.12, 0.2, 0, 0, 0, { seg: 4 }).sph(0.1, 0x7a4a2a, sx * 0.36, 0.86 + sx * 0.05, 0.2, 0.8, 1.6, 0.8, { seg: 7 });
+});
+def('rdSnowball', 'tall', 1.9, 1.9, 1.7, (b) => {
+  // a giant snowball that has picked up a few things on its way down the mountain
+  const g = new THREE.SphereGeometry(0.93, 20, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = 1 + 0.035 * Math.sin(X * 6) * Math.sin(Y * 6 + 1) * Math.cos(Z * 6); p.setXYZ(i, X * k, Y * k, Z * k); } g.computeVertexNormals();
+  b.add(g, (x, y, z) => (Math.sin(x * 5 + z * 3) + Math.sin(y * 6) > 0.9 ? 0xd9e8fa : 0xf8fbff), 0, 0, 0, 0, 0, 0, 1, 1, 1, { grad: 0.94 });
+  b.cap(0.13, 0.12, 0xe5483b, 0.2, 0.5, 0.8, 0.6, 0, 0.3, { seg: 8 }).cap(0.05, 0.08, 0xe5483b, 0.36, 0.5, 0.82, 0.6, 0, -0.8, { seg: 6 }).cyl(0.14, 0.14, 0.07, 0xffffff, 0.16, 0.36, 0.86, 0.6, 0, 0.3, { seg: 8 });
+  b.cone(0.09, 0.42, 0xff8a3c, -0.3, -0.55, 0.78, PI * 0.72, 0, 0, { seg: 8 }).box(0.13, 0.02, 1.0, 0x2f8fd0, -0.86, 0.1, 0.0, 0.5, 0, 1.4).cone(0.2, 0.42, PINE, 0.5, -0.4, -0.74, -PI * 0.7, 0, 0, { seg: 7 }).cone(0.2, 0.42, PINE_D, 0.1, 0.72, -0.7, -0.8, 0, 0, { seg: 7 }).sph(0.14, STONE, 0.84, -0.1, 0.36, 1, 1, 1, { seg: 7 }).cap(0.12, 0.2, 0x4fae6a, -0.5, 0.74, 0.3, 0.4, 0, 0.6, { seg: 7 });
+}, { center: true });
 def('fingerpost', 'tall', 1.8, 3.2, 0.8, (b) => {
   // a signpost pointing every way at once
   b.cyl(0.36, 0.42, 0.16, STONE_D, 0, 0.08, 0, 0, 0, 0, { seg: 10 }).cyl(0.085, 0.1, 3.0, BARK, 0, 1.6, 0, 0, 0, 0, { seg: 8 }).cone(0.14, 0.2, 0xffd24a, 0, 3.2, 0, 0, 0, 0, { seg: 8 });
@@ -4836,7 +4904,7 @@ export const TALL_TYPES = {
   10: ['giftStack', 'nutcracker', 'candyCanes', 'firPot', 'nutcracker', 'giftStack', 'snowman'],
   11: ['mallowTower', 'lollyBig', 'cupcakeOb', 'jellyOb', 'sundae', 'mallowTower'],
   12: ['hypnoWheel', 'twistPole', 'jackBox', 'rdWhippy', 'miniHelter', 'rdCurl', 'shellTower'],
-  13: ['pineOb', 'cairn', 'rock', 'fingerpost', 'woodShed', 'pineOb'],
+  13: ['pineOb', 'rdYeti', 'cairn', 'rdCuckoo', 'fingerpost', 'woodShed'],
   14: ['striker', 'balloonCart', 'ticketBooth', 'carStack', 'popcorn', 'striker'],
   15: ['rdCoral', 'divingSuit', 'miniSub', 'rdJelly', 'fishTank', 'rdAnchor', 'rdJellyPink'],
   16: ['rdFountain', 'chocBunny', 'rdEgg', 'rdBiscuits', 'cakeSlice', 'rdEgg'],
@@ -4865,7 +4933,7 @@ export const LOW_BY_ZONE = {
   10: ['gift', 'pudding', 'sledge', 'gift', 'pudding', 'barrier'],
   11: ['mallow', 'donut', 'jellyLow', 'toffees', 'chocBar', 'mallow'],
   12: ['snail', 'springLow', 'rdSwirlShell', 'whelk', 'snail', 'rdSwirlShell'],
-  13: ['log', 'boulder', 'cheese', 'hay', 'log', 'boulder'],
+  13: ['log', 'boulder', 'cheese', 'rdSledge', 'hay', 'boulder'],
   14: ['coasterCar', 'turnstile', 'duckTub', 'coasterCar', 'barrier', 'duckTub'],
   15: ['rdClam', 'rdHermit', 'rdStarfish'],
   16: ['rdChocBar', 'truffleBox', 'cocoaMug', 'cookies', 'rdChocBar', 'cocoaMug'],

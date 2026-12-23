@@ -1150,7 +1150,7 @@ const floatSweet = (v) => prefab('floatsweet' + v, () => {
 });
 
 // ---------- Spiral Bay ----------
-import { rdDot, rdPole, rdFrondInto, rdTube, rdWound, rdFaceInto, rdCoilInto, RDSEA, rdValveInto, rdStarInto, rdCoralInto, RDCHOC, rdCreamInto, rdCowHeadInto, rdBaleInto } from './obstacles.js';
+import { rdYetiInto, rdCuckooInto, rdDot, rdPole, rdFrondInto, rdTube, rdWound, rdFaceInto, rdCoilInto, RDSEA, rdValveInto, rdStarInto, rdCoralInto, RDCHOC, rdCreamInto, rdCowHeadInto, rdBaleInto } from './obstacles.js';
 // Give a chunk its own railing in place of the pier's (the ride levels, 12 to 17): make() builds 40 m of it, standing where the pier's stood.
 function rdOwnRail(group, make, old = rail40) {
   const geo = old().geometry;
@@ -1429,6 +1429,74 @@ const pineTree = (v, snowy) => prefab('pinetree' + v + snowy, () => {
   const b = new Builder(0.85);
   pineInto(b, 0, 0, 0, 5 + v * 1.4, !!snowy);
   return b.build({ cast: true, receive: false });
+});
+
+// The ledge along the cliff edge, outside the railing: turf and alpine flowers lower down, drifts of snow at the top, with rocks and little pines.
+const rdLedge = (snowy, v) => prefab('rdledge' + snowy + v, () => {
+  const b = new Builder(0.88), rng = makeRng(1390 + snowy * 7 + v), X = -DECK_HALF, c = snowy ? [MT_SNOW, 0xe4edf8] : [MT_GRASS, MT_GRASS_D];
+  for (let i = 0; i < 16; i++) b.sph(1, c[i % 2], X - 0.75 - rng() * 1.2, -0.06, -1.25 - i * 2.5 + rng(), 0.7 + rng() * 0.5, 0.14 + rng() * 0.22, 1.5 + rng() * 0.6, { seg: 8 });
+  for (let i = 0; i < 6; i++) rdDot(b, 0.32 + rng() * 0.35, i % 2 ? MT_ROCK : MT_ROCK_D, X - 1.5 - rng() * 0.7, 0.15, -rng() * CHUNK, 1.2, 0.8, 1);
+  if (snowy) for (let i = 0; i < 5; i++) b.sph(0.3, MT_SNOW, X - 0.45, 0.02, -3 - i * 8, 1, 0.5, 2.4, { seg: 7 });
+  else for (let i = 0; i < 26; i++) { const x = X - 0.35 - rng() * 1.3, z = -rng() * CHUNK, h = 0.22 + rng() * 0.16, q = [0xffe24a, 0xffffff, 0xff8fd0, 0x7f8fff, 0xff6a4a][i % 5]; b.box(0.03, h, 0.03, 0x4f8a3c, x, h / 2, z, 0, 0, 0, { sharp: true }); rdDot(b, 0.1, q, x, h + 0.03, z, 1, 0.6, 1); }
+  for (const z of [-7 - v * 4, -25 + v * 3]) pineInto(b, X - 1.7, 0, z, 2.6 + (z % 2) * 0.3, !!snowy);
+  return b.build({ receive: true });
+});
+// A railing of split logs with rope lashings; it wears a cap of snow at the top of the mountain.
+const rdLogRail = (snowy) => prefab('rdlograil' + snowy, () => {
+  const b = new Builder(0.86), W = 0x9a6a42, D = 0x7a5030;
+  for (let i = 0; i < 10; i++) {
+    const z = -2 - i * 4; b.cyl(0.13, 0.15, 1.35, D, 0, 0.67, z, 0, 0, 0, { seg: 7, sharp: true }).cyl(0.13, 0.13, 0.03, 0xe2c08a, 0, 1.36, z, 0, 0, 0, { seg: 7, sharp: true, grad: 1 }).cyl(0.16, 0.16, 0.12, 0xe8d8b0, 0, 1.1, z, 0, 0, 0, { seg: 7, sharp: true });
+    if (snowy) b.sph(0.2, MT_SNOW, 0, 1.4, z, 1, 0.6, 1, { seg: 7 }).cap(0.09, 2.6, MT_SNOW, 0, 1.18, z - 2, PI / 2, 0, 0, { seg: 6 });
+    b.cyl(0.085, 0.095, 4, W, 0.02, 1.1, z - 2, PI / 2 + 0.012 * (i % 2 ? 1 : -1), 0, 0, { seg: 6, sharp: true }).cyl(0.07, 0.08, 4, W, 0.02, 0.6, z - 2, PI / 2 - 0.012 * (i % 2 ? 1 : -1), 0, 0, { seg: 6, sharp: true });
+  }
+  return b.build({ cast: true });
+});
+// The mountain's lamp-post: a pine trunk with crossed skis and an iron lantern on each arm.
+const rdSkiLamp = () => prefab('rdskilamp', () => {
+  const b = new Builder(0.84), D = 0x7a5030, I = 0x3a3e48;
+  rdDot(b, 0.36, MT_ROCK, 0.1, 0.12, 0.08, 1.2, 0.7, 1); rdDot(b, 0.3, MT_ROCK_D, -0.16, 0.1, -0.08, 1.2, 0.7, 1);
+  b.cyl(0.09, 0.13, 3.9, D, 0, 1.95, 0, 0, 0, 0, { seg: 8 }).cyl(0.07, 0.07, 1.5, 0x9a6a42, 0, 3.78, 0, 0, 0, PI / 2, { seg: 7 }).cone(0.2, 0.3, 0xe5483b, 0, 4.05, 0, 0, 0, 0, { seg: 8 });
+  for (const sx of [-1, 1]) {
+    b.box(0.13, 1.9, 0.035, sx > 0 ? 0xe5483b : 0x2f8fd0, 0, 2.35, 0.14 + sx * 0.025, 0, 0, sx * 0.42).box(0.135, 0.16, 0.05, 0xffffff, -sx * 0.18, 2.75, 0.14 + sx * 0.025, 0, 0, sx * 0.42, { sharp: true }).box(0.13, 0.2, 0.035, sx > 0 ? 0xe5483b : 0x2f8fd0, -sx * 0.415, 3.28, 0.19 + sx * 0.025, 0.5, 0, sx * 0.42, { sharp: true });
+    b.box(0.03, 0.14, 0.03, I, sx * 0.62, 3.66, 0, 0, 0, 0, { sharp: true }).cone(0.2, 0.15, I, sx * 0.62, 3.54, 0, 0, 0, 0, { seg: 6 }).cyl(0.13, 0.11, 0.3, 0xffe6a0, sx * 0.62, 3.32, 0, 0, 0, 0, { seg: 6, glow: true, grad: 0.9 }).cyl(0.14, 0.12, 0.05, I, sx * 0.62, 3.15, 0, 0, 0, 0, { seg: 6 });
+  }
+  return b.build({ cast: true });
+});
+// A washing line of knitted things: mittens, bobble hats and long socks.
+const rdWoolString = () => prefab('rdwoolstring', () => {
+  const b = new Builder(1), N = 15, Y = (t) => -2 * t * (1 - t), cs = [0xe5483b, 0x2f8fd0, 0xffb52a, 0x4fae6a, 0xff7fb0], Q = { sharp: true };
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, m = (t0 + t1) / 2, z = -m * 20, y = Y(m), c = cs[(i * 2) % 5]; b.box(0.02, 0.02, 20 / N, 0x5a4634, 0, y, z, Math.atan2(Y(t1) - Y(t0), 20 / N), 0, 0, Q);
+    if (i % 3 === 0) b.box(0.08, 0.1, 0.24, 0xffffff, 0, y - 0.06, z, 0, 0, 0, Q).box(0.09, 0.34, 0.27, c, 0, y - 0.28, z).box(0.08, 0.17, 0.1, c, 0, y - 0.25, z - 0.19, 0.5, 0, 0);
+    else if (i % 3 === 1) b.cone(0.22, 0.4, c, 0, y - 0.3, z, 0, 0, 0, { seg: 8 }).cyl(0.23, 0.23, 0.1, 0xffffff, 0, y - 0.5, z, 0, 0, 0, { seg: 8, sharp: true }).sph(0.08, 0xffffff, 0, y - 0.09, z, 1, 1, 1, { seg: 6 });
+    else { b.box(0.08, 0.44, 0.17, c, 0, y - 0.24, z).box(0.08, 0.16, 0.34, c, 0, y - 0.5, z - 0.09); for (let k = 0; k < 2; k++) b.box(0.09, 0.07, 0.175, 0xffffff, 0, y - 0.12 - k * 0.15, z, 0, 0, 0, Q); }
+  }
+  return b.build({ receive: false });
+});
+// The clock house: a cuckoo clock as big as a chalet, with the bird out on its perch. The clock faces +z.
+const rdClockHouse = () => prefab('rdclockhouse', () => {
+  const b = new Builder(0.86);
+  b.box(4.6, 1.5, 3.4, MT_ROCK, 0, 0.7, 0); for (let i = 0; i < 8; i++) rdDot(b, 0.45, i % 2 ? 0x9ea5ab : MT_ROCK_D, -2.1 + i * 0.6, 0.35 + (i % 3) * 0.35, 1.7, 1, 0.75, 0.4);
+  b.box(1.1, 1.5, 0.2, 0x6e4024, 0, 0.75, 1.72).sph(0.09, 0xffc83a, 0.36, 0.75, 1.86, 1, 1, 1, { seg: 6 }); for (const sx of [-1, 1]) b.box(0.8, 0.7, 0.1, 0xffe9a8, sx * 1.5, 0.85, 1.72, 0, 0, 0, { glow: true, grad: 1 }).box(0.9, 0.2, 0.3, 0x9a5f38, sx * 1.5, 0.42, 1.8);
+  rdCuckooInto(b, 0, 1.45, 0, 6.2);
+  for (const sx of [-1, 1]) b.cyl(0.04, 0.04, 1.2, 0xffc83a, sx * 3.0, 1.9, 0.9, 0, 0, 0, { seg: 5 }).sph(0.34, 0x7a4a2a, sx * 3.0, 1.1, 0.9, 0.8, 1.7, 0.8, { seg: 8 });
+  return b.build({ cast: true });
+});
+// The yeti family beside the boardwalk: father, mother and a little one, and the snowman they have made.
+const rdYetiFamily = () => prefab('rdyetifamily', () => {
+  const b = new Builder(0.88); b.detail = 0.8;
+  rdYetiInto(b, 0, 0, 0, 1.25, 0, 0x2f8fd0, 0.1); rdYetiInto(b, 2.4, 0, 0.5, 1.05, 1, 0xff7fb0, -0.15); rdYetiInto(b, -1.8, 0, 1.0, 0.6, 1, 0xffb52a, 0.3);
+  b.sph(0.8, MT_SNOW, 4.6, 0.6, 0.6, 1, 0.92, 1, { seg: 12 }).sph(0.56, MT_SNOW, 4.6, 1.6, 0.6, 1, 0.95, 1, { seg: 12 }).cone(0.09, 0.4, 0xff8a3c, 4.6, 1.66, 1.3, PI / 2, 0, 0, { seg: 7 }).cyl(0.4, 0.46, 0.4, 0xe5483b, 4.6, 2.24, 0.6, 0, 0, 0, { seg: 10 }).tor(0.5, 0.12, 0x4fae6a, 4.6, 1.2, 0.6, PI / 2, 0, 0, { seg: 12, tseg: 5 }); for (const sx of [-1, 1]) b.sph(0.07, 0x20242c, 4.6 + sx * 0.2, 1.8, 1.1, 1, 1, 1, { seg: 6 }).cyl(0.03, 0.04, 0.9, 0x6e4024, 4.6 + sx * 0.85, 1.4, 0.6, 0, 0, sx * -0.9, { seg: 5 });
+  return b.build({ cast: true });
+});
+// Hot-air balloons drifting level with the mountain path.
+const rdAirBalloon = (v) => prefab('rdairballoon' + v, () => {
+  const b = new Builder(0.88), c = [[0xe5483b, 0xfff3dc, 0xffb52a, 0xfff3dc], [0x2f8fd0, 0xffffff, 0x7fd0f0, 0xffffff], [0x8a5fd8, 0xffd23f, 0xff7fb0, 0xffd23f]][v];
+  const pts = [[0.02, 9.6], [1.5, 9.3], [2.8, 8.4], [3.5, 7.1], [3.5, 5.8], [2.9, 4.4], [1.9, 3.1], [1.1, 2.3]].reverse().map(([x, y]) => new THREE.Vector2(x, y));
+  b.add(...rdWound(new THREE.LatheGeometry(pts, 24), c, 12, (y) => y * 0.09), 0, 0, 0).cyl(1.12, 1.05, 0.3, c[0], 0, 2.2, 0, 0, 0, 0, { seg: 12 });
+  b.cyl(0.75, 0.6, 0.9, 0xb98050, 0, 0.45, 0, 0, 0, 0, { seg: 10 }).tor(0.76, 0.09, 0x7a5030, 0, 0.92, 0, PI / 2, 0, 0, { seg: 12, tseg: 5 }); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + 0.7; b.cyl(0.025, 0.025, 1.45, 0x5a4634, Math.cos(a) * 0.86, 1.55, Math.sin(a) * 0.86, Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2, { seg: 4 }); rdDot(b, 0.2, 0xe8d8b0, Math.cos(a) * 0.85, 0.55, Math.sin(a) * 0.85, 1, 1.5, 1); }
+  rdDot(b, 0.3, 0xffd98a, 0, 1.7, 0, 1, 1.4, 1, { glow: true, grad: 1 });
+  return b.build({ receive: false });
 });
 
 // ---------- Rollercoaster World ----------
@@ -4507,7 +4575,7 @@ const LAMPS = {
   10: null,
   11: null,
   12: rdCrookLamp,
-  13: null,
+  13: rdSkiLamp,
   14: null,
   15: null,
   16: rdChocLamp,
@@ -4543,7 +4611,7 @@ const GARLANDS = {
   10: null,
   11: null,
   12: rdWhirlString,
-  13: null,
+  13: rdWoolString,
   14: null,
   15: null,
   16: rdSweetString,
@@ -4910,10 +4978,13 @@ export function populate(group, rawIndex, zone, anim) {
     const k = index % ZONE_CHUNKS, snowy = k >= 2 && k <= 4 ? 1 : 0, m = index % 3;
     place(group, mountGround(snowy, index % 2), 0, 0, 0);
     place(group, mountPeaks(index % 3), 0, 0, 0);
+    rdOwnRail(group, () => rdLogRail(snowy)); place(group, rdLedge(snowy, index % 2), 0, 0, 0);
+    if (k % 2 === 0) anim.push({ o: place(group, rdAirBalloon((k / 2) % 3), -19 - (k % 3) * 5, 1 + (k % 4) * 1.5, -22, k), kind: 'bob', p: k, amp: 1.2 });
     if (snowy) place(group, valleyCloud(index % 2), 0, 0, 0);
     anim.push({ o: place(group, cableCar(), 15.2, 0, 0), kind: 'cable' });
     if (k === 3) place(group, summitGate(), 0, 0, -20);
-    if (m === 0) { place(group, chalet(), 10.6, 0, -11, -PI / 2, 0.9); place(group, goatRock(0), 8.2, 0, -31, rng() * 6); }
+    if (snowy) place(group, rdYetiFamily(), 8.4, 0, m === 0 ? -24 : m === 1 ? -20 : -17.5, -0.35);
+    if (m === 0) { place(group, k % 2 ? rdClockHouse() : chalet(), 10.6, 0, -11, k % 2 ? -0.75 : -PI / 2, 0.9); place(group, goatRock(0), 8.2, 0, -31, rng() * 6); }
     else if (m === 1) { place(group, waterfall(), 0, 0, -8); place(group, sheepFlock(0), 9.5, 0, -30, rng() * 6); }
     else { place(group, goatRock(1), 9, 0, -9, rng() * 6); place(group, cabinStall(pick(rng, [C.red, C.teal, C.blue]), pick(rng, ['HOT CHOCOLATE', 'CHEESE', 'WALKING STICKS'])), DECK_HALF + 3.5, 0, -24, -PI / 2); place(group, sheepFlock(1), 12, 0, -35, rng() * 6); }
     // far below, at the foot of the cliff, the sea: rocks in the surf and little boats, set down at sea level whatever the height of the road here

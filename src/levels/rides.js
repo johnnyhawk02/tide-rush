@@ -108,7 +108,30 @@ const corkscrew = {
   },
 };
 
+// ---------- Sky-High Mountain ----------
+// The yetis have been at it again: giant snowballs come bowling down the hill two at a time, and the way between them keeps moving. At the end stand the yetis, waving.
+const snowballs = {
+  name: 'Snowball alley!', secs: 5,
+  make(track, { s, safe, rng, v }) {
+    const k = 4.5 / v, RANGE = 32, gap = Math.max(12, v * 0.88), path = zigzag(safe, 5, rng), rows = path.map((l, i) => ({ s: s + i * gap, safe: l, needJump: false }));
+    rows.forEach((r, i) => {
+      for (const l of others(r.safe)) {
+        if (i === 4) { track.spawnObstacle('rdYeti', l, r.s + 2).mesh.rotation.y = 0; continue; }
+        // where it is depends only on how far she has come, so it always meets her at the same place, just before the row, however fast she runs
+        const meet = r.s - 1.6 + (l > 0 ? 0.8 : 0), at = (dist) => meet + Math.min(RANGE, meet - dist) * k;
+        track.spawnObstacle('rdSnowball', l, at(-1e9), { mover: { type: 'custom', update: (o, dt, t, dist) => {
+          if (o.flung || o.zap) return;
+          const was = o.s; o.s = at(dist); const m = o.mesh; m.position.set(o.x, o.h / 2 + Math.abs(Math.sin(o.s * 1.3 + l)) * 0.12, -o.s); m.rotation.x += (was - o.s) / 0.93;
+        } } });
+      }
+      track.coinsLine(r.safe, r.s - gap * 0.22, r.s + gap * 0.26, 0.95, 1.9);
+    });
+    return { rows, extra: 3 };
+  },
+};
+
 export const RIDES = {
+  13: snowballs,
   12: corkscrew,
   17: mooParade,
   15: followTurtle,
@@ -118,6 +141,7 @@ export const RIDES = {
 // The colours of the boards (DECKS in index.js). The picture of the planks is mid-brown, so pale boards need a tint brighter than white.
 const glow = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 export const RIDES_DECK = {
+  13: { tint: glow(0xd8c4ae, 1.45), grey: 0.8, seam: 0xe0402f },
   12: { tint: glow(0xcdb6ff, 1.9), grey: 0.9, seam: 0xff4fa8 },
   17: { tint: glow(0xee9c84, 1.4), grey: 0.75, seam: 0xfff3dc },
   15: { tint: glow(0xa8e0ea, 1.7), grey: 0.9, seam: 0xff8a7a },
