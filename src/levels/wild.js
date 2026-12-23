@@ -75,9 +75,30 @@ const scrumping = (track, { s, safe, rng, v, jt, zone }) => {
   put(track, 'appleCart', far, at + v * 0.25);
   return { rows, extra: v * 0.35 };
 };
+
+// ---------- 26 Friendly Ghost World: peekaboo. Three big ghosts stand shoulder to shoulder; one can't keep it up, and floats away over her head ----------
+const peekaboo = (track, { s, safe, rng, v }) => {
+  const rows = [], names = ['peekGhostA', 'peekGhostB', 'peekGhostC'], gap = Math.max(16, v * 1.15); let p = safe;
+  for (let k = 0; k < 4; k++) {
+    if (k) p = step(rng, p);
+    const at = s + k * gap; let up = null;
+    LANES.forEach((l, i) => { const o = put(track, names[(i + k) % 3], l, at); if (l === p) { up = o; o.x = 99; } });
+    // it starts to rise when she is about two seconds away and is out of the way with a second to spare
+    const m = up.mesh, x = laneX(p), far = Math.max(v * 2.15, 34), near = Math.max(v * 1.0, 16); let noted = false;
+    direct(track, at, (t, dt, dist) => {
+      const u = smooth((far - (at - dist)) / (far - near));
+      m.position.set(x, 5.3 * u + (u > 0.9 ? Math.sin(t * 3) * 0.12 : 0), -at); m.rotation.set(0.35 * u, Math.sin(u * PI) * 0.6, Math.sin(t * 2.4) * 0.08 * u);
+      if (!noted) noted = noteOverhead(track, at - 2, at + 2, 5, 9.4);
+    });
+    track.coinsLine(p, at - v * 0.22 - 1.8, at + v * 0.22 + 1.8, 0.95, 1.8);
+    rows.push({ s: at, safe: p });
+  }
+  return { rows, extra: 2 };
+};
 export const WILD = {
   24: { name: 'Under the giraffes', make: underGiraffes, secs: 5 },
   25: { name: 'Scrumping', make: scrumping, secs: 5.5 },
+  26: { name: 'Peekaboo', make: peekaboo, secs: 5 },
 };
 
 // The colours of the boards (DECKS in index.js). (A Color can be brighter than white, which takes the boards paler than the picture of them.)

@@ -3183,33 +3183,60 @@ const LANTERNS = [BOO.glow, BOO.wisp, 0xffa8c0, 0xb8a0ff];
 // A grassy rock in the sea, with toadstools that glow.
 const ghIsleInto = (b, x, z, r, rng) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.1, y - y0, GH_ROCK, x, (y + y0) / 2, z, 0, 0, 0, { seg: 12, grad: 0.75 }).cyl(r * 0.96, r, 0.14, GH_GRASS, x, y + 0.02, z, 0, 0, 0, { seg: 12, grad: 1 });
-  for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = r * (0.6 + rng() * 0.33), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, s = 0.7 + rng() * 0.7; b.cyl(0.05 * s, 0.07 * s, 0.3 * s, 0xfff8e0, px, y + 0.2 * s, pz, 0, 0, 0, { seg: 5 }).sph(0.2 * s, LANTERNS[i % 4], px, y + 0.36 * s, pz, 1, 0.6, 1, { seg: 7, glow: true, grad: 0.85 }); }
+  // rounded violet rock in three steps, mossy on the top, with a glimmer of light where the sea laps it
+  b.cyl(r * 1.0, r * 1.05, 0.7, 0x8a7ac0, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.85 }).cyl(r * 1.06, r * 1.12, 0.8, 0x6a62a4, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.85 }).cyl(r * 1.14, r * 1.22, y - 1.4 - y0, GH_ROCK, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.8 });
+  b.cyl(r * 1.0, r * 1.03, 0.22, GH_GRASS, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.28, r * 1.28, 0.03, 0x9ff0e0, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 16 });
+  for (let i = 0; i < 5; i++) { const a = rng() * 6.28, d = r * rng() * 0.6; b.sph(1, [0x7fd0a0, 0x4a9478, 0x8fdcb4][i % 3], x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
+  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * (0.94 + rng() * 0.2); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0x9a8ad0 : 0x5a5290, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.4, 0.3 + rng() * 0.25, 0.4 + rng() * 0.3); }
+  // toadstools with lights in, in twos and threes
+  for (let i = 0; i < 8; i++) {
+    const a = i * 0.785 + rng() * 0.5, d = r * (0.62 + rng() * 0.28), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, s = 0.9 + rng() * 0.9, c = LANTERNS[i % 4];
+    b.cyl(0.06 * s, 0.09 * s, 0.36 * s, 0xfff8e0, px, y + 0.24 * s, pz, 0, 0, 0, { seg: 6 }).sph(0.26 * s, c, px, y + 0.42 * s, pz, 1, 0.66, 1, { seg: 8, glow: true, grad: 0.8 });
+    for (let q = 0; q < 3; q++) b.sph(0.045 * s, 0xffffff, px + Math.cos(q * 2.1 + i) * 0.15 * s, y + 0.55 * s, pz + Math.sin(q * 2.1 + i) * 0.15 * s, 1, 0.5, 1, { seg: 4, glow: true, grad: 1 });
+  }
+  for (let i = 0; i < 10; i++) { const a = rng() * 6.28, d = r * (0.3 + rng() * 0.6); savTuftInto(b, x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 0.9 + rng() * 0.6, i % 2 ? 0x3f8a6a : 0x8fe0b8, 4); }
 };
-// The ghosts' guest house: wonky and purple, with a tower, every window lit and somebody floating out of most of them. It faces +z.
+// The ghosts' guest house: round shouldered, wonky and purple, with a tower, a porch, every window lit and somebody floating out of
+// most of them. It faces +z.
 const ghostHouseInto = (b) => {
-  b.box(5.0, 3.6, 4.0, BOO.purple, 0, 1.8, 0, 0, 0, 0.02, { grad: 0.85 }).box(3.8, 3.0, 3.4, BOO.purpleL, 0.3, 5.0, 0, 0, 0, -0.03, { grad: 0.9 });
-  b.box(5.5, 0.22, 4.5, BOO.purpleD, 0, 3.66, 0, 0, 0, 0.02).prism(4.6, 2.4, 3.9, BOO.purpleD, 0.25, 6.45, 0, 0);
-  b.cyl(1.1, 1.2, 7.2, BOO.purpleL, -2.7, 3.6, 0.7, 0, 0, 0, { seg: 10, grad: 0.85 }).cone(1.6, 2.6, BOO.purpleD, -2.7, 8.5, 0.7, 0, 0, 0.05, { seg: 10 }).sph(0.22, 0xffd23f, -2.76, 9.85, 0.7, 1, 1, 1, { seg: 6 });
-  b.box(0.6, 1.7, 0.6, BOO.purple, 1.6, 7.9, -0.6, 0, 0, -0.12).box(0.8, 0.18, 0.8, BOO.purpleD, 1.7, 8.75, -0.6, 0, 0, -0.12);
-  for (let i = 0; i < 3; i++) b.sph(0.3 + i * 0.12, 0xffffff, 1.85 + i * 0.3, 9.3 + i * 0.6, -0.6, 1, 0.9, 1, { seg: 7 });
-  b.box(1.0, 1.7, 0.12, 0xff8fb0, 0.2, 0.85, 2.02).cyl(0.5, 0.5, 0.12, 0xff8fb0, 0.2, 1.7, 2.02, PI / 2, 0, 0, { seg: 12 }).sph(0.07, 0xffd23f, 0.52, 0.9, 2.1, 1, 1, 1, { seg: 5 }).box(1.5, 0.12, 0.7, 0xd9d2c4, 0.2, 0.06, 2.35);
-  const win = (x, y, z, r) => b.cyl(r, r, 0.1, BOO.glow, x, y, z, PI / 2, 0, 0, { seg: 12, glow: true, grad: 1 }).tor(r, 0.07, 0xffffff, x, y, z + 0.05, 0, 0, 0, { seg: 12, tseg: 4 }).box(0.05, r * 2, 0.04, 0xffffff, x, y, z + 0.07).box(r * 2, 0.05, 0.04, 0xffffff, x, y, z + 0.07);
-  win(1.75, 2.1, 2.0, 0.6); win(-1.3, 2.1, 2.0, 0.6); win(-0.5, 5.1, 1.7, 0.55); win(1.2, 5.1, 1.7, 0.55); win(-2.7, 5.6, 1.86, 0.5); win(0.25, 7.2, 1.93, 0.4);
-  ghostInto(b, 1.75, 1.57, 2.0, 0.85, { wave: true, hat: 1, hatC: 0x5ad0e0 });
-  ghostInto(b, -0.5, 4.6, 1.72, 0.8, { face: 1 });
-  ghostInto(b, -2.7, 5.13, 1.9, 0.75, { hat: 4, hatC: 0xff8fb0 });
-  pumpkinInto(b, -0.8, 0, 2.6, 0.36, 0.2); pumpkinInto(b, 1.2, 0, 2.75, 0.26, -0.3);
+  const P = 0x7f5cc4, L = 0xa07ee0, D = BOO.purpleD, W = 0xfff0fa;
+  b.box(5.4, 0.4, 4.4, 0x9a94c8, 0, 0.1, 0).box(5.0, 3.6, 4.0, P, 0, 1.9, 0, 0, 0, 0.02, { grad: 0.82 }).box(3.8, 3.0, 3.4, L, 0.3, 5.0, 0, 0, 0, -0.03, { grad: 0.85 });
+  // boards along the walls, and corner posts
+  for (let i = 0; i < 5; i++) b.box(5.06, 0.05, 4.06, 0x6a48ac, 0, 0.7 + i * 0.62, 0, 0, 0, 0.02);
+  for (const sx of [-1, 1]) { b.box(0.26, 3.6, 0.26, W, sx * 2.45, 1.9, 1.95, 0, 0, 0.02).box(0.22, 3.0, 0.22, W, 0.3 + sx * 1.86, 5.0, 1.66, 0, 0, -0.03); }
+  b.box(5.7, 0.26, 4.7, D, 0, 3.7, 0, 0, 0, 0.02);
+  // the roof, in rows of scalloped tiles
+  b.prism(4.9, 2.6, 4.1, D, 0.25, 6.45, 0, 0);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 7 - row * 2; i++) b.cyl(0.33, 0.33, 0.14, (i + row) % 2 ? 0x6a4ab0 : 0x5a3c9c, 0.25 + (i - (6 - row * 2) / 2) * 0.62, 6.72 + row * 0.56, 2.06, PI / 2, 0, 0, { seg: 8 });
+  b.box(5.2, 0.16, 0.3, W, 0.25, 6.42, 2.06);
+  b.cyl(1.1, 1.25, 7.2, L, -2.7, 3.7, 0.7, 0, 0, 0, { seg: 12, grad: 0.82 }).cyl(1.24, 1.24, 0.2, W, -2.7, 3.9, 0.7, 0, 0, 0, { seg: 12 }).cyl(1.3, 1.2, 0.26, W, -2.7, 7.25, 0.7, 0, 0, 0, { seg: 12 }).cone(1.7, 1.5, D, -2.7, 8.1, 0.7, 0, 0, 0.05, { seg: 12 }).cone(1.0, 1.9, 0x5a3c9c, -2.78, 9.3, 0.7, 0, 0, 0.14, { seg: 10 }).sph(0.24, 0xffd23f, -2.96, 10.35, 0.7, 1, 1, 1, { seg: 7 });
+  b.box(0.7, 2.2, 0.7, P, 1.6, 8.0, -0.6, 0, 0, -0.12).box(0.95, 0.24, 0.95, D, 1.74, 9.05, -0.6, 0, 0, -0.12);
+  for (let i = 0; i < 3; i++) b.sph(0.34 + i * 0.14, 0xffffff, 1.9 + i * 0.35, 9.7 + i * 0.66, -0.6, 1, 0.9, 1, { seg: 8 });
+  // the porch: two candy posts and a little striped roof, steps, and a round-topped door
+  b.box(1.16, 1.8, 0.12, W, 0.2, 0.9, 2.02).cyl(0.58, 0.58, 0.12, W, 0.2, 1.8, 2.02, PI / 2, 0, 0, { seg: 14 }).box(0.92, 1.72, 0.16, 0xff8fb0, 0.2, 0.86, 2.04).cyl(0.46, 0.46, 0.16, 0xff8fb0, 0.2, 1.74, 2.04, PI / 2, 0, 0, { seg: 12 }).sph(0.08, 0xffd23f, 0.52, 0.95, 2.16, 1, 1, 1, { seg: 5 }).cyl(0.2, 0.2, 0.05, BOO.glow, 0.2, 1.75, 2.13, PI / 2, 0, 0, { seg: 10, glow: true, grad: 1 });
+  b.box(2.3, 0.3, 1.2, 0xc8c0e8, 0.2, 0.1, 2.6).box(1.7, 0.16, 0.5, 0xc8c0e8, 0.2, 0.05, 3.35);
+  for (const sx of [-1, 1]) { for (let i = 0; i < 5; i++) b.cyl(0.09, 0.09, 0.52, i % 2 ? 0xff8fb0 : W, 0.2 + sx * 1.0, 0.5 + i * 0.5, 3.05, 0, 0, 0, { seg: 7 }); b.box(0.3, 0.36, 0.3, BOO.glow, 0.2 + sx * 1.0, 0.5, 3.45, 0, 0.5, 0, { glow: true, grad: 0.9 }); }
+  for (let i = 0; i < 6; i++) b.box(0.42, 0.1, 1.3, i % 2 ? W : 0xff8fb0, -0.85 + i * 0.42, 2.86, 2.62, 0.22, 0, 0);
+  const win = (x, y, z, r) => { b.cyl(r, r, 0.1, BOO.glow, x, y, z, PI / 2, 0, 0, { seg: 12, glow: true, grad: 1 }).tor(r, 0.09, W, x, y, z + 0.05, 0, 0, 0, { seg: 14, tseg: 5 }).box(0.06, r * 2, 0.04, W, x, y, z + 0.07).box(r * 2, 0.06, 0.04, W, x, y, z + 0.07).box(r * 2.3, 0.14, 0.3, W, x, y - r - 0.08, z + 0.12); };
+  win(1.75, 2.1, 2.0, 0.6); win(-1.3, 2.1, 2.0, 0.6); win(-0.5, 5.1, 1.7, 0.55); win(1.2, 5.1, 1.7, 0.55); win(-2.7, 5.6, 1.86, 0.5);
+  ghostInto(b, 1.75, 1.57, 2.05, 0.95, { wave: true, hat: 1, hatC: 0x5ad0e0, seg: 9 });
+  ghostInto(b, -0.5, 4.6, 1.78, 0.9, { face: 1, seg: 9 });
+  ghostInto(b, -2.7, 5.13, 1.95, 0.8, { hat: 4, hatC: 0xff8fb0, seg: 9 });
+  pumpkinInto(b, -1.4, 0, 2.8, 0.5, 0.2); pumpkinInto(b, 1.9, 0, 3.0, 0.38, -0.3); pumpkinInto(b, -2.1, 0, 2.9, 0.28, 0.4);
+  // a picket fence with a path through the gap
+  for (let i = 0; i < 12; i++) { const x = -3.4 + i * 0.6; if (Math.abs(x - 0.2) < 0.7) continue; b.box(0.2, 0.7, 0.08, W, x, 0.35, 4.3).cone(0.14, 0.2, W, x, 0.8, 4.3, 0, PI / 4, 0, { seg: 4 }); }
+  for (const x of [-2.0, 2.3]) b.box(2.8, 0.1, 0.06, W, x, 0.42, 4.24);
+  for (let i = 0; i < 3; i++) b.cyl(0.4, 0.44, 0.08, 0xc8c0e8, 0.2 + (i % 2) * 0.2, 0.05, 3.9 + i * 0.75, 0, i, 0, { seg: 8 });
 };
 const ghostHouse = () => prefab('ghostHouse', () => {
   const b = new Builder(0.88), g = new THREE.Group();
   ghostHouseInto(b); g.add(b.build({ cast: true, receive: false }));
-  const s = signMesh('BOO & BREAKFAST', 3.6, 0.56, '#fff3d6', '#4a3280', '#ff8fb0'); s.position.set(0.2, 3.14, 2.08); g.add(s);
+  const s = signMesh('BOO & BREAKFAST', 3.6, 0.56, '#fff3d6', '#4a3280', '#ff8fb0'); s.position.set(0.2, 3.36, 2.42); g.add(s);
   return g;
 });
 // Washing day: a line strung along the water at x, from z0 back to z1, with sheets, socks and the odd ghost pegged out to dry.
 const washLineInto = (b, x, z0, z1) => {
-  for (const z of [z0, z1]) b.cyl(0.1, 0.13, 6.5, 0xc8964a, x, 0.65, z, 0, 0, 0, { seg: 6 }).sph(0.17, 0xffd23f, x, 3.95, z, 1, 1, 1, { seg: 6 });
+  for (const z of [z0, z1]) { for (let i = 0; i < 9; i++) b.cyl(0.14, 0.14, 0.72, i % 2 ? 0xffffff : 0x3fb8b0, x, -2.2 + i * 0.72, z, 0, 0, 0, { seg: 8 }); b.sph(0.24, 0xffd23f, x, 4.05, z, 1, 1, 1, { seg: 7 }); }
   b.cyl(0.02, 0.02, z0 - z1, 0xe8d8a0, x, 3.5, (z0 + z1) / 2, PI / 2, 0, 0, { seg: 3 });
   const n = Math.floor((z0 - z1 - 1.4) / 2);
   for (let i = 0; i < n; i++) b.at(x, 0, z0 - 1.7 - i * 2, PI / 2, () => {
@@ -3247,14 +3274,44 @@ const telescopeInto = (b, x, y, z) => {
 };
 // A tree for an evening garden: a few leaves and a lantern hanging from every branch.
 const lanternTreeInto = (b, x, y, z, s = 1) => b.at(x, y, z, 0, () => {
-  b.cyl(0.22, 0.4, 3.0, 0x5a4a7a, 0, 1.5, 0, 0, 0, 0.05, { seg: 7 });
+  b.cyl(0.28, 0.46, 3.0, 0x7a68b0, 0, 1.5, 0, 0, 0, 0.05, { seg: 8, grad: 0.85 });
+  for (let i = 0; i < 5; i++) b.cone(0.2, 1.0, 0x6a5aa0, Math.cos(i * 1.257) * 0.42, 0.2, Math.sin(i * 1.257) * 0.42, -Math.sin(i * 1.257) * 0.9, 0, Math.cos(i * 1.257) * 0.9, { seg: 5 });
+  // a sleepy smile in the bark, and a swing
+  for (const sz of [-1, 1]) b.sph(0.07, BOO.eye, 0.36, 1.75, sz * 0.15, 0.5, 1.3, 1, { seg: 5 }); b.tor(0.1, 0.025, BOO.eye, 0.385, 1.5, 0, 0, PI / 2, PI, { arc: PI, seg: 6, tseg: 3 });
   [[0.95, 2.0, 0.5], [-0.85, 1.8, -0.4], [0.35, 1.6, -0.7], [-0.3, 1.5, 0.6]].forEach(([a, l, dz], i) => {
     const ex = Math.sin(a) * l, ey = 2.7 + Math.cos(a) * l;
-    b.cyl(0.08, 0.16, l, 0x5a4a7a, ex / 2, 2.7 + Math.cos(a) * l / 2, dz / 2, 0, 0, -a, { seg: 5 });
-    b.add(new THREE.IcosahedronGeometry(1, 0), i % 2 ? 0x6fd8b8 : 0x8fe8c8, ex, ey + 0.35, dz / 2, 0, i, 0, 0.95, 0.7, 0.95, { grad: 0.8 });
-    b.cyl(0.012, 0.012, 0.6, 0xe8d8a0, ex * 0.8, ey - 0.45, dz / 2, 0, 0, 0, { seg: 3 }).box(0.3, 0.38, 0.3, LANTERNS[i], ex * 0.8, ey - 0.9, dz / 2, 0, 0.6, 0, { glow: true, grad: 0.85 }).box(0.36, 0.05, 0.36, BOO.iron, ex * 0.8, ey - 0.69, dz / 2, 0, 0.6, 0);
+    b.cyl(0.1, 0.2, l, 0x7a68b0, ex / 2, 2.7 + Math.cos(a) * l / 2, dz / 2, 0, 0, -a, { seg: 6 });
+    b.add(new THREE.IcosahedronGeometry(1, 1), 0x3f9a80, ex, ey + 0.2, dz / 2, 0, i, 0, 1.15, 0.62, 1.1, { grad: 0.7 }).add(new THREE.IcosahedronGeometry(1, 1), i % 2 ? 0x6fd8b8 : 0x9ff0d0, ex + 0.1, ey + 0.55, dz / 2, 0, i, 0, 0.85, 0.5, 0.85, { grad: 0.8 });
+    b.cyl(0.02, 0.02, 0.6, 0xe8d8a0, ex * 0.8, ey - 0.45, dz / 2, 0, 0, 0, { seg: 3 }).sph(0.24, LANTERNS[i], ex * 0.8, ey - 0.95, dz / 2, 1, 1.15, 1, { seg: 9, glow: true, grad: 0.8 }).cyl(0.13, 0.13, 0.08, BOO.iron, ex * 0.8, ey - 0.69, dz / 2, 0, 0, 0, { seg: 7 }).cyl(0.13, 0.13, 0.06, BOO.iron, ex * 0.8, ey - 1.23, dz / 2, 0, 0, 0, { seg: 7 });
   });
 }, s);
+// The lamp-posts lean a little and curl over at the top: a pumpkin lantern hangs from one side and a glowing ghost from the other.
+const ghostPost = () => prefab('ghostPost', () => {
+  const b = new Builder(0.86), I = 0x8a68d8, D = 0x5a3fa8;
+  b.cyl(0.28, 0.34, 0.2, D, 0, 0.1, 0, 0, 0, 0, { seg: 9 }).cyl(0.18, 0.26, 0.22, I, 0, 0.3, 0, 0, 0, 0, { seg: 9 }).sph(0.15, 0xffd23f, 0, 0.5, 0, 1, 0.6, 1, { seg: 8 });
+  b.cyl(0.085, 0.12, 1.2, I, 0.04, 1.06, 0, 0, 0, -0.07, { seg: 8 }).cyl(0.075, 0.085, 1.2, I, 0.03, 2.2, 0, 0, 0, 0.09, { seg: 8 }).cyl(0.065, 0.075, 1.0, I, -0.01, 3.22, 0, 0, 0, -0.05, { seg: 8 });
+  for (const y of [1.64, 2.76]) b.tor(0.1, 0.035, 0xffd23f, y < 2 ? 0.07 : -0.02, y, 0, PI / 2, 0, 0, { seg: 9, tseg: 4 });
+  // a cat's-tail curl to each side
+  for (const sx of [-1, 1]) b.tor(0.33, 0.045, I, sx * 0.33, 3.68, 0, 0, 0, 0, { arc: PI, seg: 12, tseg: 5 }).tor(0.12, 0.034, I, sx * 0.21, 3.6, 0, 0, 0, sx > 0 ? -0.6 : 2.2, { arc: 4.2, seg: 9, tseg: 4 }).cyl(0.014, 0.014, 0.16, 0xe8d8a0, sx * 0.66, 3.6, 0, 0, 0, 0, { seg: 3 });
+  b.sph(0.1, 0xffd23f, 0, 4.06, 0, 1, 1, 1, { seg: 7 }).cone(0.07, 0.2, 0xffd23f, 0, 4.2, 0, 0, 0, 0, { seg: 6 }).cyl(0.03, 0.03, 0.4, I, 0, 3.86, 0, 0, 0, 0, { seg: 5 });
+  b.at(-0.66, 3.12, 0, 0, () => { b.sph(0.25, 0xff9a3c, 0, 0.2, 0, 1, 0.82, 1, { seg: 10, glow: true, grad: 0.7 }).cyl(0.03, 0.05, 0.1, BOO.stalk, 0, 0.43, 0, 0, 0, 0, { seg: 5 }); for (const sx of [-1, 1]) b.sph(0.045, 0x5a2a10, sx * 0.09, 0.24, 0.225, 1, 1.3, 0.5, { seg: 5 }); b.tor(0.09, 0.018, 0x5a2a10, 0, 0.17, 0.235, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 }); });
+  b.at(0.66, 3.06, 0, 0, () => { b.sph(0.2, BOO.wisp, 0, 0.3, 0, 1, 1, 1, { seg: 10, glow: true, grad: 0.85 }).cyl(0.2, 0.235, 0.24, BOO.wisp, 0, 0.18, 0, 0, 0, 0, { seg: 10, glow: true, grad: 0.85 }); for (let i = 0; i < 6; i++) b.sph(0.078, BOO.wisp, Math.cos(i * 1.047) * 0.165, 0.05, Math.sin(i * 1.047) * 0.165, 1, 1, 1, { seg: 5, glow: true, grad: 0.85 }); for (const sx of [-1, 1]) b.sph(0.036, BOO.eye, sx * 0.075, 0.33, 0.18, 1, 1.4, 0.5, { seg: 5 }); b.sph(0.027, BOO.eye, 0, 0.245, 0.2, 1, 1.3, 0.5, { seg: 5 }); });
+  return b.build({ cast: false });
+});
+// Paper ghosts hand in hand along a string, with a round lantern after every second one.
+const ghostSwag = () => prefab('ghostSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 16, 0xe8d8a0, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 3 === 2) { b.cyl(0.05, 0.05, 0.05, BOO.iron, 0, y - 0.05, z, 0, 0, 0, { seg: 5 }).sph(0.16, LANTERNS[((i / 3) | 0) % 4], 0, y - 0.22, z, 1, 0.95, 1, { seg: 8, glow: true, grad: 0.85 }); return; }
+    const c = i % 3 ? 0xd8d0ff : 0xffffff, h = 0.62;
+    // cut from card: a round head, straight sides and a wavy hem
+    b.cyl(0.2, 0.2, 0.03, c, 0, y - 0.2, z, 0, 0, PI / 2, { seg: 10 }).box(0.03, h - 0.3, 0.4, c, 0, y - 0.34, z);
+    for (let q = 0; q < 3; q++) b.cyl(0.068, 0.068, 0.03, c, 0, y - h + 0.12, z + (q - 1) * 0.133, 0, 0, PI / 2, { seg: 6 });
+    for (const sz of [-1, 1]) b.box(0.036, 0.09, 0.06, BOO.eye, 0, y - 0.22, z + sz * 0.075).box(0.03, 0.08, 0.14, c, 0, y - 0.32, z + sz * 0.25, sz * 0.5, 0, 0);
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of the Friendly Ghost World, as one model.
 const ghostSet = (k) => prefab('ghostSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2610 + k);
@@ -3266,7 +3323,7 @@ const ghostSet = (k) => prefab('ghostSet' + k, () => {
     ghIsleInto(b, 14.5, -27, 4.4, rng); telescopeInto(b, 14.6, -0.45, -27.4);
     ghostInto(b, 13.0, -0.4, -26.0, 1.5, { ry: -PI / 2 - 0.4, hat: 1, hatC: 0x5ad0e0, wave: true }); ghostInto(b, 15.4, -0.4, -29.6, 1.2, { ry: -PI / 2 + 0.3, scarf: 0xff8fb0 });
   } else {
-    ghIsleInto(b, -14.5, -30, 4.2, rng); lanternTreeInto(b, -14.5, -0.45, -30, 1.5);
+    ghIsleInto(b, -14.5, -30, 4.2, rng); lanternTreeInto(b, -14.5, -0.45, -30, 1.6);
   }
   // hills far off, each with a little house on top and its light on
   for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) {
@@ -4346,7 +4403,7 @@ const LAMPS = {
   23: null,
   24: giraffeLamp,
   25: appleLamp,
-  26: null,
+  26: ghostPost,
   27: null,
   28: null,
   29: null,
@@ -4382,7 +4439,7 @@ const GARLANDS = {
   23: null,
   24: giraffeSwag,
   25: appleSwag,
-  26: null,
+  26: ghostSwag,
   27: null,
   28: null,
   29: null,
