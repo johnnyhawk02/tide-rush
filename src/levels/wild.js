@@ -95,10 +95,37 @@ const peekaboo = (track, { s, safe, rng, v }) => {
   }
   return { rows, extra: 2 };
 };
+
+// ---------- 27 Ancient Greece: the tortoise and the hare. Hurdle after hurdle to jump in time, past a tortoise who is really trying, to the finish ----------
+const greatRace = (track, { s, safe, rng, v, jumpLen }) => {
+  const rows = [], gap = Math.max(jumpLen * 1.5, v * 0.92), q = safe || (rng() < 0.5 ? -1 : 1), other = LANES.find((l) => l !== safe && l !== q) ?? 0;
+  const slow = safe === 0 ? q : -safe, last = LANES.find((l) => l !== safe && l !== slow); void other;      // the tortoise's lane, and the hare's
+  let at = s;
+  for (let k = 0; k < 5; k++) {
+    at = s + k * gap;
+    for (const l of LANES) if (l !== slow || k < 3) put(track, 'raceHurdle', l, at);
+    track.coinsArc(safe, at, jumpLen * 0.9);
+    rows.push({ s: at, safe, needJump: true });
+  }
+  // he sets off when she comes up behind him, rocking from foot to foot
+  const s0 = s + gap * 2.55; let on = 0;
+  put(track, 'raceTortoise', slow, s0, { mover: { type: 'custom', update: (o, dt, t, dist) => {
+    if (dist > s0 - 48 && o.s < at - 2) { o.s += dt * 2.2; on += dt; o.mesh.position.z = -o.s; }
+    o.mesh.rotation.z = Math.sin(on * 7) * 0.05; o.mesh.rotation.y = Math.sin(on * 3.5) * 0.05; o.mesh.position.y = Math.abs(Math.sin(on * 7)) * 0.06;
+  } } });
+  put(track, 'raceHare', last, at + gap * 0.5);
+  // the finish, with a ribbon that parts as she runs through
+  const f = at + Math.max(gap * 0.85, 11), L = show(track, 'finishTape', -3.95, 1.15, f), R = show(track, 'finishTape', 3.95, 1.15, f, PI); show(track, 'finishArch', 0, 0, f);
+  let open = 0, noted = false;
+  direct(track, f, (t, dt, dist) => { if (dist > f - 1.2) open = Math.min(1, open + dt * 3); L.rotation.y = -open * 1.45; R.rotation.y = PI + open * 1.45; L.position.y = R.position.y = 1.15 + Math.sin(open * PI) * 0.4 - open * 0.3; if (!noted) noted = noteOverhead(track, f - 1, f + 1, 5, 8); });
+  track.coinsLine(safe, at + jumpLen * 0.7, f + 1, 0.95, 1.7); track.addCoin(laneX(safe), 1.1, f + 2.8, true);
+  return { rows, extra: f - at + 2 };
+};
 export const WILD = {
   24: { name: 'Under the giraffes', make: underGiraffes, secs: 5 },
   25: { name: 'Scrumping', make: scrumping, secs: 5.5 },
   26: { name: 'Peekaboo', make: peekaboo, secs: 5 },
+  27: { name: 'The tortoise and the hare', make: greatRace, secs: 5.2 },
 };
 
 // The colours of the boards (DECKS in index.js). (A Color can be brighter than white, which takes the boards paler than the picture of them.)
@@ -107,7 +134,7 @@ export const WILD_DECK = {
   24: { tint: pale(1.12, 0.82, 0.8), grey: 0.62, seam: 0xfff0d0 },
   25: { tint: pale(1.7, 1.66, 1.5), grey: 0.75, seam: 0x5a8a50 },
   26: { tint: pale(0.8, 0.72, 1.35), grey: 0.9, seam: 0x8ff0d8 },
-  27: { tint: pale(1.0, 1.3, 1.62), grey: 0.9, seam: 0xffffff },
+  27: { tint: pale(0.98, 1.36, 1.8), grey: 0.9, seam: 0xffffff },
   28: { tint: 0x9a7460, grey: 0.3, seam: 0xfff0d0 },
   29: { tint: pale(1.75, 1.45, 1.2), grey: 0.6, seam: 0x1fa8a8 },
 };

@@ -3379,20 +3379,31 @@ const GK_ROCK = 0xe8dcc0, GK_ROCK_D = 0xcfc0a0, GK_GRASS = 0xb8c878;
 // A sun-bleached rocky island with a little dry grass on top.
 const gkIsleInto = (b, x, z, r, rng) => {
   const y0 = WATER_Y - 1.2, y = -0.5;
-  b.cyl(r, r * 1.12, y - y0, GK_ROCK, x, (y + y0) / 2, z, 0, 0, 0, { seg: 12, grad: 0.78 }).cyl(r * 0.95, r, 0.14, GK_GRASS, x, y + 0.02, z, 0, 0, 0, { seg: 12, grad: 1 });
-  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * (0.78 + rng() * 0.18); b.sph(0.3 + rng() * 0.4, i % 2 ? GK_ROCK : GK_ROCK_D, x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, 1, 0.7, 1, { seg: 5 }); }
+  // creamy cliffs in steps, with a turquoise shallow round the foot and thyme and flowers on the top
+  b.cyl(r * 1.0, r * 1.05, 0.7, 0xfff4dc, x, y - 0.35, z, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(r * 1.06, r * 1.13, 0.8, GK_ROCK, x, y - 1.05, z, 0, 0.2, 0, { seg: 13, grad: 0.88 }).cyl(r * 1.15, r * 1.24, y - 1.4 - y0, GK_ROCK_D, x, (y - 1.4 + y0) / 2, z, 0, 0.5, 0, { seg: 12, grad: 0.85 });
+  b.cyl(r * 0.99, r * 1.02, 0.22, 0x9cc060, x, y, z, 0, 0, 0, { seg: 14, grad: 1 }).cyl(r * 1.34, r * 1.34, 0.03, 0x6fe0e0, x, WATER_Y + 0.05, z, 0, 0, 0, { seg: 16 });
+  for (let i = 0; i < 6; i++) { const a = rng() * 6.28, d = r * rng() * 0.62; b.sph(1, [0xf0e0b0, 0x84ac50, 0xb8d078][i % 3], x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, r * (0.2 + rng() * 0.16), 0.05, r * (0.14 + rng() * 0.14), { seg: 8 }); }
+  for (let i = 0; i < 8; i++) { const a = rng() * 6.28, d = r * (0.92 + rng() * 0.22); b.add(new THREE.DodecahedronGeometry(1), i % 2 ? 0xfff4dc : GK_ROCK_D, x + Math.cos(a) * d, y - 0.1 - rng() * 0.6, z + Math.sin(a) * d, i, i, 0, 0.35 + rng() * 0.5, 0.3 + rng() * 0.3, 0.4 + rng() * 0.3); }
+  for (let i = 0; i < 9; i++) { const a = i * 0.7 + rng() * 0.4, d = r * (0.8 + rng() * 0.12), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; b.add(new THREE.IcosahedronGeometry(0.34, 0), i % 3 ? 0x8fb070 : 0x6a9a58, px, y + 0.2, pz, 0, i, 0, 1.2, 0.8, 1.1); if (i % 2) for (let q = 0; q < 3; q++) b.add(new THREE.IcosahedronGeometry(0.11, 0), i % 4 === 1 ? 0xe04a9a : 0xb88af0, px + Math.cos(q * 2.1) * 0.22, y + 0.44, pz + Math.sin(q * 2.1) * 0.22); }
+  for (let i = 0; i < 8; i++) { const a = rng() * 6.28, d = r * (0.3 + rng() * 0.6); savTuftInto(b, x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 0.9 + rng() * 0.6, i % 2 ? 0x7a9a4a : 0xd8d080, 4); }
 };
-// A temple: steps, a row of columns front and back and down the sides, a blue and gold band and a pointed roof. It faces +z.
+// A temple: steps, a row of columns front and back and down the sides, a blue and gold band and a tiled roof. It faces +z.
 const templeInto = (b, w = 7, d = 5, n = 6) => {
-  for (let i = 0; i < 3; i++) b.box(w + 1.2 - i * 0.5, 0.3, d + 1.2 - i * 0.5, i % 2 ? GRK.marble : GRK.marbleD, 0, 0.15 + i * 0.3, 0);
+  for (let i = 0; i < 3; i++) b.box(w + 1.2 - i * 0.5, 0.3, d + 1.2 - i * 0.5, i % 2 ? 0xffffff : GRK.marbleD, 0, 0.15 + i * 0.3, 0);
   const H = 4.2, y = 0.9;
-  for (let i = 0; i < n; i++) { const x = -w / 2 + 0.45 + i * (w - 0.9) / (n - 1); greekColInto(b, x, y, d / 2 - 0.45, 0.32, H, { flutes: 8, seg: 8 }); greekColInto(b, x, y, -d / 2 + 0.45, 0.32, H, { seg: 6 }); }
-  for (const sx of [-1, 1]) for (let j = 1; j < 3; j++) greekColInto(b, sx * (w / 2 - 0.45), y, d / 2 - 0.45 - j * (d - 0.9) / 3, 0.32, H, { seg: 6 });
-  b.box(w - 2.2, H, d - 2.2, GRK.marbleD, 0, y + H / 2, 0, 0, 0, 0, { grad: 0.85 }).box(1.2, 2.6, 0.1, GRK.blueD, 0, y + 1.3, d / 2 - 1.08).box(1.5, 0.16, 0.14, GRK.gold, 0, y + 2.68, d / 2 - 1.06);
-  b.box(w + 0.2, 0.5, d + 0.2, GRK.marble, 0, y + H + 0.25, 0);
-  for (let i = 0; i < n * 2 - 1; i++) b.box(0.3, 0.36, 0.04, i % 2 ? GRK.gold : GRK.blue, -w / 2 + 0.45 + i * (w - 0.9) / (n * 2 - 2), y + H + 0.25, d / 2 + 0.12);
-  b.prism(w + 0.5, 1.5, d + 0.4, GRK.marble, 0, y + H + 0.5, 0, 0).prism(w - 0.8, 1.05, 0.1, GRK.blue, 0, y + H + 0.62, d / 2 + 0.18, 0).cyl(0.36, 0.36, 0.08, GRK.gold, 0, y + H + 1.0, d / 2 + 0.26, PI / 2, 0, 0, { seg: 10 });
-  for (const sx of [-1, 0, 1]) b.sph(0.22, GRK.gold, sx * (w / 2 + 0.2), y + H + (sx ? 0.62 : 2.12), d / 2 + 0.1, 1, 1.4, 1, { seg: 6 });
+  for (let i = 0; i < n; i++) { const x = -w / 2 + 0.45 + i * (w - 0.9) / (n - 1); greekColInto(b, x, y, d / 2 - 0.45, 0.36, H, { flutes: 7, seg: 9 }); greekColInto(b, x, y, -d / 2 + 0.45, 0.36, H, { seg: 6 }); b.cyl(0.42, 0.42, 0.2, GRK.gold, x, y + H * 0.88, d / 2 - 0.45, 0, 0, 0, { seg: 9 }).cyl(0.42, 0.42, 0.24, GRK.blue, x, y + 0.4, d / 2 - 0.45, 0, 0, 0, { seg: 9 }); }
+  for (const sx of [-1, 1]) for (let j = 1; j < 3; j++) greekColInto(b, sx * (w / 2 - 0.45), y, d / 2 - 0.45 - j * (d - 0.9) / 3, 0.36, H, { flutes: 5, seg: 7 });
+  b.box(w - 2.2, H, d - 2.2, 0xffe0b8, 0, y + H / 2, 0, 0, 0, 0, { grad: 0.8 }).box(1.5, 2.9, 0.1, GRK.gold, 0, y + 1.45, d / 2 - 1.1).box(1.2, 2.6, 0.14, GRK.blueD, 0, y + 1.3, d / 2 - 1.08).sph(0.09, GRK.gold, 0.35, y + 1.3, d / 2 - 0.98, 1, 1, 1, { seg: 5 });
+  b.box(w + 0.3, 0.3, d + 0.3, 0xffffff, 0, y + H + 0.15, 0).box(w + 0.16, 0.44, d + 0.16, GRK.blue, 0, y + H + 0.5, 0).box(w + 0.6, 0.2, d + 0.6, 0xffffff, 0, y + H + 0.8, 0);
+  for (let i = 0; i < n * 2 - 1; i++) b.box(0.3, 0.34, 0.05, i % 2 ? GRK.gold : 0xffffff, -w / 2 + 0.45 + i * (w - 0.9) / (n * 2 - 2), y + H + 0.5, d / 2 + 0.11);
+  // a roof of round clay tiles, with the painted wall under the point of it
+  b.prism(w + 0.7, 1.6, d + 0.6, 0xe07a48, 0, y + H + 0.9, 0, 0).prism(w - 0.6, 1.16, 0.1, GRK.blue, 0, y + H + 0.95, d / 2 + 0.32, 0);
+  const sl = Math.atan2(1.6, (w + 0.7) / 2), ln = Math.hypot(1.6, (w + 0.7) / 2);
+  for (const sx of [-1, 1]) { for (let i = 0; i < 7; i++) b.cyl(0.1, 0.1, ln, i % 2 ? 0xc8603a : 0xf09058, sx * (w + 0.7) / 4, y + H + 0.9 + 0.84, -d / 2 + 0.05 + i * (d - 0.1) / 6, 0, 0, sx * (PI / 2 - sl), { seg: 5 }); b.box(ln + 0.1, 0.2, 0.2, 0xffffff, sx * (w + 0.7) / 4, y + H + 0.9 + 0.8, d / 2 + 0.36, 0, 0, sx * -sl); }
+  b.cyl(0.42, 0.42, 0.1, GRK.gold, 0, y + H + 1.45, d / 2 + 0.38, PI / 2, 0, 0, { seg: 12 }).sph(0.05, 0x7a5a10, -0.13, y + H + 1.52, d / 2 + 0.44, 1, 1.3, 0.5, { seg: 5 }).sph(0.05, 0x7a5a10, 0.13, y + H + 1.52, d / 2 + 0.44, 1, 1.3, 0.5, { seg: 5 }).tor(0.15, 0.03, 0x7a5a10, 0, y + H + 1.4, d / 2 + 0.44, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 });
+  for (const sx of [-1, 0, 1]) b.sph(0.26, GRK.gold, sx * (w / 2 + 0.3), y + H + (sx ? 1.0 : 2.6), d / 2 + 0.2, 1, 1.4, 1, { seg: 7 });
+  // bowls of fire on the steps, and a jar either side
+  for (const sx of [-1, 1]) { b.cyl(0.16, 0.24, 1.0, 0xffffff, sx * (w / 2 + 0.1), 1.0, d / 2 + 0.6, 0, 0, 0, { seg: 8 }).cyl(0.44, 0.18, 0.3, 0xc8803a, sx * (w / 2 + 0.1), 1.65, d / 2 + 0.6, 0, 0, 0, { seg: 10 }).cone(0.3, 0.7, 0xffa030, sx * (w / 2 + 0.1), 2.1, d / 2 + 0.6, 0, 0, 0, { seg: 7, glow: true, grad: 0.7 }); amphoraInto(b, sx * 1.6, 0.9, d / 2 + 0.1, 1.2, sx > 0 ? GRK.terra : 0x3f7fd0, sx > 0 ? 0xfff3d6 : GRK.gold); }
 };
 // A theatre cut into a hillside: rings of stone seats round a blue stage, an owl giving a speech and owls listening. It opens to +z.
 const theatreInto = (b) => {
@@ -3401,7 +3412,8 @@ const theatreInto = (b) => {
     const R = 2.5 + i * 0.9, h = 0.4 + i * 0.45, n = 9 + i;
     for (let q = 0; q < n; q++) { const a = PI + (q + 0.5) * PI / n; b.box(R * PI / n + 0.12, h, 0.92, (q + i) % 2 ? GRK.marble : GRK.marbleD, Math.cos(a) * R, h / 2, Math.sin(a) * R + 0.4, 0, -a + PI / 2, 0); }
   }
-  greekColInto(b, 0, 0.1, 0.4, 0.2, 0.9, { seg: 8 }); owlInto(b, 0, 1.0, 0.4, 0.6);
+  for (let i = 0; i < 4; i++) for (let q = 0; q < 5 + i; q++) { if ((q * 3 + i) % 4 > 1) continue; const R = 2.5 + i * 0.9, a = PI + (q + 0.5) * PI / (5 + i); b.box(0.62, 0.16, 0.5, [0xe5583a, GRK.blue, GRK.gold, 0xff8fb0][(q + i) % 4], Math.cos(a) * R, 0.46 + i * 0.45, Math.sin(a) * R + 0.4, 0, -a + PI / 2, 0); }
+  greekColInto(b, 0, 0.1, 0.4, 0.26, 0.9, { seg: 9 }); owlInto(b, 0, 1.0, 0.4, 0.9);
   for (const [i, f] of [[1, 0.2], [2, 0.5], [2, 0.82], [3, 0.35], [4, 0.66]]) { const R = 2.5 + i * 0.9, a = PI + f * PI; owlInto(b, Math.cos(a) * R, 0.4 + i * 0.45, Math.sin(a) * R + 0.4, 0.55, Math.atan2(-Math.cos(a), -Math.sin(a))); }
   for (const sx of [-1, 1]) greekColInto(b, sx * 6.6, 0, 0.9, 0.3, 3.2, { flutes: 8, seg: 8 });
 };
@@ -3415,6 +3427,32 @@ const olympusInto = (b, x, z) => {
     b.box(4.2, 2.6, 2.6, GRK.gold, 0, 1.8, -0.1).box(5.6, 0.4, 4.2, GRK.gold, 0, 3.3, 0).prism(5.8, 1.3, 4.3, 0xfff3a0, 0, 3.5, 0, 0, { glow: true, grad: 0.9 });
   });
 };
+// A slim white column for a lamp-post, with a bronze bowl of fire hanging at each side and a wreath round the middle.
+const greekLamp = () => prefab('greekLamp', () => {
+  const b = new Builder(0.88), Z = 0xc8803a;
+  b.box(0.56, 0.14, 0.56, GRK.marbleD, 0, 0.07, 0).box(0.44, 0.12, 0.44, GRK.blue, 0, 0.2, 0).cyl(0.17, 0.2, 0.12, 0xffffff, 0, 0.32, 0, 0, 0, 0, { seg: 10 }).cyl(0.1, 0.135, 3.0, 0xffffff, 0, 1.86, 0, 0, 0, 0, { seg: 10, grad: 0.92 });
+  for (let i = 0; i < 6; i++) { const a = i * 1.047; b.box(0.022, 2.8, 0.022, 0xd0ccc0, Math.cos(a) * 0.12, 1.86, Math.sin(a) * 0.12, 0, -a, 0); }
+  for (let i = 0; i < 7; i++) { const a = i * 0.9; b.add(new THREE.IcosahedronGeometry(0.1, 0), i % 2 ? 0x8fc06a : 0x5f9a4a, Math.cos(a) * 0.14, 2.02 + (i % 2) * 0.09, Math.sin(a) * 0.14); } b.sph(0.08, GRK.gold, 0, 2.05, 0.17, 1, 1, 0.6, { seg: 6 });
+  b.box(0.5, 0.1, 0.34, 0xffffff, 0, 3.54, 0); for (const sx of [-1, 1]) b.cyl(0.11, 0.11, 0.32, 0xffffff, sx * 0.2, 3.44, 0, PI / 2, 0, 0, { seg: 9 }).cyl(0.06, 0.06, 0.34, GRK.gold, sx * 0.2, 3.44, 0, PI / 2, 0, 0, { seg: 7 });
+  b.box(0.36, 0.12, 0.26, GRK.blue, 0, 3.64, 0).box(1.5, 0.07, 0.1, Z, 0, 3.74, 0).cone(0.2, 0.3, 0xffffff, 0, 3.92, 0, 0, PI / 4, 0, { seg: 4 }).sph(0.08, GRK.gold, 0, 4.12, 0, 1, 1, 1, { seg: 6 });
+  for (const sx of [-1, 1]) {
+    b.sph(0.07, GRK.gold, sx * 0.76, 3.74, 0, 1, 1, 1, { seg: 6 }).cyl(0.012, 0.012, 0.3, Z, sx * 0.66 - 0.17, 3.56, 0, 0, 0, -0.45, { seg: 3 }).cyl(0.012, 0.012, 0.3, Z, sx * 0.66 + 0.17, 3.56, 0, 0, 0, 0.45, { seg: 3 });
+    b.cyl(0.25, 0.12, 0.17, Z, sx * 0.66, 3.32, 0, 0, 0, 0, { seg: 10 }).cyl(0.265, 0.265, 0.04, GRK.gold, sx * 0.66, 3.41, 0, 0, 0, 0, { seg: 10 }).sph(0.06, GRK.gold, sx * 0.66, 3.2, 0, 1, 1, 1, { seg: 5 });
+    b.cone(0.19, 0.36, 0xffa838, sx * 0.66, 3.56, 0, 0, 0, 0, { seg: 7, glow: true, grad: 0.75 }).cone(0.1, 0.2, 0xfff0a0, sx * 0.66 + 0.04, 3.5, 0.1, 0, 0, 0.1, { seg: 5, glow: true, grad: 1 });
+  }
+  return b.build({ cast: false });
+});
+// Olive sprigs along a rope, with blue and white pennants between them.
+const greekSwag = () => prefab('greekSwag', () => {
+  const b = new Builder(1);
+  swagInto(b, 18, 0x8a9a5a, (b, i, t, y) => {
+    const z = -t * 20;
+    if (i % 3 !== 1) { pennant(b, y, z, 0.84, 0.6, i % 3 ? 0xffffff : 0x2f7fe0); b.box(0.03, 0.08, 0.84, i % 3 ? 0x2f7fe0 : 0xffffff, 0, y - 0.05, z); return; }
+    for (let q = 0; q < 6; q++) b.sph(0.1, q % 2 ? 0x9ab878 : 0x6f9a50, 0, y - 0.1 - (q >> 1) * 0.09, z + (q % 2 ? 1 : -1) * (0.13 - (q >> 1) * 0.02), 0.35, 0.55, 1.2, { seg: 5 });
+    for (const [dy, dz] of [[0.36, 0.05], [0.24, -0.03]]) b.sph(0.06, 0x5a4a8a, 0.03, y - dy, z + dz, 1, 1.2, 1, { seg: 5 });
+  });
+  return b.build({ material: MAT.double, receive: false });
+});
 // Everything that stands still in one stretch of Ancient Greece, as one model.
 const greekSet = (k) => prefab('greekSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(2710 + k);
@@ -3443,7 +3481,7 @@ const greekSet = (k) => prefab('greekSet' + k, () => {
     }
     b.cone(0.7, 3.6, 0x3a6a4a, x + sd * 2, top + 1.2, z - 2.5, 0, 0, 0, { seg: 6 });
   }
-  return b.build({ cast: true, receive: false });
+  return b.build({ cast: false, receive: false });
 });
 // A galley with a striped sail, a row of oars and shields, a painted eye on the bow and an owl for a captain. The bow is at -z.
 const trireme = () => prefab('trireme', () => {
@@ -3463,11 +3501,15 @@ const trireme = () => prefab('trireme', () => {
 // An island windmill: a round white tower, a thatched cap and a wheel of small white sails (the part named 'whirl'). It faces +z.
 const windmill = () => prefab('windmill', () => {
   const g = new THREE.Group(), b = new Builder(0.88);
-  b.cyl(1.7, 2.0, 5.0, 0xffffff, 0, 2.5, 0, 0, 0, 0, { seg: 12, grad: 0.9 }).cone(2.1, 1.8, 0xc8a060, 0, 5.9, 0, 0, 0, 0, { seg: 12 }).box(0.9, 1.7, 0.1, GRK.blue, 0, 0.85, 1.98).box(0.6, 0.7, 0.1, GRK.blue, 0, 3.4, 1.82);
+b.cyl(1.7, 2.05, 5.0, 0xffffff, 0, 2.5, 0, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(2.12, 2.16, 0.5, GRK.blue, 0, 0.3, 0, 0, 0, 0, { seg: 14 }).cyl(1.8, 1.8, 0.2, GRK.blue, 0, 4.95, 0, 0, 0, 0, { seg: 14 }).cone(2.2, 1.0, 0xc8a060, 0, 5.5, 0, 0, 0, 0, { seg: 13 }).cone(1.5, 1.3, 0xe0bc78, 0, 6.05, 0, 0, 0, 0, { seg: 12 }).sph(0.2, GRK.gold, 0, 6.8, 0, 1, 1, 1, { seg: 6 });
+  b.box(1.2, 1.9, 0.1, 0xffe0a0, 0, 0.95, 1.99).box(0.9, 1.7, 0.16, GRK.blue, 0, 0.85, 2.0).sph(0.07, GRK.gold, 0.28, 0.9, 2.1, 1, 1, 1, { seg: 5 }).box(0.8, 0.9, 0.1, 0xffffff, 0, 3.2, 1.84).box(0.6, 0.7, 0.14, GRK.blue, 0, 3.2, 1.86);
+  // a pink climber up one side of the door, a wall and a donkey-sized step
+  for (let i = 0; i < 14; i++) b.add(new THREE.IcosahedronGeometry(0.3 - i * 0.009, 0), i % 3 ? 0xe04a9a : 0x5f9a4a, 0.95 + Math.sin(i * 1.7) * 0.24 - i * 0.03, 0.3 + i * 0.22, 1.82 - i * 0.012);
+  b.box(1.6, 0.2, 0.7, GRK.marbleD, 0, 0.1, 2.4); for (const sx of [-1, 1]) amphoraInto(b, sx * 1.1, 0, 2.5, 0.9, sx > 0 ? GRK.blue : GRK.terra, 0xffffff);
   b.cyl(0.12, 0.12, 1.0, GRK.woodD, 0, 4.7, 2.0, PI / 2, 0, 0, { seg: 6 });
   g.add(b.build({ cast: true, receive: false }));
   const w = new Builder(0.9);
-  for (let i = 0; i < 8; i++) { const a = i * PI / 4; w.cyl(0.04, 0.04, 2.9, GRK.woodD, Math.cos(a) * 1.45, Math.sin(a) * 1.45, 0, 0, 0, a - PI / 2, { seg: 4 }); w.at(0, 0, 0, 0, () => w.box(1.5, 0.9, 0.03, 0xffffff, Math.cos(a + 0.2) * 1.9, Math.sin(a + 0.2) * 1.9, 0.02, 0, 0, a + 0.2)); }
+  for (let i = 0; i < 8; i++) { const a = i * PI / 4; w.cyl(0.04, 0.04, 2.9, GRK.woodD, Math.cos(a) * 1.45, Math.sin(a) * 1.45, 0, 0, 0, a - PI / 2, { seg: 4 }); w.at(0, 0, 0, 0, () => w.box(1.6, 0.95, 0.03, i % 2 ? GRK.blue : 0xffffff, Math.cos(a + 0.2) * 1.9, Math.sin(a + 0.2) * 1.9, 0.02, 0, 0, a + 0.2)); }
   w.tor(2.85, 0.03, GRK.woodD, 0, 0, 0, 0, 0, 0, { seg: 16, tseg: 3 }).sph(0.2, GRK.gold, 0, 0, 0.05, 1, 1, 1, { seg: 6 });
   const m = w.build({ cast: true, receive: false }); m.name = 'whirl'; m.position.set(0, 4.7, 2.5); g.add(m);
   return g;
@@ -4404,7 +4446,7 @@ const LAMPS = {
   24: giraffeLamp,
   25: appleLamp,
   26: ghostPost,
-  27: null,
+  27: greekLamp,
   28: null,
   29: null,
   30: null,
@@ -4440,7 +4482,7 @@ const GARLANDS = {
   24: giraffeSwag,
   25: appleSwag,
   26: ghostSwag,
-  27: null,
+  27: greekSwag,
   28: null,
   29: null,
   30: null,
@@ -4720,7 +4762,7 @@ export function populate(group, rawIndex, zone, anim) {
     if (index % 2 === 1) place(group, greekGate(), 0, 0, -20);
     if (k === 0) anim.push({ o: place(group, trireme(), -12.5, WATER_Y + 0.5, -18), kind: 'bob', p: rng() * 6 });
     else if (k === 1) anim.push({ o: place(group, dolphinLeap(), 8.5, WATER_Y - 0.4, -6, PI / 2), kind: 'leap', p: rng() });
-    else anim.push({ o: place(group, windmill(), -14, -0.45, -22), kind: 'whirl', v: 0.8 });
+    else anim.push({ o: place(group, windmill(), -13.6, -0.45, -22, 0.75), kind: 'whirl', v: 0.8 });
   } else if (zone === 28) {
     const k = index % 3;
     place(group, dinoSet(k), 0, 0, 0);

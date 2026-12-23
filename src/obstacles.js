@@ -2792,37 +2792,45 @@ export function owlInto(b, x, y, z, s = 1, ry = 0) {
     b.cone(0.045, 0.1, 0xffb347, 0, 0.71, 0.28, PI, 0, 0, { seg: 5 });
   }, s);
 }
-def('amphorae', 'low', 1.4, 0.95, 1.0, (b) => {
-  // painted jars, and a bowl of olives
-  amphoraInto(b, -0.36, 0, 0, 0.9); amphoraInto(b, 0.28, 0, -0.08, 0.72, GRK.black, GRK.terra);
-  b.cyl(0.2, 0.12, 0.12, GRK.blue, 0.42, 0.06, 0.4, 0, 0, 0, { seg: 9 });
-  for (let i = 0; i < 6; i++) b.sph(0.045, i % 2 ? 0x3a3a2a : 0x7a9a3a, 0.42 + Math.cos(i * 1.05) * 0.09, 0.14, 0.4 + Math.sin(i * 1.05) * 0.09, 1, 1.2, 1, { seg: 5 });
+def('amphorae', 'low', 1.5, 0.98, 1.1, (b) => {
+  // three fat painted jars, one with an octopus on it and one lying down with its olives spilling out, and a sparrow
+  amphoraInto(b, -0.42, 0, -0.12, 0.96, 0xe0793c, 0x2f6fd8); amphoraInto(b, 0.12, 0, -0.26, 0.86, 0xfff0d8, 0xe5583a);
+  b.at(-0.42, 0.62, 0.17, 0, () => { b.sph(0.08, 0xfff3d6, 0, 0, 0, 1, 1.1, 0.4, { seg: 7 }); for (let i = 0; i < 5; i++) b.cap(0.018, 0.09, 0xfff3d6, -0.08 + i * 0.04, -0.11, 0.0, 0, 0, (i - 2) * -0.35, { seg: 4 }); for (const s of [-1, 1]) b.sph(0.016, 0x2a2420, s * 0.03, 0.01, 0.035, 1, 1, 0.5, { seg: 4 }); });
+  b.at(0.48, 0.27, 0.14, -0.35, () => {
+    b.sph(0.27, 0x3f7fd0, 0, 0, -0.1, 1, 1, 1.3, { seg: 11 }).cyl(0.272, 0.272, 0.1, 0xfff3d6, 0, 0, -0.1, PI / 2, 0, 0, { seg: 11 }).cyl(0.13, 0.19, 0.2, 0x3f7fd0, 0, 0, 0.28, PI / 2, 0, 0, { seg: 9 }).tor(0.14, 0.035, 0xfff3d6, 0, 0, 0.38, 0, 0, 0, { seg: 10, tseg: 4 }).cyl(0.12, 0.12, 0.02, 0x2a2420, 0, 0, 0.385, PI / 2, 0, 0, { seg: 9 });
+  });
+  for (let i = 0; i < 9; i++) b.sph(0.06, i % 3 ? 0x8aa83a : 0x3f4a2a, 0.5 + Math.sin(i * 2.1) * 0.17 + (i % 2) * 0.05, 0.055 + (i === 4 ? 0.09 : 0), 0.52 + (i % 4) * 0.07, 1, 0.95, 1.2, { seg: 5 });
 });
-def('laurelPrize', 'low', 1.3, 0.92, 1.0, (b) => {
-  // first prize: a crown of golden leaves on a cushion, and a medal
-  b.box(1.1, 0.14, 0.86, GRK.marbleD, 0, 0.07, 0).box(0.9, 0.34, 0.7, GRK.marble, 0, 0.31, 0, 0, 0, 0, { grad: 0.92 });
-  for (let i = 0; i < 5; i++) b.box(0.09, 0.09, 0.02, i % 2 ? GRK.blue : GRK.blueD, -0.36 + i * 0.18, 0.31, 0.36);
-  b.sph(0.36, GRK.blue, 0, 0.56, 0, 1, 0.3, 0.8, { seg: 9 });
-  b.tor(0.22, 0.03, GRK.gold, 0, 0.72, 0, PI / 2 - 0.45, 0, 0, { seg: 12, tseg: 4 });
-  for (let i = 0; i < 12; i++) { const a = i * 0.524; b.sph(0.06, GRK.gold, Math.cos(a) * 0.23, 0.72 - Math.sin(a) * 0.1, Math.sin(a) * 0.2, 1.4, 0.5, 0.7, { seg: 5 }); }
-  b.box(0.1, 0.24, 0.02, 0xe5383b, 0.3, 0.3, 0.37, 0, 0, 0.2).cyl(0.09, 0.09, 0.03, GRK.gold, 0.33, 0.17, 0.38, PI / 2, 0, 0, { seg: 9 });
+def('laurelPrize', 'low', 1.6, 1.0, 1.1, (b) => {
+  // the winners' steps, one, two and three, with a golden cup in a crown of leaves on the top one
+  const st = [[0, 0.52, GRK.marble, GRK.blue], [-0.52, 0.36, 0xe8e2d4, 0xe5583a], [0.52, 0.26, 0xe8e2d4, 0x5fa84a]];
+  st.forEach(([x, h, c, k], i) => {
+    b.box(0.5, h, 0.8, c, x, h / 2, 0, 0, 0, 0, { grad: 0.92 }).box(0.53, 0.07, 0.86, k, x, h, 0);
+    for (let q = 0; q < (i === 1 ? 2 : i === 2 ? 3 : 1); q++) b.box(0.05, 0.16, 0.03, k, x + (q - (i === 1 ? 0.5 : i === 2 ? 1 : 0)) * 0.1, h * 0.5, 0.41);
+  });
+  b.cyl(0.13, 0.16, 0.06, GRK.gold, 0, 0.585, 0, 0, 0, 0, { seg: 9 }).cyl(0.05, 0.07, 0.08, GRK.gold, 0, 0.65, 0, 0, 0, 0, { seg: 7 }).cyl(0.2, 0.08, 0.24, GRK.gold, 0, 0.8, 0, 0, 0, 0, { seg: 11 }).cyl(0.21, 0.21, 0.04, 0xffe680, 0, 0.93, 0, 0, 0, 0, { seg: 11 });
+  for (const sx of [-1, 1]) b.tor(0.085, 0.024, GRK.gold, sx * 0.22, 0.82, 0, 0, 0, 0, { seg: 8, tseg: 4 });
+  for (let i = 0; i < 12; i++) { const a = -0.9 + i * 0.345 + (i > 5 ? 0.0 : 0); b.sph(0.075, i % 2 ? 0x8fc06a : 0x6a9a4a, Math.cos(a - 0.2) * 0.3, 0.6 + 0.02 * (i % 2), 0.1 + Math.sin(a - 0.2) * 0.26, 0.6, 0.5, 1.2, { seg: 5 }); }
+  b.cyl(0.13, 0.13, 0.04, 0xd8dde8, -0.52, 0.42, 0.06, 0, 0, 0, { seg: 10 }).cyl(0.13, 0.13, 0.04, 0xd8904a, 0.52, 0.32, 0.06, 0, 0, 0, { seg: 10 });
 });
-def('lyreScrolls', 'low', 1.3, 0.95, 1.0, (b) => {
-  // a lyre, and the songs to play on it
-  b.box(0.7, 0.1, 0.5, GRK.marbleD, -0.2, 0.05, 0).sph(0.2, GRK.woodD, -0.2, 0.3, 0, 1, 0.8, 0.5, { seg: 8 });
-  b.tor(0.26, 0.04, GRK.gold, -0.2, 0.44, 0, 0, 0, PI, { arc: PI, seg: 10, tseg: 4 });
-  for (const sx of [-1, 1]) b.cyl(0.035, 0.04, 0.36, GRK.gold, -0.2 + sx * 0.26, 0.62, 0, 0, 0, 0, { seg: 5 }).sph(0.05, GRK.gold, -0.2 + sx * 0.26, 0.82, 0, 1, 1, 1, { seg: 5 });
-  b.cyl(0.03, 0.03, 0.64, GRK.wood, -0.2, 0.76, 0, 0, 0, PI / 2, { seg: 5 });
-  for (let i = 0; i < 5; i++) b.cyl(0.008, 0.008, 0.52, 0xffffff, -0.36 + i * 0.08, 0.5, 0.03, 0, 0, 0, { seg: 3 });
-  for (let i = 0; i < 3; i++) b.cyl(0.07, 0.07, 0.5, 0xfff3d6, 0.38 + (i % 2) * 0.1, 0.07 + i * 0.12, 0.1 - i * 0.03, PI / 2, 0.3 * (i - 1), 0, { seg: 7 }).cyl(0.073, 0.073, 0.06, 0xe5383b, 0.38 + (i % 2) * 0.1, 0.07 + i * 0.12, 0.1 - i * 0.03, PI / 2, 0.3 * (i - 1), 0, { seg: 7 });
+def('lyreScrolls', 'low', 1.4, 1.0, 1.0, (b) => {
+  // a big golden lyre with curly arms, and a basket of songs to play on it
+  b.box(0.86, 0.12, 0.6, GRK.blue, -0.2, 0.06, 0).box(0.76, 0.06, 0.5, 0xffffff, -0.2, 0.14, 0);
+  b.sph(0.25, 0xb8703c, -0.2, 0.38, 0, 1.15, 0.85, 0.6, { seg: 10 }).sph(0.2, 0xe0a860, -0.2, 0.38, 0.06, 1.1, 0.8, 0.5, { seg: 9 });
+  for (const sx of [-1, 1]) b.cap(0.05, 0.36, GRK.gold, -0.2 + sx * 0.3, 0.66, 0, 0, 0, sx * -0.16, { seg: 7 }).tor(0.075, 0.032, GRK.gold, -0.2 + sx * 0.4, 0.89, 0, 0, 0, 0, { seg: 9, tseg: 4 });
+  b.cyl(0.04, 0.04, 0.74, GRK.gold, -0.2, 0.84, 0, 0, 0, PI / 2, { seg: 7 }); for (const sx of [-1, 1]) b.sph(0.055, 0xe5383b, -0.2 + sx * 0.36, 0.84, 0, 1, 1, 1, { seg: 5 });
+  for (let i = 0; i < 5; i++) b.cyl(0.011, 0.011, 0.44, 0xffffff, -0.36 + i * 0.08, 0.64, 0.05, 0, 0, 0, { seg: 3 });
+  b.cyl(0.24, 0.19, 0.34, GRK.wood, 0.46, 0.17, 0.08, 0, 0, 0, { seg: 10, grad: 0.85 }).tor(0.24, 0.035, GRK.woodD, 0.46, 0.34, 0.08, PI / 2, 0, 0, { seg: 11, tseg: 4 });
+  for (const [x, z, rx, rz, h] of [[0.38, 0.0, -0.12, 0.16, 0.6], [0.54, 0.02, -0.1, -0.2, 0.52], [0.46, 0.16, 0.16, 0, 0.56]]) b.cyl(0.075, 0.075, h, 0xfff3d6, x, 0.48, z, rx, 0, rz, { seg: 8 }).cyl(0.08, 0.08, 0.06, 0xe5583a, x, 0.52, z, rx, 0, rz, { seg: 8 });
 });
-def('oliveBaskets', 'low', 1.4, 0.9, 1.0, (b) => {
-  // baskets of green and black olives, and a little jug of oil
-  for (const sx of [-1, 1]) {
-    b.cyl(0.36, 0.28, 0.4, GRK.wood, sx * 0.36, 0.2, 0, 0, 0, 0, { seg: 10, grad: 0.85 }).tor(0.36, 0.03, GRK.woodD, sx * 0.36, 0.4, 0, PI / 2, 0, 0, { seg: 10, tseg: 4 });
-    for (let i = 0; i < 9; i++) b.sph(0.085, sx > 0 ? 0x3a3a2a : 0x8aa83a, sx * 0.36 + Math.cos(i * 0.9) * (i < 7 ? 0.2 : 0.05), 0.43 + (i > 6 ? 0.1 : 0), Math.sin(i * 0.9) * (i < 7 ? 0.2 : 0.05), 1, 1.25, 1, { seg: 5 });
-  }
-  b.sph(0.14, GRK.terra, 0.02, 0.16, 0.4, 1, 1.1, 1, { seg: 7 }).cyl(0.05, 0.07, 0.14, GRK.terra, 0.02, 0.34, 0.4, 0, 0, 0, { seg: 6 }).tor(0.07, 0.016, GRK.terra, 0.13, 0.28, 0.4, 0, 0, 0, { seg: 6, tseg: 3 });
+def('oliveBaskets', 'low', 1.5, 0.95, 1.1, (b) => {
+  // a picnic in a sunny spot: a check cloth, a basket of olives, bread and grapes, and a round blue jug
+  b.box(1.5, 0.05, 1.0, 0xffffff, 0, 0.03, 0.02); for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) if ((i + k) % 2 === 0) b.box(0.3, 0.02, 0.33, GRK.blue, -0.6 + i * 0.3, 0.06, -0.31 + k * 0.33);
+  b.cyl(0.36, 0.27, 0.42, 0xd89a58, -0.3, 0.26, -0.12, 0, 0, 0, { seg: 12, grad: 0.82 }).tor(0.36, 0.045, 0xa86a34, -0.3, 0.47, -0.12, PI / 2, 0, 0, { seg: 12, tseg: 4 }).tor(0.32, 0.035, 0xa86a34, -0.3, 0.24, -0.12, PI / 2, 0, 0, { seg: 12, tseg: 4 }).tor(0.34, 0.03, 0xa86a34, -0.3, 0.5, -0.12, 0, 0, 0, { arc: PI, seg: 12, tseg: 4 });
+  for (let i = 0; i < 10; i++) b.sph(0.095, i % 3 ? 0x9ab83a : 0x4a5a2a, -0.3 + Math.cos(i * 0.9) * (i < 7 ? 0.22 : 0.08), 0.5 + (i > 6 ? 0.1 : 0), -0.12 + Math.sin(i * 0.9) * (i < 7 ? 0.22 : 0.08), 1, 1.2, 1, { seg: 6 });
+  b.sph(0.22, 0x3f8fd8, 0.38, 0.28, -0.16, 1, 1, 1, { seg: 10 }).cyl(0.222, 0.222, 0.07, 0xffffff, 0.38, 0.29, -0.16, 0, 0, 0, { seg: 10 }).cyl(0.1, 0.12, 0.22, 0x3f8fd8, 0.38, 0.55, -0.16, 0, 0, 0, { seg: 8 }).cyl(0.13, 0.1, 0.06, 0xffffff, 0.38, 0.67, -0.16, 0, 0, 0, { seg: 8 }).tor(0.12, 0.03, 0x3f8fd8, 0.58, 0.46, -0.16, 0, 0, 0, { seg: 8, tseg: 4 });
+  b.sph(0.18, 0xd89a4a, 0.1, 0.14, 0.32, 1.3, 0.65, 0.9, { seg: 8 }); for (let i = 0; i < 3; i++) b.box(0.03, 0.02, 0.18, 0xf6d898, 0.0 + i * 0.1, 0.255, 0.32, 0, 0.3, 0);
+  for (let i = 0; i < 8; i++) b.sph(0.06, i % 2 ? 0x8a4fb0 : 0x6a3a94, 0.52 + (i % 3) * 0.08 - (i > 5 ? -0.04 : 0), 0.1 + (i > 5 ? 0.08 : 0), 0.3 + Math.floor(i % 6 / 3) * 0.09, 1, 1, 1, { seg: 5 });
 });
 def('colDrums', 'low', 1.5, 0.92, 1.1, (b) => {
   // a column that fell over long ago, and the tortoise who sunbathes on it
@@ -2832,23 +2840,28 @@ def('colDrums', 'low', 1.5, 0.92, 1.1, (b) => {
   b.sph(0.17, 0x6a8a4a, -0.3, 0.74, 0, 1.15, 0.7, 1, { seg: 8 }).sph(0.07, 0x9ab868, -0.08, 0.76, 0, 1, 1, 1, { seg: 6 }).sph(0.018, 0x1b1f24, -0.03, 0.78, 0.04, 1, 1, 1, { seg: 4 });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.sph(0.05, 0x9ab868, -0.3 + sx * 0.13, 0.7, sz * 0.14, 1, 0.7, 1, { seg: 4 });
 });
-def('owlColumn', 'tall', 1.3, 2.75, 1.0, (b) => {
-  // a column with a wise owl on top
-  b.box(1.0, 0.14, 1.0, GRK.marbleD, 0, 0.07, 0);
-  greekColInto(b, 0, 0.14, 0, 0.32, 1.95, { flutes: 10 });
-  owlInto(b, 0, 2.09, 0, 0.62);
+def('owlColumn', 'tall', 1.5, 2.85, 1.1, (b) => {
+  // a column with curly shoulders, ivy winding up it, and a wise owl with an open book on the top
+  b.box(1.16, 0.18, 1.0, GRK.marbleD, 0, 0.09, 0).box(0.96, 0.14, 0.86, GRK.marble, 0, 0.24, 0);
+  greekColInto(b, 0, 0.3, 0, 0.33, 1.62, { flutes: 9, seg: 12 });
+  b.box(1.04, 0.14, 0.66, GRK.marble, 0, 1.96, 0); for (const sx of [-1, 1]) b.cyl(0.17, 0.17, 0.62, GRK.marble, sx * 0.44, 1.83, 0, PI / 2, 0, 0, { seg: 10 }).cyl(0.1, 0.1, 0.66, GRK.gold, sx * 0.44, 1.83, 0, PI / 2, 0, 0, { seg: 8 });
+  for (let i = 0; i < 13; i++) { const a = i * 0.62 - 0.8, y = 0.36 + i * 0.105; b.sph(0.1, i % 3 ? 0x5fa84a : 0x86c860, Math.sin(a) * 0.35, y, Math.cos(a) * 0.35, 1, 0.8, 0.6, { seg: 5 }); }
+  owlInto(b, 0, 2.03, -0.02, 0.7);
+  for (const sx of [-1, 1]) b.box(0.24, 0.03, 0.3, 0xffffff, sx * 0.115, 2.1, 0.31, 0.5, 0, sx * 0.16).box(0.26, 0.03, 0.32, 0xe5583a, sx * 0.118, 2.08, 0.315, 0.5, 0, sx * 0.16);
 });
-def('heroStatue', 'tall', 1.4, 2.8, 1.0, (b) => {
-  // a marble champion holding up a torch
-  const M = GRK.marble;
-  b.box(0.95, 0.5, 0.8, GRK.marbleD, 0, 0.25, 0, 0, 0, 0, { grad: 0.9 }).box(1.05, 0.08, 0.9, M, 0, 0.54, 0);
-  b.cyl(0.22, 0.34, 1.0, M, 0, 1.08, 0, 0, 0, 0, { seg: 10, grad: 0.9 }).sph(0.27, M, 0, 1.66, 0, 1.1, 0.9, 0.85, { seg: 9 }).box(0.5, 0.1, 0.36, GRK.gold, 0, 1.36, 0.02);
-  for (let i = 0; i < 6; i++) b.box(0.03, 0.9, 0.03, GRK.marbleD, -0.2 + i * 0.08, 1.05, 0.26 + (i % 2) * 0.01, -0.12, 0, 0);
-  b.sph(0.2, M, 0, 2.04, 0, 1, 1.05, 1, { seg: 10 }).tor(0.19, 0.035, GRK.gold, 0, 2.12, 0, PI / 2 - 0.2, 0, 0, { seg: 10, tseg: 4 });
-  for (const sx of [-1, 1]) b.sph(0.028, 0x3a4252, sx * 0.07, 2.06, 0.18, 1, 1.2, 0.5, { seg: 5 });
-  b.tor(0.045, 0.011, 0x3a4252, 0, 1.98, 0.19, 0, 0, PI, { arc: PI, seg: 6, tseg: 3 });
-  b.cap(0.07, 0.5, M, 0.42, 1.95, 0, 0, 0, -0.5, { seg: 6 }).cone(0.08, 0.3, GRK.gold, 0.6, 2.36, 0, PI, 0, 0, { seg: 6 }).sph(0.1, 0xffb347, 0.6, 2.56, 0, 1, 1.5, 1, { seg: 6, glow: true, grad: 0.9 });
-  b.cap(0.07, 0.4, M, -0.36, 1.45, 0.08, 0.3, 0, 0.3, { seg: 6 }).cyl(0.26, 0.26, 0.05, GRK.blue, -0.42, 1.25, 0.26, PI / 2, 0, 0, { seg: 10 }).cyl(0.1, 0.1, 0.06, GRK.gold, -0.42, 1.25, 0.27, PI / 2, 0, 0, { seg: 8 });
+def('heroStatue', 'tall', 1.6, 2.9, 1.1, (b) => {
+  // a champion in marble, chest out and one arm up with the torch, in a gold crown of leaves and a blue cloak
+  const M = 0xfbf8f0, D = GRK.marbleD, G = GRK.gold;
+  b.box(1.16, 0.18, 0.96, D, 0, 0.09, 0).box(1.0, 0.42, 0.82, GRK.blue, 0, 0.38, 0, 0, 0, 0, { grad: 0.9 }).box(1.1, 0.1, 0.92, M, 0, 0.62, 0); for (let i = 0; i < 3; i++) b.add(new THREE.OctahedronGeometry(0.1, 0), G, -0.3 + i * 0.3, 0.38, 0.42);
+  for (const sx of [-1, 1]) b.cyl(0.12, 0.1, 0.42, M, sx * 0.16, 0.86, 0, 0, 0, 0, { seg: 8 }).sph(0.12, G, sx * 0.16, 0.71, 0.06, 0.9, 0.5, 1.4, { seg: 7 });
+  b.cyl(0.25, 0.36, 0.46, M, 0, 1.16, 0, 0, 0, 0, { seg: 12, grad: 0.88 }); for (let i = 0; i < 9; i++) { const a = -1.4 + i * 0.35; b.at(0, 1.13, 0, a, () => b.box(0.05, 0.4, 0.04, D, 0, 0, 0.31, -0.23, 0, 0)); }
+  b.cyl(0.26, 0.26, 0.1, G, 0, 1.42, 0, 0, 0, 0, { seg: 12 }).sph(0.31, M, 0, 1.64, 0, 1.12, 0.9, 0.86, { seg: 11 }).box(0.6, 1.1, 0.08, GRK.blue, 0, 1.3, -0.32, 0.16, 0, 0);
+  b.sph(0.26, M, 0, 2.08, 0.02, 1, 1.02, 1, { seg: 12 }).sph(0.27, 0xe8d8b0, 0, 2.15, -0.04, 1, 0.9, 0.98, { seg: 10 });
+  for (let i = 0; i < 9; i++) { const a = -1.7 + i * 0.425; b.sph(0.07, G, Math.sin(a) * 0.27, 2.22, Math.cos(a) * 0.25, 0.9, 1.2, 0.6, { seg: 5 }); }
+  for (const sx of [-1, 1]) b.sph(0.036, 0x2a3040, sx * 0.09, 2.09, 0.255, 1, 1.35, 0.5, { seg: 6 }).sph(0.04, 0xffb8a0, sx * 0.16, 2.01, 0.215, 1, 0.7, 0.4, { seg: 5 });
+  b.tor(0.06, 0.016, 0x2a3040, 0, 2.02, 0.265, 0, 0, PI, { arc: PI, seg: 7, tseg: 3 });
+  b.cap(0.085, 0.42, M, 0.44, 1.98, 0, 0, 0, -0.45, { seg: 7 }).cone(0.12, 0.34, G, 0.58, 2.42, 0.02, PI, 0, 0, { seg: 8 }).sph(0.13, 0xffa030, 0.58, 2.64, 0.02, 1, 1.5, 1, { seg: 7, glow: true, grad: 0.8 }).sph(0.075, 0xffe680, 0.58, 2.62, 0.08, 1, 1.4, 1, { seg: 6, glow: true, grad: 1 });
+  b.cap(0.085, 0.3, M, -0.42, 1.52, 0.08, 0.3, 0, -0.4, { seg: 7 }).cyl(0.34, 0.34, 0.07, G, -0.46, 1.28, 0.28, PI / 2, 0, 0, { seg: 14 }).cyl(0.29, 0.29, 0.09, GRK.blue, -0.46, 1.28, 0.285, PI / 2, 0, 0, { seg: 13 }).cyl(0.1, 0.1, 0.12, 0xffffff, -0.46, 1.28, 0.285, PI / 2, 0, 0, { seg: 8 });
 });
 def('templeFront', 'tall', 1.6, 2.8, 1.0, (b) => {
   // a little temple, with a jar of something precious inside
@@ -2865,11 +2878,64 @@ def('oliveTree', 'tall', 1.6, 2.9, 1.6, (b) => {
   oliveInto(b, 0, 0, 0, 0.95, 0.4);
   for (let i = 0; i < 7; i++) b.sph(0.12, i % 2 ? GRK.marble : GRK.marbleD, Math.cos(i * 0.9) * 0.55, 0.06, Math.sin(i * 0.9) * 0.55, 1, 0.7, 1, { seg: 5 });
 });
-def('bigVase', 'tall', 1.4, 2.75, 1.2, (b) => {
-  // an enormous painted vase on a stand
-  b.box(0.9, 0.3, 0.9, GRK.marbleD, 0, 0.15, 0).box(0.75, 0.1, 0.75, GRK.marble, 0, 0.35, 0);
-  amphoraInto(b, 0, 0.4, 0, 2.3, GRK.terra, GRK.black);
-  for (let i = 0; i < 10; i++) { const a = i * 0.628; b.box(0.12, 0.12, 0.03, GRK.gold, Math.cos(a) * 0.73, 1.46, Math.sin(a) * 0.73, 0, -a + PI / 2, PI / 4); }
+def('greekVase', 'tall', 1.6, 2.85, 1.3, (b) => {
+  // an enormous vase on a stand, painted all round with a wave, a key pattern and leaping dolphins
+  const C = 0xe8853c, K = 0x2a3350, W = 0xfff3d6;
+  b.box(1.1, 0.2, 1.0, GRK.marbleD, 0, 0.1, 0).box(0.9, 0.16, 0.84, GRK.marble, 0, 0.28, 0).cyl(0.3, 0.42, 0.16, K, 0, 0.43, 0, 0, 0, 0, { seg: 12 });
+  b.cyl(0.7, 0.3, 0.72, C, 0, 0.86, 0, 0, 0, 0, { seg: 16, grad: 0.8 }).cyl(0.74, 0.7, 0.5, W, 0, 1.46, 0, 0, 0, 0, { seg: 16 }).cyl(0.42, 0.74, 0.42, C, 0, 1.92, 0, 0, 0, 0, { seg: 16 }).cyl(0.3, 0.38, 0.36, K, 0, 2.3, 0, 0, 0, 0, { seg: 12 }).cyl(0.46, 0.32, 0.16, C, 0, 2.54, 0, 0, 0, 0, { seg: 14 }).cyl(0.47, 0.47, 0.07, K, 0, 2.63, 0, 0, 0, 0, { seg: 14 });
+  for (const y of [1.2, 1.72]) b.cyl(0.76, 0.755, 0.07, K, 0, y, 0, 0, 0, 0, { seg: 16 });
+  for (const sx of [-1, 1]) b.tor(0.3, 0.06, K, sx * 0.5, 2.2, 0, 0, 0, 0, { seg: 12, tseg: 5 });
+  // three dolphins round the front, and rays at the foot
+  for (const a of [-0.95, 0, 0.95]) b.at(Math.sin(a) * 0.735, 1.46, Math.cos(a) * 0.735, a, () => { b.sph(0.12, 0x2f7fd8, 0, 0.02, 0, 1.5, 0.75, 0.3, { seg: 8 }).cone(0.07, 0.12, 0x2f7fd8, -0.21, -0.03, 0.0, 0, 0, 1.2, { seg: 4 }).cone(0.05, 0.11, 0x2f7fd8, 0.01, 0.12, 0.0, 0, 0, 0.4, { seg: 4 }).sph(0.018, 0xffffff, 0.12, 0.05, 0.03, 1, 1, 0.5, { seg: 4 }); });
+  for (let i = 0; i < 11; i++) { const a = i * 0.571; b.at(0, 0.84, 0, a, () => b.box(0.14, 0.44, 0.03, i % 2 ? K : W, 0, 0, 0.49, 0.5, 0, 0)); }
+  for (let i = 0; i < 6; i++) b.sph(0.13, [0xff8fb0, 0xffffff, 0xffd23f][i % 3], Math.cos(i * 1.05) * 0.24, 2.72, Math.sin(i * 1.05) * 0.24, 1, 0.8, 1, { seg: 6 });
+});
+// For the great race: a hurdle, the tortoise (he runs away from us, looking back over his shell), the hare having forty winks and the finish.
+def('raceHurdle', 'low', 1.9, 0.82, 0.6, (b) => {
+  for (const sx of [-1, 1]) b.box(0.13, 0.7, 0.13, 0xffffff, sx * 0.8, 0.37, 0).box(0.18, 0.09, 0.6, GRK.blue, sx * 0.8, 0.05, 0.06).sph(0.09, GRK.gold, sx * 0.8, 0.78, 0, 1, 1, 1, { seg: 7 });
+  for (let i = 0; i < 6; i++) b.box(0.28, 0.24, 0.1, i % 2 ? 0xffffff : GRK.blue, -0.7 + i * 0.28, 0.6, 0);
+  b.sph(0.1, 0x86c860, 0, 0.5, 0.06, 2.2, 0.5, 0.6, { seg: 6 });
+});
+def('raceTortoise', 'tall', 1.9, 2.7, 3.2, (b) => {
+  const S = 0x5f9a44, L = 0x8fc45a, K = 0xb8d880, D = 0x3f7434;
+  b.sph(0.9, S, 0, 1.04, 0, 1, 0.92, 1.35, { seg: 14, grad: 0.75 }).cyl(0.98, 0.92, 0.2, 0xe8c060, 0, 0.8, 0, 0, 0, 0, { seg: 14 });
+  b.add(new THREE.CylinderGeometry(0.93, 0.98, 0.2, 14), 0xe8c060, 0, 0.8, 0, 0, 0, 0, 1, 1, 1.36);
+  // the plates of the shell
+  for (const [th, ph, r] of [[0, 0, 0.36], [0, 0.75, 0.32], [PI, 0.75, 0.32], [1.2, 0.72, 0.3], [-1.2, 0.72, 0.3], [2.0, 0.78, 0.3], [-2.0, 0.78, 0.3], [0.62, 1.2, 0.26], [-0.62, 1.2, 0.26]]) { const x = Math.sin(ph) * Math.sin(th), y = Math.cos(ph), z = Math.sin(ph) * Math.cos(th); b.sph(r, L, x * 0.8, 1.04 + y * 0.74, z * 1.08, 1, 0.45 + (1 - y) * 0.45, 1, { seg: 7 }).sph(r * 0.62, D, x * 0.87, 1.04 + y * 0.83, z * 1.17, 1, 0.4 + (1 - y) * 0.5, 1, { seg: 6 }); }
+  // his number, on the back
+  b.box(0.76, 0.56, 0.07, 0xffffff, 0, 1.22, 1.26, -0.5, 0, 0).box(0.1, 0.36, 0.04, 0xe5383b, 0.02, 1.24, 1.31, -0.5, 0, 0).box(0.26, 0.08, 0.04, 0xe5383b, 0.02, 1.1, 1.38, -0.5, 0, 0).box(0.1, 0.08, 0.04, 0xe5383b, -0.05, 1.36, 1.24, -0.5, 0, 0.5);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.24, 0.28, 0.6, K, sx * 0.62, 0.42, sz * 0.72, sz * 0.2 * sx, 0, 0, { seg: 9 }).sph(0.3, 0xffffff, sx * 0.62, 0.15, sz * 0.72 + sx * sz * -0.06, 1, 0.5, 1.15, { seg: 8 }).sph(0.29, 0xe5383b, sx * 0.62, 0.22, sz * 0.72 + sx * sz * -0.06, 0.95, 0.45, 1.05, { seg: 8 });
+  b.cone(0.12, 0.36, K, 0, 0.72, 1.36, 1.9, 0, 0, { seg: 6 });
+  // the neck comes up at the front, and he is looking back with a big smile and a headband on
+  b.cyl(0.2, 0.28, 1.1, K, 0, 1.6, -1.2, -0.22, 0, 0, { seg: 9 });
+  b.at(0.0, 2.14, -1.28, 0.35, () => {
+    b.sph(0.4, K, 0, 0.08, 0.04, 1, 0.92, 1.05, { seg: 12 }).sph(0.26, 0xcfe89a, 0, -0.03, 0.27, 1.1, 0.72, 0.8, { seg: 9 }).cyl(0.405, 0.4, 0.11, 0xe5383b, 0, 0.26, 0.02, -0.06, 0, 0, { seg: 13 }).cyl(0.409, 0.404, 0.035, 0xffffff, 0, 0.26, 0.02, -0.06, 0, 0, { seg: 13 });
+    for (const sx of [-1, 1]) b.sph(0.1, 0xffffff, sx * 0.17, 0.12, 0.35, 1, 1.15, 0.6, { seg: 8 }).sph(0.055, 0x1b1f24, sx * 0.16, 0.12, 0.41, 1, 1.2, 0.5, { seg: 6 }).sph(0.07, 0xffa8a0, sx * 0.29, -0.03, 0.29, 1, 0.7, 0.5, { seg: 5 });
+    b.tor(0.13, 0.024, D, 0, -0.02, 0.475, 0, 0, PI, { arc: PI, seg: 8, tseg: 4 });
+  });
+});
+def('raceHare', 'low', 1.7, 0.95, 1.2, (b) => {
+  const F = 0xc89058, L = 0xf6e0c0;
+  // flat out on a stripy cushion, so sure of winning
+  b.sph(0.6, 0xff8fb0, 0, 0.12, 0, 1.3, 0.3, 0.85, { seg: 12 }); for (const x of [-0.45, 0, 0.45]) b.sph(0.6, 0xffffff, x, 0.125, 0, 0.12, 0.305, 0.85, { seg: 8 });
+  b.sph(0.32, F, 0.12, 0.44, 0, 1.5, 0.85, 1, { seg: 11 }).sph(0.27, L, 0.12, 0.5, 0.07, 1.35, 0.85, 0.95, { seg: 10 }).box(0.34, 0.26, 0.05, 0xffffff, 0.16, 0.62, 0.24, -0.6, 0, 0).box(0.05, 0.16, 0.03, GRK.blue, 0.1, 0.63, 0.275, -0.6, 0, 0.3).box(0.05, 0.16, 0.03, GRK.blue, 0.2, 0.63, 0.275, -0.6, 0, -0.3);
+  b.sph(0.25, F, -0.46, 0.56, 0.02, 1, 0.95, 0.95, { seg: 11 }).sph(0.14, L, -0.5, 0.52, 0.2, 1.1, 0.8, 0.7, { seg: 8 }).sph(0.04, 0xff8fa0, -0.5, 0.57, 0.3, 1.2, 0.9, 0.7, { seg: 5 });
+  for (const s of [-1, 1]) { b.tor(0.05, 0.013, 0x4a2c1c, -0.47 + s * 0.11, 0.65, 0.225, 0, 0, PI, { arc: PI, seg: 6, tseg: 3 }); b.sph(0.1, F, -0.66 - (s > 0 ? 0.04 : 0), 0.76 + s * 0.05, -0.02 + s * 0.05, 2.3, 0.75, 0.55, { seg: 8 }).sph(0.07, 0xffb8c0, -0.67 - (s > 0 ? 0.04 : 0), 0.77 + s * 0.05, 0.02 + s * 0.05, 2.1, 0.6, 0.4, { seg: 6 }); b.cap(0.065, 0.34, F, 0.62, 0.42 + (s > 0 ? 0.14 : 0), s * 0.13, 0, 0, PI / 2 + (s > 0 ? -0.5 : 0.1), { seg: 6 }).sph(0.1, L, 0.82, 0.42 + (s > 0 ? 0.26 : 0), s * 0.13, 0.8, 1.3, 0.8, { seg: 6 }); }
+});
+def('finishArch', 'deco', 9, 8, 1, (b) => {
+  // two columns wound with ribbon, and a chequered banner with golden leaves over it
+  for (const sx of [-1, 1]) {
+    greekColInto(b, sx * 3.95, 0, 0, 0.26, 6.0, { flutes: 8, seg: 10 }); for (let i = 0; i < 9; i++) b.cyl(0.29, 0.29, 0.2, i % 2 ? 0xffffff : GRK.blue, sx * 3.95, 0.7 + i * 0.55, 0, 0.22, 0, 0.22, { seg: 10 });
+    b.sph(0.36, GRK.gold, sx * 3.95, 6.3, 0, 1, 1, 1, { seg: 9 });
+  }
+  for (let i = 0; i < 16; i++) for (let k = 0; k < 2; k++) b.box(0.5, 0.45, 0.12, (i + k) % 2 ? GRK.blueD : 0xffffff, -3.75 + i * 0.5, 5.4 + k * 0.45, 0);
+  b.box(8.2, 0.14, 0.2, GRK.gold, 0, 5.12, 0).box(8.2, 0.14, 0.2, GRK.gold, 0, 6.13, 0);
+  for (let i = 0; i < 14; i++) { const a = PI * 0.12 + i * PI * 0.76 / 13; b.sph(0.22, i % 2 ? 0x8fc06a : 0x6a9a4a, Math.cos(a) * 1.3, 6.2 + Math.sin(a) * 1.15, 0.05, 0.6, 1.2, 0.5, { seg: 6 }); }
+  b.add(new THREE.OctahedronGeometry(0.42, 0), GRK.gold, 0, 6.85, 0.05, 0, 0, 0, 1, 1.1, 0.6);
+});
+def('finishTape', 'deco', 4, 1, 0.2, (b) => {
+  // half of the ribbon across the finish: it hangs from the post at the origin out along +x
+  for (let i = 0; i < 6; i++) b.box(0.66, 0.2, 0.03, i % 2 ? 0xffffff : 0xe5383b, 0.33 + i * 0.65, 0, 0);
 });
 def('rollDrum', 'low', 1.2, 1.0, 1.0, (b) => {
   // a piece of marble column rolling down the lane
@@ -4665,7 +4731,7 @@ export const TALL_TYPES = {
   24: ['youngGiraffe', 'acaciaTree', 'tallDoor', 'topiary', 'heightChart', 'youngGiraffe'],
   25: ['stepLadder', 'sapling', 'beeHives', 'scareFriend', 'juiceBarrels', 'sapling'],
   26: ['tallGhost', 'ghostStack', 'ghostClock', 'ghostLamp', 'sheetLine', 'ghostStack'],
-  27: ['owlColumn', 'heroStatue', 'templeFront', 'oliveTree', 'bigVase', 'owlColumn'],
+  27: ['owlColumn', 'heroStatue', 'templeFront', 'oliveTree', 'greekVase', 'owlColumn'],
   28: ['paintRock', 'longNeckCalf', 'stoneTotem', 'cycadTree', 'rexHello', 'stoneTotem'],
   29: ['obelisk', 'camelCalf', 'potPalm', 'falconStatue', 'lotusColumn', 'obelisk'],
   30: ['eagleStandard', 'victoryColumn', 'togaStatue', 'pinePlanter', 'archDoor', 'eagleStandard'],
