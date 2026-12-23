@@ -1150,7 +1150,7 @@ const floatSweet = (v) => prefab('floatsweet' + v, () => {
 });
 
 // ---------- Spiral Bay ----------
-import { rdTube, rdWound, rdFaceInto, rdCoilInto, SEA, rdValveInto, rdStarInto, rdCoralInto, CHOC, rdCreamInto } from './obstacles.js';
+import { rdTube, rdWound, rdFaceInto, rdCoilInto, RDSEA, rdValveInto, rdStarInto, rdCoralInto, RDCHOC, rdCreamInto } from './obstacles.js';
 // Give a chunk its own railing in place of the pier's (the ride levels, 12 to 17): make() builds 40 m of it, standing where the pier's stood.
 function rdOwnRail(group, make) {
   const geo = rail40().geometry;
@@ -1651,7 +1651,7 @@ const glassTube = () => prefab('glasstube', () => {
   const sh = new Builder(1);
   for (const [a, w] of [[0.55, 0.42], [0.82, 0.12], [-1.05, 0.22]]) sh.add(new THREE.CylinderGeometry(TUBE_R - 0.03, TUBE_R - 0.03, CHUNK, 2, 10, true, PI + a, w / TUBE_R), 0xffffff, 0, TUBE_Y, -CHUNK / 2, PI / 2, 0, 0);
   const shine = sh.build({ receive: false, material: SHINE }); shine.renderOrder = 4; g.add(shine);
-  const b = new Builder(0.85), RIB = 0xfff6e8, RIB_D = 0x1f8f9c, CO = SEA.coral;
+  const b = new Builder(0.85), RIB = 0xfff6e8, RIB_D = 0x1f8f9c, CO = RDSEA.coral;
   for (let i = 0; i < 5; i++) {
     const z = -4 - i * 8;
     // a rib: cream and coral stripes like a stick of rock, a brass porthole ring either side, and a jellyfish lantern hanging from the top
@@ -1667,8 +1667,8 @@ const glassTube = () => prefab('glasstube', () => {
     // along the wall: scallop shells, starfish and bobbly corals growing where the damp gets in
     for (let i = 0; i < 20; i++) {
       const z = -1 - i * 2, k = (i * 7 + (sx > 0 ? 3 : 0)) % 5; if ((i + 1) % 4 === 2) continue;
-      if (k < 2) { b.cyl(0.3, 0.3, 0.1, k ? 0xffc2d8 : 0xffe2b0, sx * 5.0, 0.66, z, PI / 2, 0, 0, { seg: 9, sharp: true }); for (let r = -2; r <= 2; r++) b.box(0.035, 0.5, 0.13, k ? SEA.coral : SEA.peach, sx * 5.0 + r * 0.075, 0.7, z, 0, 0, r * -0.24, { sharp: true }); }
-      else if (k === 2) b.sph(0.18, SEA.violet, sx * 5.05, 0.62, z, 1.1, 0.9, 1.3, { seg: 8 }).sph(0.13, SEA.violetL, sx * 5.0, 0.68, z + 0.26, 1, 0.9, 1, { seg: 7 });
+      if (k < 2) { b.cyl(0.3, 0.3, 0.1, k ? 0xffc2d8 : 0xffe2b0, sx * 5.0, 0.66, z, PI / 2, 0, 0, { seg: 9, sharp: true }); for (let r = -2; r <= 2; r++) b.box(0.035, 0.5, 0.13, k ? RDSEA.coral : RDSEA.peach, sx * 5.0 + r * 0.075, 0.7, z, 0, 0, r * -0.24, { sharp: true }); }
+      else if (k === 2) b.sph(0.18, RDSEA.violet, sx * 5.05, 0.62, z, 1.1, 0.9, 1.3, { seg: 8 }).sph(0.13, RDSEA.violetL, sx * 5.0, 0.68, z + 0.26, 1, 0.9, 1, { seg: 7 });
       else if (k === 3) for (let j = 0; j < 4; j++) b.cap(0.055, 0.22 + (j % 2) * 0.14, j % 2 ? 0xff9f5a : 0xffc46a, sx * (4.98 + (j % 2) * 0.12), 0.72, z - 0.2 + j * 0.13, 0, 0, (j - 1.5) * 0.18, { seg: 4 });
     }
   }
@@ -1827,7 +1827,7 @@ const rdReef = (v) => prefab('rdreef' + v, () => {
   const b = new Builder(0.84), rng = makeRng(1650 + v * 5), RC = [0x6d7f96, 0x5d6f88, 0x7f8fa6], H = [5.1, 4.2, 5.8][v];
   const top = (x, z) => H - Math.abs(z) * 0.42 - Math.abs(x - 2.4) * 0.5 + Math.sin(z * 1.7 + v) * 0.3;
   for (let i = 0; i < 13; i++) { const z = -5 + (i % 5) * 2.5 + (rng() - 0.5), x = 1.7 + Math.floor(i / 5) * 1.6 + rng() * 0.6, h = Math.max(1.2, top(x, z)); b.add(new THREE.DodecahedronGeometry(1), RC[i % 3], x, h * 0.42, z, rng() * 3, rng() * 3, 0, 1.6, h * 0.62, 1.7); }
-  const spots = [[1.1, -3.6], [1.4, -1.2], [0.9, 1.2], [1.4, 3.6], [2.6, -2.4], [2.7, 0.4], [2.6, 2.6]], pal = [[SEA.coral, 0xffe0ea], [0xffb347, 0xfff3c8], [SEA.violetL, 0xffffff], [0xff7fc0, 0xffe0f2], [0x5fe0d0, 0xe8fffb]];
+  const spots = [[1.1, -3.6], [1.4, -1.2], [0.9, 1.2], [1.4, 3.6], [2.6, -2.4], [2.7, 0.4], [2.6, 2.6]], pal = [[RDSEA.coral, 0xffe0ea], [0xffb347, 0xfff3c8], [RDSEA.violetL, 0xffffff], [0xff7fc0, 0xffe0f2], [0x5fe0d0, 0xe8fffb]];
   spots.forEach(([x, z], i) => {
     const y = Math.max(0.6, top(x, z)) - 0.35, k = (i + v) % 4, [c, t] = pal[(i * 2 + v) % 5];
     if (k === 0) rdCoralInto(b, x, y, z, 2.1, c, t, i, 5);
@@ -1835,7 +1835,7 @@ const rdReef = (v) => prefab('rdreef' + v, () => {
     else if (k === 2) for (let j = 0; j < 5; j++) { const h = 0.9 + ((j * 3) % 5) * 0.28, a = j * 1.26; b.cyl(0.24, 0.17, h, j % 2 ? c : t, x + Math.cos(a) * 0.4, y + h / 2, z + Math.sin(a) * 0.4, 0, 0, 0, { seg: 7, sharp: true }).tor(0.21, 0.07, j % 2 ? t : c, x + Math.cos(a) * 0.4, y + h, z + Math.sin(a) * 0.4, PI / 2, 0, 0, { seg: 7, tseg: 4 }).cyl(0.17, 0.17, 0.02, 0x3a2470, x + Math.cos(a) * 0.4, y + h + 0.01, z + Math.sin(a) * 0.4, 0, 0, 0, { seg: 8 }); }
     else for (let j = 0; j < 9; j++) { const a = j * 0.698; b.add(...rdTube([[x, y, z], [x + Math.cos(a) * 0.4, y + 0.55, z + Math.sin(a) * 0.4], [x + Math.cos(a) * 0.66, y + 1.05, z + Math.sin(a) * 0.66]], (u) => 0.12 - 0.05 * u, 4, [c], 0, 1)).sph(0.12, t, x + Math.cos(a) * 0.66, y + 1.08, z + Math.sin(a) * 0.66, 1, 1, 1, { seg: 4 }); }
   });
-  rdStarInto(b, 0.75, H * 0.46, -0.4, 0.5, SEA.peach, 0xfff0c8, 0.3, false);
+  rdStarInto(b, 0.75, H * 0.46, -0.4, 0.5, RDSEA.peach, 0xfff0c8, 0.3, false);
   for (let i = 0; i < 7; i++) { const z = -5 + i * 1.6; b.cone(0.16, 1.6 + (i % 3) * 0.7, i % 2 ? 0x39b07a : 0x2a8f6a, 0.6 + (i % 2) * 0.5, 0.8, z, 0, 0, (i % 2 ? 1 : -1) * 0.16, { seg: 5 }); }
   return b.build({ receive: false, material: MAT.double });
 });
@@ -1851,8 +1851,8 @@ const rdCastle = () => prefab('rdcastle', () => {
   tower(0, -1.4, 1.9, 7.4, R1); tower(-4.2, 0.4, 1.3, 5.0, R2); tower(4.2, 0.4, 1.3, 5.6, R2); tower(-2.1, 1.5, 0.85, 3.4, R1); tower(2.1, 1.5, 0.85, 3.4, R1);
   b.box(8.4, 2.6, 1.1, W, 0, 2.2, 0.9); for (let i = 0; i < 9; i++) b.box(0.6, 0.6, 1.2, WD, -4 + i, 3.7, 0.9);
   b.cyl(1.0, 1.0, 1.3, 0x7a3a8a, 0, 2.3, 1.0, PI / 2, 0, 0, { seg: 16 }).box(2.0, 1.5, 1.3, 0x7a3a8a, 0, 1.5, 1.0).tor(1.06, 0.18, GO, 0, 2.3, 1.62, 0, 0, 0, { arc: PI, seg: 14, tseg: 6 });
-  rdValveInto(b, 0.9, 9, SEA.coral, 0xffb3c4, 0, 4.4, 1.5, PI / 2 + 0.2, 0.4);
-  for (const [x, z, s] of [[-6.2, 1.4, 1.7], [6.3, 1.6, 2.0], [-5.6, -2.6, 2.4], [5.8, -2.4, 1.8]]) rdCoralInto(b, x, 0.7, z, s, x < 0 ? SEA.coral : 0xffb347, 0xfff0e0, x, 6);
+  rdValveInto(b, 0.9, 9, RDSEA.coral, 0xffb3c4, 0, 4.4, 1.5, PI / 2 + 0.2, 0.4);
+  for (const [x, z, s] of [[-6.2, 1.4, 1.7], [6.3, 1.6, 2.0], [-5.6, -2.6, 2.4], [5.8, -2.4, 1.8]]) rdCoralInto(b, x, 0.7, z, s, x < 0 ? RDSEA.coral : 0xffb347, 0xfff0e0, x, 6);
   return b.build({ receive: false, material: MAT.double });
 });
 // The wreck of a little galleon, tipped over on the sand, with lights in her cabin and coral on her deck. Her side faces +z.
@@ -1867,7 +1867,7 @@ const rdWreck = () => prefab('rdwreck', () => {
     for (let i = 0; i < 4; i++) b.cyl(0.32, 0.32, 0.12, 0xffcf6a, -3.4 + i * 2.1, 2.1, 2.24 - Math.abs(i - 1.2) * 0.02, PI / 2, 0, 0, { seg: 10 }).cyl(0.2, 0.2, 0.14, 0x2a3440, -3.4 + i * 2.1, 2.1, 2.26, PI / 2, 0, 0, { seg: 9 });
     b.cyl(0.17, 0.24, 6.0, WD, 0.6, 5.4, 0, 0, 0, -0.08, { seg: 8 }).cyl(0.1, 0.1, 4.6, WD, 0.8, 6.8, 0, PI / 2 - 0.2, 0, 0, { seg: 6 }).cyl(0.14, 0.2, 2.4, WD, 3.8, 3.9, 0, 0, 0, -0.3, { seg: 8 }).cyl(0.09, 0.14, 3.4, WD, 7.4, 5.0, 0, 0, 0, -1.0, { seg: 7 });
     b.flat([[[0.85, 6.6, -2.0], [0.85, 6.9, 2.1], [0.7, 4.2, 1.3]], [[0.85, 6.6, -2.0], [0.7, 4.2, 1.3], [0.6, 4.7, -0.3]], [[0.85, 6.6, -2.0], [0.6, 4.7, -0.3], [0.7, 4.0, -1.7]]], 0xfff1dc);
-    rdCoralInto(b, 2.6, 2.7, 0.9, 1.5, SEA.coral, 0xffe0ea, 1, 6); rdCoralInto(b, -1.6, 2.7, 1.1, 1.2, 0xffb347, 0xfff3c8, 2, 5);
+    rdCoralInto(b, 2.6, 2.7, 0.9, 1.5, RDSEA.coral, 0xffe0ea, 1, 6); rdCoralInto(b, -1.6, 2.7, 1.1, 1.2, 0xffb347, 0xfff3c8, 2, 5);
   });
   return b.build({ receive: false, material: MAT.double });
 });
@@ -1896,15 +1896,15 @@ const chocGround = () => prefab('chocGround', () => {
   const b = new Builder(0.86), rng = makeRng(1611), W = 3.0, pal = [0x9a5a30, 0x7d4524, 0xf3dcb8, 0x86502a];
   b.box(46, 3.4, CHUNK, 0x4f2813, DECK_HALF + 23, -2.0, -CHUNK / 2);
   // a promenade of pink wafer beside the boards, edged with piped cream
-  b.box(1.5, 0.24, CHUNK, 0xffb9c8, DECK_HALF + 0.85, -0.12, -CHUNK / 2);
-  for (let i = 0; i < 20; i++) b.box(1.5, 0.06, 0.12, 0xf08fa8, DECK_HALF + 0.85, 0.01, -1 - i * 2, 0, 0, 0, { sharp: true }).cyl(0.17, 0.17, 1.86, i % 2 ? DARKC : MILK_L, DECK_HALF + 0.12, 0.1, -1 - i * 2, PI / 2, 0, 0, { seg: 8 });
-  for (let i = 0; i < 40; i++) b.sph(0.21, CHOC.cream, DECK_HALF + 1.62, 0.04, -0.5 - i, 1, 0.85, 1.25, { seg: 6 });
+  b.box(1.5, 0.24, CHUNK, 0xf6cf92, DECK_HALF + 0.85, -0.12, -CHUNK / 2);
+  for (let i = 0; i < 20; i++) b.box(1.5, 0.06, 0.12, 0xdba65e, DECK_HALF + 0.85, 0.01, -1 - i * 2, 0, 0, 0, { sharp: true }).cyl(0.17, 0.17, 1.86, i % 2 ? DARKC : MILK_L, DECK_HALF + 0.12, 0.1, -1 - i * 2, PI / 2, 0, 0, { seg: 8 });
+  for (let i = 0; i < 27; i++) b.sph(0.21, RDCHOC.cream, DECK_HALF + 1.62, 0.04, -0.74 - i * 1.48, 1, 0.85, 2.0, { seg: 6 });
   // then the squares of the great bar itself, each a cushion with a raised middle, some of white chocolate
   for (let i = 0; i < 7; i++) for (let j = 0; j < 13; j++) {
     const x = DECK_HALF + 3.35 + i * (W + 0.08), z = -1.54 - j * 3.077, k = (i * 3 + j * 5) % 7, c = k === 0 ? pal[2] : k === 3 ? pal[3] : pal[(i + j) % 2];
-    b.box(W, 0.36, 3.0, c, x, -0.2, z); if (i < 5) b.box(W * 0.68, 0.14, 2.05, k === 0 ? 0xffeccd : shadeHex(c, 1.22), x, 0.02, z);
+    b.box(W, 0.36, 3.0, c, x, -0.2, z, 0, 0, 0, { sharp: true }); if (i < 4) b.box(W * 0.68, 0.14, 2.05, k === 0 ? 0xffeccd : shadeHex(c, 1.22), x, 0.02, z);
   }
-  for (let i = 0; i < 5; i++) { const x = DECK_HALF + 4 + rng() * 14, z = -4 - i * 8; b.sph(1, i % 2 ? CARAMEL : CHOC.pink, x, 0.05, z, 1.2 + rng() * 1.4, 0.12, 1 + rng(), { seg: 10 }); }
+  for (let i = 0; i < 5; i++) { const x = DECK_HALF + 4 + rng() * 14, z = -4 - i * 8; b.sph(1, i % 2 ? CARAMEL : RDCHOC.pink, x, 0.05, z, 1.2 + rng() * 1.4, 0.12, 1 + rng(), { seg: 10 }); }
   return b.build();
 });
 // Far hills: giant truffles with icing and a nut on top, chocolate mountains with white-chocolate snow, and wafer rolls.
@@ -1973,68 +1973,68 @@ const rdChocRail = () => prefab('rdchocrail', () => {
   for (let i = 0; i < 20; i++) {
     const z = -1 - i * 2, big = i % 5 === 0;
     b.cyl(0.13, 0.13, big ? 1.26 : 1.0, big ? WAFER : MILK_L, 0, big ? 0.63 : 0.5, z, 0, 0, 0, { seg: 7, sharp: true });
-    if (big) { for (let k = 0; k < 3; k++) b.tor(0.135, 0.03, DARKC, 0, 0.3 + k * 0.32, z, PI / 2 + 0.25, 0, 0, { seg: 7, tseg: 3 }); b.sph(0.2, CHOC.cream, 0, 1.32, z, 1, 0.8, 1, { seg: 7 }).sph(0.12, CHOC.straw, 0, 1.5, z, 1, 1, 1, { seg: 7 }); }
-    b.cyl(0.075, 0.075, 0.86, DARKC, 0, 0.5, z - 0.68, 0, 0, 0, { seg: 5, sharp: true }).cyl(0.075, 0.075, 0.86, CHOC.cream, 0, 0.5, z - 1.34, 0, 0, 0, { seg: 5, sharp: true });
+    if (big) { for (let k = 0; k < 3; k++) b.tor(0.135, 0.03, DARKC, 0, 0.3 + k * 0.32, z, PI / 2 + 0.25, 0, 0, { seg: 7, tseg: 3 }); b.sph(0.2, RDCHOC.cream, 0, 1.32, z, 1, 0.8, 1, { seg: 7 }).sph(0.12, RDCHOC.straw, 0, 1.5, z, 1, 1, 1, { seg: 7 }); }
+    b.cyl(0.075, 0.075, 0.86, DARKC, 0, 0.5, z - 0.68, 0, 0, 0, { seg: 5, sharp: true }).cyl(0.075, 0.075, 0.86, RDCHOC.cream, 0, 0.5, z - 1.34, 0, 0, 0, { seg: 5, sharp: true });
   }
   b.box(0.3, 0.12, CHUNK, 0xffa9bf, 0, 1.04, -CHUNK / 2).box(0.16, 0.12, CHUNK, MILK, 0, 0.12, -CHUNK / 2);
-  for (let i = 0; i < 40; i++) b.sph(0.1, CHOC.cream, 0, 1.12, -0.5 - i, 1, 0.8, 2.6, { seg: 5 });
+  for (let i = 0; i < 20; i++) b.sph(0.1, RDCHOC.cream, 0, 1.12, -1 - i * 2, 1, 0.8, 5, { seg: 5 });
   return b.build({ cast: true });
 });
 // A lamp made of a wafer roll with a ribbon of chocolate, holding out two glowing foil-topped bonbons.
 const rdChocLamp = () => prefab('rdchoclamp', () => {
   const b = new Builder(0.84);
-  b.cyl(0.3, 0.36, 0.2, MILK, 0, 0.1, 0, 0, 0, 0, { seg: 12 }).cyl(0.22, 0.28, 0.16, CHOC.pink, 0, 0.27, 0, 0, 0, 0, { seg: 12 });
+  b.cyl(0.3, 0.36, 0.2, MILK, 0, 0.1, 0, 0, 0, 0, { seg: 12 }).cyl(0.22, 0.28, 0.16, RDCHOC.pink, 0, 0.27, 0, 0, 0, 0, { seg: 12 });
   b.add(...rdWound(new THREE.CylinderGeometry(0.1, 0.12, 3.5, 12, 24), [WAFER, DARKC, WAFER], 3, (y) => y * 3.2), 0, 2.05, 0);
   for (const sx of [-1, 1]) {
     b.add(...rdTube([[0, 3.7, 0], [sx * 0.3, 3.98, 0], [sx * 0.6, 3.9, 0], [sx * 0.62, 3.72, 0]], () => 0.05, 6, [DARKC]));
-    b.sph(0.21, 0xffdf9a, sx * 0.62, 3.42, 0, 1, 1.05, 1, { seg: 10, glow: true, grad: 0.85 }).cyl(0.2, 0.24, 0.12, MILK, sx * 0.62, 3.6, 0, 0, 0, 0, { seg: 10 }).cone(0.12, 0.14, CHOC.pink, sx * 0.62, 3.72, 0, 0, 0, 0, { seg: 8 });
+    b.sph(0.21, 0xffdf9a, sx * 0.62, 3.42, 0, 1, 1.05, 1, { seg: 10, glow: true, grad: 0.85 }).cyl(0.2, 0.24, 0.12, MILK, sx * 0.62, 3.6, 0, 0, 0, 0, { seg: 10 }).cone(0.12, 0.14, RDCHOC.pink, sx * 0.62, 3.72, 0, 0, 0, 0, { seg: 8 });
     for (let k = 0; k < 6; k++) b.cone(0.07, 0.15, FOIL, sx * 0.62 + Math.cos(k * 1.05) * 0.17, 3.28, Math.sin(k * 1.05) * 0.17, PI, 0, 0, { seg: 4 });
   }
   dippedInto(b, 0, 4.12, 0, 0.7);
   // a basket of truffles
   b.cyl(0.26, 0.17, 0.22, WAFER, 0, 2.5, 0.3, 0, 0, 0, { seg: 10 }).box(0.04, 0.04, 0.3, DARKC, 0, 2.62, 0.14);
-  for (let i = 0; i < 6; i++) b.sph(0.1, [MILK, CHOC.pink, DARKC, CHOC.cream][i % 4], Math.cos(i * 1.05) * 0.14, 2.66 + (i % 2) * 0.05, 0.3 + Math.sin(i * 1.05) * 0.14, 1, 1, 1, { seg: 6 });
+  for (let i = 0; i < 6; i++) b.sph(0.1, [MILK, RDCHOC.pink, DARKC, RDCHOC.cream][i % 4], Math.cos(i * 1.05) * 0.14, 2.66 + (i % 2) * 0.05, 0.3 + Math.sin(i * 1.05) * 0.14, 1, 1, 1, { seg: 6 });
   return b.build({ cast: true });
 });
 // Sweets in twists of bright foil, strung from lamp to lamp.
 const rdSweetString = () => prefab('rdsweetstring', () => {
-  const b = new Builder(0.95), N = 15, cols = [CHOC.pink, FOIL, CHOC.teal, CHOC.straw, CHOC.violet], Y = (t) => -2 * t * (1 - t);
+  const b = new Builder(0.95), N = 15, cols = [RDCHOC.pink, FOIL, RDCHOC.teal, RDCHOC.straw, RDCHOC.violet], Y = (t) => -2 * t * (1 - t);
   for (let i = 0; i < N; i++) {
     const t0 = i / N, t1 = (i + 1) / N, m = (t0 + t1) / 2, y = Y(m), z = -m * 20, c = cols[i % 5];
     b.box(0.02, 0.02, 20 / N + 0.02, MILK, 0, y, z, Math.atan2(Y(t1) - Y(t0), 20 / N), 0, 0, { sharp: true });
-    if (i % 3 === 2) b.cyl(0.17, 0.17, 0.07, BISC, 0, y - 0.22, z, 0, 0, PI / 2, { seg: 9, sharp: true }).sph(0.05, DARKC, 0.04, y - 0.17, z + 0.05, 1, 1, 1, { seg: 4 }).sph(0.05, DARKC, 0.04, y - 0.27, z - 0.04, 1, 1, 1, { seg: 4 });
-    else { b.sph(0.17, c, 0, y - 0.22, z, 1, 1, 1.15, { seg: 8 }); for (const s of [-1, 1]) b.cone(0.13, 0.2, c, 0, y - 0.22, z + s * 0.28, -s * PI / 2, 0, 0, { seg: 5 }); }
+    if (i % 3 === 2) b.cyl(0.17, 0.17, 0.07, BISC, 0, y - 0.22, z, 0, 0, PI / 2, { seg: 9, sharp: true }).box(0.09, 0.07, 0.07, DARKC, 0, y - 0.15, z + 0.06, 0.4, 0, 0, { sharp: true }).box(0.09, 0.07, 0.07, DARKC, 0, y - 0.28, z - 0.05, 0.9, 0, 0, { sharp: true });
+    else { b.sph(0.17, c, 0, y - 0.22, z, 1, 1, 1.15, { seg: 6 }); for (const s of [-1, 1]) b.cone(0.13, 0.2, c, 0, y - 0.22, z + s * 0.28, -s * PI / 2, 0, 0, { seg: 4 }); }
   }
   return b.build({ receive: false });
 });
 // Flower beds of sweets for the edge of the promenade: truffles in paper cups, dipped strawberries, cream roses and chocolate lollies.
 const rdSweetBed = (v) => prefab('rdsweetbed' + v, () => {
   const b = new Builder(0.86), rng = makeRng(1660 + v);
-  b.box(1.5, 0.3, 5.4, WAFER, 0, 0.13, 0).box(1.3, 0.1, 5.2, 0x5a3018, 0, 0.27, 0); for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) b.sph(0.15, i % 2 ? CHOC.cream : CHOC.pink, sx * 0.75, 0.3, -2.6 + i * 0.65, 1, 0.8, 1.6, { seg: 6 });
+  b.box(1.5, 0.3, 5.4, WAFER, 0, 0.13, 0).box(1.3, 0.1, 5.2, 0x5a3018, 0, 0.27, 0); for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) b.sph(0.15, i % 2 ? RDCHOC.cream : RDCHOC.pink, sx * 0.75, 0.3, -2.6 + i * 0.65, 1, 0.8, 1.6, { seg: 6 });
   for (let i = 0; i < 7; i++) {
     const z = -2.2 + i * 0.74, x = (i % 2 ? 0.3 : -0.3), k = (i + v) % 4;
-    if (k === 0) { b.cyl(0.34, 0.24, 0.24, [CHOC.pink, CHOC.teal, FOIL][i % 3], x, 0.42, z, 0, 0, 0, { seg: 10 }).sph(0.32, DARKC, x, 0.66, z, 1, 0.9, 1, { seg: 9 }); rdCreamInto(b, x, 0.86, z, 0.14); }
-    else if (k === 1) { b.cyl(0.03, 0.03, 1.1, 0xfff6ee, x, 0.85, z, 0, 0, 0, { seg: 5 }).cyl(0.36, 0.36, 0.12, MILK_L, x, 1.6, z, 0, 0, PI / 2, { seg: 14 }).add(...rdWound(new THREE.CylinderGeometry(0.31, 0.31, 0.16, 16, 1), [CHOC.pink, CHOC.cream], 8, () => 0), x, 1.6, z, 0, 0, PI / 2).box(0.26, 0.14, 0.05, CHOC.straw, x, 1.12, z); }
+    if (k === 0) { b.cyl(0.34, 0.24, 0.24, [RDCHOC.pink, RDCHOC.teal, FOIL][i % 3], x, 0.42, z, 0, 0, 0, { seg: 10 }).sph(0.32, DARKC, x, 0.66, z, 1, 0.9, 1, { seg: 9 }); rdCreamInto(b, x, 0.86, z, 0.14); }
+    else if (k === 1) { b.cyl(0.03, 0.03, 1.1, 0xfff6ee, x, 0.85, z, 0, 0, 0, { seg: 5 }).cyl(0.36, 0.36, 0.12, MILK_L, x, 1.6, z, 0, 0, PI / 2, { seg: 14 }).add(...rdWound(new THREE.CylinderGeometry(0.31, 0.31, 0.16, 16, 1), [RDCHOC.pink, RDCHOC.cream], 8, () => 0), x, 1.6, z, 0, 0, PI / 2).box(0.26, 0.14, 0.05, RDCHOC.straw, x, 1.12, z); }
     else if (k === 2) dippedInto(b, x, 0.62, z, 1.15, i % 2 ? WHITEC : MILK);
-    else { rdCreamInto(b, x, 0.3, z, 0.36, i % 2 ? CHOC.pinkL : CHOC.cream); b.sph(0.1, CHOC.straw, x, 0.86, z, 1, 1, 1, { seg: 6 }); }
+    else { rdCreamInto(b, x, 0.3, z, 0.36, i % 2 ? RDCHOC.pinkL : RDCHOC.cream); b.sph(0.1, RDCHOC.straw, x, 0.86, z, 1, 1, 1, { seg: 6 }); }
   }
   return b.build({ cast: true });
 });
 // The Cocoa Pot: a cafe in an enormous striped mug of hot chocolate, with a biscuit for a porch and marshmallows melting on top. The front faces +z.
 const rdMugCafe = () => prefab('rdmugcafe', () => {
   const b = new Builder(0.84), g = new THREE.Group();
-  b.cyl(3.0, 3.1, 0.34, CHOC.cream, 0, 0.17, 0, 0, 0, 0, { seg: 22 });
-  b.add(...rdWound(new THREE.CylinderGeometry(2.3, 2.05, 4.0, 32, 1), [CHOC.pink, CHOC.cream], 16, () => 0), 0, 2.3, 0);
-  b.tor(2.32, 0.17, CHOC.cream, 0, 4.3, 0, PI / 2, 0, 0, { seg: 28, tseg: 7 }).cyl(2.2, 2.2, 0.1, MILK, 0, 4.24, 0, 0, 0, 0, { seg: 24 });
-  b.add(...rdTube([[2.1, 3.5, -0.5], [3.1, 3.6, -0.6], [3.5, 2.6, -0.7], [3.1, 1.5, -0.6], [2.0, 1.2, -0.5]], () => 0.27, 9, [CHOC.pink]));
-  rdCreamInto(b, -0.2, 4.2, -0.1, 1.75); b.sph(0.42, CHOC.straw, -0.2, 6.75, -0.1, 1, 1, 1, { seg: 10 }).add(...rdTube([[-0.2, 7.1, -0.1], [-0.1, 7.5, -0.1], [0.2, 7.8, -0.1]], () => 0.04, 5, [0x3f8a4a]));
-  for (const [x, z, a] of [[1.5, 0.7, 0.4], [-1.6, 0.9, 1.2], [1.1, -1.4, 2], [-1.5, -1.2, 0.2]]) b.box(0.7, 0.5, 0.7, x > 0 ? 0xffffff : CHOC.pinkL, x, 4.44, z, 0.2, a, 0.15);
+  b.cyl(3.0, 3.1, 0.34, RDCHOC.cream, 0, 0.17, 0, 0, 0, 0, { seg: 22 });
+  b.add(...rdWound(new THREE.CylinderGeometry(2.3, 2.05, 4.0, 32, 1), [RDCHOC.pink, RDCHOC.cream], 16, () => 0), 0, 2.3, 0);
+  b.tor(2.32, 0.17, RDCHOC.cream, 0, 4.3, 0, PI / 2, 0, 0, { seg: 28, tseg: 7 }).cyl(2.2, 2.2, 0.1, MILK, 0, 4.24, 0, 0, 0, 0, { seg: 24 });
+  b.add(...rdTube([[2.1, 3.5, -0.5], [3.1, 3.6, -0.6], [3.5, 2.6, -0.7], [3.1, 1.5, -0.6], [2.0, 1.2, -0.5]], () => 0.27, 9, [RDCHOC.pink]));
+  rdCreamInto(b, -0.2, 4.2, -0.1, 1.75); b.sph(0.42, RDCHOC.straw, -0.2, 6.75, -0.1, 1, 1, 1, { seg: 10 }).add(...rdTube([[-0.2, 7.1, -0.1], [-0.1, 7.5, -0.1], [0.2, 7.8, -0.1]], () => 0.04, 5, [0x3f8a4a]));
+  for (const [x, z, a] of [[1.5, 0.7, 0.4], [-1.6, 0.9, 1.2], [1.1, -1.4, 2], [-1.5, -1.2, 0.2]]) b.box(0.7, 0.5, 0.7, x > 0 ? 0xffffff : RDCHOC.pinkL, x, 4.44, z, 0.2, a, 0.15);
   b.cyl(0.24, 0.24, 3.4, WAFER, 1.35, 5.5, 0.1, 0, 0, -0.35, { seg: 10 }); for (let i = 0; i < 4; i++) b.tor(0.25, 0.05, DARKC, 1.35 + (i - 1.5) * 0.27, 5.5 + (i - 1.5) * 0.74, 0.1, PI / 2, 0, -0.35, { seg: 10, tseg: 4 });
   // the serving hatch, with an awning of white and milk chocolate
   b.box(2.3, 1.3, 0.4, 0x5a2c18, 0, 2.2, 1.98).box(2.0, 1.05, 0.44, 0xffe0a0, 0, 2.2, 1.98, 0, 0, 0, { glow: true, grad: 0.8 }).box(2.7, 0.16, 0.9, BISC, 0, 1.5, 2.3);
-  for (let i = 0; i < 6; i++) b.box(0.46, 0.08, 1.2, i % 2 ? CHOC.cream : MILK, -1.15 + i * 0.46, 3.02, 2.6, 0.42, 0, 0).sph(0.23, i % 2 ? CHOC.cream : MILK, -1.15 + i * 0.46, 2.76, 3.13, 1, 0.7, 0.3, { seg: 7 });
-  for (let i = 0; i < 3; i++) b.cyl(0.17, 0.13, 0.26, [CHOC.teal, 0xffffff, CHOC.violet][i], -0.8 + i * 0.7, 1.71, 2.45, 0, 0, 0, { seg: 9 }).sph(0.17, CHOC.cream, -0.8 + i * 0.7, 1.86, 2.45, 1, 0.6, 1, { seg: 7 });
-  for (const x of [-1.5, 1.5]) b.cyl(0.44, 0.44, 0.14, CHOC.pink, x, 0.82, 3.5, 0, 0, 0, { seg: 12 }).cyl(0.1, 0.16, 0.8, MILK, x, 0.4, 3.5, 0, 0, 0, { seg: 7 });
+  for (let i = 0; i < 6; i++) b.box(0.46, 0.08, 1.2, i % 2 ? RDCHOC.cream : MILK, -1.15 + i * 0.46, 3.02, 2.6, 0.42, 0, 0).sph(0.23, i % 2 ? RDCHOC.cream : MILK, -1.15 + i * 0.46, 2.76, 3.13, 1, 0.7, 0.3, { seg: 7 });
+  for (let i = 0; i < 3; i++) b.cyl(0.17, 0.13, 0.26, [RDCHOC.teal, 0xffffff, RDCHOC.violet][i], -0.8 + i * 0.7, 1.71, 2.45, 0, 0, 0, { seg: 9 }).sph(0.17, RDCHOC.cream, -0.8 + i * 0.7, 1.86, 2.45, 1, 0.6, 1, { seg: 7 });
+  for (const x of [-1.5, 1.5]) b.cyl(0.44, 0.44, 0.14, RDCHOC.pink, x, 0.82, 3.5, 0, 0, 0, { seg: 12 }).cyl(0.1, 0.16, 0.8, MILK, x, 0.4, 3.5, 0, 0, 0, { seg: 7 });
   g.add(b.build({ cast: true, material: MAT.double }));
   const s = signMesh('THE COCOA POT', 2.9, 0.56, '#5a2c18', '#ffe9c8', '#ff8fb4'); s.position.set(0, 3.62, 2.36); g.add(s);
   return g;
@@ -4553,6 +4553,18 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, sweetGround(), 0, 0, 0);
     place(group, mallowHills(index % 2), 0, 0, 0);
     place(group, rainbowArch(), 0, 0, -20);
+    const k = index % 3, stall = (z) => place(group, kiosk(pick(rng, [C.rose, C.teal, C.blue, C.red]), pick(rng, ['FUDGE', 'CANDY FLOSS', 'TOFFEE', 'SHERBET', 'JELLY BEANS'])), DECK_HALF + 2.6, 0, z, -PI / 2);
+    if (k === 0) { place(group, cupcakeHouse(), DECK_HALF + 7.5, 0, -13, -PI / 2); place(group, mallowPile(0), 9.5, 0, -31, rng() * 6); }
+    else if (k === 1) { stall(-8); place(group, jellyCastle(), 12.5, 0, -24, rng() * 6); place(group, mallowPile(1), 17, 0, -6, rng() * 6, 0.9); }
+    else { place(group, droppedIce(), 11, 0, -12, rng() * 6); stall(-30); place(group, mallowPile(1), 14.5, 0, -33, rng() * 6); }
+    for (const z of [-3, -16, -27, -38]) if (rng() < 0.75) place(group, lollyTree(Math.floor(rng() * 5)), 6.3 + rng() * 1.2 + (rng() < 0.3 ? 12 : 0), 0, z + rng() * 2, -PI / 2 + (rng() - 0.5) * 0.8, 0.85 + rng() * 0.3);
+    for (let i = 0; i < 2; i++) anim.push({ o: place(group, floatSweet((index + i) % 3), -9 - rng() * 14, WATER_Y + 0.2, -5 - i * 19 - rng() * 10, rng() * 6), kind: 'bob', p: rng() * 6, amp: 1.2 });
+    if (rng() < 0.5) anim.push({ o: place(group, buoy(pick(rng, [C.red, C.green])), -16 - rng() * 10, WATER_Y, -rng() * CHUNK), kind: 'bob', p: rng() * 6 });
+  } else if (zone === 16) {
+    // Chocolate Coast: a chocolate-bar shore beside a sea of melted chocolate
+    place(group, chocGround(), 0, 0, 0);
+    place(group, chocHills(index % 2), 0, 0, 0);
+    if (index % 2 === 0) place(group, eclairArch(), 0, 0, -20);
     const k = index % 3, stall = (z) => place(group, rdMugCafe(), DECK_HALF + 6.6, 0, z, -PI / 2);
     rdOwnRail(group, rdChocRail);
     for (const z of [-6, -20, -34]) place(group, rdSweetBed((index + (z < -10 ? 1 : 0)) % 3), DECK_HALF + 2.8, 0, z);

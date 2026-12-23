@@ -1029,10 +1029,10 @@ def('inkOcto', 'deco', 1.8, 1.7, 1.2, (b) => {
 });
 
 // The tunnel's own sea folk (Version 46).
-const SEA = { coral: 0xff6f7d, coralD: 0xd94a62, peach: 0xffa06a, peachD: 0xe87a48, violet: 0x9a6fe8, violetD: 0x7549c4, violetL: 0xc3a5ff, mint: 0x7fe8cf, teal: 0x23a7a6, tealD: 0x177c86, rock: 0x6d7f96, rockD: 0x53647c, pearl: 0xfff2fa, cream: 0xffefd2 };
-export { SEA };
+const RDSEA = { coral: 0xff6f7d, coralD: 0xd94a62, peach: 0xffa06a, peachD: 0xe87a48, violet: 0x9a6fe8, violetD: 0x7549c4, violetL: 0xc3a5ff, mint: 0x7fe8cf, teal: 0x23a7a6, tealD: 0x177c86, rock: 0x6d7f96, rockD: 0x53647c, pearl: 0xfff2fa, cream: 0xffefd2 };
+export { RDSEA };
 // One half of a fluted sea shell: a bowl with "ribs" ridges that end in scallops round the rim, cream inside, opening upwards; its middle is at (x, y, z).
-export function rdValveInto(b, R, ribs, c1, c2, x, y, z, rx = 0, deep = 0.62, inside = SEA.pearl) {
+export function rdValveInto(b, R, ribs, c1, c2, x, y, z, rx = 0, deep = 0.62, inside = RDSEA.pearl) {
   const shape = (k) => {
     const g = new THREE.SphereGeometry(R * k, ribs * 4, 7, 0, PI * 2, PI / 2, PI / 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), r = Math.hypot(X, Z) / R, w = 1 + 0.075 * r * Math.cos(Math.atan2(Z, X) * ribs); p.setXYZ(i, X * w, Y * deep + 0.1 * R * r * r * Math.cos(Math.atan2(Z, X) * ribs), Z * w); }
@@ -1067,7 +1067,7 @@ export function rdCoralInto(b, x, y, z, h, c, tip, seed = 0, n = 6, lo = true) {
   }
 }
 // A jellyfish: a glowing bell with a scalloped frill, a sleepy smile and curling arms; (x, y, z) is the middle of the rim.
-export function rdJellyInto(b, x, y, z, R, len, c = SEA.violet, cl = SEA.violetL, face = true) {
+export function rdJellyInto(b, x, y, z, R, len, c = RDSEA.violet, cl = RDSEA.violetL, face = true) {
   const g = new THREE.SphereGeometry(R, 24, 8, 0, PI * 2, 0, PI * 0.56); b.add(...rdWound(g, [c, cl, c], 12, (Y) => Y * 0.25), x, y, z, 0, 0, 0, 1, 0.92, 1, { grad: 0.86 });
   b.sph(R * 0.93, 0x5a35a8, x, y - R * 0.05, z, 1, 0.12, 1, { seg: 14 });
   for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.sph(R * 0.17, i % 2 ? cl : 0xffffff, x + Math.cos(a) * R * 0.95, y - R * 0.12, z + Math.sin(a) * R * 0.95, 1, 0.9, 1, { seg: 5, glow: i % 2 === 0, grad: 1 }); }
@@ -1076,46 +1076,46 @@ export function rdJellyInto(b, x, y, z, R, len, c = SEA.violet, cl = SEA.violetL
   if (face) rdFaceInto(b, x, y + R * 0.3, z + R * 0.965, R * 1.05, { sleepy: true });
   for (const [u, v] of [[-0.45, 0.72], [0.1, 0.84], [0.55, 0.62]]) b.sph(R * 0.09, 0xffffff, x + u * R, y + v * R * 0.92, z + Math.sqrt(Math.max(0, 1 - u * u - v * v)) * R, 1, 1, 0.7, { seg: 6, glow: true, grad: 1 });
 }
-function rdRockInto(b, r, x, y, z, seed = 0, c = SEA.rock, sy = 0.8) { b.add(new THREE.DodecahedronGeometry(r), c, x, y, z, seed * 0.9, seed * 1.7, 0.3, 1.15, sy, 1); }
+function rdRockInto(b, r, x, y, z, seed = 0, c = RDSEA.rock, sy = 0.8) { b.add(new THREE.DodecahedronGeometry(r), c, x, y, z, seed * 0.9, seed * 1.7, 0.3, 1.15, sy, 1); }
 def('rdClam', 'low', 1.7, 1.0, 1.25, (b) => {
   // a giant clam yawning open round a baby pearl
-  rdValveInto(b, 0.76, 9, SEA.violet, SEA.violetL, 0, 0.44, 0.02);
-  rdValveInto(b, 0.74, 9, SEA.violet, SEA.violetL, 0, 0.5, -0.12, PI + 0.95, 0.5);
+  rdValveInto(b, 0.76, 9, RDSEA.violet, RDSEA.violetL, 0, 0.44, 0.02);
+  rdValveInto(b, 0.74, 9, RDSEA.violet, RDSEA.violetL, 0, 0.5, -0.12, PI + 0.95, 0.5);
   for (let i = 0; i < 14; i++) { const a = -0.35 + (i / 13) * (PI + 0.7); b.sph(0.14, i % 2 ? 0x37d3c6 : 0x8ff2e4, Math.cos(a) * 0.55, 0.42 + (i % 2) * 0.03, Math.sin(a) * 0.5, 1, 0.7, 1, { seg: 7 }); }
-  b.sph(0.52, 0xff9fc4, 0, 0.36, 0, 1, 0.2, 0.9, { seg: 12 }).sph(0.27, SEA.pearl, 0, 0.6, 0.12, 1, 1, 1, { seg: 14, grad: 0.88 });
+  b.sph(0.52, 0xff9fc4, 0, 0.36, 0, 1, 0.2, 0.9, { seg: 12 }).sph(0.27, RDSEA.pearl, 0, 0.6, 0.12, 1, 1, 1, { seg: 14, grad: 0.88 });
   rdFaceInto(b, 0, 0.61, 0.375, 0.5, { sleepy: true });
 });
 def('rdHermit', 'low', 1.6, 1.02, 1.1, (b) => {
   // a hermit crab who has moved into a stripy turban shell
-  rdCoilInto(b, -0.18, 0.56, -0.14, 0.46, [SEA.teal, SEA.cream], 2.5, 1, 20);
-  b.sph(0.34, SEA.coral, 0.22, 0.34, 0.16, 1.1, 0.8, 0.95, { seg: 12 });
+  rdCoilInto(b, -0.18, 0.56, -0.14, 0.46, [RDSEA.teal, RDSEA.cream], 2.5, 1, 20);
+  b.sph(0.34, RDSEA.coral, 0.22, 0.34, 0.16, 1.1, 0.8, 0.95, { seg: 12 });
   for (const sx of [-1, 1]) {
-    b.cyl(0.035, 0.045, 0.3, SEA.coral, 0.22 + sx * 0.13, 0.64, 0.3, 0.1, 0, sx * -0.12, { seg: 6 }).sph(0.105, 0xffffff, 0.22 + sx * 0.15, 0.82, 0.33, 1, 1.1, 0.9, { seg: 9, grad: 1 }).sph(0.055, 0x1b1f24, 0.22 + sx * 0.14, 0.82, 0.42, 1, 1.1, 0.5, { seg: 7, grad: 1 });
-    for (let i = 0; i < 3; i++) b.add(...rdTube([[0.22 + sx * 0.28, 0.28, 0.1 - i * 0.15], [0.22 + sx * (0.5 + i * 0.03), 0.34, 0.16 - i * 0.2], [0.22 + sx * (0.6 + i * 0.02), 0.03, 0.2 - i * 0.24]], (t) => 0.055 * (1 - 0.6 * t), 6, [SEA.coralD]));
+    b.cyl(0.035, 0.045, 0.3, RDSEA.coral, 0.22 + sx * 0.13, 0.64, 0.3, 0.1, 0, sx * -0.12, { seg: 6 }).sph(0.105, 0xffffff, 0.22 + sx * 0.15, 0.82, 0.33, 1, 1.1, 0.9, { seg: 9, grad: 1 }).sph(0.055, 0x1b1f24, 0.22 + sx * 0.14, 0.82, 0.42, 1, 1.1, 0.5, { seg: 7, grad: 1 });
+    for (let i = 0; i < 3; i++) b.add(...rdTube([[0.22 + sx * 0.28, 0.28, 0.1 - i * 0.15], [0.22 + sx * (0.5 + i * 0.03), 0.34, 0.16 - i * 0.2], [0.22 + sx * (0.6 + i * 0.02), 0.03, 0.2 - i * 0.24]], (t) => 0.055 * (1 - 0.6 * t), 6, [RDSEA.coralD]));
   }
   b.tor(0.09, 0.018, 0x7a2430, 0.22, 0.34, 0.47, 0.1, 0, PI, { arc: PI, seg: 8, tseg: 4 });
-  for (const [x, y, z, s] of [[0.62, 0.36, 0.42, 1.25], [-0.22, 0.24, 0.5, 0.85]]) b.sph(0.16 * s, SEA.coral, x, y, z, 1, 0.85, 0.75, { seg: 10 }).cone(0.09 * s, 0.26 * s, SEA.coral, x - 0.07 * s, y + 0.2 * s, z, 0, 0, 0.35, { seg: 7 }).cone(0.07 * s, 0.22 * s, SEA.coralD, x + 0.09 * s, y + 0.17 * s, z, 0, 0, -0.4, { seg: 7 });
+  for (const [x, y, z, s] of [[0.62, 0.36, 0.42, 1.25], [-0.22, 0.24, 0.5, 0.85]]) b.sph(0.16 * s, RDSEA.coral, x, y, z, 1, 0.85, 0.75, { seg: 10 }).cone(0.09 * s, 0.26 * s, RDSEA.coral, x - 0.07 * s, y + 0.2 * s, z, 0, 0, 0.35, { seg: 7 }).cone(0.07 * s, 0.22 * s, RDSEA.coralD, x + 0.09 * s, y + 0.17 * s, z, 0, 0, -0.4, { seg: 7 });
 });
 def('rdStarfish', 'low', 1.5, 1.05, 0.9, (b) => {
   // a cheerful starfish leaning back on the rocks
-  rdRockInto(b, 0.42, -0.3, 0.18, -0.12, 1); rdRockInto(b, 0.34, 0.38, 0.14, -0.08, 2, SEA.rockD); rdRockInto(b, 0.2, 0.62, 0.08, 0.24, 3);
-  rdStarInto(b, 0, 0.55, 0.1, 0.56, SEA.peach, 0xfff0c8, 0.12);
-  rdCoralInto(b, -0.62, 0.02, 0.12, 0.55, SEA.coral, 0xffd9e4, 1, 4);
+  rdRockInto(b, 0.42, -0.3, 0.18, -0.12, 1); rdRockInto(b, 0.34, 0.38, 0.14, -0.08, 2, RDSEA.rockD); rdRockInto(b, 0.2, 0.62, 0.08, 0.24, 3);
+  rdStarInto(b, 0, 0.55, 0.1, 0.56, RDSEA.peach, 0xfff0c8, 0.12);
+  rdCoralInto(b, -0.62, 0.02, 0.12, 0.55, RDSEA.coral, 0xffd9e4, 1, 4);
 });
 def('rdCoral', 'tall', 1.8, 3.0, 1.5, (b) => {
   // a bank of coral as tall as a door, with a fish at home in it
-  rdRockInto(b, 0.72, 0, 0.18, -0.1, 1, SEA.rock, 0.6); rdRockInto(b, 0.44, -0.56, 0.14, 0.24, 2, SEA.rockD); rdRockInto(b, 0.4, 0.6, 0.14, 0.16, 4, SEA.rockD);
-  rdCoralInto(b, 0.12, 0.3, -0.12, 2.6, SEA.coral, 0xffe0ea, 0.4, 7);
+  rdRockInto(b, 0.72, 0, 0.18, -0.1, 1, RDSEA.rock, 0.6); rdRockInto(b, 0.44, -0.56, 0.14, 0.24, 2, RDSEA.rockD); rdRockInto(b, 0.4, 0.6, 0.14, 0.16, 4, RDSEA.rockD);
+  rdCoralInto(b, 0.12, 0.3, -0.12, 2.6, RDSEA.coral, 0xffe0ea, 0.4, 7);
   rdCoralInto(b, -0.56, 0.2, 0.2, 1.4, 0xffb347, 0xfff3c8, 2, 5);
-  for (let i = 0; i < 4; i++) { const h = [0.9, 1.25, 0.7, 0.55][i], x = 0.5 + (i % 2) * 0.26, z = 0.16 + (i > 1 ? 0.3 : 0); b.cyl(0.15, 0.11, h, SEA.violet, x, 0.2 + h / 2, z, 0, 0, 0, { seg: 9 }).tor(0.13, 0.045, SEA.violetL, x, 0.2 + h, z, PI / 2, 0, 0, { seg: 10, tseg: 6 }).cyl(0.1, 0.1, 0.02, 0x3a2470, x, 0.2 + h, z, 0, 0, 0, { seg: 9 }); }
+  for (let i = 0; i < 4; i++) { const h = [0.9, 1.25, 0.7, 0.55][i], x = 0.5 + (i % 2) * 0.26, z = 0.16 + (i > 1 ? 0.3 : 0); b.cyl(0.15, 0.11, h, RDSEA.violet, x, 0.2 + h / 2, z, 0, 0, 0, { seg: 9 }).tor(0.13, 0.045, RDSEA.violetL, x, 0.2 + h, z, PI / 2, 0, 0, { seg: 10, tseg: 6 }).cyl(0.1, 0.1, 0.02, 0x3a2470, x, 0.2 + h, z, 0, 0, 0, { seg: 9 }); }
   b.sph(0.24, 0xff8a2a, -0.16, 1.62, 0.52, 1.3, 0.95, 0.6, { seg: 10 }).sph(0.246, 0xffffff, -0.1, 1.62, 0.52, 0.34, 0.95, 0.62, { seg: 10 }).cone(0.17, 0.24, 0xff8a2a, -0.52, 1.62, 0.52, 0, 0, -PI / 2, { seg: 6 }).sph(0.06, 0xffffff, 0.06, 1.68, 0.65, 1, 1, 0.5, { seg: 7, grad: 1 }).sph(0.032, 0x1b1f24, 0.075, 1.68, 0.685, 1, 1, 0.5, { seg: 6, grad: 1 });
 });
 def('rdJelly', 'tall', 1.7, 2.9, 1.5, (b) => rdJellyInto(b, 0, 2.05, 0, 0.82, 1.8));
 def('rdJellyPink', 'tall', 1.7, 2.9, 1.5, (b) => rdJellyInto(b, 0, 2.05, 0, 0.82, 1.8, 0xff6fae, 0xffb3d6));
 def('rdAnchor', 'tall', 1.9, 2.9, 1.1, (b) => {
   // a ship's anchor that came to rest here long ago, and the octopus who lives on it
-  const I = 0x46607a, ID = 0x34495f, O = SEA.peach, OD = SEA.peachD;
-  rdRockInto(b, 0.5, -0.42, 0.12, -0.05, 1); rdRockInto(b, 0.46, 0.46, 0.1, 0.05, 2, SEA.rockD); rdRockInto(b, 0.24, 0.05, 0.08, 0.4, 3);
+  const I = 0x46607a, ID = 0x34495f, O = RDSEA.peach, OD = RDSEA.peachD;
+  rdRockInto(b, 0.5, -0.42, 0.12, -0.05, 1); rdRockInto(b, 0.46, 0.46, 0.1, 0.05, 2, RDSEA.rockD); rdRockInto(b, 0.24, 0.05, 0.08, 0.4, 3);
   b.cyl(0.12, 0.15, 2.0, I, 0, 1.45, -0.1, 0, 0, 0, { seg: 10 }).tor(0.25, 0.075, ID, 0, 2.62, -0.1, 0, 0, 0, { seg: 16, tseg: 7 }).cyl(0.1, 0.1, 1.3, ID, 0, 2.16, -0.1, 0, 0, PI / 2, { seg: 9 });
   for (const sx of [-1, 1]) { b.sph(0.14, I, sx * 0.67, 2.16, -0.1, 1, 1, 1, { seg: 9 }); b.add(...rdTube([[0, 0.5, -0.1], [sx * 0.34, 0.42, -0.1], [sx * 0.66, 0.64, -0.1], [sx * 0.84, 1.02, -0.1]], (t) => 0.17 - 0.06 * t, 9, [I])).cone(0.2, 0.36, ID, sx * 0.84, 1.1, -0.1, 0, 0, sx * -0.35, { seg: 5 }); }
   b.add(...rdTube([[0.2, 2.7, -0.05], [0.4, 2.3, 0.18], [0.1, 1.8, 0.16], [-0.24, 1.4, 0.0], [0.05, 1.0, 0.16], [0.4, 0.6, 0.34], [0.7, 0.1, 0.42]], () => 0.045, 6, [C.rope]));
@@ -1130,7 +1130,7 @@ def('rdTurtle', 'deco', 2.4, 1.0, 2.2, (b) => {
   for (let j = 0; j < 3; j++) for (let i = 0; i < [1, 6, 9][j]; i++) { const a = (i / [1, 6, 9][j]) * PI * 2 + j * 0.5, r = [0, 0.4, 0.66][j], h = Math.sqrt(Math.max(0, 1 - (r / 0.75) ** 2)); b.sph([0.2, 0.185, 0.12][j], j === 1 ? 0x7be0a4 : 0xffd98a, Math.cos(a) * r, 0.42 + h * 0.42, Math.sin(a) * r * 1.16, 1, 0.3, 1, { seg: 6 }); }
   b.sph(0.32, SK, 0, 0.5, -1.05, 0.95, 0.9, 1.1, { seg: 12 }).sph(0.16, SKD, 0, 0.3, 0.9, 0.6, 0.45, 1.3, { seg: 7 });
   for (const sx of [-1, 1]) b.sph(0.1, 0xffffff, sx * 0.2, 0.62, -1.2, 0.8, 1.1, 1, { seg: 8, grad: 1 }).sph(0.05, 0x1b1f24, sx * 0.26, 0.62, -1.26, 0.7, 1.1, 1, { seg: 6, grad: 1 }).sph(0.3, SKD, sx * 0.56, 0.32, 0.72, 1, 0.24, 0.8, { seg: 8 });
-  b.tor(0.3, 0.07, SEA.coral, 0, 0.44, -0.86, 0.25, 0, 0, { seg: 14 }).sph(0.13, SEA.coral, 0, 0.82, -0.8, 1.6, 0.8, 0.6, { seg: 8 });     // a coral-pink bow
+  b.tor(0.3, 0.07, RDSEA.coral, 0, 0.44, -0.86, 0.25, 0, 0, { seg: 14 }).sph(0.13, RDSEA.coral, 0, 0.82, -0.8, 1.6, 0.8, 0.6, { seg: 8 });     // a coral-pink bow
 }, { wings: (b, sx) => { b.sph(0.6, 0x8fdc72, sx * 0.5, 0, 0.1, 1.15, 0.14, 0.42, { seg: 10 }).sph(0.3, 0x6cbf58, sx * 0.72, 0.05, 0.12, 1, 0.12, 0.42, { seg: 8 }); }, wingAt: [0.5, 0.36, -0.5] });
 
 // ---------- Chocolate Coast ----------
@@ -1267,9 +1267,9 @@ def('chocJug', 'deco', 2.2, 1.6, 1.4, (b) => {
 });
 
 // Chocolate Coast's showpieces (Version 46).
-export const CHOC = { pink: 0xff8fb4, pinkL: 0xffc4d6, straw: 0xe5283b, cream: 0xfff3df, creamD: 0xf0d9b8, foilL: 0xffe07a, teal: 0x3fc1c0, violet: 0x8a4fd0 };
+export const RDCHOC = { pink: 0xff8fb4, pinkL: 0xffc4d6, straw: 0xe5283b, cream: 0xfff3df, creamD: 0xf0d9b8, foilL: 0xffe07a, teal: 0x3fc1c0, violet: 0x8a4fd0 };
 // A swirl of whipped cream standing at (x, y, z), about 2 r across.
-export function rdCreamInto(b, x, y, z, r, c = CHOC.cream) {
+export function rdCreamInto(b, x, y, z, r, c = RDCHOC.cream) {
   const pts = []; for (let i = 0; i < 22; i++) { const t = i / 21, a = t * PI * 6.4, q = r * 0.62 * (1 - t) ** 0.9; pts.push([x + Math.cos(a) * q, y + r * 0.26 + t * r * 1.25, z + Math.sin(a) * q]); }
   b.add(...rdTube(pts, (t) => r * (0.4 - 0.32 * t), 6, [c])).sph(r * 0.7, c, x, y + r * 0.28, z, 1, 0.5, 1, { seg: 8 });
 }
@@ -1278,8 +1278,8 @@ def('rdChocBar', 'low', 1.7, 1.0, 0.7, (b) => {
   const w = 0.42, h = 0.31;
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { if (i === 3 && j === 2) continue; const x = -0.63 + i * w, y = 0.16 + j * h; b.box(w - 0.015, h - 0.015, 0.34, i % 2 === j % 2 ? MILK : MILK_L, x, y, 0).box(w * 0.66, h * 0.62, 0.42, i % 2 === j % 2 ? MILK_L : 0xa86a38, x, y, 0); }
   for (const [x, y] of [[0.5, 0.86], [0.66, 0.7], [0.8, 0.6]]) b.sph(0.1, 0xb87a48, x, y, 0, 1, 1, 1.75, { seg: 7 });
-  b.box(1.76, 0.42, 0.5, CHOC.pink, 0, 0.21, 0).box(1.78, 0.12, 0.52, CHOC.cream, 0, 0.2, 0);
-  for (let i = 0; i < 9; i++) b.cone(0.11, 0.2, i % 2 ? FOIL : CHOC.foilL, -0.78 + i * 0.195, 0.5, 0, 0, i, 0, { seg: 4 });
+  b.box(1.76, 0.42, 0.5, RDCHOC.pink, 0, 0.21, 0).box(1.78, 0.12, 0.52, RDCHOC.cream, 0, 0.2, 0);
+  for (let i = 0; i < 9; i++) b.cone(0.11, 0.2, i % 2 ? FOIL : RDCHOC.foilL, -0.78 + i * 0.195, 0.5, 0, 0, i, 0, { seg: 4 });
   rdFaceInto(b, -0.2, 0.7, 0.225, 0.95);
 });
 def('rdFountain', 'tall', 1.8, 3.0, 1.7, (b) => {
@@ -1287,56 +1287,56 @@ def('rdFountain', 'tall', 1.8, 3.0, 1.7, (b) => {
   const SV = 0xf4f7fb, SD = 0xb9c6d2;
   b.cyl(0.5, 0.66, 0.24, SD, 0, 0.12, 0, 0, 0, 0, { seg: 16 }).cyl(0.13, 0.2, 2.4, SV, 0, 1.4, 0, 0, 0, 0, { seg: 10 });
   for (const [R, y] of [[0.86, 0.62], [0.62, 1.42], [0.4, 2.12]]) {
-    b.sph(R, SV, 0, y, 0, 1, 0.36, 1, { seg: 16 }).cyl(R * 1.02, R * 1.02, 0.09, SD, 0, y + 0.03, 0, 0, 0, 0, { seg: 18 }).sph(R * 0.98, MILK, 0, y + 0.07, 0, 1, 0.2, 1, { seg: 16 });
-    const n = Math.round(R * 13); for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2, L = R * (0.32 + 0.3 * ((i * 5) % 3) / 2); b.cap(R * 0.13, L, i % 2 ? MILK : MILK_L, Math.cos(a) * R * 1.0, y - L * 0.42, Math.sin(a) * R * 1.0, 0, 0, 0, { seg: 5 }); }
+    b.sph(R, SV, 0, y, 0, 1, 0.36, 1, { seg: 16 }).cyl(R * 1.02, R * 1.02, 0.09, SD, 0, y + 0.03, 0, 0, 0, 0, { seg: 18 }).cyl(R * 0.95, R * 1.0, 0.1, MILK, 0, y + 0.1, 0, 0, 0, 0, { seg: 16 });
+    const n = Math.round(R * 13); for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2, L = R * (0.32 + 0.3 * ((i * 5) % 3) / 2); b.sph(R * 0.13, i % 2 ? MILK : MILK_L, Math.cos(a) * R * 1.0, y + 0.06 - L * 0.42, Math.sin(a) * R * 1.0, 1, L * 0.62 / (R * 0.13), 1, { seg: 5 }); }
   }
   for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.35; b.cyl(0.07, 0.11, 0.72, MILK_L, Math.cos(a) * 0.2, 2.42 - (i % 2) * 0.05, Math.sin(a) * 0.2, Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3, { seg: 6 }); }
-  b.sph(0.26, MILK, 0, 2.72, 0, 1, 0.9, 1, { seg: 10 }).sph(0.13, CHOC.straw, 0, 2.98, 0, 1, 1.1, 1, { seg: 8 });
+  b.sph(0.26, MILK, 0, 2.72, 0, 1, 0.9, 1, { seg: 10 }).sph(0.13, RDCHOC.straw, 0, 2.98, 0, 1, 1.1, 1, { seg: 8 });
   for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.5; dippedInto(b, Math.cos(a) * 0.66, 0.84, Math.sin(a) * 0.66, 0.52, i % 2 ? WHITEC : DARKC); }
 });
 def('rdEgg', 'tall', 1.7, 2.8, 1.6, (b) => {
   // a giant foil egg in an egg cup, wrapped in clean bands of colour, with a chick peeping out of the top
-  b.cyl(0.52, 0.64, 0.12, CHOC.cream, 0, 0.06, 0, 0, 0, 0, { seg: 16 }).cyl(0.2, 0.32, 0.32, CHOC.cream, 0, 0.26, 0, 0, 0, 0, { seg: 12 }).cyl(0.7, 0.3, 0.52, CHOC.teal, 0, 0.66, 0, 0, 0, 0, { seg: 18 }).tor(0.7, 0.055, CHOC.cream, 0, 0.92, 0, PI / 2, 0, 0, { seg: 18, tseg: 6 });
-  for (let i = 0; i < 9; i++) b.sph(0.07, CHOC.cream, Math.cos(i * 0.698) * 0.55, 0.68, Math.sin(i * 0.698) * 0.55, 1, 1, 1, { seg: 6 });
-  const R = 0.74, H = 1.02, Y = 1.62, ring = [CHOC.violet, FOIL, CHOC.pink, CHOC.cream, CHOC.pink, FOIL, CHOC.violet], N = 14, tri = (i) => ring[Math.min(6, Math.floor((i / N) * 9))];
+  b.cyl(0.52, 0.64, 0.12, RDCHOC.cream, 0, 0.06, 0, 0, 0, 0, { seg: 16 }).cyl(0.2, 0.32, 0.32, RDCHOC.cream, 0, 0.26, 0, 0, 0, 0, { seg: 12 }).cyl(0.7, 0.3, 0.52, RDCHOC.teal, 0, 0.66, 0, 0, 0, 0, { seg: 18 }).tor(0.7, 0.055, RDCHOC.cream, 0, 0.92, 0, PI / 2, 0, 0, { seg: 18, tseg: 6 });
+  for (let i = 0; i < 9; i++) b.sph(0.07, RDCHOC.cream, Math.cos(i * 0.698) * 0.55, 0.68, Math.sin(i * 0.698) * 0.55, 1, 1, 1, { seg: 6 });
+  const R = 0.74, H = 1.02, Y = 1.62, ring = [RDCHOC.violet, FOIL, RDCHOC.pink, RDCHOC.cream, RDCHOC.pink, FOIL, RDCHOC.violet], N = 14, tri = (i) => ring[Math.min(6, Math.floor((i / N) * 9))];
   const pts = [], rad = []; for (let i = 0; i <= N; i++) { const a = -PI / 2 + (i / N) * PI * 0.8; pts.push([0, Y + Math.sin(a) * H, 0]); rad.push(Math.max(0.01, Math.cos(a) * R * (1 - 0.1 * Math.sin(a)))); }
   const [g] = rdTube(pts, rad, 18, [1]); b.add(g, (x, y, z, i) => tri((i / 3 / 36) | 0));
-  for (let i = 0; i < 9; i++) { const a = i * 0.698; b.sph(0.1, i % 2 ? CHOC.violet : FOIL, Math.cos(a) * 0.73, 1.64, Math.sin(a) * 0.73, 1, 1, 1, { seg: 6 }); }
-  for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2; b.cone(0.13, 0.24, CHOC.violet, Math.cos(a) * 0.44, 2.44, Math.sin(a) * 0.44, 0, 0, 0, { seg: 4 }); }
+  for (let i = 0; i < 9; i++) { const a = i * 0.698; b.sph(0.1, i % 2 ? RDCHOC.violet : FOIL, Math.cos(a) * 0.73, 1.64, Math.sin(a) * 0.73, 1, 1, 1, { seg: 6 }); }
+  for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2; b.cone(0.13, 0.24, RDCHOC.violet, Math.cos(a) * 0.44, 2.44, Math.sin(a) * 0.44, 0, 0, 0, { seg: 4 }); }
   b.sph(0.38, 0xffe25a, 0, 2.5, 0, 1, 1.02, 1, { seg: 12 }).cone(0.09, 0.2, 0xff8a2a, 0, 2.52, 0.42, PI / 2, 0, 0, { seg: 6 }).sph(0.08, 0xffe25a, 0, 2.9, 0, 0.6, 1.4, 0.6, { seg: 6 });
   for (const sx of [-1, 1]) b.sph(0.06, 0x2a1a1e, sx * 0.15, 2.62, 0.335, 1, 1.2, 0.5, { seg: 7, grad: 1 }).sph(0.022, 0xffffff, sx * 0.14, 2.645, 0.365, 1, 1, 1, { seg: 5, grad: 1 });
 });
 def('rdBiscuits', 'tall', 1.7, 2.9, 1.6, (b) => {
   // a wobbly tower of sandwich biscuits, each with its own filling, and the top one is enjoying the view
-  const fill = [CHOC.cream, CHOC.pink, 0xffc04a, CHOC.cream, CHOC.teal]; let y = 0;
+  const fill = [RDCHOC.cream, RDCHOC.pink, 0xffc04a, RDCHOC.cream, RDCHOC.teal]; let y = 0;
   for (let i = 0; i < 5; i++) {
     const x = Math.sin(i * 1.9) * 0.1, z = Math.cos(i * 2.3) * 0.07, r = 0.76 - i * 0.03, c = i % 2 ? BISC : MILK, cd = i % 2 ? 0xc8925a : DARKC;
-    b.cyl(r, r, 0.17, c, x, y + 0.085, z, 0, 0, 0, { seg: 18 }).cyl(r * 0.93, r * 0.93, 0.15, fill[i], x, y + 0.24, z, 0, 0, 0, { seg: 16 }).cyl(r, r, 0.17, c, x, y + 0.4, z, 0, 0, 0, { seg: 18 });
-    for (let k = 0; k < 10; k++) { const a = k * 0.628 + i; b.sph(0.06, cd, x + Math.cos(a) * r, y + 0.085 + (k % 2) * 0.315, z + Math.sin(a) * r, 1, 1, 1, { seg: 5 }); }
+    b.cyl(r, r, 0.17, c, x, y + 0.085, z, 0, 0, 0, { seg: 13 }).cyl(r * 0.93, r * 0.93, 0.15, fill[i], x, y + 0.24, z, 0, 0, 0, { seg: 12, sharp: true }).cyl(r, r, 0.17, c, x, y + 0.4, z, 0, 0, 0, { seg: 13 });
+    for (let k = 0; k < 7; k++) { const a = k * 0.898 + i; b.sph(0.065, cd, x + Math.cos(a) * r, y + 0.085 + (k % 2) * 0.315, z + Math.sin(a) * r, 1, 1, 1, { seg: 5 }); }
     if (i % 2 === 0) for (let k = 0; k < 3; k++) b.sph(0.12, fill[i], x + Math.cos(k * 1.1 + 0.6 + i) * r * 0.95, y + 0.17, z + Math.sin(k * 1.1 + 0.6 + i) * r * 0.95, 1, 1.5, 0.8, { seg: 6 });
     y += 0.485;
   }
   rdFaceInto(b, 0.08, 1.72, 0.72, 0.95, { open: true });
-  rdCreamInto(b, 0.05, y - 0.02, 0, 0.34); b.sph(0.12, CHOC.straw, 0.05, y + 0.5, 0, 1, 1, 1, { seg: 8 });
+  rdCreamInto(b, 0.05, y - 0.02, 0, 0.34); b.sph(0.12, RDCHOC.straw, 0.05, y + 0.5, 0, 1, 1, 1, { seg: 8 });
 });
 def('rdChocBlock', 'low', 2.2, 0.72, 0.7, (b) => {
   // one length of a bar of chocolate that lies right across the boards, iced along the top
   for (let i = 0; i < 3; i++) b.box(0.72, 0.56, 0.6, i % 2 ? MILK_L : MILK, -0.73 + i * 0.73, 0.28, 0).box(0.48, 0.34, 0.7, i % 2 ? 0xa86a38 : MILK_L, -0.73 + i * 0.73, 0.28, 0);
-  b.box(2.2, 0.13, 0.7, CHOC.pink, 0, 0.6, 0);
-  for (let i = 0; i < 6; i++) b.sph(0.13, CHOC.pink, -0.92 + i * 0.37, 0.54 - (i % 3) * 0.05, 0.33, 1.1, 1.3 + (i % 2) * 0.5, 0.45, { seg: 7 }).box(0.05, 0.05, 0.16, [CHOC.cream, FOIL, CHOC.teal][i % 3], -0.9 + i * 0.36, 0.68, ((i * 7) % 5 - 2) * 0.1, 0, i, 0, { sharp: true });
+  b.box(2.2, 0.13, 0.7, RDCHOC.pink, 0, 0.6, 0);
+  for (let i = 0; i < 6; i++) b.sph(0.13, RDCHOC.pink, -0.92 + i * 0.37, 0.54 - (i % 3) * 0.05, 0.33, 1.1, 1.3 + (i % 2) * 0.5, 0.45, { seg: 7 }).box(0.05, 0.05, 0.16, [RDCHOC.cream, FOIL, RDCHOC.teal][i % 3], -0.9 + i * 0.36, 0.68, ((i * 7) % 5 - 2) * 0.1, 0, i, 0, { sharp: true });
 });
 def('rdPress', 'tall', 1.95, 3.3, 1.5, (b) => {
   // a stamping press from the chocolate works: a stout pink frame with a hopper on top; the head that thumps up and down in it is rdStamp
-  const F = CHOC.teal, FD = 0x2a9a9c, SV = 0xe8eef4;
+  const F = RDCHOC.teal, FD = 0x2a9a9c, SV = 0xe8eef4;
   b.box(1.9, 0.3, 1.4, FD, 0, 0.15, 0).box(1.4, 0.12, 1.1, SV, 0, 0.34, 0).box(1.0, 0.1, 0.86, MILK, 0, 0.42, 0);
   for (const sx of [-1, 1]) { b.box(0.26, 2.5, 0.7, F, sx * 0.82, 1.5, -0.1).box(0.12, 2.2, 0.76, SV, sx * 0.7, 1.45, -0.1); for (let i = 0; i < 4; i++) b.sph(0.06, FOIL, sx * 0.82, 0.6 + i * 0.6, 0.27, 1, 1, 0.6, { seg: 6 }); }
-  b.box(1.95, 0.46, 1.0, F, 0, 2.7, -0.05).box(1.99, 0.1, 1.04, CHOC.cream, 0, 2.5, -0.05);
-  b.cyl(0.66, 0.36, 0.42, CHOC.pink, 0, 3.08, -0.05, 0, 0, 0, { seg: 14 }).cyl(0.6, 0.6, 0.06, MILK, 0, 3.28, -0.05, 0, 0, 0, { seg: 14 });
+  b.box(1.95, 0.46, 1.0, F, 0, 2.7, -0.05).box(1.99, 0.1, 1.04, RDCHOC.cream, 0, 2.5, -0.05);
+  b.cyl(0.66, 0.36, 0.42, RDCHOC.pink, 0, 3.08, -0.05, 0, 0, 0, { seg: 14 }).cyl(0.6, 0.6, 0.06, MILK, 0, 3.28, -0.05, 0, 0, 0, { seg: 14 });
   for (const [sx, c] of [[-0.6, 0xff5a5a], [0, 0xffd23f], [0.6, 0x7fe07a]]) b.sph(0.12, c, sx, 2.73, 0.46, 1, 1, 0.5, { seg: 8, glow: true, grad: 1 });
 });
 def('rdStamp', 'deco', 1.2, 0.8, 1.0, (b) => {
   // the head of the press: a jolly pink stamp on a piston
-  b.box(1.16, 0.34, 0.98, CHOC.pink, 0, 0.28, 0).box(1.22, 0.12, 1.04, CHOC.cream, 0, 0.1, 0).cyl(0.2, 0.24, 0.9, 0xe8eef4, 0, 0.85, 0, 0, 0, 0, { seg: 12 });
+  b.box(1.16, 0.34, 0.98, RDCHOC.pink, 0, 0.28, 0).box(1.22, 0.12, 1.04, RDCHOC.cream, 0, 0.1, 0).cyl(0.2, 0.24, 0.9, 0xe8eef4, 0, 0.85, 0, 0, 0, 0, { seg: 12 });
   rdFaceInto(b, 0, 0.3, 0.5, 0.72);
 });
 
@@ -1505,6 +1505,95 @@ def('crow', 'deco', 2.4, 1.0, 1.5, (b) => {
     for (let i = 0; i < 4; i++) b.sph(0.18, 0x1b1b24, sx * (0.92 + i * 0.1), 0.005, 0.28 - i * 0.2, 1.3, 0.1, 0.5, { seg: 6 });
   }, wingAt: [0.2, 0.1, 0],
 });
+
+// Moo Town's showpieces (Version 46).
+// A cow's head looking along +z, about 1 s across; (x, y, z) is its middle.
+export function rdCowHeadInto(b, x, y, z, s = 1, o = {}) {
+  const B = o.brown ? COW_BR : COW_B;
+  b.at(x, y, z, o.ry || 0, () => {
+    b.sph(0.42, COW_W, 0, 0, 0, 1, 1, 0.92, { seg: 14 }).sph(0.21, B, 0.2, 0.12, 0.23, 1, 1.15, 0.62, { seg: 9 }).sph(0.31, COW_P, 0, -0.17, 0.3, 1.15, 0.72, 0.72, { seg: 12 }).sph(0.13, B, 0, 0.4, 0.08, 1.4, 0.7, 1, { seg: 8 });
+    for (const sx of [-1, 1]) {
+      if (o.sleepy) b.tor(0.07, 0.02, 0x2a1a1e, sx * 0.17, 0.12, 0.375, 0, 0, PI, { arc: PI, seg: 7, tseg: 4 });
+      else b.sph(0.1, 0xffffff, sx * 0.17, 0.12, 0.34, 1, 1.2, 0.5, { seg: 9, grad: 1 }).sph(0.055, 0x1b1f24, sx * 0.155, 0.11, 0.39, 1, 1.15, 0.4, { seg: 7, grad: 1 }).sph(0.02, 0xffffff, sx * 0.14, 0.14, 0.415, 1, 1, 0.6, { seg: 5, grad: 1 });
+      b.sph(0.035, 0xa8505a, sx * 0.11, -0.1, 0.515, 1, 1.3, 0.5, { seg: 6 }).sph(0.17, sx > 0 ? B : COW_W, sx * 0.5, 0.1, -0.02, 1.4, 0.6, 0.5, { seg: 9 }).sph(0.1, COW_P, sx * 0.51, 0.1, 0.04, 1.3, 0.5, 0.4, { seg: 7 });
+      b.add(...rdTube([[sx * 0.2, 0.36, 0], [sx * 0.33, 0.47, 0], [sx * 0.34, 0.62, 0]], (t) => 0.075 * (1 - 0.75 * t), 6, [HORN], 0, 1));
+    }
+    b.tor(0.12, 0.022, 0x8a3a46, 0, -0.22, 0.51, 0.2, 0, PI, { arc: PI, seg: 8, tseg: 4 });
+  }, s);
+}
+// A bale of hay with straw sticking out of it and two bands of twine; (x, y, z) is the middle of its base.
+export function rdBaleInto(b, w, h, d, x, y, z, ry = 0) {
+  b.at(x, y, z, ry, () => {
+    b.box(w, h, d, 0xe8b93e, 0, h / 2, 0);
+    for (let j = 0; j < 4; j++) for (const sz of [-1, 1]) b.box(w * 0.94, h * 0.1, 0.05, j % 2 ? 0xf5d368 : 0xcf9c2c, ((j * 3) % 2) * 0.03, h * (0.16 + j * 0.23), sz * d / 2, 0, 0, (j % 2 ? 1 : -1) * 0.02, { sharp: true });
+    for (const sx of [-1, 1]) b.box(0.07, h + 0.05, d + 0.07, 0xc8452f, sx * w * 0.27, h / 2, 0, 0, 0, 0, { sharp: true });
+    for (let i = 0; i < 10; i++) { const u = (i / 9 - 0.5) * w * 0.9; b.cone(0.035, 0.26, i % 2 ? 0xf5d368 : 0xe8b93e, u, h + 0.05, ((i * 5) % 4 - 1.5) * d * 0.2, (i % 3 - 1) * 0.7, 0, (i % 2 ? 1 : -1) * 0.6, { seg: 3 }).cone(0.03, 0.22, 0xf5d368, u, h * (0.2 + 0.16 * (i % 5)), d / 2 + 0.05, 1.2, 0, (i % 3 - 1) * 0.5, { seg: 3 }); }
+  });
+}
+def('rdCowBath', 'low', 1.7, 1.05, 1.1, (b) => {
+  // bath time: a calf up to the chin in bubbles, in a claw-footed tub, with a rubber duck
+  b.at(0, 0, 0, 0, () => {
+    b.sph(0.8, 0x4fb4ee, 0, 0.5, 0, 1, 0.5, 0.66, { seg: 16, t: 1 }).add(new THREE.TorusGeometry(0.78, 0.075, 6, 26), 0xffffff, 0, 0.6, 0, PI / 2, 0, 0, 1, 0.68, 1);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.sph(0.11, 0xffc83a, sx * 0.48, 0.09, sz * 0.3, 1, 0.9, 1.2, { seg: 7 });
+    for (let i = 0; i < 17; i++) { const a = i * 2.4, r = 0.12 + (i / 17) * 0.52; b.sph(0.15 + (i % 3) * 0.03, i % 4 === 3 ? 0xd9f1ff : 0xffffff, Math.cos(a) * r * 1.15, 0.64 + (i % 2) * 0.05, Math.sin(a) * r * 0.66, 1, 0.9, 1, { seg: 6 }); }
+    rdCowHeadInto(b, -0.2, 0.86, 0.02, 0.56); b.sph(0.13, 0xffffff, -0.2, 1.1, 0.02, 1.3, 0.8, 1, { seg: 7 });
+    b.sph(0.13, 0xffd23f, 0.45, 0.8, 0.14, 1.25, 0.9, 1, { seg: 8 }).sph(0.095, 0xffd23f, 0.55, 0.94, 0.14, 1, 1, 1, { seg: 8 }).cone(0.045, 0.1, 0xff7a2a, 0.67, 0.92, 0.14, 0, 0, -PI / 2, { seg: 5 });
+    b.cyl(0.04, 0.04, 0.34, 0xffc83a, 0.76, 0.78, -0.12, 0, 0, 0, { seg: 6 }).cyl(0.04, 0.04, 0.24, 0xffc83a, 0.66, 0.95, -0.12, 0, 0, PI / 2, { seg: 6 });
+  });
+});
+def('rdHayNap', 'tall', 1.85, 2.9, 1.4, (b) => {
+  // bales of hay stacked up, with one of the calves fast asleep on the top
+  rdBaleInto(b, 1.75, 0.82, 1.2, 0, 0, 0, 0.04); rdBaleInto(b, 1.55, 0.78, 1.1, 0.05, 0.82, 0, -0.1); rdBaleInto(b, 1.35, 0.42, 1.0, -0.03, 1.6, 0, 0.08);
+  b.sph(0.42, COW_W, 0.16, 2.26, -0.1, 1.35, 0.72, 0.9, { seg: 12 }).sph(0.2, COW_B, 0.4, 2.42, 0.06, 1, 0.8, 0.9, { seg: 8 });
+  for (const sx of [-1, 1]) b.cap(0.09, 0.2, COW_W, sx * 0.34 + 0.06, 2.06, 0.42, PI / 2, 0, 0, { seg: 6 }).sph(0.1, HOOF, sx * 0.34 + 0.06, 2.06, 0.6, 1, 1, 1, { seg: 7 });
+  rdCowHeadInto(b, -0.16, 2.34, 0.28, 0.78, { sleepy: true });
+  b.cyl(0.4, 0.4, 0.05, 0xf5d368, -0.16, 2.68, 0.2, -0.25, 0, 0.1, { seg: 12 }).cyl(0.2, 0.24, 0.2, 0xf5d368, -0.16, 2.78, 0.18, -0.25, 0, 0.1, { seg: 10 }).cyl(0.245, 0.245, 0.06, 0xd2302c, -0.16, 2.72, 0.19, -0.25, 0, 0.1, { seg: 10 });
+});
+def('rdShake', 'tall', 1.6, 3.2, 1.5, (b) => {
+  // the milk bar's biggest milkshake, in a tall glass with a face on it
+  b.cyl(0.6, 0.68, 0.14, 0xffffff, 0, 0.07, 0, 0, 0, 0, { seg: 16 }).cyl(0.72, 0.5, 1.9, 0xff9cc0, 0, 1.1, 0, 0, 0, 0, { seg: 20 }).cyl(0.62, 0.52, 0.5, 0xffc9dc, 0, 0.42, 0, 0, 0, 0, { seg: 20 }).tor(0.73, 0.06, 0xffffff, 0, 2.05, 0, PI / 2, 0, 0, { seg: 20, tseg: 6 });
+  for (let i = 0; i < 10; i++) b.box(0.09, 1.7, 0.05, 0xffd6e4, Math.cos(i * 0.628 + 0.3) * 0.64, 1.12, Math.sin(i * 0.628 + 0.3) * 0.64, 0, PI / 2 - i * 0.628 - 0.3, 0, { sharp: true });
+  rdCreamInto(b, 0, 2.0, 0, 0.66, 0xffffff); b.sph(0.17, 0xe5283b, 0.05, 3.0, 0, 1, 1, 1, { seg: 9 });
+  b.add(...rdTube([[0.3, 2.1, -0.1], [0.42, 2.6, -0.12], [0.55, 3.0, -0.14], [0.85, 3.12, -0.16]], () => 0.075, 8, [0xd2302c, 0xffffff], 9));
+  for (let i = 0; i < 9; i++) b.box(0.05, 0.05, 0.15, [0x5ab0f0, 0xffd23f, 0x7bd06a][i % 3], Math.cos(i * 0.7) * 0.46, 2.36 + (i % 2) * 0.12, Math.sin(i * 0.7) * 0.46, 0.4, i, 0, { sharp: true });
+  rdFaceInto(b, 0, 1.4, 0.655, 1.25, { cheek: 0xff5f8f });
+});
+def('rdMilky', 'tall', 1.5, 2.95, 1.5, (b) => {
+  // an enormous bottle of milk, very pleased with itself, in a cow-patch jersey
+  b.cyl(0.66, 0.7, 1.75, 0xfffdf6, 0, 0.88, 0, 0, 0, 0, { seg: 20 }).cyl(0.31, 0.66, 0.6, 0xfffdf6, 0, 2.03, 0, 0, 0, 0, { seg: 20 }).cyl(0.31, 0.31, 0.3, 0xfffdf6, 0, 2.45, 0, 0, 0, 0, { seg: 16 });
+  b.cyl(0.4, 0.42, 0.24, 0xd2302c, 0, 2.7, 0, 0, 0, 0, { seg: 16 }).cyl(0.3, 0.36, 0.1, 0xf0564a, 0, 2.86, 0, 0, 0, 0, { seg: 16 });
+  for (const [a, y, r] of [[-0.95, 0.5, 0.3], [0.85, 0.42, 0.24], [2.2, 1.1, 0.3], [-2.2, 0.9, 0.34], [1.2, 1.5, 0.22], [-1.35, 1.45, 0.2], [3.3, 0.45, 0.25]]) b.sph(r, COW_B, Math.sin(a) * 0.6, y, Math.cos(a) * 0.6, 1, 1.1, 1, { seg: 8 });
+  b.cyl(0.72, 0.72, 0.16, 0x4f9fe8, 0, 1.78, 0, 0, 0, 0, { seg: 20 }).cyl(0.1, 0.15, 0.22, 0xffc83a, 0, 1.62, 0.74, 0, 0, 0, { seg: 9 });
+  rdFaceInto(b, 0, 1.2, 0.665, 1.35);
+});
+def('rdScareCow', 'tall', 1.95, 3.05, 1.0, (b) => {
+  // a scarecow in a patched red coat, with a robin on his arm (he scares nobody)
+  b.cyl(0.09, 0.11, 1.1, 0x8a5a3c, 0, 0.5, -0.06, 0, 0, 0, { seg: 7 }).sph(0.42, 0x7fbf4a, 0, 0, 0, 1.2, 0.3, 1, { seg: 9 });
+  b.cyl(0.36, 0.56, 1.0, 0xd2302c, 0, 1.36, 0, 0, 0, 0, { seg: 12 }).box(0.3, 0.3, 0.06, 0x4f9fe8, -0.2, 1.2, 0.46, -0.18, 0, 0.12).box(0.24, 0.24, 0.06, 0xffc83a, 0.22, 1.5, 0.41, -0.18, 0, -0.2);
+  b.cap(0.17, 1.35, 0xd2302c, 0, 1.72, 0, 0, 0, PI / 2, { seg: 9 }).tor(0.32, 0.09, 0xffc83a, 0, 1.92, 0, PI / 2, 0, 0, { seg: 12, tseg: 6 });
+  for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) b.cone(0.05, 0.34, i % 2 ? 0xf5d368 : 0xe8b93e, sx * 0.92, 1.72 + (i - 2.5) * 0.05, (i % 3 - 1) * 0.07, 0, 0, sx * -(PI / 2) + (i - 2.5) * 0.24, { seg: 4 });
+  for (let i = 0; i < 9; i++) b.cone(0.06, 0.36, i % 2 ? 0xf5d368 : 0xe8b93e, Math.cos(i * 0.7) * 0.46, 0.78, Math.sin(i * 0.7) * 0.46, PI, 0, 0, { seg: 4 });
+  rdCowHeadInto(b, 0, 2.28, 0.06, 0.9);
+  b.cyl(0.62, 0.62, 0.06, 0xf5d368, 0, 2.62, 0, -0.1, 0, 0.08, { seg: 14 }).cyl(0.26, 0.34, 0.3, 0xf5d368, -0.02, 2.78, 0, -0.1, 0, 0.08, { seg: 12 }).cyl(0.345, 0.345, 0.09, 0x4f9fe8, 0, 2.68, 0, -0.1, 0, 0.08, { seg: 12 });
+  b.sph(0.14, 0x8a6a4a, 0.66, 2.02, 0, 1, 1, 1.1, { seg: 8 }).sph(0.1, 0xe8542f, 0.66, 2.0, 0.07, 1, 1, 0.8, { seg: 7 }).cone(0.03, 0.09, 0x2a2420, 0.66, 2.06, 0.18, PI / 2, 0, 0, { seg: 4 });
+});
+def('rdHayHop', 'low', 1.8, 0.78, 0.95, (b) => {
+  // a bale to hop over, with daisies on it
+  rdBaleInto(b, 1.7, 0.68, 0.85, 0, 0, 0, 0);
+  for (const [x, z] of [[-0.5, 0.2], [0.1, 0.28], [0.56, 0.14]]) { for (let k = 0; k < 5; k++) b.sph(0.065, 0xffffff, x + Math.cos(k * 1.26) * 0.09, 0.73, z + Math.sin(k * 1.26) * 0.09, 1, 0.5, 1, { seg: 5 }); b.sph(0.055, 0xffb92a, x, 0.76, z, 1, 0.7, 1, { seg: 5 }); }
+});
+// The Moo Town parade: the bandleader with her baton, a drummer, a tuba player and flag wavers, all marching towards Robyn down the outside lanes.
+const rdMarcher = (b, k) => {
+  const P = [{ top: 0xd2302c, kind: 'jumper' }, { top: 0x3f7fd0, kind: 'jumper', brown: true }, { top: 0xffc83a, kind: 'dress' }, { top: 0x3fae5a, kind: 'dungarees' }][k];
+  cowInto(b, 0, 0, 0, 0, 0.98, { ...P, arm: k === 0 || k === 3 });
+  // a tall bandsman's hat with a plume
+  b.cyl(0.27, 0.23, 0.42, P.top, 0, 2.4, 0.02, 0, 0, 0, { seg: 12 }).cyl(0.29, 0.29, 0.08, 0xffc83a, 0, 2.24, 0.02, 0, 0, 0, { seg: 12 }).box(0.36, 0.05, 0.2, 0x2a2420, 0, 2.22, 0.27, 0.2, 0, 0).sph(0.12, 0xffffff, 0, 2.74, 0.02, 0.8, 1.6, 0.8, { seg: 7 }).sph(0.07, 0xffc83a, 0, 2.42, 0.28, 1, 1, 0.5, { seg: 6 });
+  if (k === 0) b.cyl(0.035, 0.035, 1.0, 0xffffff, 0.84, 2.2, 0.1, 0.3, 0, 0.5, { seg: 6 }).sph(0.12, 0xffc83a, 0.6, 2.64, 0.24, 1, 1, 1, { seg: 8 });
+  else if (k === 1) { b.cyl(0.52, 0.52, 0.42, 0xd2302c, 0, 1.06, 0.66, PI / 2, 0, 0, { seg: 16 }).cyl(0.5, 0.5, 0.45, 0xfff6e0, 0, 1.06, 0.66, PI / 2, 0, 0, { seg: 16 }).tor(0.52, 0.05, 0xffc83a, 0, 1.06, 0.88, 0, 0, 0, { seg: 16, tseg: 5 }); for (let i = 0; i < 4; i++) b.sph(0.13, COW_B, Math.cos(i * 1.7 + 0.5) * 0.28, 1.06 + Math.sin(i * 1.7 + 0.5) * 0.28, 0.88, 1.2, 1, 0.12, { seg: 7 }); for (const sx of [-1, 1]) b.cap(0.085, 0.4, 0x3f7fd0, sx * 0.56, 1.35, 0.32, 0.9, 0, sx * 0.3, { seg: 6 }).sph(0.11, 0xffffff, sx * 0.6, 1.1, 0.62, 1, 1, 1, { seg: 7 }); }
+  else if (k === 2) { b.add(...rdTube([[0.1, 1.72, 0.5], [0.5, 1.4, 0.56], [0.3, 0.9, 0.52], [-0.3, 0.95, 0.5], [-0.5, 1.5, 0.4], [-0.5, 2.1, 0.34], [-0.46, 2.4, 0.4]], (t) => 0.06 + 0.12 * t * t, 8, [0xffc83a])).cone(0.44, 0.5, 0xffd86a, -0.44, 2.62, 0.44, PI + 0.25, 0, 0, { seg: 14 }).cap(0.085, 0.36, 0xffc83a, 0.5, 1.4, 0.3, 0.9, 0, 0.3, { seg: 6 }); }
+  else { b.cyl(0.03, 0.03, 1.5, 0x8a5a3c, 0.84, 2.4, 0.02, 0, 0, 0, { seg: 5 }).box(0.04, 0.5, 0.8, 0xfffaf2, 0.84, 2.86, 0.42, 0, 0, 0); for (const [y, z, r] of [[2.92, 0.3, 0.12], [2.74, 0.55, 0.1], [2.98, 0.65, 0.08]]) b.sph(r, COW_B, 0.84, y, z, 0.3, 1, 1, { seg: 6 }); }
+};
+for (let k = 0; k < 4; k++) def('rdMarch' + k, 'tall', 1.5, 2.9, 1.3, (b) => rdMarcher(b, k));
 
 // ---------- the Land of Mirrors ----------
 export const MGOLD = 0xf2c230, MGOLD_D = 0xc9962a, MSILV = 0xe2eaf4, PEARL = 0xfbf6ff, GEMS = [0xff8fc8, 0x8fe6ff, 0xfff3a8, 0xc8a8ff, 0x9ff5c8];
@@ -4712,7 +4801,7 @@ export const TALL_TYPES = {
   14: ['striker', 'balloonCart', 'ticketBooth', 'carStack', 'popcorn', 'striker'],
   15: ['rdCoral', 'divingSuit', 'miniSub', 'rdJelly', 'fishTank', 'rdAnchor', 'rdJellyPink'],
   16: ['rdFountain', 'chocBunny', 'rdEgg', 'rdBiscuits', 'cakeSlice', 'rdEgg'],
-  17: ['bigBottle', 'hayStack', 'scareCow', 'milkFloat', 'butterChurn', 'bigBottle'],
+  17: ['rdMilky', 'rdHayNap', 'rdScareCow', 'milkFloat', 'rdShake', 'rdHayNap'],
   18: ['standMirror', 'mirrorPillar', 'wonkyMirror', 'prismTower', 'vanity', 'standMirror'],
   19: ['statueBust', 'bigVase', 'armour', 'easel', 'mummyCase', 'bigVase'],
   20: ['grandClock', 'pillowTower', 'bigTeddy', 'moonLamp', 'wardrobe', 'pillowTower'],
@@ -4741,7 +4830,7 @@ export const LOW_BY_ZONE = {
   14: ['coasterCar', 'turnstile', 'duckTub', 'coasterCar', 'barrier', 'duckTub'],
   15: ['rdClam', 'rdHermit', 'rdStarfish'],
   16: ['rdChocBar', 'truffleBox', 'cocoaMug', 'cookies', 'rdChocBar', 'cocoaMug'],
-  17: ['churns', 'hay', 'milkCrate', 'trough', 'cheese', 'churns'],
+  17: ['churns', 'rdHayHop', 'milkCrate', 'rdCowBath', 'cheese', 'rdCowBath'],
   18: ['handMirror', 'gemPile', 'glassBricks', 'miniBall', 'gemPile', 'handMirror'],
   19: ['ropeBarrier', 'displayCase', 'dinoEggs', 'noTouch', 'artCrate', 'ropeBarrier'],
   20: ['pillowPile', 'sleepyTeddy', 'slippers', 'nightLight', 'toyBlocks', 'pillowPile'],

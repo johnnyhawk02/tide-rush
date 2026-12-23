@@ -75,6 +75,6 @@ export const RIDES = {
 // The colours of the boards (DECKS in index.js). The picture of the planks is mid-brown, so pale boards need a tint brighter than white.
 const glow = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 export const RIDES_DECK = {
-  15: { tint: glow(0x9fdce8, 1.45), grey: 0.9, seam: 0xff8a7a },
-  16: { tint: glow(0xffe2c4, 1.75), grey: 0.9, seam: 0xa8562e },
+  15: { tint: glow(0xa8e0ea, 1.7), grey: 0.9, seam: 0xff8a7a },
+  16: { tint: glow(0xffb4bc, 1.9), grey: 0.9, seam: 0x6a3a2a },
 };
