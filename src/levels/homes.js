@@ -71,8 +71,33 @@ const agility = {
   },
 };
 
+// ---------- Pixel World: mind the paws! ----------
+// Big Pixel is playing. Her giant paws reach over the garden wall and pat down on the boards, one side and then the other, and her tail lies right across
+// them to be hopped over. Every paw is down well over a second before Robyn gets there, and a line of shells shows the lane it has left free.
+const reach = (at, v, x, sd) => ({ type: 'custom', update(o, dt, t, dist) {
+  const u = (at - dist) / v, p = smooth01((2.45 - u) / 0.65), pat = u < 1.8 && u > 1.2 ? Math.abs(Math.sin((1.8 - u) / 0.6 * Math.PI * 2)) * 0.22 : 0;
+  o.x = x + sd * (1 - p) * 11; o.mesh.position.set(o.x, Math.sin(p * Math.PI) * 1.5 + (p >= 1 ? pat : 0), -o.s); o.mesh.visible = p > 0.01 && dist < at + 2.6;      // (gone once she is past, so that it never blocks the view from behind)
+} });
+const paws = {
+  name: 'Mind the paws!', secs: 4.4, after: 200, withShow: true,
+  make(track, { s, safe, rng, v, jumpLen }) {
+    const U = Math.max(v * 0.92, 13), a = safe === 0 ? (rng() < 0.5 ? -1 : 1) : safe, rows = [], at = (k) => s + U * k, by = 1.3;      // (by: a paw is nearly two metres deep, so stay in the lane until it is passed)
+    const put = (name, l, k, sd) => { const o = track.spawnObstacle(name, l, at(k), { mover: reach(at(k), v, laneX(l), sd) }); o.x = laneX(l) + sd * 11; o.mesh.position.x = o.x; o.mesh.visible = false; o.mesh.rotation.y = sd > 0 ? 0 : Math.PI; };
+    const long = (sd, k) => { put('giantPaw', 0, k, sd); put('pawRibbon', sd, k, sd); };      // a paw on the middle lane, its leg across the side one
+    const tail = (sd, k) => { for (const l of [-1, 0, 1]) { const o = track.spawnObstacle(l === 0 ? 'giantTail' : l === sd ? 'giantTailEnd' : 'giantTailTip', l, at(k), { mover: { type: 'custom', update(o, dt, t) { o.mesh.position.y = Math.max(0, Math.sin(t * 2.6)) * 0.05; } } }); o.mesh.rotation.y = l < 0 ? Math.PI : 0; } };
+    long(-a, 0); rows.push({ s: at(0) + by, safe: a });
+    put('giantPaw', -1, 1, -1); put('giantPaw', 1, 1, 1); rows.push({ s: at(1) + by, safe: 0 });
+    tail(a, 2); rows.push({ s: at(2), safe: 0, needJump: true });
+    long(a, 3); rows.push({ s: at(3) + by, safe: -a });
+    tail(-a, 4); rows.push({ s: at(4), safe: -a, needJump: true });
+    track.coinsLine(a, at(0) - 8, at(0) + 1); track.coinsLine(0, at(1) - 6, at(1) + 1); track.coinsArc(0, at(2), jumpLen * 0.9); track.coinsLine(-a, at(3) - 6, at(3) + 1); track.coinsArc(-a, at(4), jumpLen * 0.9); track.addCoin(laneX(-a), 2.9, at(4) + 0.3, true);
+    return { rows, extra: 2 };
+  },
+};
+
 export const HOMES = {
   31: agility,
+  32: paws,
   33: parade,
 };
 
@@ -80,5 +105,6 @@ export const HOMES = {
 export const HOMES_DECK = {
   30: { grey: 0.8, tint: 0xf4e6cc, seam: 0xb03a2a },
   31: { grey: 0.9, tint: new THREE.Color(0.88, 1.2, 1.66), seam: 0xe8503c },     // painted seaside blue, with collar-red strips
+  32: { grey: 0.9, tint: new THREE.Color(1.3, 1.08, 1.75), seam: 0x1fa098 },     // soft lilac boards with teal strips, like Pixel's cushion and collar
   33: { grey: 0.85, tint: 0xccccff, seam: 0xf0508f },     // slate blue boards in the evening light, with rock-pink strips
 };

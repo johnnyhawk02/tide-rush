@@ -3987,67 +3987,104 @@ const ballBalloon = () => prefab('ballBalloon', () => {
 // Pixel the cat's own world: a cottage garden at golden hour. Grass and a low brick garden wall either side of the boards,
 // flower beds and stepping stones, and in each stretch something a cat would love: a cottage with a cat flap and cats on
 // the roof, a goldfish pond, a great cat tree, a heap of giant balls of wool, a fort made of cardboard boxes.
-const pixelGroundInto = (b, rng, clear) => {
+const PXG = { a: 0x96b064, b: 0x809e56, deep: 0x67804a, leaf: [0x6d8a4c, 0x90a65c], pink: [0xe88fb8, 0xffc4dc], stone: 0xe0d0c4, stoneD: 0xb8a49c };
+// a stem of lavender in flower: a clump of them makes a bed that glows in the evening sun
+const lavenderInto = (b, x, z, s) => { b.add(new THREE.IcosahedronGeometry(0.3 * s), 0x7f9a68, x, 0.16 * s, z, 0, x, 0, 1.2, 0.8, 1.2); for (let i = 0; i < 6; i++) { const a = i * 1.05 + x, q = i ? 0.2 * s : 0; b.add(new THREE.ConeGeometry(0.07 * s, 0.46 * s, 4), i % 2 ? 0x9a78d8 : 0xb89af0, x + Math.cos(a) * q, 0.55 * s + (i % 3) * 0.06, z + Math.sin(a) * q, Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); } };
+// a rose bush, round and full of flowers
+const roseInto = (b, x, z, s, c) => { b.add(new THREE.IcosahedronGeometry(0.5 * s, 1), 0x5f8a4c, x, 0.36 * s, z, 0, z, 0, 1.1, 0.85, 1.1); for (let i = 0; i < 9; i++) { const a = i * 2.4, u = 0.95 - i * 0.09, q = Math.sqrt(1 - u * u); b.add(new THREE.IcosahedronGeometry(0.12 * s), i % 3 === 2 ? shadeHex(c, 1.25) : c, x + Math.cos(a) * q * 0.54 * s, (0.36 + u * 0.43) * s, z + Math.sin(a) * q * 0.54 * s, a, a, 0); } };
+const pixelGroundInto = (b, rng, clear, k) => {
   for (const sd of [-1, 1]) {
-    b.box(46, 3.6, CHUNK, PXW.grass, sd * (DECK_HALF + 23), -1.82, -CHUNK / 2);
-    for (let i = 0; i < 20; i++) b.box(0.34, 0.18, 1.9, i % 2 ? 0xfff4e4 : 0xe8dcc8, sd * (DECK_HALF + 0.17), 0.03, -1 - i * 2);
-    // a low brick garden wall along the edge, capped with stone, with a cat asleep on it here and there
-    b.box(0.5, 0.6, CHUNK, PXW.brick, sd * (DECK_HALF + 0.9), 0.3, -CHUNK / 2, 0, 0, 0, { grad: 0.8 }).box(0.62, 0.1, CHUNK, 0xe8dcc8, sd * (DECK_HALF + 0.9), 0.65, -CHUNK / 2);
-    for (let i = 0; i < 8; i++) b.box(0.52, 0.03, 0.03, PXW.brickD, sd * (DECK_HALF + 0.9), 0.15 + (i % 3) * 0.15, -2.5 - i * 4.8);
-    if (rng() < 0.7) catInto(b, sd * (DECK_HALF + 0.9), 0.7, -8 - rng() * 24, 0.55, { asleep: true, coat: ['ginger', 'grey', 'pixel', 'cream'][Math.floor(rng() * 4)], ry: sd * PI / 2 });
-    for (let i = 0; i < 9; i++) b.sph(1, i % 2 ? PXW.grassL : PXW.grassD, sd * (DECK_HALF + 2.5 + rng() * 24), -0.04, -rng() * CHUNK, 1.5 + rng() * 2.6, 0.07, 1 + rng() * 2, { seg: 7 });
-    // flower beds of lavender and roses along the wall
-    for (let i = 0; i < 22; i++) { const x = sd * (DECK_HALF + 1.6 + rng() * 2.2), z = -rng() * CHUNK; if (!clear(x, z)) b.sph(0.14 + rng() * 0.08, [PXW.lav, PXW.blossom, 0xffffff, 0xff6f8f][i % 4], x, 0.25 + rng() * 0.2, z, 1, 1.2, 1, { seg: 5 }); }
-    for (let i = 0; i < 12; i++) { const x = sd * (DECK_HALF + 1.8 + rng() * 2), z = -rng() * CHUNK; if (!clear(x, z)) b.sph(0.3, PXW.grassD, x, 0.12, z, 1.3, 0.7, 1, { seg: 6 }); }
-    // stepping stones wandering off across the lawn
-    for (let i = 0; i < 6; i++) { const x = sd * (DECK_HALF + 4 + i * 1.3 + Math.sin(i * 1.1) * 0.6), z = -10 - i * 1.4 - (sd > 0 ? 14 : 0); if (!clear(x, z)) b.cyl(0.42, 0.46, 0.08, 0xd8d0c0, x, 0.02, z, 0, 0, 0, { seg: 9 }); }
-    // green hills far off, and round trees in blossom
-    for (let i = 0; i < 2; i++) b.sph(15 + rng() * 5, i % 2 ? PXW.grassD : 0x7ab858, sd * (56 + rng() * 8), -2, -8 - i * 20 - rng() * 6, 1.2, 0.4 + rng() * 0.15, 1, { seg: 9, grad: 0.75 });
-    for (let i = 0; i < 3; i++) {
-      const x = sd * (24 + rng() * 14), z = -rng() * CHUNK, h = 1.6 + rng() * 0.6;
-      if (!clear(x, z)) b.cyl(0.1, 0.14, h, PXW.woodD, x, h / 2, z, 0, 0, 0, { seg: 6 }).sph(1.2, i % 2 ? PXW.blossom : 0xffd0e4, x, h + 0.9, z, 1, 0.9, 1, { seg: 9, grad: 0.8 });
+    b.box(46, 3.6, CHUNK, PXG.b, sd * (DECK_HALF + 23), -1.84, -CHUNK / 2, 0, 0, 0, { sharp: true });
+    // the lawn, cut in big soft squares like a picnic rug
+    for (let i = 0; i < 10; i++) for (let q = 0; q < 6; q++) if ((i + q) % 2) hmLay(b, sd * (4.84 + q * 4), sd * (8.84 + q * 4), -i * 4, -i * 4 - 4, 0, PXG.a);
+    hmLay(b, sd * 28.8, sd * 50, 0, -CHUNK, 0.01, 0x7a9450);
+    for (let i = 0; i < 20; i++) b.box(0.34, 0.18, 1.9, i % 2 ? 0xfff4e4 : 0xe0d2c4, sd * (DECK_HALF + 0.17), 0.03, -1 - i * 2, 0, 0, 0, { sharp: true });
+    // the garden wall: proper courses of bricks in warm mixed reds under a coping of rounded stones
+    const wx = DECK_HALF + 0.9, face = sd * (wx - 0.256);
+    b.box(0.5, 0.6, CHUNK, 0xa8604a, sd * wx, 0.3, -CHUNK / 2, 0, 0, 0, { sharp: true });
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 40; i++) { const z = -0.03 - i - (r % 2) * 0.5, z1 = Math.max(-CHUNK, z - 0.92), y = 0.03 + r * 0.19; b.flat(sd > 0 ? [[[face, y, z], [face, y + 0.16, z], [face, y + 0.16, z1]], [[face, y, z], [face, y + 0.16, z1], [face, y, z1]]] : [[[face, y, z], [face, y + 0.16, z1], [face, y + 0.16, z]], [[face, y, z], [face, y, z1], [face, y + 0.16, z1]]], [0xd08468, 0xc27458, 0xdc9674, 0xb86a54][(i * 7 + r * 3) % 4], 0, 0, 0, 0, 0, 0, HM_LAY); }
+    for (let i = 0; i < 20; i++) b.box(0.68, 0.12, 1.94, i % 2 ? 0xf0e2d0 : 0xe2d2c2, sd * wx, 0.66, -1 - i * 2, 0, 0, 0, { sharp: true });
+    // on the wall: a sleeping cat, and pots of flowers
+    const cz = sd > 0 ? -12 : -29; hmFar(b, 0.8, () => catInto(b, sd * wx, 0.72, cz, 1.05, { asleep: true, coat: ['ginger', 'grey', 'cream'][(k + (sd > 0 ? 0 : 1)) % 3], ry: -sd * 0.9 })); hmFar(b, 0.8, () => catInto(b, sd * wx, 0.72, cz - 13 * sd, 0.85, { coat: ['grey', 'cream', 'ginger'][(k + (sd > 0 ? 0 : 1)) % 3], ry: -sd * 0.8 }));
+    for (const z of [cz - 4 * sd, cz + 7 * sd]) { b.cyl(0.24, 0.17, 0.32, 0xd08058, sd * wx, 0.88, z, 0, 0, 0, { seg: 9 }).cyl(0.27, 0.27, 0.07, 0xe09468, sd * wx, 1.03, z, 0, 0, 0, { seg: 9 }).add(new THREE.IcosahedronGeometry(0.27), 0x6d8a4c, sd * wx, 1.14, z, 0, 0, 0, 1, 0.7, 1); for (let i = 0; i < 6; i++) hmBloom(b, sd * wx + Math.cos(i * 1.05) * 0.17, 1.33 + (i % 2) * 0.07, z + Math.sin(i * 1.05) * 0.17, 0.11, [0xff7f9f, 0xffffff][i % 2]); }
+    // behind it: a long bed of lavender with roses along it
+    for (let i = 0; i < 13; i++) { const z = -1.8 - i * 3; if (clear(sd * 7, z)) continue; if (i % 4 === 1) roseInto(b, sd * 6.7, z, 1.15, [0xe86a8a, 0xffd9a0, 0xfff0ec][(i + k) % 3]); else for (let q = 0; q < 2; q++) lavenderInto(b, sd * (6.5 + (q + i) % 2 * 0.55), z - q * 1.1, 1.05 + rng() * 0.2); }
+    // big flat stones winding over the lawn, with daisies between
+    const px = (z) => sd * (9.6 + Math.sin(z * PI / 20 + (sd > 0 ? 1 : 3.4)) * 1.2);
+    for (let i = 0; i < 25; i++) { const z = -0.8 - i * 1.6, x = px(z) + (i % 2 ? 0.16 : -0.16); if (clear(x, z)) continue; hmPatch(b, x, z + 0.05, 0.82, 0.66, 0.012, PXG.stoneD, 8); hmPatch(b, x, z, 0.76, 0.6, 0.03, i % 3 ? PXG.stone : 0xf0dcd0, 8); if (i % 6 === 3) { hmPatch(b, x, z, 0.16, 0.13, 0.04, PXG.stoneD, 7); for (const q of [-1, 0, 1]) hmPatch(b, x + q * 0.17, z - 0.24 + Math.abs(q) * 0.07, 0.07, 0.08, 0.04, PXG.stoneD, 6); } }
+    for (let i = 0; i < 13; i++) { const x = sd * (8 + rng() * 14), z = -rng() * CHUNK; if (Math.abs(x - px(z)) > 1.2 && !clear(x, z)) hmTuft(b, x, 0, z, 0.36 + rng() * 0.2, i % 2 ? 0x748f48 : 0xb0c070, i); }
+    for (let i = 0; i < 10; i++) { const x = sd * (8 + rng() * 12), z = -rng() * CHUNK; if (Math.abs(x - px(z)) > 1.2 && !clear(x, z)) hmBloom(b, x, 0.1, z, 0.13, i % 3 ? 0xffffff : 0xffb0d0, 0xffc928, 0.25); }
+    // blossom trees standing in pools of fallen petals
+    for (let i = 0; i < 4; i++) {
+      const x = sd * (12.5 + (i % 2) * 7 + rng() * 4), z = -5 - i * 9.6 - rng() * 3;
+      if (clear(x, z)) continue;
+      hmTree(b, x, z, 1.25 + rng() * 0.4, i % 3 === 2 ? PXG.leaf : PXG.pink, 7, 0x7a5444); if (i % 3 !== 2) for (let q = 0; q < 9; q++) hmPatch(b, x + Math.cos(q * 2.4) * (0.5 + q * 0.2), z + Math.sin(q * 2.4) * (0.5 + q * 0.2), 0.12, 0.09, 0.04, 0xffd0e4, 5);
+    }
+    // hills beyond, the nearer ones with two pointed tops, like a cat keeping very still
+    for (let i = 0; i < 2; i++) {
+      const hx = sd * (42 + rng() * 5), hz = -10 - i * 20;
+      b.sph(12, i % 2 ? 0x8ba45c : 0x7d9854, hx, -3.6, hz, 1.1, 0.45, 0.9, { seg: 10, grad: 0.8 }); if (i === (sd > 0 ? 0 : 1)) for (const q of [-1, 1]) b.cone(1.9, 3.4, 0x7d9854, hx - sd * 1.5, 2.4, hz + q * 3.4, q * 0.22, 0, 0, { seg: 7 });
+      b.sph(17 + rng() * 4, i % 2 ? 0x7a9468 : 0x8aa070, sd * (62 + rng() * 6), -3, hz - 6, 1.2, 0.55 + rng() * 0.15, 1, { seg: 10, grad: 0.75 });
     }
   }
 };
 // A cottage with a cat flap, a window box and two cats on the roof. It faces +z.
 const catCottageInto = (b) => {
-  const w = 5.6, h = 3.4, d = 4.2;
-  b.box(w, h, d, PXW.cream, 0, h / 2, 0, 0, 0, 0, { grad: 0.88 }).prism(w * 1.12, 2.4, d * 1.12, 0x8a5a9a, 0, h, 0, 0);
-  b.box(0.7, 1.6, 0.4, PXW.brick, 1.6, h + 1.4, -0.6).box(0.8, 0.1, 0.5, PXW.brickD, 1.6, h + 2.2, -0.6);
-  b.box(1.1, 2.0, 0.06, PXW.teal, -1.2, 1.0, d / 2 + 0.03).sph(0.06, PXW.gold, -0.8, 1.0, d / 2 + 0.08, 1, 1, 1, { seg: 5 });
-  b.box(0.5, 0.42, 0.04, PXW.tealD, -1.2, 0.26, d / 2 + 0.07).box(0.44, 0.36, 0.03, 0x2a2a33, -1.2, 0.26, d / 2 + 0.08);   // the cat flap
-  for (const wx of [1.1, 2.2]) b.box(0.9, 0.9, 0.05, 0xfff4d8, wx - 0.55, 2.1, d / 2 + 0.03, 0, 0, 0, { glow: true }).box(1.0, 0.08, 0.1, 0xffffff, wx - 0.55, 2.1, d / 2 + 0.06).box(0.08, 1.0, 0.1, 0xffffff, wx - 0.55, 2.1, d / 2 + 0.06);
-  b.box(2.3, 0.3, 0.4, PXW.wood, 1.1, 1.5, d / 2 + 0.2);
-  for (let i = 0; i < 7; i++) b.sph(0.13, [PXW.blossom, PXW.lav, 0xff6f8f][i % 3], 0.1 + i * 0.32, 1.75, d / 2 + 0.2, 1, 1, 1, { seg: 5 });
-  catInto(b, -1.4, h + 0.9, 0.9, 1.1, { ry: 0.2 });
-  catInto(b, 0.3, h + 1.8, 0.1, 0.9, { coat: 'ginger', asleep: true, ry: -0.4 });
-  catInto(b, 2.2, 1.65, d / 2 + 0.25, 0.55, { coat: 'grey', ry: 0.1 });
-  for (let i = 0; i < 4; i++) b.cyl(0.36, 0.36, 0.06, 0xd8d0c0, -1.2 + (i % 2) * 0.2, 0.03, d / 2 + 0.8 + i * 0.95, 0, 0, 0, { seg: 8 });
-  b.cyl(0.4, 0.3, 0.12, 0xffffff, -2.4, 0.06, d / 2 + 1.0, 0, 0, 0, { seg: 12 }).cyl(0.34, 0.34, 0.02, PXW.milk, -2.4, 0.12, d / 2 + 1.0, 0, 0, 0, { seg: 12 });
+  // a cottage that looks like a cat: pointed ears on the roof, two round lit windows for eyes, a pink nose and whiskers over the door
+  const w = 6.2, h = 3.5, d = 4.6, F = d / 2, R = 0x7a5aa8, R2 = 0x9474c0;
+  b.box(w + 0.4, 0.35, d + 0.4, 0xb8a49c, 0, 0.17, 0).box(w, h, d, 0xfff0dc, 0, h / 2 + 0.2, 0, 0, 0, 0, { grad: 0.86 }).prism(w, 2.9, d - 0.1, 0xfff0dc, 0, h + 0.2, 0, 0);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) b.box(0.26, h, 0.26, 0x8a5f4c, sx * w / 2, h / 2 + 0.2, sz * F);
+    for (let i = 0; i < 7; i++) { const t = (i + 0.5) / 7; b.box(0.72, 0.18, d + 1.0, i % 2 ? R : R2, sx * (0.2 + t * 3.4), H2(t), 0, 0, 0, -sx * 0.74, { sharp: true }); }
+    b.box(0.3, 4.7, 0.2, 0xffffff, sx * 1.72, h + 1.66, F + 0.42, 0, 0, sx * 0.75);
+    // the ears
+    b.cone(0.95, 1.9, R, sx * 2.1, h + 2.5, 0.4, 0, 0, -sx * 0.32, { seg: 4 }).cone(0.55, 1.2, 0xffa8c0, sx * 2.1, h + 2.35, 0.85, 0, 0, -sx * 0.32, { seg: 4 });
+    // eyes: round windows, warm light behind, with a slit of a glazing bar
+    b.cyl(0.82, 0.82, 0.12, 0x5a8a50, sx * 1.55, 2.75, F + 0.05, PI / 2, 0, 0, { seg: 18 }).cyl(0.68, 0.68, 0.14, 0xe8f08a, sx * 1.55, 2.75, F + 0.07, PI / 2, 0, 0, { seg: 18, glow: true, grad: 1 }).sph(0.3, 0x2a2a33, sx * 1.55, 2.75, F + 0.14, 0.45, 2.1, 0.2, { seg: 10 }).sph(0.1, 0xffffff, sx * 1.42, 3.05, F + 0.22, 1, 1, 0.4, { seg: 6 });
+    for (const k of [-1, 0, 1]) b.box(1.5, 0.07, 0.07, 0x8a5f4c, sx * 1.75, 1.72 + k * 0.17, F + 0.1, 0, 0, sx * k * 0.16);
+    // a tub of roses each side of the door
+    b.cyl(0.46, 0.36, 0.5, PXW.teal, sx * 1.75, 0.45, F + 0.7, 0, 0, 0, { seg: 10 }); b.at(sx * 1.75, 0.6, F + 0.7, 0, () => roseInto(b, 0, 0, 1, sx > 0 ? 0xe86a8a : 0xffd0dc));
+  }
+  function H2(t) { return h + 3.25 - t * 3.2; }
+  b.box(0.36, 0.3, d + 1.1, 0x5f4488, 0, h + 3.3, 0).sph(0.26, 0xff8fb0, 0, 2.35, F + 0.12, 1.4, 0.9, 0.6, { seg: 10 });
+  b.box(1.3, 1.75, 0.1, PXW.teal, 0, 1.05, F + 0.05).cyl(0.65, 0.65, 0.1, PXW.teal, 0, 1.9, F + 0.05, PI / 2, 0, 0, { seg: 16 }).tor(0.72, 0.09, 0xffffff, 0, 1.9, F + 0.09, 0, 0, 0, { arc: PI, seg: 14, tseg: 4 }).sph(0.09, PXW.gold, 0.42, 1.2, F + 0.15, 1, 1, 1, { seg: 6 });
+  for (const sx of [-1, 1]) b.box(0.14, 1.8, 0.14, 0xffffff, sx * 0.72, 1.05, F + 0.08);
+  b.box(0.66, 0.6, 0.06, 0xffffff, 0, 0.55, F + 0.11).box(0.52, 0.46, 0.07, 0x2a2a33, 0, 0.53, F + 0.12).sph(0.18, PXW.ginger, 0, 0.5, F + 0.2, 1.1, 0.95, 0.8, { seg: 9 }); for (const sx of [-1, 1]) b.cone(0.06, 0.13, PXW.ginger, sx * 0.1, 0.68, F + 0.2, 0, 0, -sx * 0.3, { seg: 4 }).sph(0.035, PXW.green, sx * 0.07, 0.54, F + 0.34, 1, 1.1, 0.5, { seg: 5 });
+  b.box(0.8, 1.7, 0.8, PXW.brick, -1.5, h + 2.6, -1.3).box(1.0, 0.2, 1.0, 0xf0e2d0, -1.5, h + 3.5, -1.3);
+  catInto(b, 0, h + 3.45, 0.6, 1.5, { ry: 0.1 }); catInto(b, 1.9, h + 1.9, -1.4, 1.25, { coat: 'ginger', asleep: true, ry: 0.4 });
+  for (let i = 0; i < 4; i++) hmPatch(b, (i % 2) * 0.24 - 0.1, F + 0.9 + i * 1.0, 0.56, 0.42, 0.04, PXG.stone, 9);
 };
 // A round goldfish pond with lily pads, and a cat sitting at the edge who would very much like to go fishing.
 const fishPondInto = (b, x, z) => {
-  b.cyl(3.6, 3.8, 0.3, 0xd8d0c0, x, 0.15, z, 0, 0, 0, { seg: 24 }).cyl(3.2, 3.2, 0.04, PXW.water, x, 0.28, z, 0, 0, 0, { seg: 24, glow: true, grad: 1 });
-  for (let i = 0; i < 12; i++) { const a = i * 0.5236; b.sph(0.42, i % 2 ? 0xc8c0b0 : 0xe0d8c8, x + Math.cos(a) * 3.55, 0.3, z + Math.sin(a) * 3.55, 1, 0.45, 1, { seg: 6 }); }
-  for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4, q = 1.2 + (i % 3) * 0.6; b.cyl(0.4, 0.4, 0.02, 0x5fae48, x + Math.cos(a) * q, 0.31, z + Math.sin(a) * q, 0, 0, 0, { seg: 9 }); if (i % 2) b.sph(0.12, 0xffd0e4, x + Math.cos(a) * q, 0.4, z + Math.sin(a) * q, 1, 0.7, 1, { seg: 6 }); }
-  for (let i = 0; i < 4; i++) b.at(x - 1 + i * 0.7, 0.3, z + 0.6 - (i % 2) * 1.2, i * 1.1, () => goldfishInto(b, 0, 0, 0, 1.3, i % 2 ? PXW.fishL : PXW.fish));
-  catInto(b, x, 0.3, z + 3.8, 1.3, { ry: PI });
+  // a goldfish pond ringed with stones, a big goldfish leaping out of it, and a cat with a fishing rod who has only caught a boot
+  hmPatch(b, x, z, 4.3, 4.3, 0.03, 0x748f48, 16); hmPatch(b, x, z, 3.5, 3.5, 0.12, 0x4f9ec8, 20); hmPatch(b, x + 0.2, z - 0.3, 2.6, 2.5, 0.14, 0x7cc4e4, 18);
+  for (let i = 0; i < 15; i++) { const a = i * PI * 2 / 15; b.sph(0.52, [0xd8c8bc, 0xb8a8a0, 0xe8dcd0][i % 3], x + Math.cos(a) * 3.6, 0.16, z + Math.sin(a) * 3.6, 1, 0.7, 1, { seg: 7 }); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4, q = 1.5 + (i % 3) * 0.55, lx = x + Math.cos(a) * q, lz = z + Math.sin(a) * q; b.add(new THREE.CircleGeometry(0.5, 10, 0.3, 5.7), 0x6fa04c, lx, 0.18, lz, -PI / 2, 0, i, 1, 1, 1, HM_LAY); if (i % 2 === 0) for (let p = 0; p < 6; p++) b.cone(0.1, 0.34, 0xffc4dc, lx + Math.cos(p * 1.05) * 0.12, 0.32, lz + Math.sin(p * 1.05) * 0.12, Math.sin(p * 1.05) * 0.6, 0, -Math.cos(p * 1.05) * 0.6, { seg: 4 }); }
+  b.at(x + 0.6, 1.7, z + 0.4, -0.6, () => b.at(0, 0, 0, 0, () => goldfishInto(b, 0, 0, 0, 3.4)));
+  for (let i = 0; i < 7; i++) b.sph(0.13, 0xe8faff, x + 0.5 + Math.cos(i * 0.9) * 0.6, 0.35 + (i % 3) * 0.28, z + 0.4 + Math.sin(i * 0.9) * 0.6, 1, 1.4, 1, { seg: 5 });
+  hmPatch(b, x + 0.5, z + 0.4, 0.9, 0.9, 0.16, 0xc4ecf8, 12);
+  for (let i = 0; i < 8; i++) b.box(0.07, 1.4 + (i % 3) * 0.3, 0.05, 0x748f48, x - 2.7 + (i % 3) * 0.28, 0.7, z - 2.2 + i * 0.2, 0, i, (i % 3 - 1) * 0.12).cyl(0.08, 0.08, i % 2 ? 0.36 : 0.01, 0x7a4a30, x - 2.7 + (i % 3) * 0.28, 1.5, z - 2.2 + i * 0.2, 0, 0, 0, { seg: 6 });
+  catInto(b, x + 3.2, 0.3, z + 2.2, 1.7, { ry: -2.2 }); b.cyl(0.04, 0.06, 3.2, 0xb07a40, x + 1.9, 2.2, z + 1.5, 0.25, 0, 0.9, { seg: 5 }).cyl(0.012, 0.012, 1.9, 0xffffff, x + 0.65, 2.2, z + 1.9 - 0.9, 0, 0, 0, { seg: 3 });
+  catInto(b, x + 3.9, 0, z - 1.6, 1.3, { coat: 'grey', ry: -1.5 });
 };
 // A great cat tree: rope posts, carpeted platforms at different heights, a hammock and a hidey-hole, with cats all over it.
 const catTreeInto = (b) => {
-  b.box(5, 0.2, 3.6, PXW.cushion, 0, 0.1, 0);
-  for (const [px, pz, ph] of [[-1.6, 0, 4.2], [1.4, -0.6, 3.0], [0.2, 0.9, 5.6]]) {
-    b.cyl(0.32, 0.32, ph, PXW.rope, px, ph / 2, pz, 0, 0, 0, { seg: 10 });
-    for (let i = 0; i < ph / 0.4; i++) b.tor(0.325, 0.03, PXW.ropeD, px, 0.3 + i * 0.4, pz, PI / 2, 0, 0, { seg: 10, tseg: 3 });
-    b.cyl(1.1, 1.1, 0.2, PXW.cushion, px, ph, pz, 0, 0, 0, { seg: 16 }).cyl(1.12, 1.12, 0.06, PXW.cushionL, px, ph + 0.12, pz, 0, 0, 0, { seg: 16 });
+  // a castle of a cat tree: fat rope posts, cushioned round floors with fluffy edges, a keep with ears, a hammock, a ramp, and cats at every level
+  b.cyl(3.4, 3.5, 0.26, PXW.cushion, 0, 0.13, 0, 0, 0, 0, { seg: 22 }).tor(3.4, 0.14, 0xffffff, 0, 0.26, 0, PI / 2, 0, 0, { seg: 26, tseg: 5 });
+  for (const [px, pz, ph, r] of [[-1.7, 0, 4.4, 1.35], [1.7, -0.5, 3.0, 1.3], [0.2, 0.8, 6.0, 1.45]]) {
+    b.cyl(0.42, 0.42, ph, 0xecd2a0, px, ph / 2, pz, 0, 0, 0, { seg: 10 });
+    for (let i = 0; i < ph / 0.5; i++) b.tor(0.43, 0.07, i % 2 ? PXW.rope : 0xf6e4bc, px, 0.5 + i * 0.5, pz, PI / 2, 0, 0, { seg: 10, tseg: 4 });
+    b.cyl(r, r - 0.1, 0.24, PXW.cushion, px, ph, pz, 0, 0, 0, { seg: 18 }).tor(r - 0.04, 0.13, 0xffffff, px, ph + 0.1, pz, PI / 2, 0, 0, { seg: 20, tseg: 5 }).cyl(r - 0.12, r - 0.12, 0.06, PXW.cushionL, px, ph + 0.13, pz, 0, 0, 0, { seg: 16 });
   }
-  b.box(1.5, 1.2, 1.5, PXW.cushionL, 1.4, 0.8, -0.6).cyl(0.4, 0.4, 0.04, 0x3a2a4a, 1.4, 0.8, 0.16, PI / 2, 0, 0, { seg: 12 });
-  b.sph(0.9, PXW.teal, -0.6, 2.2, 0.4, 1, 0.3, 0.6, { seg: 10 });   // the hammock
-  catInto(b, -1.6, 4.3, 0, 1.0, { ry: 0.4 });
-  catInto(b, 0.2, 5.7, 0.9, 1.1, { coat: 'ginger', asleep: true });
-  catInto(b, 1.4, 3.1, -0.4, 0.9, { coat: 'grey', ry: -0.3 });
-  catInto(b, -0.6, 2.25, 0.4, 0.7, { coat: 'cream', asleep: true, ry: 1.2 });
-  for (const [px, ph] of [[-1.6, 4.2], [1.4, 3.0]]) { b.cyl(0.015, 0.015, 0.9, 0xffffff, px + 0.9, ph - 0.45, 0.3, 0, 0, 0, { seg: 3 }).sph(0.16, PXW.wool[2], px + 0.9, ph - 0.95, 0.3, 1, 1, 1, { seg: 6 }); }
+  b.cyl(1.05, 1.1, 1.7, 0xe4d2fa, 1.7, 1.1, -0.2, 0, 0, 0, { seg: 14, grad: 0.85 }).cyl(0.52, 0.52, 0.06, 0x3a2a4a, 1.7, 1.05, 0.88, PI / 2, 0, 0, { seg: 14 }).tor(0.54, 0.09, PXW.teal, 1.7, 1.05, 0.9, 0, 0, 0, { seg: 16, tseg: 5 });
+  b.sph(0.3, PXW.grey, 1.7, 0.95, 0.85, 1.1, 0.95, 0.7, { seg: 10 }); for (const sx of [-1, 1]) b.cone(0.11, 0.24, PXW.grey, 1.7 + sx * 0.18, 1.28, 0.85, 0, 0, -sx * 0.3, { seg: 4 }).sph(0.075, 0xffd23f, 1.7 + sx * 0.12, 1.02, 1.05, 1, 1.1, 0.5, { seg: 6 }).sph(0.035, PXW.eyeK, 1.7 + sx * 0.12, 1.02, 1.09, 0.6, 1.3, 0.5, { seg: 4 });
+  // a roofed keep right at the top, with ears and a flag like a fish
+  for (const a of [0.8, 2.35, 3.95, 5.5]) b.cyl(0.08, 0.08, 1.9, 0xffffff, 0.2 + Math.cos(a) * 1.1, 7.0, 0.8 + Math.sin(a) * 1.1, 0, 0, 0, { seg: 6 });
+  b.cone(1.75, 1.2, PXW.teal, 0.2, 8.5, 0.8, 0, 0, 0, { seg: 12 }).tor(1.6, 0.1, PXW.gold, 0.2, 7.95, 0.8, PI / 2, 0, 0, { seg: 18, tseg: 4 }).cyl(0.04, 0.04, 1.2, 0xffffff, 0.2, 9.5, 0.8, 0, 0, 0, { seg: 4 }); b.at(0.75, 9.8, 0.8, 0, () => goldfishInto(b, 0, 0, 0, 1.8));
+  b.sph(0.95, PXW.wool[0], -0.75, 2.4, 0.9, 1.1, 0.34, 0.65, { seg: 12 }); for (const sx of [-1, 1]) b.cyl(0.03, 0.03, 1.1, 0xffffff, -0.75 + sx * 0.9, 2.9, 0.75, 0, 0, sx * 0.35, { seg: 4 });
+  b.box(0.95, 0.12, 4.4, PXW.cushionL, -2.9, 1.15, 1.2, 0.55, 0.35, 0); for (let i = 0; i < 6; i++) b.box(0.95, 0.07, 0.12, 0xffffff, -2.9 + (i - 2.5) * -0.2 * -0.6, 1.24 - (i - 2.5) * 0.36, 1.2 + (i - 2.5) * 0.62, 0.55, 0.35, 0);
+  catInto(b, -1.7, 4.55, 0, 1.7, { ry: 0.4 }); catInto(b, 0.2, 6.15, 0.9, 1.8, { coat: 'ginger', ry: -0.2 }); catInto(b, 1.7, 3.15, -0.3, 1.7, { coat: 'grey', asleep: true, ry: -0.3 }); catInto(b, -0.75, 2.45, 0.9, 1.25, { coat: 'cream', asleep: true, ry: 0.5 });
+  for (const [px, ph, c] of [[-2.8, 4.3, 2], [2.8, 2.9, 1]]) { b.cyl(0.02, 0.02, 1.0, 0xffffff, px, ph - 0.5, 0.4, 0, 0, 0, { seg: 3 }); yarnBallInto(b, px, ph - 1.2, 0.4, 0.3, PXW.wool[c], { lo: true, strand: false }); }
 };
 // A heap of giant balls of wool, with two kittens playing in the loose ends.
 const yarnHeapInto = (b, x, z) => {
@@ -4058,35 +4095,40 @@ const yarnHeapInto = (b, x, z) => {
 };
 // A fort built of cardboard boxes, with cats peeping out of the holes and a paper flag on top.
 const boxFortInto = (b) => {
-  const boxes = [[-2.2, 0, 0, 2, 1.6, 1.8], [0, 0, 0, 2.2, 2.0, 2], [2.2, 0, 0.2, 2, 1.4, 1.8], [-1.0, 2.0, 0, 1.8, 1.4, 1.6], [1.2, 1.4, 0.1, 1.6, 1.2, 1.5], [0, 3.4, 0, 1.4, 1.1, 1.3]];
-  boxes.forEach(([x, y, z, w, h, d], i) => {
-    b.box(w, h, d, i % 2 ? PXW.box : 0xc8985e, x, y + h / 2, z, 0, (i % 3 - 1) * 0.06, 0, { grad: 0.82 }).box(w * 0.3, 0.04, 0.02, 0xc8a070, x, y + h * 0.7, z + d / 2 + 0.01);
-    if (i % 2 === 0) {
-      b.cyl(0.32, 0.32, 0.02, 0x2a1d14, x, y + h * 0.45, z + d / 2 + 0.01, PI / 2, 0, 0, { seg: 12 });
-      const c = ['pixel', 'grey', 'ginger'][i / 2 | 0], k = c === 'pixel' ? PXW.fur : c === 'grey' ? PXW.grey : PXW.ginger;
-      b.sph(0.2, k, x, y + h * 0.45, z + d / 2 - 0.05, 1.1, 1, 0.8, { seg: 8 });
-      for (const sx of [-1, 1]) b.sph(0.045, PXW.green, x + sx * 0.08, y + h * 0.48, z + d / 2 + 0.08, 1, 1.1, 0.5, { seg: 5 }).cone(0.06, 0.14, k, x + sx * 0.12, y + h * 0.45 + 0.24, z + d / 2 - 0.05, 0, 0, -sx * 0.3, { seg: 4 });
-    }
-  });
-  b.cyl(0.03, 0.03, 1.4, 0xffffff, 0, 5.2, 0, 0, 0, 0, { seg: 4 }).prism(0.04, 0.5, 0.8, PXW.teal, 0, 5.4, 0.42, PI / 2);
+  // a castle made of cardboard boxes: two towers with battlements, a gate with a drawbridge, windows cut out with scissors, crayon drawings, paper flags, and a cat at every window
+  const A = 0xd8a86c, B = 0xc4925a, L = 0xeccb98;
+  const box = (x, y, z, w, h, d, c, ry = 0) => b.at(x, y, z, ry, () => b.box(w, h, d, c, 0, h / 2, 0, 0, 0, 0, { grad: 0.84 }).box(0.34, h + 0.01, d + 0.02, L, w * 0.12, h / 2, 0));
+  const teeth = (x, y, z, w, d, c) => { for (let i = 0; i < 4; i++) for (const sz of [-1, 1]) b.box(w / 7, 0.42, 0.14, c, x - w * 0.43 + i * w * 0.287, y + 0.2, z + sz * (d / 2 - 0.07)); };
+  const face = (x, y, z, s, k, w, e) => b.at(x, y, z, 0, () => { b.cyl(0.42, 0.42, 0.04, 0x4a3020, 0, 0.02, -0.06, PI / 2, 0, 0, { seg: 14 }).sph(0.3, k, 0, 0, 0, 1.15, 0.95, 0.6, { seg: 10 }).sph(0.1, w, 0, -0.09, 0.17, 1.5, 0.8, 0.6, { seg: 6 }).sph(0.036, PXW.pink, 0, -0.05, 0.235, 1.3, 0.8, 0.7, { seg: 4 }); for (const sx of [-1, 1]) b.cone(0.11, 0.24, k, sx * 0.2, 0.3, 0, 0, 0, -sx * 0.3, { seg: 5 }).sph(0.075, e, sx * 0.13, 0.05, 0.16, 1, 1.15, 0.5, { seg: 7 }).sph(0.036, PXW.eyeK, sx * 0.13, 0.05, 0.195, 0.6, 1.3, 0.5, { seg: 5 }); }, s);
+  for (const sx of [-1, 1]) {
+    const x = sx * 2.9; box(x, 0, 0, 2.2, 2.1, 2.2, A, sx * 0.04); box(x, 2.1, 0, 2.0, 1.8, 2.0, B, -sx * 0.06); b.box(2.3, 0.16, 2.3, L, x, 3.95, 0); teeth(x, 4.02, 0, 2.3, 2.3, A);
+    b.cyl(0.05, 0.05, 1.9, 0xffffff, x, 5.0, 0, 0, 0, 0, { seg: 4 }).flat([[[0, 0, 0], [0, 0.7, 0], [1.1, 0.35, 0]], [[0, 0, 0], [1.1, 0.35, 0], [0, 0.7, 0]]], sx > 0 ? 0xff6fa8 : PXW.teal, x, 5.25, 0);
+    face(x, 1.15, 1.16, 1.15, sx > 0 ? PXW.ginger : PXW.grey, 0xffffff, sx > 0 ? PXW.green : 0xffd23f); face(x, 3.0, 1.06, 1.0, sx > 0 ? PXW.fur : PXW.cream, 0xffffff, sx > 0 ? PXW.green : 0x6fb8ff);
+  }
+  box(0, 0, -0.2, 3.7, 2.7, 1.7, B); b.box(3.7, 0.14, 1.8, L, 0, 2.72, -0.2); teeth(0, 2.75, -0.2, 3.6, 1.8, A);
+  b.box(1.5, 1.35, 0.06, 0x4a3020, 0, 0.7, 0.66).cyl(0.75, 0.75, 0.06, 0x4a3020, 0, 1.36, 0.66, PI / 2, 0, 0, { seg: 14 }).box(1.5, 0.08, 1.7, L, 0, 0.12, 1.55, 0.1); for (const sx of [-1, 1]) b.box(0.03, 0.03, 1.9, 0xffffff, sx * 0.7, 0.95, 1.5, 0.8);
+  // crayon drawings: a fish, a sun and a heart
+  b.sph(0.26, 0xff8a2a, -1.3, 2.05, 0.66, 1.3, 0.75, 0.12, { seg: 8 }).cone(0.18, 0.26, 0xff8a2a, -1.68, 2.05, 0.67, 0, 0, -PI / 2, { seg: 3 }).cyl(0.22, 0.22, 0.03, 0xffd23f, 1.35, 2.05, 0.67, PI / 2, 0, 0, { seg: 10 }); for (let i = 0; i < 8; i++) b.box(0.05, 0.14, 0.03, 0xffd23f, 1.35 + Math.sin(i * PI / 4) * 0.34, 2.05 + Math.cos(i * PI / 4) * 0.34, 0.67, 0, 0, -i * PI / 4);
+  catInto(b, 0, 0.1, 1.0, 1.35, { ry: 0.1 }); catInto(b, 0.3, 2.8, -0.2, 1.5, { coat: 'ginger', asleep: true, ry: 0.3 });
+  b.box(1.2, 0.9, 1.2, A, 4.9, 0.45, 1.6, 0, 0.5, 0, { grad: 0.84 }).box(1.0, 0.04, 1.0, 0x7a5430, 4.9, 0.9, 1.6, 0, 0.5, 0); catInto(b, 4.9, 0.6, 1.6, 1.3, { coat: 'grey', ry: 0.3 });
 };
 const catSet = (k) => prefab('catSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(3210 + k);
   const near = (x, z, x0, z0, r) => Math.hypot(x - x0, z - z0) < r;
-  const clear = k === 0 ? (x, z) => near(x, z, 13, -14, 7.5) || near(x, z, -12, -26, 5.5)
-    : k === 1 ? (x, z) => near(x, z, -12, -16, 5.5) || near(x, z, 12, -24, 5.5)
-      : (x, z) => near(x, z, -12, -18, 6) || near(x, z, 12, -10, 4);
-  pixelGroundInto(b, rng, clear);
+  const clear = k === 0 ? (x, z) => near(x, z, 15.5, -14, 7) || near(x, z, -14.5, -26, 6)
+    : k === 1 ? (x, z) => near(x, z, -15, -16, 5.8) || near(x, z, 15, -24, 6)
+      : (x, z) => near(x, z, -14.8, -18, 6) || near(x, z, 14.5, -10, 4);
+  hmFar(b, 0.72, () => pixelGroundInto(b, rng, clear, k));
   if (k === 0) {
-    b.at(13, 0, -14, -PI / 2, () => catCottageInto(b));
-    fishPondInto(b, -12, -26);
+    b.at(15.5, 0, -14, -PI / 2, () => hmFar(b, 0.7, () => catCottageInto(b)));
+    hmFar(b, 0.7, () => fishPondInto(b, -14.8, -26));
   } else if (k === 1) {
-    b.at(-12, 0, -16, PI / 2, () => catTreeInto(b));
-    yarnHeapInto(b, 12, -24);
+    b.at(-15.2, 0, -16, PI / 2, () => hmFar(b, 0.7, () => catTreeInto(b)));
+    hmFar(b, 0.8, () => yarnHeapInto(b, 15.4, -24));
   } else {
-    b.at(-12, 0, -18, PI / 2, () => boxFortInto(b));
-    for (let i = 0; i < 4; i++) catnipInto(b, 10.5 + (i % 2) * 2, 0, -8 - i * 1.6, 1.4);
-    catInto(b, 13.2, 0, -13.2, 0.9, { coat: 'grey', asleep: true, ry: -1 });
+    b.at(-15, 0, -18, PI / 2, () => hmFar(b, 0.75, () => boxFortInto(b)));
+    for (let i = 0; i < 4; i++) catnipInto(b, 12.8 + (i % 2) * 2, 0, -8 - i * 1.6, 1.4);
+    catInto(b, 15.4, 0, -13.2, 1.3, { coat: 'grey', asleep: true, ry: -1 });
   }
   return b.build({ cast: true, receive: true });
 });
@@ -4097,20 +4139,48 @@ const cottageSign = () => prefab('pixelCottageSign', () => {
 });
 // The way in: two rope scratching posts with cat ears on top, a cushion across them, and toy mice hanging on strings.
 const scratchArch = () => prefab('scratchArch', () => {
-  const b = new Builder(0.88), H = 5.6;      // (kept low, so that Big Pixel can be seen over it)
+  const b = new Builder(0.88), H = 5.75; b.detail = 0.62;      // (kept low, so that Big Pixel can be seen over it)
   for (const sx of [-1, 1]) {
-    b.cyl(0.6, 0.7, 0.3, PXW.cushion, sx * 5.3, 0.15, 0, 0, 0, 0, { seg: 12 });
-    b.cyl(0.32, 0.32, H - 0.4, PXW.rope, sx * 5.3, (H - 0.4) / 2, 0, 0, 0, 0, { seg: 12 });
-    for (let i = 0; i < 12; i++) b.tor(0.325, 0.035, PXW.ropeD, sx * 5.3, 0.45 + i * 0.42, 0, PI / 2, 0, 0, { seg: 12, tseg: 3 });
-    for (const ex of [-1, 1]) b.cone(0.26, 0.6, PXW.fur, sx * 5.3 + ex * 0.28, H + 0.72, 0, 0, 0, -ex * 0.2, { seg: 4 }).cone(0.14, 0.36, PXW.pink, sx * 5.3 + ex * 0.28, H + 0.66, 0.1, 0, 0, -ex * 0.2, { seg: 4 });
+    b.cyl(0.66, 0.74, 0.34, PXW.cushion, sx * 5.3, 0.17, 0, 0, 0, 0, { seg: 16 }).tor(0.66, 0.08, 0xffffff, sx * 5.3, 0.34, 0, PI / 2, 0, 0, { seg: 16, tseg: 5 }).cyl(0.36, 0.36, H - 0.4, 0xecd2a0, sx * 5.3, (H - 0.4) / 2, 0, 0, 0, 0, { seg: 14 });
+    for (let i = 0; i < 12; i++) b.tor(0.365, 0.065, i % 2 ? PXW.rope : 0xf6e4bc, sx * 5.3, 0.62 + i * 0.4, 0, PI / 2, 0, 0, { seg: 14, tseg: 4 });
+    // a cat's head on top of each post
+    b.sph(0.62, PXW.fur, sx * 5.3, H + 0.55, 0, 1.12, 0.92, 0.95, { seg: 16 }).sph(0.2, PXW.white, sx * 5.3 - 0.13, H + 0.36, 0.52, 1, 0.8, 0.7, { seg: 10 }).sph(0.2, PXW.white, sx * 5.3 + 0.13, H + 0.36, 0.52, 1, 0.8, 0.7, { seg: 10 }).sph(0.08, PXW.pink, sx * 5.3, H + 0.5, 0.66, 1.3, 0.8, 0.7, { seg: 8 });
+    for (const q of [-1, 1]) b.cone(0.25, 0.55, PXW.fur, sx * 5.3 + q * 0.38, H + 1.15, 0, 0, 0, -q * 0.28, { seg: 5 }).cone(0.14, 0.34, PXW.pink, sx * 5.3 + q * 0.37, H + 1.1, 0.12, 0, 0, -q * 0.28, { seg: 4 }).sph(0.16, PXW.green, sx * 5.3 + q * 0.25, H + 0.65, 0.5, 1, 1.15, 0.5, { seg: 10 }).sph(0.08, PXW.eyeK, sx * 5.3 + q * 0.25, H + 0.65, 0.57, 0.6, 1.4, 0.5, { seg: 7 }).sph(0.035, 0xffffff, sx * 5.3 + q * 0.25 + 0.05, H + 0.73, 0.61, 1, 1, 0.5, { seg: 5 });
   }
-  b.box(11.2, 0.5, 1.1, PXW.cushion, 0, H, 0, 0, 0, 0, { grad: 0.85 }).box(11.2, 0.12, 1.12, PXW.cushionL, 0, H + 0.28, 0);
-  for (let i = 0; i < 5; i++) {
-    const x = -3.2 + i * 1.6, l = 0.7 + (i % 2) * 0.5;
-    b.cyl(0.012, 0.012, l, 0xffffff, x, H - 0.25 - l / 2, 0.3, 0, 0, 0, { seg: 3 });
-    b.sph(0.18, [PXW.grey, 0xffb0c8][i % 2], x, H - 0.4 - l, 0.3, 0.8, 1.2, 0.8, { seg: 7 }).sph(0.06, PXW.pink, x, H - 0.6 - l, 0.3, 1, 1, 1, { seg: 4 });
-  }
+  // a long soft bolster across the top, in stripes, with a scalloped edge, and a row of mice tiptoeing along it
+  for (let i = 0; i < 10; i++) b.cyl(0.42, 0.42, 1.0, i % 2 ? PXW.cushion : PXW.cushionL, -4.5 + i, H, 0, 0, 0, PI / 2, { seg: 14 });
+  for (let i = 0; i < 18; i++) b.sph(0.12, i % 2 ? 0xffffff : PXW.teal, -4.25 + i * 0.5, H - 0.42, 0, 1, 1, 1, { seg: 7 });
+  for (let i = 0; i < 4; i++) b.at(-2.6 + i * 1.6, H + 0.42, 0, 0, () => { const c = i % 2 ? 0xffb8cc : 0xc0c4d0; b.sph(0.24, c, 0, 0.16, 0, 1.25, 0.85, 0.85, { seg: 10 }).sph(0.05, PXW.pink, 0.31, 0.16, 0, 1, 1, 1, { seg: 5 }).tor(0.2, 0.025, PXW.pink, -0.42, 0.14, 0, 0, 0, 0, { arc: PI * 0.8, seg: 7, tseg: 3 }); for (const sz of [-1, 1]) b.cyl(0.12, 0.12, 0.03, PXW.pink, 0.1, 0.38, sz * 0.13, PI / 2, 0, 0, { seg: 9 }).sph(0.035, PXW.eyeK, 0.22, 0.24, sz * 0.12, 1, 1, 1, { seg: 5 }); });
   return b.build({ cast: true, receive: false });
+});
+// Pixel World's lamp-posts: a rope scratching post on a cushion, two curly tails for arms, and a lantern like a cat's face on each.
+const pixelLamp = () => prefab('pixelLamp', () => {
+  const b = new Builder(0.88); b.detail = 0.62;
+  b.cyl(0.27, 0.3, 0.16, PXW.cushion, 0, 0.08, 0, 0, 0, 0, { seg: 14 }).tor(0.26, 0.04, 0xffffff, 0, 0.16, 0, PI / 2, 0, 0, { seg: 14, tseg: 4 }).cyl(0.1, 0.1, 3.7, 0xecd2a0, 0, 2.0, 0, 0, 0, 0, { seg: 9 });
+  for (let i = 0; i < 12; i++) b.tor(0.1, 0.028, i % 2 ? PXW.rope : 0xf6e4bc, 0, 0.35 + i * 0.27, 0, PI / 2, 0, 0, { seg: 10, tseg: 3 });
+  b.cyl(0.24, 0.2, 0.08, PXW.cushion, 0, 3.84, 0, 0, 0, 0, { seg: 12 }).sph(0.19, PXW.wool[0], 0, 4.05, 0, 1, 1, 1, { seg: 12 }).tor(0.193, 0.02, 0xd04a80, 0, 4.05, 0, 0.5, 0.3, 0, { seg: 12, tseg: 3 }).tor(0.193, 0.02, 0xd04a80, 0, 4.05, 0, 1.9, 0.8, 0, { seg: 12, tseg: 3 });
+  b.tor(0.13, 0.035, PXW.teal, 0, 2.6, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 }); for (const sz of [-1, 1]) b.sph(0.075, PXW.gold, 0, 2.5, sz * 0.13, 1, 1, 1, { seg: 7 });
+  for (const sx of [-1, 1]) {
+    b.tor(0.3, 0.045, PXW.fur, sx * 0.32, 3.4, 0, 0, 0, sx > 0 ? 0 : PI / 2, { arc: PI / 2, seg: 9, tseg: 5 }).sph(0.055, 0xffffff, sx * 0.62, 3.38, 0, 1, 1, 1, { seg: 6 });
+    b.sph(0.215, 0xffd890, sx * 0.62, 3.08, 0, 1.08, 0.92, 0.95, { seg: 12, glow: true, grad: 1 });
+    for (const q of [-1, 1]) b.cone(0.085, 0.17, PXW.fur, sx * 0.62 + q * 0.14, 3.28, 0, 0, 0, -q * 0.35, { seg: 4 });
+    for (const sz of [-1, 1]) { for (const q of [-1, 1]) b.sph(0.036, 0x3a2a22, sx * 0.62 + q * 0.085, 3.11, sz * 0.19, 0.8, 1.35, 0.5, { seg: 5 }); b.sph(0.026, 0xf07a90, sx * 0.62, 3.04, sz * 0.205, 1.3, 0.8, 0.6, { seg: 4 }); }
+  }
+  return b.build({ cast: true });
+});
+// Between them: a washing line that a cat has been busy with. Fish hung out to dry, balls of wool, and flags with ears.
+const pixelGarland = () => prefab('pixelGarland', () => {
+  const b = new Builder(1), N = 16, y = (t) => -2 * t * (1 - t), W = [0xff6fa8, 0x6fb8ff, 0xffd23f, 0x9a6fe0];
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, tm = (t0 + t1) / 2, z = -tm * 20, h = y(tm), m = (i / 2) % 4;
+    b.box(0.02, 0.02, Math.hypot(20 / N, y(t1) - y(t0)), PXW.fur, 0, (y(t0) + y(t1)) / 2, z, Math.atan2(y(t1) - y(t0), 20 / N), 0, 0, { sharp: true });
+    if (i % 4 === 1) { const c = i % 8 === 1 ? PXW.fish : 0x4fc0c8; b.add(new THREE.OctahedronGeometry(0.2, 1), c, 0, h - 0.24, z, 0, 0, 0, 0.5, 0.85, 1.3).flat([[[0, h - 0.24, z - 0.2], [0, h - 0.06, z - 0.46], [0, h - 0.42, z - 0.46]]], shadeHex(c, 1.25)); for (const sx of [-1, 1]) b.box(0.03, 0.06, 0.06, 0xffffff, sx * 0.085, h - 0.2, z + 0.13, 0, 0, 0, { sharp: true }); }
+    else if (i % 4 === 3) b.sph(0.17, W[(i >> 2) % 4], 0, h - 0.19, z, 1, 1, 1, { seg: 7 });
+    else { const c = [PXW.fur, PXW.ginger, 0xb8bcc8, 0xfff0dc][m], a = h - 0.02, u = (dz, dy) => [0, a - dy, z + dz], e = m === 0 ? 0x8fdc50 : 0x2a2a33;      // a flag like a cat's face, hung up by its ears
+      b.flat([[u(0.36, 0), u(0.36, 0.34), u(0.1, 0.16)], [u(-0.36, 0), u(-0.1, 0.16), u(-0.36, 0.34)], [u(0.1, 0.16), u(0.36, 0.34), u(-0.36, 0.34)], [u(0.1, 0.16), u(-0.36, 0.34), u(-0.1, 0.16)], [u(0.36, 0.34), u(0.18, 0.6), u(-0.18, 0.6)], [u(0.36, 0.34), u(-0.18, 0.6), u(-0.36, 0.34)]], c);
+      for (const q of [-1, 1]) b.box(0.024, 0.1, 0.07, e, 0, a - 0.34, z + q * 0.15, 0, 0, 0, { sharp: true }); b.box(0.026, 0.05, 0.07, 0xff8fb0, 0, a - 0.44, z, 0, 0, 0, { sharp: true }); }
+  }
+  return b.build({ material: MAT.double, receive: false });
 });
 // A butterfly that the cats would love to catch.
 const butterfly = () => prefab('butterfly', () => {
@@ -4437,7 +4507,7 @@ const LAMPS = {
   29: null,
   30: null,
   31: izziLamp,
-  32: null,
+  32: pixelLamp,
   33: bpLamp,
 };
 const GARLANDS = {
@@ -4473,7 +4543,7 @@ const GARLANDS = {
   29: null,
   30: null,
   31: izziGarland,
-  32: null,
+  32: pixelGarland,
   33: lights20,
 };
 
@@ -4787,7 +4857,7 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, catSet(k), 0, 0, 0);
     // (not in the last stretch: the Glass Tunnel comes next, and the Sky view camera needs room to dive down into it)
     if (index % 2 === 1 && index % ZONE_CHUNKS !== ZONE_CHUNKS - 1) place(group, scratchArch(), 0, 0, -20);
-    if (k === 0) { place(group, cottageSign(), 10.85, 3.0, -14, -PI / 2); anim.push({ o: place(group, butterfly(), 0, 0, 0), kind: 'swim', c: [-12, 2.2, -24], r: [3.5, 0.5, 3], w: 1.3, p: rng() * 6 }); }
+    if (k === 0) { place(group, cottageSign(), 12.95, 4.55, -14, -PI / 2); anim.push({ o: place(group, butterfly(), 0, 0, 0), kind: 'swim', c: [-12, 2.2, -24], r: [3.5, 0.5, 3], w: 1.3, p: rng() * 6 }); }
     else if (k === 1) anim.push({ o: place(group, yarnBalloon(), (index % 2 ? 1 : -1) * (22 + rng() * 6), 10 + rng() * 4, -10 - rng() * 20, rng() * 6.28), kind: 'bob', p: rng() * 6, amp: 2.2 });
     else anim.push({ o: place(group, butterfly(), 0, 0, 0), kind: 'swim', c: [12, 1.8, -10], r: [2.5, 0.4, 3.5], w: -1.5, p: rng() * 6 });
   } else if (zone === 30) { const k = index % 3; place(group, romeSet(k), 0, 0, 0); if (index % 2 === 1) place(group, triumphGate(), 0, 0, -20);

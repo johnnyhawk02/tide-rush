@@ -3634,37 +3634,43 @@ def('yarnBasket', 'low', 1.4, 0.92, 1.0, (b) => {
   for (const sx of [-1, 1]) b.cyl(0.015, 0.015, 0.5, 0xd8d8e0, sx * 0.06, 0.82, -0.08, 0, 0, sx * 0.4, { seg: 4 }).sph(0.03, PXW.teal, sx * 0.16, 1.03, -0.08, 1, 1, 1, { seg: 5 });
   b.tor(0.3, 0.03, PXW.wool[0], 0.45, 0.04, 0.3, PI / 2, 0, 0, { arc: PI, seg: 8, tseg: 3 });
 });
-def('fishBowl', 'low', 1.3, 0.95, 1.0, (b) => {
-  // a round goldfish bowl on a little stand, with a goldfish who is not at all worried about the cats
-  b.cyl(0.3, 0.36, 0.14, PXW.teal, 0, 0.07, 0, 0, 0, 0, { seg: 12 });
-  b.sph(0.4, 0xbfeeff, 0, 0.5, 0, 1, 0.9, 1, { seg: 14, glow: false, grad: 0.95 }).cyl(0.36, 0.36, 0.02, PXW.water, 0, 0.74, 0, 0, 0, 0, { seg: 14, glow: true, grad: 1 });
-  b.tor(0.28, 0.035, 0xe8f8ff, 0, 0.84, 0, PI / 2, 0, 0, { seg: 14, tseg: 4 });
-  goldfishInto(b, 0.02, 0.5, 0.18, 0.7);
-  for (let i = 0; i < 3; i++) b.sph(0.03, 0xffffff, 0.12 + i * 0.03, 0.62 + i * 0.07, 0.3, 1, 1, 1, { seg: 4, glow: true });
-  for (let i = 0; i < 5; i++) b.sph(0.05, [0xffd23f, 0xff6fa8, 0x6fb8ff][i % 3], -0.2 + i * 0.1, 0.22, -0.1 + (i % 2) * 0.12, 1, 0.6, 1, { seg: 4 });
+def('fishBowl', 'low', 1.3, 1.05, 1.0, (b) => {
+  // a round goldfish bowl on a teal stand: one goldfish swims by the glass, and one is having a jump for joy
+  b.cyl(0.34, 0.42, 0.12, PXW.teal, 0, 0.06, 0, 0, 0, 0, { seg: 14 }).tor(0.36, 0.035, PXW.gold, 0, 0.12, 0, PI / 2, 0, 0, { seg: 14, tseg: 4 });
+  b.sph(0.46, 0x6fc4ec, 0, 0.46, 0, 1.12, 0.84, 0.95, { seg: 16, grad: 0.8 }).cyl(0.36, 0.36, 0.05, 0xc4efff, 0, 0.79, 0, 0, 0, 0, { seg: 16 }).tor(0.38, 0.04, 0xf4fcff, 0, 0.82, 0, PI / 2, 0, 0, { seg: 18, tseg: 5 });
+  b.sph(0.1, 0xffffff, -0.3, 0.62, 0.3, 0.55, 1.2, 0.4, { seg: 6 });      // the shine on the glass
+  for (let i = 0; i < 9; i++) { const a = i * 0.35 - 1.4; b.sph(0.065, [0xffd23f, 0xff6fa8, 0xffffff][i % 3], Math.sin(a) * 0.42, 0.22 + (i % 2) * 0.03, Math.cos(a) * 0.36, 1, 0.8, 1, { seg: 5 }); }
+  b.box(0.05, 0.3, 0.03, 0x4fae5a, 0.36, 0.42, 0.27, 0, 0, -0.15).box(0.05, 0.22, 0.03, 0x4fae5a, 0.29, 0.38, 0.32, 0, 0, 0.2);
+  goldfishInto(b, -0.02, 0.5, 0.42, 0.95);
+  b.at(0.1, 0.98, 0, 0, () => { b.sph(0.15, PXW.fish, 0, 0, 0, 0.8, 1.35, 0.75, { seg: 10 }).cone(0.13, 0.16, PXW.fishL, -0.05, -0.2, 0, 0, 0, -0.3, { seg: 6 }); for (const sz of [-1, 1]) b.sph(0.045, 0xffffff, 0.05, 0.08, sz * 0.085, 1, 1, 0.6, { seg: 6 }).sph(0.024, PXW.eyeK, 0.06, 0.08, sz * 0.11, 1, 1, 0.6, { seg: 5 }).cone(0.05, 0.13, PXW.fishL, -0.1, 0, sz * 0.12, sz * 0.9, 0, 0.8, { seg: 4 }); });
+  for (let i = 0; i < 6; i++) b.sph(0.035, 0xe8faff, 0.1 + Math.cos(i) * 0.26, 0.9 + (i % 3) * 0.06, Math.sin(i) * 0.24, 1, 1.4, 1, { seg: 5 });
 });
-def('catBox', 'low', 1.4, 0.98, 1.0, (b) => {
-  // a cardboard box with a cat in it, of course: just her ears and her big green eyes peeping over the edge
-  cardBoxInto(b, 0, 0, 0, 1.2, 0.62, 0.85);
-  b.sph(0.2, PXW.fur, 0, 0.7, 0.18, 1.15, 0.9, 0.9, { seg: 10 }).sph(0.07, PXW.white, 0, 0.66, 0.34, 1.2, 0.7, 0.6, { seg: 6 });
-  for (const sx of [-1, 1]) {
-    b.cone(0.07, 0.16, PXW.fur, sx * 0.13, 0.88, 0.16, 0, 0, -sx * 0.3, { seg: 5 }).cone(0.04, 0.1, PXW.pink, sx * 0.13, 0.87, 0.19, 0, 0, -sx * 0.3, { seg: 4 });
-    b.sph(0.055, PXW.green, sx * 0.08, 0.75, 0.33, 1, 1.1, 0.5, { seg: 7 }).sph(0.025, PXW.eyeK, sx * 0.08, 0.75, 0.355, 0.5, 1.2, 0.5, { seg: 5 });
-    b.sph(0.06, PXW.white, sx * 0.17, 0.64, 0.42, 1, 0.6, 1.2, { seg: 6 });    // two white paws over the edge
-  }
-  b.box(0.36, 0.14, 0.01, 0xffffff, 0, 0.32, 0.43).box(0.3, 0.08, 0.012, 0xc8342c, 0, 0.32, 0.432);
+def('catBox', 'low', 1.4, 1.05, 1.0, (b) => {
+  // a cardboard box with a cat in it, of course: sitting up very pleased with herself, with her paws over the edge
+  const w = 1.3, h = 0.5, d = 0.86;
+  b.box(w, h, d, PXW.box, 0, h / 2, 0, 0, 0, 0, { grad: 0.85 }).box(w * 0.92, 0.04, d * 0.9, 0x7a5430, 0, h, 0);
+  for (const sx of [-1, 1]) b.box(0.4, 0.03, d, 0xe0b880, sx * (w / 2 + 0.16), h - 0.1, 0, 0, 0, -sx * 0.6);
+  b.box(w, 0.34, 0.03, 0xe0b880, 0, h - 0.1, d / 2 + 0.09, -0.55, 0, 0).box(w, 0.32, 0.03, 0xc8985e, 0, h + 0.12, -d / 2 - 0.05, -0.3, 0, 0);
+  b.box(0.16, h + 0.01, d + 0.01, 0xecc894, -0.42, h / 2, 0).box(0.34, 0.2, 0.02, 0xffffff, 0.34, 0.16, d / 2 + 0.01);
+  b.sph(0.045, PXW.teal, 0.34, 0.14, d / 2 + 0.025, 1.3, 1, 0.3, { seg: 6 }); for (let i = 0; i < 3; i++) b.sph(0.02, PXW.teal, 0.29 + i * 0.05, 0.21, d / 2 + 0.025, 1, 1, 0.3, { seg: 4 });
+  catInto(b, 0.02, 0.06, -0.02, 1.0, { ry: 0.05 });
+  for (const sx of [-1, 1]) b.sph(0.085, PXW.white, sx * 0.2 + 0.02, h + 0.04, d / 2 - 0.02, 1, 0.75, 1.3, { seg: 7 }).cap(0.06, 0.16, PXW.fur, sx * 0.17 + 0.02, h + 0.07, d / 2 - 0.2, PI / 2 - 0.2, 0, 0, { seg: 6 });
 });
 def('cushionPile', 'low', 1.4, 0.8, 1.1, (b) => {
   // a stack of squashy cushions with a cat asleep on the top one
   cushionInto(b, 0, 0, 0, 1.25, PXW.cushion, 0.1); cushionInto(b, 0.04, 0.22, 0.02, 1.05, PXW.teal, -0.3, { button: 0xffffff });
   catInto(b, 0.02, 0.42, 0, 0.62, { asleep: true, coat: 'ginger', ry: 0.4 });
 });
-def('milkSaucer', 'low', 1.4, 0.85, 1.0, (b) => {
-  // a giant saucer of milk and the bottle it came out of
-  b.cyl(0.42, 0.3, 0.08, 0xffffff, -0.2, 0.04, 0.05, 0, 0, 0, { seg: 16 }).tor(0.42, 0.03, PXW.teal, -0.2, 0.08, 0.05, PI / 2, 0, 0, { seg: 16, tseg: 3 }).cyl(0.37, 0.37, 0.02, PXW.milk, -0.2, 0.08, 0.05, 0, 0, 0, { seg: 16, glow: true });
-  b.cyl(0.17, 0.17, 0.55, 0xf4fbff, 0.42, 0.275, -0.05, 0, 0, 0, { seg: 12, grad: 0.95 }).cyl(0.17, 0.1, 0.16, 0xf4fbff, 0.42, 0.63, -0.05, 0, 0, 0, { seg: 12 }).cyl(0.105, 0.105, 0.07, 0xc8342c, 0.42, 0.74, -0.05, 0, 0, 0, { seg: 12 });
-  b.box(0.2, 0.18, 0.01, PXW.teal, 0.42, 0.3, 0.12);
-  for (let i = 0; i < 3; i++) b.sph(0.03, PXW.milk, -0.5 + i * 0.12, 0.012, 0.4 + (i % 2) * 0.06, 1.5, 0.2, 1, { seg: 5 });
+def('milkSaucer', 'low', 1.5, 1.0, 1.0, (b) => {
+  // a tall bottle of milk with a cow-spotted label, a big saucer, and a kitten with a milky chin
+  b.cyl(0.5, 0.3, 0.16, 0x6fb8ff, -0.2, 0.08, 0.06, 0, 0, 0, { seg: 18, grad: 0.9 }).tor(0.5, 0.045, 0xffffff, -0.2, 0.17, 0.06, PI / 2, 0, 0, { seg: 20, tseg: 5 }).cyl(0.45, 0.45, 0.03, PXW.milk, -0.2, 0.16, 0.06, 0, 0, 0, { seg: 18 });
+  b.cyl(0.22, 0.22, 0.56, 0xfafdff, 0.46, 0.28, -0.08, 0, 0, 0, { seg: 14, grad: 0.92 }).sph(0.22, 0xfafdff, 0.46, 0.56, -0.08, 1, 0.7, 1, { seg: 14 }).cyl(0.1, 0.13, 0.26, 0xfafdff, 0.46, 0.76, -0.08, 0, 0, 0, { seg: 12 }).cyl(0.125, 0.125, 0.09, 0xe5484a, 0.46, 0.92, -0.08, 0, 0, 0, { seg: 12 });
+  b.cyl(0.228, 0.228, 0.3, PXW.teal, 0.46, 0.3, -0.08, 0, 0, 0, { seg: 14 });
+  b.sph(0.1, 0xffffff, 0.44, 0.3, 0.14, 1, 1, 0.25, { seg: 9 }); for (const sx of [-1, 1]) b.cone(0.045, 0.09, 0xffffff, 0.44 + sx * 0.06, 0.4, 0.13, 0, 0, -sx * 0.3, { seg: 4 }).sph(0.016, PXW.eyeK, 0.44 + sx * 0.035, 0.32, 0.17, 1, 1, 0.4, { seg: 4 });
+  // the kitten, leaning in for a lap
+  b.at(-0.34, 0, -0.36, 0.25, () => { b.sph(0.2, PXW.ginger, 0, 0.3, 0, 1, 1, 1.15, { seg: 10 }).sph(0.19, PXW.ginger, 0, 0.56, 0.18, 1.12, 0.94, 0.95, { seg: 11 }).sph(0.08, 0xffffff, 0, 0.49, 0.33, 1.3, 0.8, 0.7, { seg: 7 }).sph(0.026, PXW.pink, 0, 0.54, 0.39, 1.3, 0.8, 0.8, { seg: 5 });
+    for (const sx of [-1, 1]) b.cone(0.085, 0.18, PXW.ginger, sx * 0.12, 0.76, 0.15, 0, 0, -sx * 0.28, { seg: 5 }).cone(0.045, 0.1, PXW.pink, sx * 0.12, 0.745, 0.185, 0, 0, -sx * 0.28, { seg: 4 }).sph(0.045, PXW.eyeK, sx * 0.085, 0.6, 0.345, 0.9, 1.2, 0.5, { seg: 6 }).sph(0.015, 0xffffff, sx * 0.085 + 0.012, 0.62, 0.37, 1, 1, 0.5, { seg: 4 }).cyl(0.05, 0.05, 0.3, PXW.ginger, sx * 0.1, 0.15, 0.16, 0, 0, 0, { seg: 6 }).box(0.03, 0.09, 0.03, PXW.gingerD, sx * 0.05, 0.73, 0.23, -0.4);
+    b.tor(0.2, 0.045, PXW.ginger, 0.24, 0.34, -0.1, 0, 0.5, -0.6, { arc: PI * 1.1, seg: 10, tseg: 5 }); });
 });
 def('toyMice', 'low', 1.4, 0.7, 0.9, (b) => {
   // two giant clockwork toy mice with keys in their backs
@@ -3675,14 +3681,19 @@ def('toyMice', 'low', 1.4, 0.7, 0.9, (b) => {
     b.tor(0.18, 0.015, PXW.pink, 0, 0.05, -0.4, PI / 2, 0, 0, { arc: PI, seg: 8, tseg: 3 });
   });
 });
-def('scratchPost', 'tall', 1.5, 2.9, 1.4, (b) => {
-  // a cat tree: a rope-wrapped post with a carpeted platform, a hidey-hole and a dangling pompom, and Pixel on top
-  b.box(1.3, 0.12, 1.2, PXW.cushion, 0, 0.06, 0);
-  b.cyl(0.18, 0.18, 2.1, PXW.rope, 0, 1.1, 0, 0, 0, 0, { seg: 10 });
-  for (let i = 0; i < 10; i++) b.tor(0.185, 0.02, PXW.ropeD, 0, 0.2 + i * 0.2, 0, PI / 2, 0, 0, { seg: 10, tseg: 3 });
-  b.box(0.8, 0.6, 0.8, PXW.cushionL, 0.2, 0.42, 0.05).cyl(0.18, 0.18, 0.02, 0x3a2a4a, 0.2, 0.45, 0.46, PI / 2, 0, 0, { seg: 12 });
-  b.cyl(0.55, 0.55, 0.1, PXW.cushion, 0, 2.18, 0, 0, 0, 0, { seg: 14 }).cyl(0.012, 0.012, 0.5, 0xffffff, 0.45, 1.88, 0.2, 0, 0, 0, { seg: 3 }).sph(0.09, PXW.wool[0], 0.45, 1.6, 0.2, 1, 1, 1, { seg: 6 });
-  catInto(b, 0, 2.23, 0.05, 0.68);
+def('scratchPost', 'tall', 1.6, 2.9, 1.4, (b) => {
+  // a cat tree: a fat rope post with a hidey-hole house at the foot, a cushioned shelf half-way up, a dangling ball of wool, and Pixel on top
+  b.cyl(0.74, 0.78, 0.14, PXW.cushion, 0, 0.07, 0, 0, 0, 0, { seg: 18 });
+  b.box(1.0, 0.72, 0.86, 0xe4d2fa, 0, 0.5, 0.06, 0, 0, 0, 0, { grad: 0.85 }).box(1.1, 0.1, 0.96, PXW.cushion, 0, 0.9, 0.06);
+  b.cyl(0.27, 0.27, 0.03, 0x3a2a4a, 0, 0.46, 0.495, PI / 2, 0, 0, { seg: 16 }).tor(0.28, 0.045, PXW.teal, 0, 0.46, 0.5, 0, 0, 0, { seg: 18, tseg: 5 });
+  b.sph(0.17, PXW.grey, 0, 0.42, 0.47, 1.1, 0.95, 0.7, { seg: 10 }).sph(0.055, 0xffffff, 0, 0.375, 0.58, 1.4, 0.8, 0.6, { seg: 6 }).sph(0.02, PXW.pink, 0, 0.4, 0.62, 1.3, 0.8, 0.7, { seg: 4 });
+  for (const sx of [-1, 1]) b.cone(0.06, 0.13, PXW.grey, sx * 0.1, 0.6, 0.47, 0, 0, -sx * 0.3, { seg: 5 }).sph(0.04, 0xffd23f, sx * 0.07, 0.46, 0.58, 1, 1.15, 0.5, { seg: 6 }).sph(0.018, PXW.eyeK, sx * 0.07, 0.46, 0.6, 0.6, 1.3, 0.5, { seg: 4 });
+  b.cyl(0.22, 0.22, 1.1, 0xe8cc98, 0, 1.45, 0, 0, 0, 0, { seg: 12 }); for (let i = 0; i < 8; i++) b.tor(0.225, 0.045, i % 2 ? PXW.rope : 0xf4dfb4, 0, 1.0 + i * 0.13, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 });
+  b.cyl(0.4, 0.36, 0.1, PXW.cushion, 0.42, 1.42, 0.1, 0, 0, 0, { seg: 14 }).tor(0.38, 0.06, 0xffffff, 0.42, 1.48, 0.1, PI / 2, 0, 0, { seg: 14, tseg: 5 });
+  b.sph(0.2, PXW.cream, 0.46, 1.58, 0.12, 1.2, 0.7, 1, { seg: 9 }).sph(0.12, PXW.cream, 0.56, 1.68, 0.26, 1.1, 0.95, 1, { seg: 9 }); for (const sx of [-1, 1]) b.cone(0.045, 0.1, PXW.cream, 0.56 + sx * 0.07, 1.8, 0.24, 0, 0, -sx * 0.3, { seg: 4 });
+  b.cyl(0.66, 0.6, 0.12, PXW.cushion, 0, 2.02, 0, 0, 0, 0, { seg: 18 }).tor(0.62, 0.075, 0xffffff, 0, 2.08, 0, PI / 2, 0, 0, { seg: 18, tseg: 5 });
+  b.cyl(0.012, 0.012, 0.36, 0xffffff, -0.5, 1.82, 0.3, 0, 0, 0, { seg: 4 }); yarnBallInto(b, -0.5, 1.54, 0.3, 0.14, PXW.wool[0], { lo: true, strand: false });
+  catInto(b, 0, 2.06, 0.02, 0.92);
 });
 def('pixelStatue', 'tall', 1.4, 2.9, 1.0, (b) => {
   // a statue of Pixel on a plinth, with a golden fish trophy
@@ -3695,13 +3706,16 @@ def('catnipTall', 'tall', 1.4, 2.8, 1.4, (b) => {
   catnipInto(b, 0, 0, 0, 2.6);
   b.sph(0.12, 0xffd23f, 0.3, 2.5, 0.45, 1.4, 0.3, 1, { seg: 6 }).sph(0.05, 0x2a2a33, 0.3, 2.52, 0.45, 2, 0.6, 0.6, { seg: 4 });   // a butterfly having a rest
 });
-def('boxTower', 'tall', 1.4, 2.9, 1.2, (b) => {
-  // a wobbly tower of cardboard boxes, with a cat looking out of the top one
-  cardBoxInto(b, 0, 0, 0, 1.3, 0.9, 1.1, 0.05);
-  cardBoxInto(b, 0.05, 0.92, 0, 1.1, 0.8, 0.95, -0.12);
-  b.box(0.95, 0.65, 0.85, PXW.box, -0.02, 2.07, 0, 0, 0.1, 0, { grad: 0.8 }).cyl(0.2, 0.2, 0.02, 0x2a1d14, -0.02, 2.1, 0.43, PI / 2, 0, 0, { seg: 12 });
-  b.sph(0.14, PXW.grey, -0.02, 2.1, 0.37, 1.1, 1, 0.9, { seg: 8 });
-  for (const sx of [-1, 1]) b.sph(0.035, PXW.green, -0.02 + sx * 0.05, 2.13, 0.48, 1, 1.1, 0.5, { seg: 5 }).cone(0.045, 0.1, PXW.grey, -0.02 + sx * 0.08, 2.24, 0.36, 0, 0, -sx * 0.3, { seg: 4 });
+def('boxTower', 'tall', 1.5, 2.9, 1.2, (b) => {
+  // a wobbly tower of parcels, tied up with ribbon, with a cat at every hole and one on top wearing a box for a hat
+  const face = (x, y, z, s, k, w, e) => b.at(x, y, z, 0, () => { b.sph(0.2, k, 0, 0, 0, 1.15, 0.95, 0.7, { seg: 10 }).sph(0.065, w, 0, -0.06, 0.13, 1.5, 0.8, 0.6, { seg: 6 }).sph(0.024, PXW.pink, 0, -0.03, 0.175, 1.3, 0.8, 0.7, { seg: 4 }); for (const sx of [-1, 1]) b.cone(0.075, 0.16, k, sx * 0.13, 0.2, 0, 0, 0, -sx * 0.3, { seg: 5 }).sph(0.05, e, sx * 0.085, 0.03, 0.125, 1, 1.15, 0.5, { seg: 7 }).sph(0.024, PXW.eyeK, sx * 0.085, 0.03, 0.15, 0.6, 1.3, 0.5, { seg: 5 }); }, s);
+  const par = (y, w, h, d, c, ry, rib) => b.at(0, y, 0, ry, () => { b.box(w, h, d, c, 0, h / 2, 0, 0, 0, 0, { grad: 0.86 }).box(w + 0.02, h * 0.13, d + 0.02, rib, 0, h * 0.86, 0).box(0.02, h * 0.3, 0.02, 0xffffff, w * 0.36, h * 0.25, d / 2 + 0.01); });
+  par(0, 1.36, 0.92, 1.0, PXW.box, 0.05, PXW.teal); par(0.94, 1.16, 0.78, 0.9, 0xe0b880, -0.1, 0xff6fa8); par(1.74, 0.94, 0.62, 0.8, PXW.box, 0.08, 0xffd23f);
+  for (const [x, y, z, r] of [[-0.2, 0.42, 0.515, 0.29], [0.16, 1.3, 0.47, 0.25]]) b.cyl(r, r, 0.03, 0x4a3020, x, y, z, PI / 2, 0, 0, { seg: 14 });
+  face(-0.2, 0.38, 0.52, 1.12, PXW.ginger, 0xfff0dc, PXW.green); face(0.16, 1.27, 0.48, 1.0, PXW.grey, 0xffffff, 0xffd23f);
+  b.sph(0.08, 0xffffff, 0.26, 0.2, 0.52, 1, 0.8, 1.1, { seg: 6 });
+  b.sph(0.24, PXW.fur, 0, 2.42, 0, 1.3, 0.55, 1, { seg: 10 }); face(0, 2.6, 0.14, 1.05, PXW.fur, 0xffffff, PXW.green);
+  b.tor(0.26, 0.05, PXW.fur, 0.36, 2.55, -0.1, 0, 0, -0.9, { arc: PI, seg: 10, tseg: 5 }).sph(0.06, 0xffffff, 0.53, 2.76, -0.1, 1, 1, 1, { seg: 5 });
 });
 def('fishTins', 'tall', 1.3, 2.8, 1.2, (b) => {
   // a pyramid of tins of fish, each with a smiling fish on the label
@@ -3741,6 +3755,34 @@ def('planeMouse', 'deco', 2.2, 1.1, 1.4, (b) => {
   wings: (b, sx) => { b.box(0.8, 0.025, 0.55, 0xffffff, sx * 0.4, 0, -0.05, 0, sx * 0.35, 0).box(0.5, 0.03, 0.04, 0xd8e0ea, sx * 0.3, 0.01, 0.05, 0, sx * 0.35, 0); }, wingAt: [0.12, -0.06, 0],
 });
 
+// ----- the set piece "Mind the paws!": Big Pixel's paws and tail, reaching over from the garden -----
+// A giant black front leg in a white sock. The paw stands on the lane it is put in and the leg goes off along +x, over the garden wall.
+def('giantPaw', 'tall', 2.0, 2.4, 1.9, (b) => {
+  b.sph(1.0, PXW.white, 0.12, 0.92, 0, 1.1, 0.95, 0.98, { seg: 18, grad: 0.85 });
+  for (let i = 0; i < 5; i++) { const a = PI / 2 + (i + 0.5) / 5 * PI; b.sph(0.4, PXW.white, 0.05 + Math.cos(a) * 0.74, 0.38, Math.sin(a) * 0.74, 1, 0.95, 1, { seg: 10, grad: 0.85 }); }
+  for (let i = 1; i < 5; i++) { const a = PI / 2 + i / 5 * PI; b.box(0.05, 0.42, 0.05, 0xd8d0cc, 0.05 + Math.cos(a) * 0.98, 0.46, Math.sin(a) * 0.98, 0, -a, 0.2); }
+  b.cyl(0.95, 0.86, 1.2, PXW.white, 0.95, 1.22, 0, 0, 0, -PI / 2 + 0.22, { seg: 18 });
+  for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; b.sph(0.36, PXW.white, 1.66, 1.38 + Math.cos(a) * 0.74, Math.sin(a) * 0.74, 1.15, 1, 1, { seg: 7 }); }      // the fluffy top of the sock
+  b.cyl(1.08, 0.9, 9, PXW.fur, 5.9, 2.3, 0, 0, 0, -PI / 2 + 0.22, { seg: 18 }).sph(1.08, PXW.fur, 10.2, 3.25, 0, 1, 1, 1, { seg: 12 });
+  for (let i = 0; i < 6; i++) for (const sz of [-1, 1]) b.cone(0.2, 0.55, PXW.furL, 3.3 + i * 1.2, 2.25 + (i % 2) * 0.5 + i * 0.2, sz * (0.86 + i * 0.02), 0, 0, 1.9, { seg: 4 });
+});
+// what goes round the leg where it crosses a lane: a teal ribbon with a gold bell
+def('pawRibbon', 'tall', 1.7, 2.5, 1.9, (b) => {
+  b.cyl(1.05, 1.04, 0.5, PXW.teal, 0, 1.52, 0, 0, 0, -PI / 2 + 0.22, { seg: 20 });
+  for (const sx of [-1, 1]) b.cyl(1.08, 1.08, 0.08, PXW.gold, sx * 0.28, 1.52 + sx * 0.062, 0, 0, 0, -PI / 2 + 0.22, { seg: 20 });
+  for (const sz of [-1, 1]) { b.sph(0.36, PXW.gold, 0, 0.72, sz * 0.95, 1, 1, 1, { seg: 12, grad: 0.85 }).tor(0.36, 0.035, 0xc8941c, 0, 0.72, sz * 0.95, PI / 2, 0, 0, { seg: 14, tseg: 4 }).box(0.26, 0.05, 0.05, 0x5a3a10, 0, 0.56, sz * 1.27).sph(0.08, 0x5a3a10, 0, 0.6, sz * 1.27, 1, 1, 0.5, { seg: 6 }); }
+});
+// her tail, lying right across the boards: a plain piece, a piece that goes off over the wall (+x), and the curly white tip (it curls up at +x)
+const tailInto = (b, pts, r, white = 9) => {      // white: the point where the white tip begins
+  const V = pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), n = pts.length, tube = (a, z, c) => { if (z > a) b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(V.slice(a, z + 1)), (z - a) * 3, r, 11, false), c, 0, 0, 0); };
+  const w = Math.min(white, n - 1); tube(0, w, PXW.fur); if (w < n - 1) tube(w, n - 1, PXW.white);
+  b.sph(r, PXW.fur, ...pts[0], 0, 1, 1, 1, { seg: 11 }).sph(r, w < n - 1 ? PXW.white : PXW.fur, ...pts[n - 1], 0, 1, 1, 1, { seg: 11 });
+  if (w < n - 1) for (let i = 0; i < 8; i++) { const a = i * PI / 4; b.cone(r * 0.4, r * 1.1, PXW.white, pts[w][0] - 0.12, pts[w][1] + Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85, 0, 0, PI / 2 + 0.1, { seg: 4 }); }
+  for (let i = 0; i < n * 2; i++) { const p = V[(i * 5) % n], a = i * 2.3, c = (i * 5) % n > w ? 0xe4dedc : PXW.furL; b.cone(r * 0.26, r * 0.8, c, p.x + 0.15, p.y + Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92, 0, 0, 1.25, { seg: 4 }); }
+};
+def('giantTail', 'low', 2.2, 0.8, 0.8, (b) => { tailInto(b, [[-1.2, 0.38], [-0.4, 0.38], [0.4, 0.38], [1.2, 0.38]], 0.38); });
+def('giantTailEnd', 'low', 2.2, 0.8, 0.8, (b) => { tailInto(b, [[-1.2, 0.38], [-0.4, 0.38], [0.4, 0.38], [1.1, 0.42], [1.8, 0.7], [2.5, 1.15], [3.2, 1.35], [4.2, 1.3], [5.4, 1.1], [6.6, 0.8]], 0.38); });
+def('giantTailTip', 'low', 2.2, 0.8, 0.8, (b) => { tailInto(b, [[-1.2, 0.38], [-0.5, 0.38], [0.2, 0.38], [0.8, 0.4], [1.35, 0.55], [1.7, 0.95], [1.7, 1.45], [1.35, 1.75]], 0.38, 4); });
 // ---------- Blackpool ----------
 export const BPL = { sand: 0xf0d6a0, sandD: 0xd8ba80, wet: 0xc8a878, red: 0xd8323a, redD: 0xa82430, brick: 0xb8543a, brickD: 0x8f3f2c, cream: 0xfff2d8, creamD: 0xe8d8b8, green: 0x2f8a5a, greenD: 0x1f6a44,
   rock: 0xff8ab8, rockD: 0xe8508f, donkey: 0x8f7f70, donkeyL: 0xc8bcae, donkeyD: 0x5a4c40, eye: 0x1b1f24, cheek: 0xff9ab0, gold: 0xf2c230, blue: 0x2f6fd8, navy: 0x22365c, straw: 0xf0d070, strawD: 0xc8a850,
@@ -4688,7 +4730,7 @@ export const TALL_TYPES = {
   29: ['obelisk', 'camelCalf', 'potPalm', 'falconStatue', 'lotusColumn', 'obelisk'],
   30: ['eagleStandard', 'victoryColumn', 'togaStatue', 'pinePlanter', 'archDoor', 'eagleStandard'],
   31: ['kennelTall', 'izziStatue', 'ballTree', 'boneTower', 'treatJar', 'weavePoles'],
-  32: ['scratchPost', 'pixelStatue', 'catnipTall', 'boxTower', 'fishTins', 'scratchPost'],
+  32: ['scratchPost', 'pixelStatue', 'catnipTall', 'boxTower', 'fishTins', 'boxTower'],
   33: ['rockGiant', 'puppetBooth', 'iceCone', 'towerModel', 'lightPost', 'tramShelter', 'puppetBooth'],
 };
 // the sewers and space have their own low obstacles in place of the seaside ones
