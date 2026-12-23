@@ -2202,7 +2202,7 @@ const rdSweetString = () => prefab('rdsweetstring', () => {
 });
 // Flower beds of sweets for the edge of the promenade: truffles in paper cups, dipped strawberries, cream roses and chocolate lollies.
 const rdSweetBed = (v) => prefab('rdsweetbed' + v, () => {
-  const b = new Builder(0.86), rng = makeRng(1660 + v);
+  const b = new Builder(0.86); b.detail = 0.7; const rng = makeRng(1660 + v);
   b.box(1.5, 0.3, 5.4, WAFER, 0, 0.13, 0).box(1.3, 0.1, 5.2, 0x5a3018, 0, 0.27, 0); for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) rdDot(b, 0.17, i % 2 ? RDCHOC.cream : RDCHOC.pink, sx * 0.75, 0.3, -2.6 + i * 0.65, 1, 0.8, 1.6);
   for (let i = 0; i < 7; i++) {
     const z = -2.2 + i * 0.74, x = (i % 2 ? 0.3 : -0.3), k = (i + v) % 4;
@@ -2304,12 +2304,12 @@ const mooGround = () => prefab('mooGround', () => {
   for (let i = 0; i < 10; i++) b.box(42.4, 0.3, 4.0, i % 2 ? G1 : G2, DECK_HALF + 24.0, -0.12, -2 - i * 4, 0, 0, 0, { sharp: true });
   b.box(2.5, 0.26, CHUNK, P, DECK_HALF + 1.5, -0.14, -CHUNK / 2, 0, 0, 0, { sharp: true });
   for (let i = 0; i < 26; i++) b.cyl(0.26 + (i % 3) * 0.07, 0.3 + (i % 3) * 0.07, 0.06, [0xd2b884, 0xf4e4c0, 0xc9ab78][i % 3], DECK_HALF + 0.75 + ((i * 7) % 5) * 0.38, 0.0, -0.8 - i * 1.53, 0, i, 0, { seg: 7, sharp: true });
-  for (let i = 0; i < 20; i++) b.box(0.36, 0.24, 1.86, i % 2 ? 0xffffff : 0xd2473a, DECK_HALF + 0.17, 0.04, -1 - i * 2);      // a painted kerb
+  for (let i = 0; i < 20; i++) b.box(0.36, 0.24, 1.86, i % 2 ? 0xffffff : 0xd2473a, DECK_HALF + 0.17, 0.04, -1 - i * 2, 0, 0, 0, { sharp: true });      // a painted kerb
   // a bank of flowers in clumps along the edge of the grass
   for (let i = 0; i < 15; i++) {
     const x = DECK_HALF + 3.0 + (i % 3) * 0.35, z = -1.3 - i * 2.66, c = [0xff5a8a, 0xffd23f, 0xffffff, 0xff8a3c, 0xb07bff][i % 5];
     b.sph(0.52, i % 2 ? 0x4f9f3a : 0x5fb045, x, 0.08, z, 1, 0.62, 1.3, { seg: 7 });
-    for (let k = 0; k < 6; k++) { const a = k * 1.05 + i; rdDot(b, 0.15, c, x + Math.cos(a) * 0.32, 0.4 + (k % 2) * 0.06, z + Math.sin(a) * 0.44, 1, 0.6, 1); rdDot(b, 0.07, c === 0xffd23f ? 0xb8641e : 0xffc83a, x + Math.cos(a) * 0.32, 0.48 + (k % 2) * 0.06, z + Math.sin(a) * 0.44, 1, 0.6, 1); }
+    for (let k = 0; k < 6; k++) { const a = k * 1.05 + i; rdDot(b, 0.15, c, x + Math.cos(a) * 0.32, 0.4 + (k % 2) * 0.06, z + Math.sin(a) * 0.44, 1, 0.6, 1); }
   }
   for (let i = 0; i < 18; i++) { const x = DECK_HALF + 4 + rng() * 14, z = -rng() * CHUNK; for (let k = 0; k < 4; k++) b.cone(0.09, 0.5, k % 2 ? 0x4f9f3a : 0x8fd662, x + (k - 1.5) * 0.12, 0.2, z + (k % 2) * 0.1, 0, 0, (k - 1.5) * -0.28, { seg: 3 }); }
   return b.build();
@@ -2431,7 +2431,7 @@ const rdCowLamp = () => prefab('rdcowlamp', () => {
   b.cyl(0.09, 0.11, 3.1, 0xfffaf2, 0, 2.2, 0, 0, 0, 0, { seg: 9 }); for (const [y, a] of [[1.2, 0.3], [1.75, 2.4], [2.3, 4.2], [2.95, 0.9], [3.4, 3.3]]) rdDot(b, 0.12, COW_B, Math.sin(a) * 0.05, y, Math.cos(a) * 0.05, 1, 1.3, 1);
   b.add(...rdTube([[-0.72, 3.62, 0], [-0.4, 3.84, 0], [0, 3.74, 0], [0.4, 3.84, 0], [0.72, 3.62, 0]], () => 0.055, 6, [0x8a5a3c]));
   for (const sx of [-1, 1]) b.cyl(0.13, 0.13, 0.26, 0xfff3c4, sx * 0.68, 3.28, 0, 0, 0, 0, { seg: 10, glow: true, grad: 0.85 }).cyl(0.06, 0.13, 0.12, 0xfff3c4, sx * 0.68, 3.46, 0, 0, 0, 0, { seg: 10, glow: true, grad: 1 }).cyl(0.09, 0.09, 0.08, 0xd2302c, sx * 0.68, 3.55, 0, 0, 0, 0, { seg: 8 }).cyl(0.15, 0.15, 0.05, 0x8a5a3c, sx * 0.68, 3.13, 0, 0, 0, 0, { seg: 9 });
-  b.detail = 0.62; rdCowHeadInto(b, 0, 4.12, 0.04, 0.72);
+  b.detail = 0.5; rdCowHeadInto(b, 0, 4.12, 0.04, 0.72);
   b.cyl(0.26, 0.18, 0.2, 0xd2473a, 0, 2.5, 0.28, 0, 0, 0, { seg: 9 }); for (let i = 0; i < 7; i++) rdDot(b, 0.11, [0xff5a8a, 0xffd23f, 0xffffff, 0x4fae56][i % 4], Math.cos(i * 0.9) * 0.15, 2.64 + (i % 2) * 0.05, 0.28 + Math.sin(i * 0.9) * 0.15);
   return b.build({ cast: true });
 });
@@ -2449,7 +2449,7 @@ const rdMooBunting = () => prefab('rdmoobunting', () => {
 });
 // A little red tractor with one of the farm hands at the wheel, pulling a cart of hay. It faces +z.
 const rdTractor = () => prefab('rdtractor', () => {
-  const b = new Builder(0.84), R = 0xe0483a, RD = 0xb0342c, Y = 0xffc83a, K = 0x2a2d34;
+  const b = new Builder(0.84); b.detail = 0.75; const R = 0xe0483a, RD = 0xb0342c, Y = 0xffc83a, K = 0x2a2d34;
   const wheel = (x, y, z, r, w) => { b.cyl(r, r, w, K, x, y, z, 0, 0, PI / 2, { seg: 16 }).cyl(r * 0.6, r * 0.6, w + 0.06, Y, x, y, z, 0, 0, PI / 2, { seg: 12 }).cyl(r * 0.2, r * 0.2, w + 0.14, RD, x, y, z, 0, 0, PI / 2, { seg: 8 }); for (let i = 0; i < 10; i++) b.box(w + 0.05, r * 0.16, r * 0.2, 0x3a3e46, x, y + Math.cos(i * 0.628) * r, z + Math.sin(i * 0.628) * r, i * 0.628, 0, 0, { sharp: true }); };
   b.box(1.3, 0.9, 2.2, R, 0, 1.45, 1.2).box(1.36, 0.14, 2.3, Y, 0, 1.0, 1.2).box(1.0, 0.7, 0.1, 0xe8eef4, 0, 1.45, 2.32); for (let i = 0; i < 4; i++) b.box(0.08, 0.66, 0.06, K, -0.33 + i * 0.22, 1.45, 2.38, 0, 0, 0, { sharp: true });
   b.sph(0.19, 0xfff3c0, -0.44, 1.98, 2.2, 1, 1, 0.7, { seg: 9, glow: true, grad: 1 }).sph(0.19, 0xfff3c0, 0.44, 1.98, 2.2, 1, 1, 0.7, { seg: 9, glow: true, grad: 1 }).cyl(0.09, 0.09, 1.2, K, 0.36, 2.4, 1.5, 0, 0, 0, { seg: 8 }).cyl(0.13, 0.09, 0.2, 0xe8eef4, 0.36, 3.05, 1.5, 0, 0, 0, { seg: 8 });
@@ -2463,7 +2463,7 @@ const rdTractor = () => prefab('rdtractor', () => {
 });
 // The vegetable patch: rows of enormous carrots, cabbages, pumpkins and a sign with a carrot on it. It runs along z, 9 m long.
 const rdVegPatch = () => prefab('rdvegpatch', () => {
-  const b = new Builder(0.84), E = 0x7a5030;
+  const b = new Builder(0.84); b.detail = 0.75; const E = 0x7a5030;
   for (let r = 0; r < 3; r++) {
     const x = r * 1.35; b.cap(0.42, 8.6, r % 2 ? E : 0x8a5c38, x, 0.02, 0, PI / 2, 0, 0, { seg: 8 });
     for (let i = 0; i < 6; i++) {

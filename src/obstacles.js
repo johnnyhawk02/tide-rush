@@ -1420,6 +1420,7 @@ export function rdCreamInto(b, x, y, z, r, c = RDCHOC.cream) {
   b.add(...rdTube(pts, (t) => r * (0.4 - 0.32 * t), 6, [c])).sph(r * 0.7, c, x, y + r * 0.28, z, 1, 0.5, 1, { seg: 8 });
 }
 def('rdChocBar', 'low', 1.7, 1.0, 0.7, (b) => {
+  b.detail = 1.05;
   // a cheeky bar of chocolate peeping out of its foil, with a bite already gone
   const w = 0.42, h = 0.31;
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { if (i === 3 && j === 2) continue; const x = -0.63 + i * w, y = 0.16 + j * h; b.box(w - 0.015, h - 0.015, 0.34, i % 2 === j % 2 ? MILK : MILK_L, x, y, 0).box(w * 0.66, h * 0.62, 0.42, i % 2 === j % 2 ? MILK_L : 0xa86a38, x, y, 0); }
@@ -1442,6 +1443,7 @@ def('rdFountain', 'tall', 1.8, 3.0, 1.7, (b) => {
   for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.5; dippedInto(b, Math.cos(a) * 0.66, 0.84, Math.sin(a) * 0.66, 0.52, i % 2 ? WHITEC : DARKC); }
 });
 def('rdEgg', 'tall', 1.7, 2.8, 1.6, (b) => {
+  b.detail = 1.05;
   // a giant foil egg in an egg cup, wrapped in clean bands of colour, with a chick peeping out of the top
   b.cyl(0.52, 0.64, 0.12, RDCHOC.cream, 0, 0.06, 0, 0, 0, 0, { seg: 16 }).cyl(0.2, 0.32, 0.32, RDCHOC.cream, 0, 0.26, 0, 0, 0, 0, { seg: 12 }).cyl(0.7, 0.3, 0.52, RDCHOC.teal, 0, 0.66, 0, 0, 0, 0, { seg: 18 }).tor(0.7, 0.055, RDCHOC.cream, 0, 0.92, 0, PI / 2, 0, 0, { seg: 18, tseg: 6 });
   for (let i = 0; i < 9; i++) b.sph(0.07, RDCHOC.cream, Math.cos(i * 0.698) * 0.55, 0.68, Math.sin(i * 0.698) * 0.55, 1, 1, 1, { seg: 6 });

@@ -75,7 +75,7 @@ const mooParade = {
     const gap = Math.max(17.5, v * 0.92), rows = [0, 1, 2, 3].map((i) => ({ s: s + i * gap, safe: 0, needJump: i > 0 }));
     track.coinsLine(0, s - 3, s + gap - jumpLen * 0.5 - 2, 0.95, 2);
     for (const r of rows.slice(1)) { track.spawnObstacle('rdHayHop', 0, r.s).mesh.rotation.y = 0; track.coinsArc(0, r.s + 0.45, jumpLen * 0.9); }
-    const from = s + 7 + v * 0.35, to = rows[3].s + 9, n = clamp(Math.round((to - from) / 5), 6, 8), step = (to - from) / (n - 1);
+    const from = s + 7 + v * 0.35, to = rows[3].s + 9, n = clamp(Math.round((to - from) / 6), 5, 7), step = (to - from) / (n - 1);
     for (const l of [-1, 1]) for (let i = 0; i < n; i++) {
       const o = track.spawnObstacle('rdMarch' + (i === 0 ? 0 : 1 + ((i + (l > 0 ? 1 : 0)) % 3)), l, from + i * step, { mover: { type: 'custom', update: (q, dt, t, dist) => {
         if (q.s - dist < 34) q.s -= 3.4 * dt;
