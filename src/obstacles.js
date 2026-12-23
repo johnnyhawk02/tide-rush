@@ -319,7 +319,7 @@ export function parrotInto(b, x, y, z, s = 1, ry = 0) {
 }
 // A mound of gold coins and gems, round and glowing, r across and h high.
 export function goldHeapInto(b, x, y, z, r, h, d = r, n = 26) {
-  b.sph(1, 0xc98516, x, y, z, r, h, d, { seg: 12, glow: true, grad: 0.55 });
+  b.sph(1, 0xf2ae2c, x, y, z, r, h, d, { seg: 14, grad: 0.6 });
   for (let i = 0; i < n; i++) { const a = i * 2.399, u = Math.sqrt((i + 0.5) / n) * 0.94, k = Math.sqrt(1 - u * u); b.cyl(0.085, 0.085, 0.03, i % 3 ? 0xffd24a : 0xfff0a0, x + Math.cos(a) * u * r, y + k * h + 0.012, z + Math.sin(a) * u * d, Math.sin(a) * u * 0.8 + (i % 4) * 0.12, 0, -Math.cos(a) * u * 0.8, { seg: 6, glow: true, grad: 0.75, sharp: true }); }
   for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.6, u = 0.6; b.add(new THREE.OctahedronGeometry(0.1), [0xff4a7a, 0x3fd8ff, 0x7dff9a, 0xc88cff][i], x + Math.cos(a) * u * r, y + 0.82 * h + 0.05, z + Math.sin(a) * u * d, 0.3, a, 0, 1, 1.1, 1, { glow: true, grad: 0.55 }); }
 }
@@ -764,11 +764,17 @@ def('mallowTower', 'tall', 1.7, 3.0, 1.6, (b) => { b.detail = 1;
   for (let i = 0; i < 9; i++) b.box(0.05, 0.04, 0.15, SPRINK[i % 6], -0.04 + Math.cos(i * 2.4) * 0.4, 2.95 - (i % 3) * 0.015, Math.sin(i * 2.4) * 0.4, 0, i, 0);
 });
 // A real swirl lolly: a thick glossy sweet with a spiral on both faces, on a striped stick; (x, y, z) is the foot of the stick.
+// A lolly's swirl facing +z. The disc itself is twisted so that its edges run along the stripes: they come out smooth, and it takes few triangles.
+function twirl(R, c1, c2, arms, turns, m, rings) {
+  const seg = arms * 2 * m, out = painted(new THREE.RingGeometry(0.0001, R, seg, rings), (x, y) => (Math.floor(((Math.atan2(y, x) / (PI * 2) + 1) % 1) * arms * 2) % 2 ? c1 : c2)), p = out[0].attributes.position;
+  for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)), a = Math.atan2(p.getY(i), p.getX(i)) - PI * 2 * turns * (r / R); p.setXY(i, Math.cos(a) * r, Math.sin(a) * r); }
+  return out;
+}
 export function swirlLollyInto(b, x, y, z, h, r, c1, c2 = 0xffffff, ry = 0, arms = 3) {
   b.at(x, y, z, ry, () => {
     const n = Math.max(3, Math.round(h / 0.32)); for (let i = 0; i < n; i++) b.cyl(r * 0.085, r * 0.085, h / n + 0.01, i % 2 ? c1 : 0xffffff, 0, (h / n) * (i + 0.5), 0, 0, 0, 0, { seg: 7 });
     b.tor(r * 0.9, r * 0.15, c1, 0, h, 0, 0, 0, 0, { seg: 24, tseg: 7 });
-    const big = r > 0.6; for (const s of [0, PI]) b.at(0, h, 0, s, () => b.add(...swirlDisc(r * 0.93, c1, c2, arms, 0.6, s ? 16 : big ? 44 : 24, s ? 3 : big ? 10 : 6), 0, 0, r * 0.13));
+    const big = r > 0.6; for (const s of [0, PI]) b.at(0, h, 0, s, () => b.add(...twirl(r * 0.93, c1, c2, arms, 0.6, s ? 2 : big ? 4 : 3, s ? 3 : big ? 9 : 6), 0, 0, r * 0.13));
   });
 }
 def('lollyBig', 'tall', 1.8, 3.15, 1.0, (b) => { b.detail = 1;
@@ -4382,9 +4388,9 @@ def('manhole', 'deco', 1.9, 0.2, 1.9, (b) => {
 def('geyser', 'tall', 1.5, 3.0, 1.5, (b) => { b.detail = 1;
   // for the set piece: a fountain of slime, with a very startled rubber duck riding on top
   const S2 = 0xd6ffb0, S3 = 0x5fd838;
-  b.cyl(0.34, 0.5, 2.1, SLIME, 0, 1.0, 0, 0, 0, 0, { seg: 12, glow: true, grad: 0.6 });
+  b.cyl(0.34, 0.5, 2.1, 0x6fdc3c, 0, 1.0, 0, 0, 0, 0, { seg: 12, grad: 0.7 });
   for (let i = 0; i < 6; i++) b.cyl(0.05, 0.07, 1.7 - (i % 3) * 0.3, i % 2 ? S2 : S3, Math.cos(i * 1.05) * 0.38, 0.95, Math.sin(i * 1.05) * 0.38, 0, 0, 0, { seg: 5, glow: true, grad: 0.8 });
-  for (let i = 0; i < 8; i++) { const a = i * 0.785; b.sph(0.27, i % 2 ? SLIME : S2, Math.cos(a) * 0.46, 2.0 - (i % 2) * 0.14, Math.sin(a) * 0.46, 1.1, 0.8, 1.1, { seg: 7, glow: true, grad: 0.7 }).sph(0.09, S2, Math.cos(a) * 0.72, 1.5 - (i % 3) * 0.24, Math.sin(a) * 0.72, 1, 1.5, 1, { seg: 5, glow: true, grad: 0.8 }).sph(0.24, i % 2 ? S3 : SLIME, Math.cos(a) * 0.5, 0.1, Math.sin(a) * 0.5, 1.2, 0.7, 1.2, { seg: 6, glow: true, grad: 0.7 }); }
+  for (let i = 0; i < 8; i++) { const a = i * 0.785; b.sph(0.27, i % 2 ? SLIME : S2, Math.cos(a) * 0.46, 2.0 - (i % 2) * 0.14, Math.sin(a) * 0.46, 1.1, 0.8, 1.1, { seg: 7, grad: 0.8 }).sph(0.09, S2, Math.cos(a) * 0.72, 1.5 - (i % 3) * 0.24, Math.sin(a) * 0.72, 1, 1.5, 1, { seg: 5, glow: true, grad: 0.8 }).sph(0.24, i % 2 ? S3 : SLIME, Math.cos(a) * 0.5, 0.1, Math.sin(a) * 0.5, 1.2, 0.7, 1.2, { seg: 6, grad: 0.8 }); }
   b.sph(0.42, 0xffc83a, 0, 2.32, 0, 1, 0.75, 1.1, { seg: 12 }).sph(0.29, 0xffc83a, 0, 2.74, 0.12, 1, 1, 1, { seg: 12 }).sph(0.13, 0xff7a2a, 0, 2.68, 0.42, 1.2, 0.45, 1.1, { seg: 8 }).sph(0.1, 0xb5401a, 0, 2.63, 0.4, 1, 0.5, 1, { seg: 7 }); palFaceInto(b, 0, 2.84, 0.36, 0.9, 0.13, { smile: false });
   for (const sx of [-1, 1]) b.sph(0.22, 0xffb52a, sx * 0.42, 2.46, -0.02, 0.35, 0.9, 0.9, { seg: 8 });
 });

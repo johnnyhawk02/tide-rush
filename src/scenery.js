@@ -777,11 +777,13 @@ const XTAL = [0x4ff2ff, 0xff6fe0, 0x7dffb0, 0xb99bff];
 const _xe = new THREE.Euler(), _xv = new THREE.Vector3();
 const xtal = (b, x, y, z, s, col, rx, rz) => { _xv.set(0, 1, 0).applyEuler(_xe.set(rx, 0, rz)); gemPrismInto(b, x - _xv.x * s * 1.1, y - _xv.y * s * 1.1, z - _xv.z * s * 1.1, s * 2.4, s * 0.34, col, rx, rz); };
 // A string of things hung along z from 0 to -20, dipping in the middle: hang(b, i, y, z) adds number i of n, at the height of the string there.
-function strung20(name, n, hang, rope = 0x5c4a3a) {
+function strung20(name, n, hang, rope = 0x5c4a3a, xs = [0]) {
   return prefab(name, () => {
     const b = new Builder(0.9), Y = (t) => -2 * t * (1 - t), M = 14;
+    for (const x of xs) b.at(x, 0, 0, 0, () => {
     for (let i = 0; i < M; i++) { const t0 = i / M, t1 = (i + 1) / M, dy = Y(t1) - Y(t0); b.box(0.03, 0.03, Math.hypot(20 / M, dy), rope, 0, (Y(t0) + Y(t1)) / 2, -(t0 + t1) * 10, Math.atan2(dy, 20 / M), 0, 0, { sharp: true }); }
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; hang(b, i, Y(t), -20 * t); }
+    });
     return b.build({ material: MAT.double, receive: false });
   });
 }
@@ -796,7 +798,7 @@ const coveLamp = () => prefab('coveLamp', () => {
   return b.build({ cast: true });
 });
 // ...and the lines of little lanterns and shells strung between them.
-const coveString = () => strung20('coveString', 9, (b, i, y, z) => { if (i % 2) lanternInto(b, 0, y - 0.4, z, 0.8, [0xffb84a, 0x3fe6ff, 0xff7fd8][(i >> 1) % 3]); else { b.cyl(0.012, 0.012, 0.2, 0xdcc08a, 0, y - 0.1, z, 0, 0, 0, { seg: 4 }).sph(0.14, 0xe8d8c8, 0, y - 0.3, z, 0.6, 1, 1, { seg: 7 }); for (let k = -1; k < 2; k++) b.box(0.19, 0.2, 0.02, 0xc98f86, 0, y - 0.32, z + k * 0.07, k * 0.35, 0, 0, { sharp: true }); } });
+const coveString = () => strung20('coveString', 9, (b, i, y, z) => { if (i % 2) lanternInto(b, 0, y - 0.4, z, 0.8, [0xffb84a, 0x3fe6ff, 0xff7fd8][(i >> 1) % 3]); else { b.cyl(0.012, 0.012, 0.2, 0xdcc08a, 0, y - 0.1, z, 0, 0, 0, { seg: 4 }).sph(0.14, 0xe8d8c8, 0, y - 0.3, z, 0.6, 1, 1, { seg: 7 }); for (let k = -1; k < 2; k++) b.box(0.19, 0.2, 0.02, 0xc98f86, 0, y - 0.32, z + k * 0.07, k * 0.35, 0, 0, { sharp: true }); } }, undefined, [-4.05, 4.05]);
 // A mole of the smugglers' crew sitting down, facing +z, about 1.3 s high; what is he up to? kind 0 a mug of ginger beer, 1 a map, 2 a concertina.
 const crewInto = (b, x, y, z, ry, s, kind) => b.at(x, y, z, ry, () => {
   const F = 0x5a5468, P = 0xffa8b4, J = [0x2f5fa8, 0xc8402f, 0x2f8f6a][kind];
@@ -1052,7 +1054,7 @@ const XR = 0xd8342f, XG = 0x2f9d5c, XGOLD = 0xffd24a, GINGER = 0xb5713a, ICING =
 const GIFTS = [[XR, XGOLD], [XG, 0xffffff], [0x2f6fd0, XGOLD], [0xff7ab8, 0xffffff], [0xf2c23a, XR], [0x8a4fd0, 0x9ff0e0]];
 // Christmas Pier's lamp: a candy cane with a lantern hanging from its crook, and a wreath with a bow half way up.
 const caneLamp = () => prefab('caneLamp', () => {
-  const b = new Builder(0.86), R = 0.32; b.detail = 0.75;
+  const b = new Builder(0.86), R = 0.32; b.detail = 0.65;
   b.sph(0.44, SNOW, 0, 0, 0, 1, 0.42, 1, { seg: 9 }); for (let i = 0; i < 11; i++) b.cyl(0.115, 0.115, 0.335, i % 2 ? 0xffffff : XR, 0, 0.33 * (i + 0.5), 0, 0, 0, 0, { seg: 9, open: true });
   for (const sx of [-1, 1]) { for (let k = 0; k < 4; k++) b.tor(R, 0.1, k % 2 ? 0xffffff : XR, sx * R, 3.62, 0, 0, sx > 0 ? 0 : PI, PI - (k + 1) * PI / 4, { arc: PI / 4 + 0.03, seg: 4, tseg: 8 }); b.cyl(0.02, 0.02, 0.16, XGOLD, sx * R * 2, 3.52, 0).cone(0.23, 0.18, XG, sx * R * 2, 3.38, 0, 0, 0, 0, { seg: 6 }).sph(0.18, SNOW, sx * R * 2, 3.45, 0, 1, 0.45, 1, { seg: 7 }).cyl(0.16, 0.11, 0.34, 0xffdc90, sx * R * 2, 3.13, 0, 0, 0, 0, { glow: true, grad: 0.85, seg: 6 }).cyl(0.12, 0.07, 0.07, XG, sx * R * 2, 2.94, 0, 0, 0, 0, { seg: 6 }); }
   b.tor(0.3, 0.1, 0x2f8a52, 0, 2.1, 0.12, 0, 0, 0, { seg: 12, tseg: 6 }); for (let i = 0; i < 6; i++) b.sph(0.055, i % 2 ? XR : FAIRY[0], Math.cos(i * 1.05) * 0.3, 2.1 + Math.sin(i * 1.05) * 0.3, 0.22, 1, 1, 1, { seg: 5, glow: !(i % 2) }); for (const sx of [-1, 1]) b.sph(0.13, XR, sx * 0.12, 1.8, 0.24, 1.1, 0.65, 0.5, { seg: 7 }).box(0.08, 0.3, 0.03, XR, sx * 0.08, 1.62, 0.24, 0, 0, sx * 0.3); b.sph(0.06, XGOLD, 0, 1.8, 0.29, 1, 1, 1, { seg: 5 });
@@ -1061,7 +1063,7 @@ const caneLamp = () => prefab('caneLamp', () => {
 });
 // A swag of fir with fairy lights in it, and a red bow or a bauble here and there.
 const firSwag20 = () => strung20('firSwag20', 22, (b, i, y, z) => {
-  b.cone(0.17, 0.95, i % 2 ? 0x2f8a52 : 0x267344, 0, y, z, PI / 2 + (i % 2 ? 0.12 : -0.12), 0, 0, { seg: 6 }); b.sph(0.075, FAIRY[i % 4], i % 2 ? 0.13 : -0.13, y - 0.14, z, 1, 1, 1, { glow: true, seg: 4, grad: 1 });
+  b.cone(0.17, 0.95, i % 2 ? 0x2f8a52 : 0x267344, 0, y, z, PI / 2 + (i % 2 ? 0.12 : -0.12), 0, 0, { seg: 5 }); b.sph(0.075, FAIRY[i % 4], i % 2 ? 0.13 : -0.13, y - 0.14, z, 1, 1, 1, { glow: true, seg: 4, grad: 1 });
   if (i % 6 === 2) { for (const d of [-1, 1]) b.sph(0.17, XR, 0, y - 0.1, z + d * 0.16, 0.7, 0.7, 1, { seg: 7 }).box(0.04, 0.34, 0.1, XR, 0, y - 0.32, z + d * 0.1, d * -0.3, 0, 0); b.sph(0.08, XGOLD, 0, y - 0.1, z, 1.6, 1, 1, { seg: 6 }); }
   else if (i % 6 === 5) b.sph(0.18, [XR, 0x3f7fe0, 0x9a5fd8][(i / 6) % 3 | 0], 0, y - 0.36, z, 1, 1, 1, { seg: 9 }).cyl(0.05, 0.05, 0.08, XGOLD, 0, y - 0.16, z, 0, 0, 0, { seg: 6 });
 }, 0x2f6a42);
@@ -1212,10 +1214,10 @@ const sweetGround = () => prefab('sweetGround', () => {
   const b = new Builder(0.86), rng = makeRng(1111), X = DECK_HALF; b.detail = 0.85;
   b.box(46, 3.6, CHUNK, 0xffe6ee, X + 23, -1.82, -CHUNK / 2);
   for (let i = 0; i < 20; i++) b.box(0.44, 0.24, 1.94, i % 2 ? 0xe0a860 : 0xc98d48, X + 0.22, 0.04, -1 - i * 2);      // wafer kerb
-  for (let i = 0; i < 40; i++) b.sph(0.36, i % 2 ? 0xffffff : 0xfff0f6, X + 0.82, 0.03, -0.5 - i, 1, 0.9, 1.5, { seg: 6 });   // piped cream
+  for (let i = 0; i < 28; i++) b.sph(0.36, i % 2 ? 0xffffff : 0xfff0f6, X + 0.82, 0.03, -0.71 - i * 1.4286, 1, 0.9, 2.1, { seg: 6 });   // piped cream
   for (let i = 0; i < 9; i++) { const z = -2 - i * 4.4; b.sph(1, [0xffb8d4, 0xb8f0d8, 0xfff6e6][i % 3], X + 4.6 + (i % 2) * 1.4, -0.12, z, 3.1, 0.34, 1.7, { seg: 12 }); for (let k = 0; k < 3; k++) b.sph(0.13, SWEETS[(i + k * 2) % 6], X + 3.2 + k * 1.3, 0.2, z + (k - 1) * 0.5, 1, 0.8, 1, { seg: 7 }); }
   for (let i = 0; i < 12; i++) b.sph(1, i % 2 ? 0xffd0e0 : 0xffffff, X + 9 + rng() * 13, -0.03, -rng() * CHUNK, 1.6 + rng() * 2.4, 0.16 + rng() * 0.2, 1.0 + rng() * 1.6, { seg: 8 });
-  for (let i = 0; i < 90; i++) b.box(0.1, 0.08, 0.36, SWEETS[i % 6], X + 1.4 + rng() * 12, 0.05, -rng() * CHUNK, 0, rng() * 3, 0, { grad: 1, sharp: true });
+  for (let i = 0; i < 64; i++) b.box(0.1, 0.08, 0.36, SWEETS[i % 6], X + 1.4 + rng() * 12, 0.05, -rng() * CHUNK, 0, rng() * 3, 0, { grad: 1, sharp: true });
   return b.build();
 });
 // A giant bubble-gum machine, with a face, and the gum it has just dropped. It faces -x (the pier).
@@ -1247,7 +1249,7 @@ const mallowHills = (v) => prefab('mallowhills' + v, () => {
   const b = new Builder(0.84), rng = makeRng(1120 + v);
   for (let i = 0; i < 8; i++) {
     const cx = 27 + rng() * 16, cz = -rng() * CHUNK, sx = 7 + rng() * 5, sy = 3 + rng() * 4 + (cx - 27) * 0.25, sz = 6 + rng() * 5, col = [MP, MW, MINT][i % 3];
-    b.sph(1, col, cx, 0, cz, sx, sy, sz, { seg: 12 }).sph(1, 0xffffff, cx, sy * 0.72, cz, sx * 0.62, sy * 0.32, sz * 0.62, { seg: 11 });
+    b.sph(1, col, cx, 0, cz, sx, sy, sz, { seg: 12 }).sph(1, 0xffffff, cx, sy * 0.72, cz, sx * 0.62, sy * 0.32, sz * 0.62, { seg: 9 });
     for (let k = 0; k < 8; k++) { const a = k * 0.785, d = 0.62 + (k % 3) * 0.05; b.sph(1.1, 0xffffff, cx + Math.cos(a) * sx * d, sy * (0.74 - (k % 3) * 0.06), cz + Math.sin(a) * sz * d, 1, 0.8 + (k % 3) * 0.35, 1, { seg: 5 }); }      // icing running down
     for (let k = 0; k < 7; k++) { const a = 2.2 + k * 0.33, u = 0.4 + (k % 3) * 0.12; b.sph(0.34, SWEETS[(k + i) % 6], cx + Math.cos(a) * sx * Math.cos(u), sy * Math.sin(u), cz + Math.sin(a) * sz * Math.cos(u), 1, 1, 1, { seg: 5 }); }
     b.sph(0.7, 0xe5283b, cx, sy * 1.04 + 0.5, cz, 1, 1, 1, { seg: 8 });
@@ -1732,7 +1734,7 @@ const pipeLamp = () => prefab('pipeLamp', () => {
 const sockLine = () => strung20('sockLine', 11, (b, i, y, z) => {
   const c = [0xe0483a, 0x3fa8e8, 0xff9a3a, 0xb06ae8, 0xff7ab0, 0x5fd08a][(i * 5) % 6], W = 0xfff6e6; const Q = { sharp: true };
   b.box(0.08, 0.13, 0.27, W, 0, y - 0.1, z, 0, 0, 0, Q).box(0.075, 0.44, 0.22, c, 0, y - 0.36, z, 0, 0, 0, Q).box(0.085, 0.09, 0.23, W, 0, y - 0.3, z, 0, 0, 0, Q).box(0.085, 0.06, 0.23, W, 0, y - 0.45, z, 0, 0, 0, Q).sph(0.14, c, 0, y - 0.6, z + 0.1, 0.45, 0.8, 1.6, { seg: 7 }).sph(0.08, W, 0, y - 0.61, z + 0.27, 0.6, 1, 1, { seg: 6 });
-});
+}, undefined, [-4.05, 4.05]);
 // Rat Street: along the wall on a jetty of old planks, the rats have set up house in what people throw away. It faces -x (the boards).
 // 0: a giant welly with a front door, and a teapot; 1: a cheese shop in a biscuit tin, and a cuckoo clock without a cuckoo.
 const ratStreet = (v) => prefab('ratStreet' + v, () => {
@@ -4613,7 +4615,7 @@ export function populate(group, rawIndex, zone, anim) {
     if (rng() < 0.5) anim.push({ o: place(group, buoy(pick(rng, [C.red, C.green])), -14 - rng() * 10, WATER_Y, -rng() * CHUNK), kind: 'bob', p: rng() * 6 });
   } else if (zone === 6) {
     place(group, coveLedge(index % 2), 0, 0, 0);
-    for (const z of [-10, -30]) for (const x of [-4.05, 4.05]) place(group, coveString(), x, 4.86, z);      // (roofed levels get no garlands of their own: see above)
+    for (const z of [-10, -30]) place(group, coveString(), 0, 4.86, z);      // (roofed levels get no garlands of their own: see above)
     if (index % 2) place(group, smugDen(), DECK_HALF + 3.6, 0, -21);
     place(group, caveWall(index % 3), DECK_HALF + 4.6, 0, 0);
     const lw = place(group, caveWall((index + 1) % 3), -17, 0, 0); lw.scale.x = -1;
@@ -4918,7 +4920,7 @@ export function populate(group, rawIndex, zone, anim) {
   } else if (zone === 8) {
     place(group, sewerShell(), 0, 0, 0);
     place(group, sewerSide(index % 2), 0, 0, 0);
-    for (const z of [-10, -30]) for (const x of [-4.05, 4.05]) { place(group, pipeLamp(), x, 0, z, 0, 1.1); place(group, sockLine(), x, 4.24, z); }
+    for (const z of [-10, -30]) { for (const x of [-4.05, 4.05]) place(group, pipeLamp(), x, 0, z, 0, 1.1); place(group, sockLine(), 0, 4.24, z); }
     { const sd = index % 2 ? 1 : -1, st = place(group, ratStreet((index >> 1) % 2), sd * (SEW_W - 1.25), 0, sd > 0 ? -22.5 : -19.5, sd > 0 ? 0 : PI); st.position.y = 0.02; }
     const ls = place(group, sewerSide((index + 1) % 2), 0, 0, 0); ls.scale.x = -1;
     for (const z of [-0.6, -20.6]) place(group, sewerRibs(), 0, 0, z);
