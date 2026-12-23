@@ -3163,12 +3163,12 @@ def('helmetPair', 'low', 1.4, 0.92, 1.0, (b) => {
   }
   b.cyl(0.1, 0.1, 0.56, ROM.red, 0, 0.1, 0.4, 0, 0, PI / 2, { seg: 7 }).tor(0.1, 0.02, ROM.gold, 0, 0.1, 0.4, 0, PI / 2, 0, { seg: 7, tseg: 3 });
 });
-def('mosaicFountain', 'low', 1.4, 0.95, 1.3, (b) => {
-  // a little fountain with a mosaic rim and a bronze fish spouting in the middle
-  b.cyl(0.62, 0.66, 0.34, ROM.stone, 0, 0.17, 0, 0, 0, 0, { seg: 12, grad: 0.9 }).cyl(0.54, 0.54, 0.02, ROM.water, 0, 0.34, 0, 0, 0, 0, { seg: 12 }).tor(0.6, 0.05, ROM.stoneD, 0, 0.34, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 });
-  for (let i = 0; i < 12; i++) { const a = i * 0.524; b.box(0.13, 0.13, 0.02, [ROM.red, ROM.gold, 0x2f6fd8, ROM.leaf][i % 4], Math.cos(a) * 0.655, 0.17, Math.sin(a) * 0.655, 0, -a + PI / 2, 0); }
-  b.cyl(0.1, 0.14, 0.3, ROM.stone, 0, 0.49, 0, 0, 0, 0, { seg: 8 }).sph(0.14, ROM.bronze, 0, 0.7, 0, 0.8, 1.2, 0.8, { seg: 7 }).cone(0.1, 0.16, ROM.bronze, 0, 0.56, -0.02, PI, 0, 0, { seg: 4 }).sph(0.03, ROM.eye, 0.06, 0.74, 0.09, 1, 1, 1, { seg: 4 }).sph(0.03, ROM.eye, -0.06, 0.74, 0.09, 1, 1, 1, { seg: 4 });
-  for (let i = 0; i < 5; i++) { const a = i * 1.257; for (let q = 1; q < 4; q++) b.sph(0.045 - q * 0.005, 0xd8f4ff, Math.cos(a) * q * 0.11, 0.86 - q * q * 0.045, Math.sin(a) * q * 0.11, 1, 1, 1, { seg: 4, glow: true }); }
+def('mosaicFountain', 'low', 1.5, 1.05, 1.3, (b) => {
+  // a little fountain with a mosaic all round the rim, and a goldy-bronze goose having a splash in it
+  b.cyl(0.7, 0.74, 0.1, ROM.stoneD, 0, 0.05, 0, 0, 0, 0, { seg: 18 }).cyl(0.64, 0.6, 0.36, 0xf4e8d4, 0, 0.24, 0, 0, 0, 0, { seg: 18, grad: 0.9 }).tor(0.62, 0.065, ROM.stone, 0, 0.42, 0, PI / 2, 0, 0, { seg: 20, tseg: 6 }).cyl(0.58, 0.58, 0.02, 0x58b8dc, 0, 0.43, 0, 0, 0, 0, { seg: 18 }).cyl(0.36, 0.36, 0.02, 0xa8e4f4, 0, 0.437, 0, 0, 0, 0, { seg: 16 });
+  for (let i = 0; i < 24; i++) for (let q = 0; q < 2; q++) { const a = (i + q * 0.5) * PI / 12; b.box(0.1, 0.1, 0.02, [ROM.red, ROM.gold, 0x2f6fd8, 0xffffff][(i + q) % 4], Math.cos(a) * 0.635, 0.19 + q * 0.12, Math.sin(a) * 0.635, 0, -a + PI / 2, PI / 4, { sharp: true }); }
+  gooseInto(b, 0, 0.34, -0.04, 0.72, { ry: 0.25, wreath: true, wave: true });
+  for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; for (let q = 0; q < 4; q++) b.sph(0.05 - q * 0.006, 0xe4faff, Math.cos(a) * (0.26 + q * 0.085), 0.52 + q * 0.13 - q * q * 0.05, Math.sin(a) * (0.26 + q * 0.085), 1, 1.3, 1, { seg: 5, glow: true }); }
 });
 def('grapeBowl', 'low', 1.4, 0.9, 1.0, (b) => {
   // a feast laid out: a big bronze bowl of grapes and figs, and a jug
@@ -3179,11 +3179,18 @@ def('grapeBowl', 'low', 1.4, 0.9, 1.0, (b) => {
   for (let i = 0; i < 3; i++) b.sph(0.08, i % 2 ? 0x6a3a6a : 0x9a4a7a, -0.3 + i * 0.16, 0.66, -0.16, 1, 1.15, 1, { seg: 5 });
   b.sph(0.14, ROM.roof, 0.38, 0.54, 0.06, 1, 1.15, 1, { seg: 8 }).cyl(0.05, 0.07, 0.16, ROM.roof, 0.38, 0.74, 0.06, 0, 0, 0, { seg: 6 }).tor(0.07, 0.016, ROM.roof, 0.47, 0.68, 0.06, 0, 0, 0, { seg: 6, tseg: 3 });
 });
-def('shieldStack', 'low', 1.4, 0.95, 1.0, (b) => {
-  // three red shields leaning together, with a rolled cloak
-  shieldInto(b, -0.3, 0, -0.05, -0.25, 0.25); shieldInto(b, 0.34, 0, -0.05, -0.25, -0.25); shieldInto(b, 0.02, 0, 0.2, -0.35, 0, 1.05);
-  b.cyl(0.11, 0.11, 0.7, ROM.red, 0, 0.11, 0.34, 0, 0, PI / 2, { seg: 7 });
-  for (const sx of [-1, 1]) b.tor(0.11, 0.02, ROM.gold, sx * 0.2, 0.11, 0.34, 0, PI / 2, 0, { seg: 7, tseg: 3 });
+def('shieldStack', 'low', 1.6, 1.0, 1.1, (b) => {
+  // the famous "tortoise": geese hiding under a roof of shields, sure that nobody can see them
+  const sh = (x, y, z, rx, ry, rz) => { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), p = (dx, dy, dz) => { const v = new THREE.Vector3(dx, dy, dz).applyQuaternion(q); return [x + v.x, y + v.y, z + v.z]; }, part = (w, h, d, c, dx, dy, dz, e = 0) => b.box(w, h, d, c, ...p(dx, dy, dz), rx, ry, rz + e);
+    part(0.52, 0.66, 0.07, ROM.red, 0, 0, 0); for (const s of [-1, 1]) { part(0.54, 0.055, 0.085, ROM.gold, 0, s * 0.32, 0); part(0.055, 0.66, 0.085, ROM.gold, s * 0.25, 0, 0); } for (const e of [0.75, -0.75]) part(0.055, 0.5, 0.085, 0xffd860, 0, 0, 0.002, e); b.sph(0.1, ROM.gold, ...p(0, 0, 0.05), 1, 1, 1, { seg: 9 }); };
+  for (let i = 0; i < 3; i++) sh((i - 1) * 0.53, 0.36, 0.42, -0.12, 0, 0);
+  for (let i = 0; i < 3; i++) for (let q = 0; q < 1; q++) sh((i - 1) * 0.53, 0.8, 0.06, -PI / 2 + 0.28, 0, 0);
+  for (const sx of [-1, 1]) sh(sx * 0.8, 0.36, 0, 0, sx * PI / 2, 0);
+  b.box(1.4, 0.5, 0.7, ROM.redD, 0, 0.3, 0);
+  // eyes and beaks in the gap, and one goose who has popped up for a look
+  for (const x of [-0.54, 0.5]) { b.sph(0.13, 0xffffff, x, 0.76, 0.36, 1.1, 0.85, 1, { seg: 9 }).cone(0.055, 0.17, ROM.beak, x, 0.73, 0.52, PI / 2, 0, 0, { seg: 5 }); for (const s of [-1, 1]) b.sph(0.034, ROM.eye, x + s * 0.06, 0.8, 0.46, 0.8, 1.2, 0.5, { seg: 5 }); }
+  gooseInto(b, 0.02, 0.24, -0.12, 0.88, { helmet: true, ry: -0.2 });
+  for (let i = 0; i < 6; i++) b.sph(0.07, ROM.beak, -0.6 + i * 0.24, 0.03, 0.47, 1, 0.45, 1.5, { seg: 6 });
 });
 def('gooseGuards', 'low', 1.4, 0.98, 0.9, (b) => {
   // two geese in helmets, standing to attention
@@ -3207,13 +3214,15 @@ def('eagleStandard', 'tall', 1.3, 2.9, 1.0, (b) => {
   for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) b.sph(0.16, i % 2 ? ROM.bronze : ROM.gold, -0.12 + sx * (0.2 + i * 0.13), 2.62 + i * 0.07, -0.02, 1, 0.9 - i * 0.2, 0.25, { seg: 6 });
   gooseInto(b, 0.34, 0, 0.1, 0.9, { helmet: true, ry: -0.2 });
 });
-def('victoryColumn', 'tall', 1.3, 2.9, 1.0, (b) => {
-  // a tall column with a ribbon of pictures winding up it and a golden goose on top
-  b.box(0.9, 0.36, 0.9, ROM.stoneD, 0, 0.18, 0, 0, 0, 0, { grad: 0.9 }).box(0.74, 0.1, 0.74, ROM.stone, 0, 0.41, 0).cyl(0.28, 0.31, 1.6, ROM.stone, 0, 1.26, 0, 0, 0, 0, { seg: 12, grad: 0.92 });
-  for (let i = 0; i < 6; i++) b.tor(0.3, 0.03, ROM.bronze, 0, 0.62 + i * 0.26, 0, PI / 2 + 0.16, i * 1.1, 0, { seg: 12, tseg: 3 });
-  for (let i = 0; i < 9; i++) b.sph(0.035, [ROM.red, ROM.gold, ROM.leaf][i % 3], Math.cos(i * 2.2) * 0.305, 0.62 + i * 0.16, Math.sin(i * 2.2) * 0.305, 1, 1, 1, { seg: 4 });
-  b.cyl(0.38, 0.28, 0.14, ROM.stone, 0, 2.13, 0, 0, 0, 0, { seg: 12 }).box(0.72, 0.08, 0.72, ROM.stoneD, 0, 2.24, 0);
-  gooseInto(b, 0, 2.28, -0.02, 0.62, { col: ROM.gold, wreath: true });
+def('victoryColumn', 'tall', 1.4, 2.95, 1.1, (b) => {
+  // a fluted column with a red ribbon and a garland wound up it, and a fine golden goose on the top
+  b.box(1.04, 0.2, 1.04, ROM.stoneD, 0, 0.1, 0).box(0.9, 0.34, 0.9, 0xf4e8d4, 0, 0.36, 0, 0, 0, 0, { grad: 0.9 }).tor(0.36, 0.08, ROM.stone, 0, 0.58, 0, PI / 2, 0, 0, { seg: 16, tseg: 6 });
+  for (const sz of [-1, 1]) b.tor(0.11, 0.03, ROM.gold, 0, 0.36, sz * 0.46, 0, 0, 0, { seg: 12, tseg: 4 });
+  b.cyl(0.27, 0.31, 1.3, 0xe8dcc6, 0, 1.24, 0, 0, 0, 0, { seg: 12 }); for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.cyl(0.045, 0.052, 1.3, 0xfdf6e8, Math.cos(a) * 0.285, 1.24, Math.sin(a) * 0.285, 0, 0, 0, { seg: 5 }); }
+  for (let i = 0; i < 34; i++) { const a = i * 0.42, y = 0.68 + i * 0.034; b.sph(0.062, i % 5 === 2 ? 0xff6f8f : i % 5 === 4 ? 0xffffff : i % 2 ? 0x5fa84a : 0x7fc060, Math.cos(a) * 0.36, y, Math.sin(a) * 0.36, 1.2, 0.8, 1.2, { seg: 5 }); }
+  b.tor(0.32, 0.055, ROM.gold, 0, 1.9, 0, PI / 2, 0, 0, { seg: 16, tseg: 5 }).cyl(0.46, 0.3, 0.16, 0xf4e8d4, 0, 2.0, 0, 0, 0, 0, { seg: 14 }).box(0.92, 0.1, 0.92, ROM.stone, 0, 2.12, 0);
+  for (const sx of [-1, 1]) b.tor(0.1, 0.045, 0xf4e8d4, sx * 0.4, 1.98, 0.36, 0, 0, 0, { seg: 10, tseg: 5 });
+  gooseInto(b, 0, 2.15, -0.02, 0.86, { col: ROM.gold, wreath: true, wave: true });
 });
 def('togaStatue', 'tall', 1.4, 2.8, 1.0, (b) => {
   // a marble goose in a purple sash and a wreath, making a speech
@@ -3228,13 +3237,18 @@ def('pinePlanter', 'tall', 1.6, 3.0, 1.6, (b) => {
   for (let i = 0; i < 4; i++) b.box(0.16, 0.16, 0.02, i % 2 ? ROM.red : ROM.gold, Math.cos(i * 1.571 + 0.785) * 0.41, 0.24, Math.sin(i * 1.571 + 0.785) * 0.41, 0, -(i * 1.571 + 0.785) + PI / 2, 0);
   stonePineInto(b, -0.06, 0.4, 0, 0.7, 0.6);
 });
-def('archDoor', 'tall', 1.5, 2.8, 0.9, (b) => {
-  // a brick archway with a little tiled roof, its green door shut and a wreath hung on it
-  archWallInto(b, 0, 0, 0, 1.44, 2.5, 0.5, ROM.brick, 0.26, 1.4, 0, { grad: 0.9 });
-  for (let i = 0; i < 5; i++) b.box(1.46, 0.02, 0.52, ROM.brickD, 0, 0.3 + i * 0.5, 0);
-  b.box(1.56, 0.14, 0.62, ROM.stone, 0, 2.57, 0).prism(1.56, 0.2, 0.62, ROM.roof, 0, 2.64, 0, 0);
-  b.box(0.92, 1.42, 0.1, 0x3f8a5a, 0, 0.71, 0.05).cyl(0.46, 0.46, 0.1, 0x3f8a5a, 0, 1.4, 0.05, PI / 2, 0, 0, { seg: 12 }).box(0.03, 1.8, 0.11, 0x2f6a44, 0, 0.9, 0.06).sph(0.05, ROM.gold, 0.12, 0.8, 0.12, 1, 1, 1, { seg: 5 }).sph(0.05, ROM.gold, -0.12, 0.8, 0.12, 1, 1, 1, { seg: 5 });
-  b.tor(0.16, 0.04, ROM.leaf, 0, 1.4, 0.12, 0, 0, 0, { seg: 9, tseg: 4 }).sph(0.045, ROM.red, 0, 1.24, 0.14, 1, 1, 1, { seg: 4 });
+def('archDoor', 'tall', 1.7, 2.9, 0.9, (b) => {
+  // the baker's front door: a brick arch with a tiled porch, a lantern each side, a basket of loaves, and a goose at the half-door
+  for (const sx of [-1, 1]) for (let i = 0; i < 7; i++) b.box(0.34, 0.24, 0.56, i % 2 ? ROM.brick : 0xe08a5c, sx * 0.64, 0.13 + i * 0.25, 0);
+  b.box(1.0, 1.7, 0.2, 0x4a3228, 0, 0.95, -0.12).cyl(0.5, 0.5, 0.2, 0x4a3228, 0, 1.75, -0.12, PI / 2, 0, 0, { seg: 14 });
+  for (let i = 0; i < 9; i++) { const a = i * PI / 8; b.box(0.3, 0.22, 0.56, i % 2 ? ROM.brick : i === 4 ? ROM.stone : 0xe08a5c, Math.cos(a) * 0.64, 1.78 + Math.sin(a) * 0.62, 0, 0, 0, a); }
+  b.box(1.06, 0.85, 0.12, 0x3f9a6a, 0, 0.44, 0.12).box(1.14, 0.1, 0.26, 0xf4e8d4, 0, 0.9, 0.14); for (const sx of [-1, 1]) b.box(0.4, 0.6, 0.03, 0x56b884, sx * 0.24, 0.44, 0.185);
+  b.tor(0.13, 0.035, ROM.gold, 0, 0.5, 0.22, 0, 0, 0, { seg: 12, tseg: 5 });
+  gooseInto(b, 0, 0.72, -0.1, 1.05, { wreath: true, ry: 0.1 });
+  for (let i = 0; i < 4; i++) loafInto(b, -0.36 + i * 0.24, 1.02, 0.2, 0.12);
+  // the porch: rows of round tiles
+  b.box(1.74, 0.1, 0.86, ROM.stone, 0, 2.46, 0.06); for (let i = 0; i < 7; i++) for (const sz of [-1, 1]) b.cyl(0.13, 0.13, 0.56, i % 2 ? ROM.roof : 0xe88a54, -0.75 + i * 0.25, 2.66, 0.06 + sz * 0.21, PI / 2 + sz * 0.55, 0, 0, { seg: 8 }); b.cyl(0.1, 0.1, 1.74, ROM.roofD, 0, 2.8, 0.06, 0, 0, PI / 2, { seg: 8 });
+  for (const sx of [-1, 1]) b.cyl(0.02, 0.02, 0.24, ROM.eye, sx * 0.7, 2.3, 0.4, 0, 0, 0, { seg: 4 }).sph(0.1, 0xffd070, sx * 0.7, 2.1, 0.4, 1, 1.2, 1, { seg: 8, glow: true }).cone(0.12, 0.1, ROM.bronze, sx * 0.7, 2.24, 0.4, 0, 0, 0, { seg: 8 });
 });
 def('chariotWheel', 'low', 1.2, 1.0, 1.0, (b) => {
   // a pair of chariot wheels that got away, rolling down the lane on their axle
@@ -3271,6 +3285,32 @@ def('aquila', 'deco', 2.2, 1.1, 1.4, (b) => {
   wings: (b, sx) => { for (let i = 0; i < 4; i++) b.sph(0.3 - i * 0.03, [0xd8a030, 0xf2c860, 0xd8a030, ROM.red][i], sx * (0.24 + i * 0.2), 0.02 - i * 0.01, -0.02 - i * 0.07, 1.1, 0.1, 0.62, { seg: 7 }); }, wingAt: [0.18, 0.08, -0.05],
 });
 
+// ----- the set piece "Chariot race!" -----
+// Racing chariots seen from behind, one for each of the four teams of old Rome (red, blue, green and white): two geese pull and one drives, with a cloak streaming.
+['Red', 'Blue', 'Green', 'White'].forEach((n, i) => def('raceCar' + n, 'tall', 1.9, 2.3, 2.6, (b) => {
+  const T = [0xe03a34, 0x2f78e0, 0x3fa85a, 0xf8f4ec][i], D = [0xa82428, 0x1f54a8, 0x2a7a40, 0xd0c4b4][i], z0 = 0.55;
+  b.box(1.3, 0.1, 1.0, ROM.bark, 0, 0.5, z0).cyl(0.7, 0.62, 0.8, T, 0, 0.95, z0 - 0.42, 0, 0, 0, { seg: 16, open: true }).box(1.4, 0.12, 0.12, ROM.gold, 0, 1.36, z0 - 0.62);
+  for (const sx of [-1, 1]) {
+    b.box(0.1, 0.72, 0.9, T, sx * 0.64, 0.9, z0 + 0.05).box(0.14, 0.1, 0.96, ROM.gold, sx * 0.64, 1.28, z0 + 0.05).sph(0.13, ROM.gold, sx * 0.7, 0.92, z0 + 0.1, 0.4, 1, 1, { seg: 8 });
+    b.tor(0.46, 0.075, D, sx * 0.84, 0.5, z0 + 0.1, 0, PI / 2, 0, { seg: 18, tseg: 5 }).tor(0.5, 0.035, ROM.gold, sx * 0.84, 0.5, z0 + 0.1, 0, PI / 2, 0, { seg: 18, tseg: 4 }).cyl(0.12, 0.12, 0.2, ROM.gold, sx * 0.86, 0.5, z0 + 0.1, 0, 0, PI / 2, { seg: 9 }); for (let q = 0; q < 4; q++) b.box(0.05, 0.88, 0.06, ROM.gold, sx * 0.84, 0.5, z0 + 0.1, q * PI / 4, 0, 0);
+    gooseInto(b, sx * 0.42, 0, -0.95, 1.15, { ry: PI }); b.box(0.05, 0.05, 1.0, D, sx * 0.4, 0.98, -0.42, -0.25).tor(0.18, 0.035, T, sx * 0.42, 0.6, -1.12, PI / 2, 0, 0, { seg: 10, tseg: 4 });
+  }
+  gooseInto(b, 0, 0.55, z0 - 0.05, 1.35, { ry: PI, helmet: true });
+  b.sph(0.2, T, 0, 2.02, z0 - 0.2, 0.32, 0.72, 1.25, { seg: 9 });      // a crest in the team's own colour
+  for (let q = 0; q < 4; q++) b.box(0.6 + q * 0.11, 0.36, 0.06, q % 2 ? D : T, 0, 1.5 - q * 0.17, z0 + 0.38 + q * 0.18, -0.85 - q * 0.05, 0, 0);      // the cloak
+}));
+// a hurdle on the race track: a striped pole on two little columns, hung with laurel
+def('raceHurdle', 'low', 2.1, 0.8, 0.5, (b) => {
+  for (const sx of [-1, 1]) b.box(0.34, 0.1, 0.44, ROM.stoneD, sx * 0.88, 0.05, 0).cyl(0.1, 0.12, 0.6, 0xf4e8d4, sx * 0.88, 0.38, 0, 0, 0, 0, { seg: 10 }).box(0.3, 0.08, 0.34, ROM.stone, sx * 0.88, 0.7, 0).sph(0.1, ROM.gold, sx * 0.88, 0.8, 0, 1, 1, 1, { seg: 8 });
+  hmPole(b, 0.075, 1.7, [ROM.red, 0xffffff], 7, 8, 0, 0.62, 0, 0, 0, PI / 2);
+  for (let i = 0; i < 15; i++) { const u = i / 14 * 2 - 1; b.sph(0.085, i % 7 === 3 ? 0xffd23f : i % 2 ? 0x5fa84a : 0x86c460, u * 0.72, 0.34 + u * u * 0.22, 0.09, 1.3, 0.8, 0.8, { seg: 6 }); }
+});
+// the finish: a banner between two tall poles, well clear of everybody's head
+def('raceFinish', 'deco', 9.6, 6.8, 0.6, (b) => {
+  for (const sx of [-1, 1]) { b.box(0.7, 0.4, 0.7, ROM.stone, sx * 4.35, 0.2, 0).cyl(0.13, 0.16, 6.5, 0xf4e8d4, sx * 4.35, 3.4, 0, 0, 0, 0, { seg: 10 }).sph(0.3, ROM.gold, sx * 4.35, 6.8, 0, 1, 1, 1, { seg: 10 }); for (let i = 0; i < 12; i++) b.sph(0.13, i % 2 ? 0x5fa84a : 0x86c460, sx * 4.35 + Math.cos(i * 1.1) * 0.2, 0.7 + i * 0.44, Math.sin(i * 1.1) * 0.2, 1.2, 0.8, 1.2, { seg: 5 }); }
+  for (let i = 0; i < 16; i++) for (let r = 0; r < 2; r++) b.box(0.54, 0.5, 0.06, (i + r) % 2 ? ROM.red : 0xfff6e4, -4.05 + i * 0.54, 5.65 + r * 0.5, 0, 0, 0, 0, { sharp: true });
+  b.box(8.7, 0.1, 0.12, ROM.gold, 0, 6.42, 0).box(8.7, 0.1, 0.12, ROM.gold, 0, 5.38, 0); b.tor(0.55, 0.12, 0x5fa84a, 0, 5.9, 0.08, 0, 0, 0, { seg: 16, tseg: 5 }).cyl(0.48, 0.48, 0.1, ROM.gold, 0, 5.9, 0.04, PI / 2, 0, 0, { seg: 16 }).sph(0.13, 0xffffff, 0, 5.8, 0.12, 1.4, 1, 0.5, { seg: 8 }).sph(0.09, 0xffffff, 0.12, 6.02, 0.12, 1, 1, 0.5, { seg: 7 }).cone(0.04, 0.12, ROM.beak, 0.25, 6.0, 0.13, 0, 0, -PI / 2, { seg: 4 });
+});
 // ---------- Izzi World ----------
 // Izzi the border collie's own world: a sunny dog park with kennels, giant bones, tennis balls and a flock of sheep to round up.
 export const IZ = { grass: 0x7cc850, grassL: 0x98d868, grassD: 0x5fae48, red: 0xe0483a, redD: 0xb8342c, blue: 0x3f7fd8, blueD: 0x2f5fa8, bone: 0xfff1d8, boneD: 0xe8d6b4, ball: 0xd8f03a, ballD: 0xb8d02a,

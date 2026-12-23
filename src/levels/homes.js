@@ -95,7 +95,31 @@ const paws = {
   },
 };
 
+// ---------- Ancient Rome: the chariot race ----------
+// Geese in chariots of the four teams (red, blue, green, white) wait in front of Robyn, set off when she comes near and trundle along at about a third
+// of her speed, so she overtakes them all: weaving past two abreast, hopping the hurdles, and over the line first.
+const race = {
+  name: 'Chariot race!', secs: 5.5, after: 200,
+  make(track, { s, safe, rng, v, jumpLen }) {
+    const U = Math.max(v * 0.96, 13), G = 0.34, a = safe === 0 ? (rng() < 0.5 ? -1 : 1) : safe, rows = [], at = (k) => s + U * k + [0, 3, 3, 6.5, 9.5][k], T = ['Red', 'Blue', 'Green', 'White'], by = 4.8; let n = rng() * 4 | 0;
+    const car = (l, k, from) => { const p = rng() * 6, o = track.spawnObstacle('raceCar' + T[n++ % 4], l, at(k), { mover: { type: 'custom', update(o, dt, t, dist) {
+      const d = at(k) - (at(k) - dist) * G, go = d > from; o.s = go ? d + 1.3 : from + 1.3;
+      o.mesh.position.set(o.x, go ? Math.abs(Math.sin(t * 13 + p)) * 0.07 : Math.abs(Math.sin(t * 4 + p)) * 0.03, -o.s); o.mesh.rotation.set(go ? Math.sin(t * 13 + p) * 0.03 : 0, 0, go ? Math.sin(t * 9 + p) * 0.03 : 0); } } }); o.s = from + 1.3; o.mesh.position.z = -o.s; o.mesh.rotation.y = 0; };
+    const bars = (k, l) => { for (const q of [-1, 0, 1]) track.spawnObstacle('raceHurdle', q, at(k)).mesh.rotation.y = 0; rows.push({ s: at(k), safe: l, needJump: true }); track.coinsArc(l, at(k), jumpLen * 0.9); };
+    for (const l of [-1, 0, 1]) if (l !== a) car(l, 0, s - 3);
+    rows.push({ s: at(0) + by, safe: a }); track.coinsLine(a, at(0) - 7, at(0) + 2);
+    bars(1, a);
+    for (const l of [-1, 1]) car(l, 2, at(1) + 3);
+    rows.push({ s: at(2) + by, safe: 0 }); track.coinsLine(0, at(2) - 5, at(2) + 2);
+    for (const l of [0, a]) car(l, 3, at(2) + 4.5);
+    rows.push({ s: at(3) + by, safe: -a }); track.coinsLine(-a, at(3) - 5, at(3) + 2);
+    bars(4, -a); track.addCoin(laneX(-a), 2.9, at(4) + 0.3, true); const f = track.spawnObstacle('raceFinish', 0, at(4) + 3); f.mesh.rotation.y = 0; f.x = 60;      // (nothing to bump into: it only spans the boards)
+    return { rows, extra: 4 };
+  },
+};
+
 export const HOMES = {
+  30: race,
   31: agility,
   32: paws,
   33: parade,
@@ -103,7 +127,7 @@ export const HOMES = {
 
 // The colours of the boards (DECKS in index.js).
 export const HOMES_DECK = {
-  30: { grey: 0.8, tint: 0xf4e6cc, seam: 0xb03a2a },
+  30: { grey: 0.9, tint: new THREE.Color(0.8, 1.12, 0.98), seam: 0xc84a34 },     // cool green marble with strips of red
   31: { grey: 0.9, tint: new THREE.Color(0.88, 1.2, 1.66), seam: 0xe8503c },     // painted seaside blue, with collar-red strips
   32: { grey: 0.9, tint: new THREE.Color(1.3, 1.08, 1.75), seam: 0x1fa098 },     // soft lilac boards with teal strips, like Pixel's cushion and collar
   33: { grey: 0.85, tint: 0xccccff, seam: 0xf0508f },     // slate blue boards in the evening light, with rock-pink strips

@@ -3627,40 +3627,89 @@ const hmTree = (b, x, z, s, cols, seg = 7, bark = 0x8a5f3c) => {
   for (const sx of [-1, 1]) b.cyl(0.05 * s, 0.08 * s, 0.8 * s, bark, x + sx * 0.25 * s, 1.6 * s, z, 0, 0, -sx * 0.7, { seg: 4 });
   [[0, 2.2, 0, 0.95, 0], [0.7, 2.0, 0.25, 0.66, 0], [-0.7, 2.05, -0.15, 0.7, 0], [0.1, 1.95, 0.7, 0.6, 0], [-0.2, 2.8, 0.1, 0.72, 1], [0.45, 2.6, -0.2, 0.6, 1], [0.15, 2.45, 0.6, 0.5, 1]].forEach(([dx, dy, dz, r, k]) => b.sph(r * s, cols[k], x + dx * s, dy * s, z + dz * s, 1, 0.88, 1, { seg, grad: 0.72 }));
 };
-const RM_PAVE = 0xe2d2b0, RM_PAVE_D = 0xcfbd98, RM_GRASS = 0x8fbf5a;
 // The ground on both sides of the boards: paving edged with kerb stones, urns of flowers, hedges, cypresses and umbrella pines,
 // grass further out and the hills of the city beyond. clear(x, z) is true where something bigger is going to stand.
+const RMG = { stone: [0xdccab4, 0xd2bea8, 0xe6d6c2, 0xcdb6a4], grout: 0xb09a8a, lawn: 0x93a862, lawnL: 0xa8ba74, hedge: 0x5f8a4c, hedgeL: 0x7aa25c };
+// a clipped hedge in a stone trough l long (along z), with flowers in the top of it
+const troughInto = (b, x, z, l, c) => {
+  b.box(0.8, 0.42, l, 0xf0e2ce, x, 0.21, z, 0, 0, 0, { sharp: true, grad: 0.85 }).box(0.92, 0.1, l + 0.12, ROM.stoneD, x, 0.44, z, 0, 0, 0, { sharp: true }).box(0.62, 0.36, l - 0.2, RMG.hedge, x, 0.62, z, 0, 0, 0, { grad: 0.8 });
+  for (const sz of [-1, 1]) b.add(new THREE.IcosahedronGeometry(0.4, 1), RMG.hedgeL, x, 0.92, z + sz * (l / 2 - 0.35));
+  const n = Math.round(l / 0.42) - 2; for (let i = 0; i < n; i++) hmBloom(b, x + (i % 2 ? 0.16 : -0.16), 0.86, z - (n - 1) * 0.2 + i * 0.4, 0.15, i % 3 === 2 ? 0xffffff : c);
+};
+// an orange tree in a terracotta pot
+const orangeInto = (b, x, z, s) => {
+  b.cyl(0.42 * s, 0.28 * s, 0.6 * s, 0xd87a4c, x, 0.3 * s, z, 0, 0, 0, { seg: 10 }).tor(0.42 * s, 0.06 * s, 0xe89464, x, 0.6 * s, z, PI / 2, 0, 0, { seg: 10, tseg: 4 }).cyl(0.06 * s, 0.08 * s, 0.9 * s, ROM.bark, x, 1.0 * s, z, 0, 0, 0, { seg: 5 });
+  b.add(new THREE.IcosahedronGeometry(0.66 * s, 1), 0x5f8f4c, x, 1.75 * s, z, 0, 1, 0, 1, 0.95, 1, { grad: 0.7 }); for (let i = 0; i < 9; i++) { const a = i * 2.4, u = 0.8 - i * 0.17, q = Math.sqrt(1 - u * u); b.add(new THREE.IcosahedronGeometry(0.11 * s), 0xffa038, x + Math.cos(a) * q * 0.64 * s, (1.75 + u * 0.6) * s, z + Math.sin(a) * q * 0.64 * s); }
+};
 const romeGroundInto = (b, rng, clear) => {
   for (const sd of [-1, 1]) {
-    b.box(46, 3.6, CHUNK, RM_PAVE, sd * (DECK_HALF + 23), -1.82, -CHUNK / 2).box(30, 0.06, CHUNK, RM_GRASS, sd * (DECK_HALF + 31), 0, -CHUNK / 2);
-    for (let i = 0; i < 10; i++) b.box(0.5, 0.26, 3.9, i % 2 ? ROM.stone : ROM.stoneD, sd * (DECK_HALF + 0.25), 0.05, -2 - i * 4);
-    for (let i = 0; i < 20; i++) b.box(0.56, 0.03, 0.56, [ROM.red, 0xeadcc0, 0x2f6fd8, 0xeadcc0, ROM.gold, 0xeadcc0][i % 6], sd * (DECK_HALF + 1.1), 0.01, -1 - i * 2, 0, PI / 4, 0);
-    for (let i = 0; i < 12; i++) b.box(1.6 + rng() * 1.6, 0.04, 1.4 + rng() * 1.4, i % 2 ? RM_PAVE_D : 0xeadcc0, sd * (DECK_HALF + 2 + rng() * 9), 0, -rng() * CHUNK, 0, rng() * 0.3, 0);
-    for (let i = 0; i < 13; i++) {
-      const x = sd * (DECK_HALF + 1.6 + rng() * 26), z = -rng() * CHUNK, t = rng(), s = rng();
-      if (clear(x, z)) continue;
-      if (Math.abs(x) < 9) { b.cyl(0.32, 0.2, 0.56, ROM.roof, x, 0.28, z, 0, 0, 0, { seg: 8 }).tor(0.32, 0.04, ROM.roofD, x, 0.56, z, PI / 2, 0, 0, { seg: 8, tseg: 3 }); for (let q = 0; q < 5; q++) b.sph(0.14, [0xff7aa8, 0xffffff, ROM.red][q % 3], x + Math.cos(q * 1.257) * 0.18, 0.68 + (q % 2) * 0.06, z + Math.sin(q * 1.257) * 0.18, 1, 1, 1, { seg: 5 }); }
-      else if (t < 0.42) cypressInto(b, x, 0, z, 1.2 + s * 0.7);
-      else if (t < 0.8) stonePineInto(b, x, 0, z, 1.3 + s * 0.7, s * 6);
-      else b.sph(0.8 + s * 0.5, ROM.pine, x, 0.2, z, 1.5, 0.7, 1, { seg: 6 });
+    // a paved street of big fitted flagstones, then lawns, with the hills of the city beyond
+    b.box(46, 3.6, CHUNK, RMG.grout, sd * (DECK_HALF + 23), -1.84, -CHUNK / 2, 0, 0, 0, { sharp: true });
+    for (let i = 0; i < 10; i++) b.box(0.5, 0.26, 3.94, i % 2 ? 0xeee2d0 : 0xd6c8b6, sd * (DECK_HALF + 0.25), 0.05, -2 - i * 4, 0, 0, 0, { sharp: true });
+    for (let q = 0; q < 5; q++) { const x0 = 6.02 + q * 2.1; for (let i = 0; i < 16; i++) { const z = -i * 2.5 - (q % 2) * 1.2; hmLay(b, sd * (x0 + 0.05), sd * (x0 + 2.05), Math.min(0, z - 0.05), Math.max(-CHUNK, z - 2.45), 0, RMG.stone[(i * 5 + q * 3 + (i * q) % 3) % 4]); } }
+    // a mosaic all along the kerb: diamonds and waves in red, blue and gold, between white borders
+    hmLay(b, sd * 4.92, sd * 5.98, 0, -CHUNK, 0.004, 0xf4e8d6); for (const x of [4.98, 5.86]) hmLay(b, sd * x, sd * (x + 0.07), 0, -CHUNK, 0.012, 0x3a5f98);
+    for (let i = 0; i < 25; i++) { const z = -0.8 - i * 1.6, c = [0xc8483c, 0x3f6fb0, 0xe0a83c][i % 3]; hmPatch(b, sd * 5.46, z, 0.36, 0.6, 0.014, c, 4); hmPatch(b, sd * 5.46, z, 0.19, 0.32, 0.022, 0xf8f0e0, 4); hmPatch(b, sd * 5.46, z - 0.8, 0.1, 0.1, 0.016, 0x3a5f98, 6); }
+    for (let i = 0; i < 5; i++) for (let q = 0; q < 2; q++) hmLay(b, sd * (16.5 + q * 5), sd * (21.5 + q * 5), -i * 8, -i * 8 - 8, 0.02, (i + q) % 2 ? RMG.lawn : RMG.lawnL); hmLay(b, sd * 26.5, sd * 50, 0, -CHUNK, 0.02, 0x8a9e5c);
+    // troughs of clipped hedge and flowers, and orange trees in pots
+    for (let i = 0; i < 4; i++) { const z = -5 - i * 10; if (!clear(sd * 7, z)) troughInto(b, sd * 7.0, z, 3.4, i % 2 ? 0xff7aa0 : 0xff9a4a); if (!clear(sd * 7.1, z - 5)) orangeInto(b, sd * 7.1, z - 4.2, 1.05); }
+    for (let i = 0; i < 11; i++) {
+      const x = sd * (10 + rng() * 22), z = -2 - rng() * 36, s = rng(); if (clear(x, z)) continue;
+      hmPatch(b, x, z, 1.4 + s * 0.4, 1.4 + s * 0.4, 0.034, 0x9a8a70, 10);
+      if (i % 2) cypressInto(b, x, 0, z, 1.25 + s * 0.7); else stonePineInto(b, x, 0, z, 1.3 + s * 0.6, s * 6);
     }
     for (let i = 0; i < 2; i++) {
       const hx = sd * (58 + rng() * 8), hz = -8 - i * 20 - rng() * 6, r = 15 + rng() * 5, sy = 0.4 + rng() * 0.15, top = -2 + r * sy;
-      b.sph(r, i % 2 ? 0x9ac06a : 0x86b05a, hx, -2, hz, 1.2, sy, 1, { seg: 9, grad: 0.75 });
-      for (let q = 0; q < 3; q++) b.box(2.6, 2.4, 2.6, q % 2 ? ROM.stucco : 0xf0c090, hx - sd * (1 + q * 3.4), top - 0.6 - q * 0.9, hz + (q - 1) * 3).prism(3.1, 1.0, 3.1, ROM.roof, hx - sd * (1 + q * 3.4), top + 0.6 - q * 0.9, hz + (q - 1) * 3, 0);
+      b.sph(r, i % 2 ? 0x9cb070 : 0x8aa264, hx, -2, hz, 1.2, sy, 1, { seg: 10, grad: 0.75 });
+      for (let q = 0; q < 3; q++) b.box(2.6, 2.4, 2.6, q % 2 ? ROM.stucco : 0xe8a888, hx - sd * (1 + q * 3.4), top - 0.6 - q * 0.9, hz + (q - 1) * 3).prism(3.1, 1.0, 3.1, ROM.roof, hx - sd * (1 + q * 3.4), top + 0.6 - q * 0.9, hz + (q - 1) * 3, 0);
       cypressInto(b, hx + sd * 3, top - 0.6, hz - 2, 1.6);
     }
   }
 };
 // A town house facing +z: warm plaster on a brick foot, a tiled roof, a round-topped door, green shutters and a red awning.
-const insulaInto = (b, w, h, d, c = ROM.stucco) => {
-  b.box(w, h, d, c, 0, h / 2, 0, 0, 0, 0, { grad: 0.9 }).box(w + 0.2, 0.5, d + 0.2, ROM.brick, 0, 0.25, 0).prism(w + 0.8, h * 0.16 + 0.6, d + 0.8, ROM.roof, 0, h, 0, 0).box(w + 0.9, 0.14, d + 0.9, ROM.roofD, 0, h + 0.02, 0);
-  b.box(0.9, 1.7, 0.1, 0x6a4a30, 0, 0.85, d / 2 + 0.02).cyl(0.45, 0.45, 0.1, 0x6a4a30, 0, 1.7, d / 2 + 0.02, PI / 2, 0, 0, { seg: 10 });
-  const rows = Math.max(1, Math.floor((h - 2.6) / 1.8));
-  for (let r = 0; r < rows; r++) for (const sx of [-1, 1]) { const y = 3.3 + r * 1.8; b.box(0.7, 0.9, 0.08, 0x4a3a30, sx * w * 0.28, y, d / 2 + 0.02); for (const s2 of [-1, 1]) b.box(0.3, 0.9, 0.06, 0x3f8a5a, sx * w * 0.28 + s2 * 0.5, y, d / 2 + 0.05); }
-  b.box(w * 0.8, 0.06, 1.1, ROM.red, 0, 2.45, d / 2 + 0.5, 0.3, 0, 0);
-  for (let i = 0; i < 4; i++) b.box(w * 0.1, 0.07, 1.1, 0xffffff, -w * 0.3 + i * w * 0.2, 2.45, d / 2 + 0.5, 0.3, 0, 0);
+const insulaInto = (b, w, h, d, c = ROM.stucco, shop = 0) => {
+  // a town house: an arcaded shop below with a striped awning, a balcony of flowers, shuttered windows with somebody looking out, and rows of round roof tiles
+  const F = d / 2, rows = Math.max(1, Math.floor((h - 2.8) / 1.7)), acc = [ROM.red, 0x3f78c0, 0x3f8a5a][shop % 3];
+  b.box(w, h, d, c, 0, h / 2, 0, 0, 0, 0, { grad: 0.86 }).box(w + 0.16, 0.6, d + 0.16, 0xc87850, 0, 0.3, 0).box(w + 0.2, 0.16, d + 0.2, 0xf4e8d4, 0, 2.95, 0).box(w + 0.5, 0.18, d + 0.5, 0xf4e8d4, 0, h, 0);
+  const rh = h * 0.12 + 0.8, sl = Math.atan2(rh, d / 2 + 0.4), L = Math.hypot(rh, d / 2 + 0.4) + 0.1, n = Math.round((w + 0.7) / 0.42);
+  b.prism(d + 0.6, rh, w + 0.5, ROM.roofD, 0, h + 0.08, 0, PI / 2); for (let i = 0; i < n; i++) for (const sz of [-1, 1]) b.cyl(0.19, 0.21, L, i % 2 ? 0xe08450 : ROM.roof, -(w + 0.5) / 2 + (i + 0.5) * (w + 0.5) / n, h + 0.14 + rh / 2, sz * (d / 4 + 0.2), sz * (PI / 2 + sl), 0, 0, { seg: 5 }); b.cyl(0.2, 0.2, w + 0.7, ROM.roofD, 0, h + rh + 0.2, 0, 0, 0, PI / 2, { seg: 7 });
+  // the shop: two round-topped openings, and things to buy on the counter
+  for (const sx of [-1, 1]) {
+    const x = sx * w * 0.24, r = w * 0.17; b.box(r * 2, 1.4, 0.1, 0x5a3c30, x, 0.95, F + 0.02).cyl(r, r, 0.1, 0x5a3c30, x, 1.65, F + 0.02, PI / 2, 0, 0, { seg: 12 }).tor(r + 0.05, 0.1, 0xf4e8d4, x, 1.65, F + 0.06, 0, 0, 0, { arc: PI, seg: 12, tseg: 4 });
+    if (sx > 0) { b.box(r * 2 + 0.3, 0.85, 0.7, acc, x, 0.45, F + 0.4).box(r * 2 + 0.45, 0.1, 0.85, 0xf4e8d4, x, 0.9, F + 0.4); for (let i = 0; i < 5; i++) if (shop % 3 === 0) b.sph(0.17, 0xe0a860, x - 0.6 + i * 0.3, 1.06, F + 0.5, 1, 0.6, 1, { seg: 6 }); else if (shop % 3 === 1) b.cyl(0.12, 0.07, 0.34, i % 2 ? 0xd87a4c : 0xf0c070, x - 0.6 + i * 0.3, 1.12, F + 0.5, 0, 0, 0, { seg: 7 }); else b.sph(0.14, [0xffa038, 0x9a5ac0, 0xe5484a][i % 3], x - 0.6 + i * 0.3, 1.06, F + 0.5, 1, 1, 1, { seg: 6 }); gooseInto(b, x, 0.6, F + 0.05, 1.05, { wreath: shop % 2 === 0, sash: shop % 2 === 1 }); }
+    else b.box(r * 1.7, 1.5, 0.06, 0x4f9a72, x, 0.85, F + 0.08).sph(0.07, ROM.gold, x + 0.2, 0.95, F + 0.14, 1, 1, 1, { seg: 5 });
+  }
+  for (let i = 0; i < 7; i++) b.box(w * 0.94 / 7, 0.07, 1.15, i % 2 ? 0xfff4e4 : acc, -w * 0.47 + (i + 0.5) * w * 0.94 / 7, 2.62, F + 0.52, 0.36, 0, 0, { sharp: true }).cyl(w * 0.067, w * 0.067, 0.05, i % 2 ? 0xfff4e4 : acc, -w * 0.47 + (i + 0.5) * w * 0.94 / 7, 2.42, F + 1.04, PI / 2, 0, 0, { seg: 8 });
+  for (let r = 0; r < rows; r++) for (let k = 0; k < 2; k++) {
+    const sx = k ? 1 : -1, x = sx * w * 0.26, y = 3.95 + r * 1.7; if (y + 0.7 > h) continue;
+    b.box(0.86, 1.1, 0.08, (r + k) % 2 ? 0xffdc98 : 0x5a4238, x, y, F + 0.03, 0, 0, 0, (r + k) % 2 ? { glow: true, grad: 1 } : {}).box(1.1, 0.12, 0.2, 0xf4e8d4, x, y + 0.62, F + 0.08).box(1.1, 0.12, 0.3, 0xf4e8d4, x, y - 0.6, F + 0.12);
+    for (const s2 of [-1, 1]) b.box(0.4, 1.1, 0.08, acc === ROM.red ? 0x4f9a72 : 0xc8583c, x + s2 * 0.66, y, F + 0.08, 0, -s2 * 0.3, 0);
+    if ((r + k) % 2) for (let i = 0; i < 4; i++) b.add(new THREE.IcosahedronGeometry(0.17), [0xff7aa0, 0x6a9a50, 0xffffff][i % 3], x - 0.4 + i * 0.27, y - 0.42, F + 0.26); else gooseInto(b, x, y - 0.62, F - 0.05, 0.95, { ry: -sx * 0.3 });
+  }
 };
+// Ancient Rome's lamp-posts: a red marble column with a bronze bowl of flame on top, and two little oil lamps hanging from the arms.
+const romeLamp = () => prefab('romeLamp', () => {
+  const b = new Builder(0.88); b.detail = 0.62;
+  b.box(0.56, 0.12, 0.56, ROM.stone, 0, 0.06, 0).box(0.44, 0.22, 0.44, 0xf4e8d4, 0, 0.22, 0).tor(0.16, 0.045, ROM.gold, 0, 0.36, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 }).cyl(0.095, 0.13, 3.1, 0xb8483c, 0, 1.9, 0, 0, 0, 0, { seg: 10, grad: 0.88 }).tor(0.13, 0.03, ROM.gold, 0, 3.38, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 }).box(0.36, 0.1, 0.36, 0xf4e8d4, 0, 3.5, 0);
+  // laurel wound about the column, and a wreath with a red bow half-way up
+  for (let i = 0; i < 9; i++) { const a = i * 0.9; b.sph(0.075, i % 2 ? 0x5fa04a : 0x86bc60, Math.cos(a) * 0.14, 0.7 + i * 0.15, Math.sin(a) * 0.14, 1.2, 0.7, 1.2, { seg: 5 }); }
+  for (const sz of [-1, 1]) { b.tor(0.2, 0.05, 0x5fa04a, 0, 2.55, sz * 0.13, 0, 0, 0, { seg: 12, tseg: 4 }).sph(0.05, ROM.red, 0, 2.34, sz * 0.17, 1, 1, 1, { seg: 5 }); for (const sx of [-1, 1]) b.cone(0.07, 0.2, ROM.red, sx * 0.06, 2.22, sz * 0.17, 0, 0, sx * 0.35, { seg: 3 }); }
+  // the bowl of flame
+  b.cyl(0.3, 0.1, 0.24, ROM.bronze, 0, 3.7, 0, 0, 0, 0, { seg: 12 }).tor(0.3, 0.035, ROM.gold, 0, 3.82, 0, PI / 2, 0, 0, { seg: 14, tseg: 4 }).sph(0.21, 0xff9a3a, 0, 3.94, 0, 1, 1.05, 1, { seg: 9, glow: true, grad: 1 }).cone(0.14, 0.4, 0xffc85a, 0, 4.2, 0, 0, 0, 0.08, { seg: 7, glow: true, grad: 1 });
+  for (const sx of [-1, 1]) {
+    b.tor(0.26, 0.03, ROM.bronze, sx * 0.34, 3.12, 0, 0, 0, sx > 0 ? 0 : PI / 2, { arc: PI / 2, seg: 8, tseg: 4 }).cyl(0.03, 0.03, 0.26, ROM.bronze, sx * 0.24, 3.38, 0, 0, 0, PI / 2, { seg: 5 }).cyl(0.012, 0.012, 0.16, ROM.gold, sx * 0.6, 3.04, 0, 0, 0, 0, { seg: 4 });
+    b.sph(0.16, ROM.bronze, sx * 0.6, 2.88, 0, 1.25, 0.55, 0.9, { seg: 9 }).cone(0.055, 0.13, 0xffc85a, sx * 0.74, 3.0, 0, 0, 0, 0, { seg: 6, glow: true, grad: 1 }).sph(0.05, 0xff9a3a, sx * 0.74, 2.94, 0, 1, 1, 1, { seg: 5, glow: true, grad: 1 });
+  }
+  return b.build({ cast: true });
+});
+// Between them: thick swags of laurel tied up with red bows, with golden coins and little red and purple pennants.
+const romeGarland = () => prefab('romeGarland', () => {
+  const b = new Builder(1), N = 56, y = (t) => -2 * t * (1 - t) - Math.abs(Math.sin(t * PI * 4)) * 0.22;
+  for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, a = i * 2.4; b.add(new THREE.OctahedronGeometry(0.13), i % 7 === 3 ? 0xffb83a : i % 2 ? 0x5fa04a : 0x8cc066, Math.cos(a) * 0.05, y(t) + Math.sin(a) * 0.05, -t * 20, a, 0, 0, 0.8, 0.75, 1.9); }
+  for (let i = 0; i < 5; i++) { const t = i / 4 * 0.98 + 0.01, h = y(t) - 0.02, z = -t * 20; if (i === 0 || i === 4) continue; b.sph(0.1, ROM.red, 0, h, z, 1, 1, 1, { seg: 6 }); for (const s of [-1, 1]) b.flat([[[0, h, z], [0, h + 0.18, z + s * 0.32], [0, h - 0.14, z + s * 0.32]], [[0, h, z], [0, h - 0.62, z + s * 0.24], [0, h - 0.5, z + s * 0.06]]], s > 0 ? ROM.red : 0xe05048); }
+  for (let i = 0; i < 4; i++) { const t = (i + 0.5) / 4, h = y(t) - 0.08, z = -t * 20; b.cyl(0.2, 0.2, 0.05, ROM.gold, 0, h - 0.2, z, 0, 0, PI / 2, { seg: 12 }).cyl(0.13, 0.13, 0.07, 0xffdc70, 0, h - 0.2, z, 0, 0, PI / 2, { seg: 10 }); for (const s of [-1, 1]) b.flat([[[0, h, z + s * 0.8 + 0.24], [0, h, z + s * 0.8 - 0.24], [0, h - 0.5, z + s * 0.8]]], s > 0 ? ROM.purple : ROM.red); }
+  return b.build({ material: MAT.double, receive: false });
+});
 // The aqueduct: two rows of arches carrying water along the top, running the whole length of the stretch at x.
 const aqueductInto = (b, x) => {
   for (let i = 0; i < 5; i++) archWallInto(b, x, 0, -4 - i * 8, 8.02, 6.4, 1.6, i % 2 ? ROM.brick : 0xd07040, 1.2, 3.0, PI / 2, { grad: 0.85 });
@@ -3715,20 +3764,20 @@ const romeSet = (k) => prefab('romeSet' + k, () => {
   const near = (x, z, cx, cz, r) => (x - cx) ** 2 + (z - cz) ** 2 < r * r, aq = (x) => x < -23.5 && x > -29;
   if (k === 0) {
     // the arena, and the road the soldiers march down (populate adds them)
-    romeGroundInto(b, rng, (x, z) => aq(x) || near(x, z, 24, -20, 12.5) || near(x, z, -9.5, -15, 5.5) || near(x, z, -18, -30, 5) || near(x, z, -17, -5, 4.5));
+    hmFar(b, 0.75, () => romeGroundInto(b, rng, (x, z) => aq(x) || near(x, z, 24, -20, 12.5) || near(x, z, -9.5, -15, 5.5) || near(x, z, -18, -30, 5) || near(x, z, -17, -5, 4.5)));
     arenaInto(b, 24, -20);
-    b.at(-18, 0, -30, PI / 2, () => insulaInto(b, 5, 6.2, 4.4)); b.at(-17.5, 0, -5, PI / 2, () => insulaInto(b, 4.4, 4.4, 4, ROM.stuccoD));
+    b.at(-18, 0, -30, PI / 2, () => hmFar(b, 0.8, () => insulaInto(b, 5.4, 6.6, 4.4, 0xf0b890, 0))); b.at(-17.5, 0, -5, PI / 2, () => hmFar(b, 0.8, () => insulaInto(b, 4.8, 5.4, 4, ROM.stucco, 2)));
   } else if (k === 1) {
     // the race track, and a street of houses with a fountain
-    romeGroundInto(b, rng, (x, z) => aq(x) || (x > 8 && x < 33) || (x < -12 && x > -20 && z < -7 && z > -25) || near(x, z, -10.5, -31, 4));
+    hmFar(b, 0.75, () => romeGroundInto(b, rng, (x, z) => aq(x) || (x > 8 && x < 33) || (x < -12 && x > -20 && z < -7 && z > -25) || near(x, z, -10.5, -31, 4)));
     circusInto(b, 17.5, -20);
-    b.at(-16.5, 0, -11, PI / 2, () => insulaInto(b, 5, 7.8, 4.6)); b.at(-16.5, 0, -15.8, PI / 2, () => insulaInto(b, 4.6, 5.2, 4.4, 0xf0c090)); b.at(-16.7, 0, -20.9, PI / 2, () => insulaInto(b, 5.6, 6.4, 4.8, ROM.stuccoD));
-    fountainInto(b, -10.5, -31);
+    b.at(-16.5, 0, -11, PI / 2, () => hmFar(b, 0.8, () => insulaInto(b, 5, 8.2, 4.6, 0xf4dcb4, 1))); b.at(-16.5, 0, -15.8, PI / 2, () => hmFar(b, 0.8, () => insulaInto(b, 4.6, 5.4, 4.4, 0xe89a78, 2))); b.at(-16.7, 0, -20.9, PI / 2, () => hmFar(b, 0.8, () => insulaInto(b, 5.4, 6.8, 4.8, 0xf0c88c, 0)));
+    fountainInto(b, -11.2, -31);
   } else {
     // the round hall with the green dome; the mill stands across the way (populate adds it)
-    romeGroundInto(b, rng, (x, z) => aq(x) || near(x, z, 17.5, -22, 10) || near(x, z, -19, -18, 7) || near(x, z, -10.5, -6, 4));
+    hmFar(b, 0.75, () => romeGroundInto(b, rng, (x, z) => aq(x) || near(x, z, 17.5, -22, 10) || near(x, z, -19, -18, 7) || near(x, z, -10.5, -6, 4)));
     b.at(18, 0, -22, -PI / 2, () => domeTempleInto(b));
-    fountainInto(b, -10.5, -6);
+    fountainInto(b, -11.2, -6);
   }
   aqueductInto(b, -26);
   return b.build({ cast: true, receive: true });
@@ -3784,7 +3833,9 @@ const triumphGate = () => prefab('triumphGate', () => {
     b.cyl(0.06, 0.06, 2.6, ROM.bark, sx * 6.9, 13.9, 0, 0, 0, 0, { seg: 5 }).box(1.2, 0.6, 0.04, ROM.red, sx * 6.9 + 0.64, 14.8, 0);
   }
   gooseInto(b, 0, 12.6, 0, 2.0, { col: ROM.gold, wreath: true, wave: true });
-  return b.build({ cast: true, receive: false });
+  // swags of laurel along the top of the arch, and what is carved on it
+  for (let q = 0; q < 4; q++) for (let i = 0; i < 9; i++) { const u = i / 8; b.sph(0.2, i % 4 === 2 ? 0xffb83a : i % 2 ? 0x5fa04a : 0x86bc60, -5.4 + (q + u) * 2.7, 10.1 - Math.sin(u * PI) * 0.5, 1.3, 1.3, 0.8, 0.8, { seg: 5 }); }
+  const g = new THREE.Group(), s = signMesh('HONKUS MAXIMUS', 6.6, 1.15, '#ffe9b0', '#b8282a', '#f2c230'); s.position.set(0, 11.35, 1.16); g.add(b.build({ cast: true, receive: false }), s); return g;
 });
 
 // ---------- Izzi World ----------
@@ -4505,7 +4556,7 @@ const LAMPS = {
   27: null,
   28: null,
   29: null,
-  30: null,
+  30: romeLamp,
   31: izziLamp,
   32: pixelLamp,
   33: bpLamp,
@@ -4541,7 +4592,7 @@ const GARLANDS = {
   27: null,
   28: null,
   29: null,
-  30: null,
+  30: romeGarland,
   31: izziGarland,
   32: pixelGarland,
   33: lights20,
