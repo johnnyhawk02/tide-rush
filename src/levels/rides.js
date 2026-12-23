@@ -84,7 +84,8 @@ const mooParade = {
       } } });
       o.x = laneX(l) * 1.04;
     }
-    return { rows, extra: 7 };
+    rows.push({ s: to - 1, safe: 0, needJump: false });      // stay in the middle until the last of the band has gone by
+    return { rows, extra: 3 };
   },
 };
 
@@ -113,10 +114,10 @@ const corkscrew = {
 const snowballs = {
   name: 'Snowball alley!', secs: 5,
   make(track, { s, safe, rng, v }) {
-    const k = 4.5 / v, RANGE = 32, gap = Math.max(12, v * 0.88), path = zigzag(safe, 5, rng), rows = path.map((l, i) => ({ s: s + i * gap, safe: l, needJump: false }));
+    const k = 4.5 / v, RANGE = 32, gap = Math.max(15, v * 0.88), path = zigzag(safe, 5, rng), rows = path.map((l, i) => ({ s: s + i * gap, safe: l, needJump: false }));
     rows.forEach((r, i) => {
       for (const l of others(r.safe)) {
-        if (i === 4) { track.spawnObstacle('rdYeti', l, r.s + 2).mesh.rotation.y = 0; continue; }
+        if (i === 4) { track.spawnObstacle('rdYeti', l, r.s).mesh.rotation.y = 0; continue; }
         // where it is depends only on how far she has come, so it always meets her at the same place, just before the row, however fast she runs
         const meet = r.s - 1.6 + (l > 0 ? 0.8 : 0), at = (dist) => meet + Math.min(RANGE, meet - dist) * k;
         track.spawnObstacle('rdSnowball', l, at(-1e9), { mover: { type: 'custom', update: (o, dt, t, dist) => {
