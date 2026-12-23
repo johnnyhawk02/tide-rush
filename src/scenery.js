@@ -2934,7 +2934,7 @@ const pennant = (b, y, z, w, h, c, tip = 0.5) => b.flat([[[0, y, z + w / 2], [0,
 const giraffeLamp = () => prefab('giraffeLamp', () => {
   const b = new Builder(0.84);
   b.cyl(0.24, 0.3, 0.2, 0x7a4428, 0, 0.1, 0, 0, 0, 0, { seg: 9 }).cyl(0.2, 0.24, 0.16, GIR.hoof, 0, 0.28, 0, 0, 0, 0, { seg: 9 }).cyl(0.105, 0.17, 3.4, GIR.coat, 0, 2.0, 0, 0, 0, 0, { seg: 9, grad: 0.92 });
-  for (let i = 0; i < 11; i++) { const y = 0.55 + i * 0.27, a = i * 2.2, r = 0.155 - y * 0.017; b.sph(0.085, GIR.spot, Math.sin(a) * r, y, Math.cos(a) * r, 1, 1.4, 1, { seg: 4 }); }
+  for (let i = 0; i < 11; i++) { const y = 0.55 + i * 0.27, a = i * 2.2, r = 0.155 - y * 0.017; b.sph(0.085, GIR.spot, Math.sin(a) * r, y, Math.cos(a) * r, 1, 1.4, 1, { seg: 3 }); }
   b.cyl(0.2, 0.2, 0.16, 0xe5383b, 0, 2.95, 0, 0, 0, 0, { seg: 9 }).cyl(0.19, 0.19, 0.14, 0xffffff, 0, 3.09, 0, 0, 0, 0, { seg: 9 });
   b.box(0.12, 0.5, 0.05, 0xe5383b, 0.1, 2.72, 0.15, 0.05, 0, -0.12);
   b.at(0, 3.68, -0.04, 0, () => {
@@ -2943,7 +2943,7 @@ const giraffeLamp = () => prefab('giraffeLamp', () => {
   }, 0.95);
   b.cyl(0.03, 0.03, 1.5, GIR.bark, 0, 3.64, 0.5, 0, 0, PI / 2, { seg: 5 });
   for (const sx of [-1, 1]) b.cyl(0.012, 0.012, 0.16, 0x4a3424, sx * 0.66, 3.55, 0.5, 0, 0, 0, { seg: 3 }).cone(0.17, 0.13, 0xe5583a, sx * 0.66, 3.44, 0.5, 0, 0, 0, { seg: 8 }).cyl(0.13, 0.1, 0.26, 0xfff1c2, sx * 0.66, 3.26, 0.5, 0, 0, 0, { glow: true, grad: 0.85, seg: 8 }).cyl(0.11, 0.07, 0.05, 0xe5583a, sx * 0.66, 3.11, 0.5, 0, 0, 0, { seg: 8 });
-  return b.build({ cast: true });
+  return b.build({ cast: false });
 });
 const giraffeSwag = () => prefab('giraffeSwag', () => {
   const b = new Builder(1);
@@ -2973,7 +2973,7 @@ const giraffeSet = (k) => prefab('giraffeSet' + k, () => {
   for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) {
     const x = sd * (34 + rng() * 10), z = -4 - i * 13 - rng() * 4, r = 8 + rng() * 5;
     b.sph(r, i % 2 ? GIR.grass : GIR.grassD, x, WATER_Y - 1, z, 1.3, 0.55 + rng() * 0.2, 1, { seg: 10, grad: 0.7 });
-    if ((i + k) % 2 === 0) b.at(x + sd * r * 0.5, WATER_Y + r * 0.2, z - 2, -sd * PI / 2 + (rng() - 0.5), () => giraffeNeckInto(b, 2.2, 0.3), 3.2);
+    if ((i + k) % 2 === 0) b.at(x + sd * r * 0.5, WATER_Y + r * 0.2, z - 2, -sd * PI / 2 + (rng() - 0.5), () => giraffeNeckInto(b, 2.2, 0.3, { far: true }), 3.2);
     else acaciaInto(b, x - sd * r * 0.3, WATER_Y + r * 0.42, z, 2.2, rng() * 6);
   }
   // reeds at the edge of the water hole

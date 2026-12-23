@@ -2154,6 +2154,11 @@ export const GIR = { coat: 0xf2c14e, pale: 0xfbe3a0, spot: 0xa85a24, hoof: 0x4a3
 // A giraffe's head, about 0.6 long, facing +z, with the top of the neck at the origin.
 export function giraffeHeadInto(b, o = {}) {
   const C = o.coat ?? GIR.coat;
+  if (o.far) {      // one that is only ever seen a long way off
+    b.sph(0.25, C, 0, 0.12, 0.1, 0.95, 0.95, 1.2, { seg: 6 }).sph(0.19, GIR.pale, 0, 0.02, 0.42, 1.0, 0.8, 1.25, { seg: 5 });
+    for (const sx of [-1, 1]) b.add(new THREE.IcosahedronGeometry(0.08, 0), 0x1b1f24, sx * 0.19, 0.23, 0.22).add(new THREE.IcosahedronGeometry(0.15, 0), C, sx * 0.32, 0.3, -0.04, 0, 0, 0, 1.25, 0.5, 0.75).cyl(0.04, 0.05, 0.3, GIR.horn, sx * 0.1, 0.46, 0.02, 0, 0, 0, { seg: 4 });
+    return;
+  }
   b.sph(0.25, C, 0, 0.12, 0.1, 0.95, 0.95, 1.2, { seg: 10 }).sph(0.19, GIR.pale, 0, 0.02, 0.42, 1.0, 0.8, 1.25, { seg: 9 });
   b.tor(0.1, 0.016, GIR.hoof, 0, -0.02, 0.535, PI / 2 - 0.5, 0, PI, { arc: PI, seg: 7, tseg: 3 });
   for (const sx of [-1, 1]) {
@@ -2206,7 +2211,7 @@ export function acaciaInto(b, x, y, z, s = 1, ry = 0) {
     // the crown: dark underneath, then flat clumps in two greens with the light on top of them
     const D = 0x3f7a2c, L = 0x86bf48;
     b.sph(1.75, D, 0.05, 3.02, 0, 1, 0.16, 0.82, { seg: 9 });
-    for (const [px, py, pz, r, c] of [[-0.95, 3.12, 0.3, 0.95, GIR.leafD], [1.0, 3.14, 0.22, 0.9, GIR.leaf], [0.05, 3.22, -0.4, 1.05, GIR.leafD], [-0.35, 3.36, 0.2, 0.85, GIR.leaf], [0.5, 3.42, -0.05, 0.72, L], [-0.9, 3.36, -0.12, 0.5, L]]) b.add(new THREE.IcosahedronGeometry(1, 1), c, px, py, pz, 0, px * 4, 0, r, r * 0.3, r * 0.85, { grad: 0.72 });
+    for (const [px, py, pz, r, c] of [[-0.95, 3.12, 0.3, 0.95, GIR.leafD], [1.0, 3.14, 0.22, 0.9, GIR.leaf], [0.05, 3.22, -0.4, 1.05, GIR.leafD], [-0.35, 3.36, 0.2, 0.85, GIR.leaf], [0.5, 3.42, -0.05, 0.72, L], [-0.9, 3.36, -0.12, 0.5, L]]) b.add(new THREE.IcosahedronGeometry(1, r > 0.8 ? 1 : 0), c, px, py, pz, 0, px * 4, 0, r, r * 0.3, r * 0.85, { grad: 0.72 });
   }, s);
 }
 // A tuft of long dry grass: a few blades leaning out from the middle.
