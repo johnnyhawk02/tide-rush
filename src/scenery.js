@@ -3594,6 +3594,37 @@ const pylonGate = () => prefab('pylonGate', () => {
 });
 
 // ---------- Ancient Rome ----------
+import { hmGull, hmBulbs, bpFaceInto, hmPole, iceConeInto } from './obstacles.js';
+// ----- small helpers for the grounds of levels 30 to 33 -----
+const HM_LAY = { grad: 1 };
+// a flat piece of ground from (x0, z0) to (x1, z1) at height y (z0 is the near end)
+const hmLay = (b, x0, x1, z0, z1, y, c) => b.flat(hmQuad(Math.min(x0, x1), Math.max(x0, x1), z0, z1, y), c, 0, 0, 0, 0, 0, 0, HM_LAY);
+const hmQuad = (x0, x1, z0, z1, y) => [[[x0, y, z0], [x1, y, z0], [x1, y, z1]], [[x0, y, z0], [x1, y, z1], [x0, y, z1]]];
+// a flat round (or oval) patch: shade under a tree, a pond, a stepping stone
+const hmPatch = (b, x, z, rx, rz, y, c, seg = 12) => b.add(new THREE.CircleGeometry(1, seg), c, x, y, z, -PI / 2, 0, 0, rx, rz, 1, HM_LAY);
+// a flat path w wide along the points [x, z], which run from the near end away
+const hmPath = (b, pts, w, y, c) => {
+  const e = pts.map(([x, z], i) => { const p = pts[Math.max(0, i - 1)], q = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l * w / 2, nz = (q[0] - p[0]) / l * w / 2; return [[x - nx, y, z - nz], [x + nx, y, z + nz]]; }), T = [];
+  for (let i = 0; i + 1 < e.length; i++) T.push([e[i][0], e[i][1], e[i + 1][1]], [e[i][0], e[i + 1][1], e[i + 1][0]]);
+  b.flat(T, c, 0, 0, 0, 0, 0, 0, HM_LAY);
+};
+// a tuft of grass, about s high
+const hmTuft = (b, x, y, z, s, c, a = 0) => { for (let i = 0; i < 3; i++) { const q = a + i * 2.1; b.add(new THREE.ConeGeometry(0.16 * s, s, 3, 1, true), c, x + Math.cos(q) * 0.14 * s, y + s * 0.42, z + Math.sin(q) * 0.14 * s, Math.sin(q) * 0.4, q, -Math.cos(q) * 0.4); } };
+// an open flower r across on a leafy clump: petals of colour c round a yellow middle, looking up and a little towards the boards
+const hmBloom = (b, x, y, z, r, c, mid = 0xffd23f, tilt = 0.5) => { b.add(new THREE.CylinderGeometry(r, r * 0.55, r * 0.5, 6), c, x, y, z, tilt, x, 0).add(new THREE.CylinderGeometry(r * 0.42, r * 0.42, r * 0.3, 5), mid, x, y + r * 0.26, z + r * 0.16, tilt, x, 0); };
+// a flower bed: a mound of dark earth with leaves and n flowers in it, rx by rz
+const hmBed = (b, x, z, rx, rz, cols, n, rng, leaf = 0x4f8f48) => {
+  b.sph(1, 0x6b4a34, x, 0, z, rx, 0.16, rz, { seg: 12 });
+  for (let i = 0; i < Math.ceil(n * 0.7); i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / (n * 0.7)) * 0.85; b.sph(0.26, i % 2 ? leaf : shadeHex(leaf, 1.2), x + Math.cos(a) * q * rx, 0.2, z + Math.sin(a) * q * rz, 1, 0.8, 1, { seg: 5 }); }
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + 1, q = Math.sqrt((i + 0.5) / n) * 0.9; hmBloom(b, x + Math.cos(a) * q * rx, 0.4 + rng() * 0.16, z + Math.sin(a) * q * rz, 0.15 + rng() * 0.05, cols[i % cols.length], cols[i % cols.length] === 0xffd23f ? 0xe07a20 : 0xffd23f); }
+};
+// a leafy round tree: a trunk with branches and a crown of several clumps, lit on top; about 3.4 s high, standing in its own shade
+const hmTree = (b, x, z, s, cols, seg = 7, bark = 0x8a5f3c) => {
+  hmPatch(b, x, z, 1.5 * s, 1.5 * s, 0.03, 0x5a8a48);
+  b.cyl(0.11 * s, 0.2 * s, 1.7 * s, bark, x, 0.85 * s, z, 0, 0, 0, { seg: 6 });
+  for (const sx of [-1, 1]) b.cyl(0.05 * s, 0.08 * s, 0.8 * s, bark, x + sx * 0.25 * s, 1.6 * s, z, 0, 0, -sx * 0.7, { seg: 4 });
+  [[0, 2.2, 0, 0.95, 0], [0.7, 2.0, 0.25, 0.66, 0], [-0.7, 2.05, -0.15, 0.7, 0], [0.1, 1.95, 0.7, 0.6, 0], [-0.2, 2.8, 0.1, 0.72, 1], [0.45, 2.6, -0.2, 0.6, 1], [0.15, 2.45, 0.6, 0.5, 1]].forEach(([dx, dy, dz, r, k]) => b.sph(r * s, cols[k], x + dx * s, dy * s, z + dz * s, 1, 0.88, 1, { seg, grad: 0.72 }));
+};
 const RM_PAVE = 0xe2d2b0, RM_PAVE_D = 0xcfbd98, RM_GRASS = 0x8fbf5a;
 // The ground on both sides of the boards: paving edged with kerb stones, urns of flowers, hedges, cypresses and umbrella pines,
 // grass further out and the hills of the city beyond. clear(x, z) is true where something bigger is going to stand.
@@ -4033,45 +4064,138 @@ const yarnBalloon = () => prefab('yarnBalloon', () => {
 // A seaside town lit up for the evening. On the left a sea wall drops to the sands, where the donkeys give rides and the
 // piers stride out to sea; on the right, trams run both ways along the prom in front of a row of bright hotels and shops,
 // and once in every level the great tower rises over them. Strings of lights hang along the prom and arches of bulbs cross it.
-const BP_FRONTS = [0xfff2d8, 0xffc8d8, 0xbfe0ff, 0xc8f0d8, 0xfff0a8, 0xffd8b0, 0xe0d0ff];
+const BP_FRONTS = [0xf0c8a0, 0xe87a98, 0x5fa0d8, 0x5fc0a0, 0xe8a850, 0xd87058, 0xa080d0];
 const BP_SIGNS = [['ROCK', '#e8508f'], ['FISH & CHIPS', '#2f6fd8'], ['ARCADE', '#7a3ab8'], ['HOTEL', '#22365c'], ['ICES', '#2f8a5a'], ['GIFTS', '#d8323a'], ['B & B', '#a8642a'], ['DONUTS', '#e07a20']];
 const blackpoolGroundInto = (b, rng) => {
-  // the left: a stone sea wall, then the sands, then wet sand running down into the sea
-  b.box(0.5, 2.6, CHUNK, 0xd8d0c0, -(DECK_HALF + 0.25), -1.3, -CHUNK / 2, 0, 0, 0, { grad: 0.75 });
-  for (let i = 0; i < 8; i++) b.box(0.52, 0.04, 0.04, 0xb8b0a0, -(DECK_HALF + 0.25), -0.4 - (i % 3) * 0.6, -2.5 - i * 5);
+  // the left: a stone sea wall with a coping, then the sands, rippled where the sea has been, then wet sand running down into the sea
+  b.box(0.5, 2.6, CHUNK, 0xb8a8b4, -(DECK_HALF + 0.25), -1.3, -CHUNK / 2, 0, 0, 0, { grad: 0.75 }).box(0.7, 0.16, CHUNK, 0xe8dce0, -(DECK_HALF + 0.3), 0, -CHUNK / 2);
+  for (let i = 0; i < 8; i++) b.box(0.52, 0.04, 0.04, 0x9a8a98, -(DECK_HALF + 0.25), -0.4 - (i % 3) * 0.6, -2.5 - i * 5);
   b.box(18, 1.2, CHUNK, BPL.sand, -(DECK_HALF + 9.5), -2.2, -CHUNK / 2);
   b.box(12.4, 0.6, CHUNK, BPL.wet, -(DECK_HALF + 24.2), -2.5, -CHUNK / 2, 0, 0, 0.1);
-  for (let i = 0; i < 12; i++) b.sph(1, i % 2 ? BPL.sandD : 0xf8e4b8, -(DECK_HALF + 2 + rng() * 16), -1.62, -rng() * CHUNK, 1.2 + rng() * 2, 0.05 + rng() * 0.06, 0.8 + rng() * 1.5, { seg: 7 });
-  for (let i = 0; i < 10; i++) b.sph(0.07, i % 2 ? 0xffffff : 0xffc8b0, -(DECK_HALF + 2 + rng() * 18), -1.58, -rng() * CHUNK, 1, 0.5, 1, { seg: 4 });
-  // the right: the prom at deck level, with a tram line down the middle of it
-  b.box(50, 3.6, CHUNK, 0xd8ccb8, DECK_HALF + 25, -1.8, -CHUNK / 2);
-  b.box(0.3, 0.12, CHUNK, 0xb8ae9c, DECK_HALF + 0.15, 0.02, -CHUNK / 2);
-  b.box(6.6, 0.04, CHUNK, 0xa8a094, 9.1, 0.01, -CHUNK / 2);
-  for (const tx of [7.6, 10.6]) for (const sx of [-1, 1]) b.box(0.1, 0.05, CHUNK, 0x8a8e96, tx + sx * 0.72, 0.04, -CHUNK / 2);
+  for (let i = 0; i < 7; i++) {      // ripples in the sand, in long wavering lines
+    const x0 = -(DECK_HALF + 2.4 + i * 2.3), pts = []; for (let q = 0; q <= 8; q++) pts.push([x0 + Math.sin(q * 1.3 + i * 2) * 0.5, -1 - q * 4.75]);
+    hmPath(b, pts, 0.3 + (i % 3) * 0.16, -1.585, i % 2 ? 0xdcb878 : 0xffe8bc);
+  }
+  for (let i = 0; i < 3; i++) { const x = -(DECK_HALF + 9 + rng() * 8), z = -3 - i * 13 - rng() * 6, r = 0.9 + rng() * 0.8; hmPatch(b, x, z, r * 1.7, r, -1.575, 0xc49a62); hmPatch(b, x, z, r * 1.5, r * 0.82, -1.565, 0xe89ab0); }      // pools left by the tide, full of sunset
+  for (let i = 0; i < 9; i++) b.sph(0.12, i % 2 ? 0xffffff : 0xffc8b0, -(DECK_HALF + 1.4 + rng() * 9), -1.58, -rng() * CHUNK, 1.3, 0.5, 1, { seg: 5 });
+  // the right: the prom at deck level: chequered paving by the boards, then a tram line set in stone, then the pavement in front of the shops
+  b.box(50, 3.6, CHUNK, 0xb8a8b8, DECK_HALF + 25, -1.83, -CHUNK / 2);
+  b.box(0.34, 0.16, CHUNK, 0xf0e4e4, DECK_HALF + 0.17, 0.0, -CHUNK / 2);
+  for (let i = 0; i < 20; i++) for (let q = 0; q < 2; q++) hmLay(b, 4.84 + q * 0.5, 5.34 + q * 0.5, -i * 2, -i * 2 - 2, 0.004, (i + q) % 2 ? 0xe8c8cc : 0x9a7a98);
+  hmLay(b, 5.84, 12.35, 0, -CHUNK, 0.006, 0x7a7088);
+  for (const tx of [7.6, 10.6]) {
+    hmLay(b, tx - 1.1, tx + 1.1, 0, -CHUNK, 0.012, 0x6a6078);
+    for (let i = 0; i < 20; i++) hmLay(b, tx - 1.0, tx + 1.0, -i * 2 - 0.2, -i * 2 - 1.1, 0.02, 0x857a94);
+    for (const sx of [-1, 1]) b.box(0.12, 0.06, CHUNK, 0xd8dcec, tx + sx * 0.72, 0.05, -CHUNK / 2, 0, 0, 0, HM_LAY);
+  }
   for (const z of [-10, -30]) {
-    // a pole for the overhead wires, with a bulb on top
-    b.cyl(0.12, 0.16, 6.6, BPL.green, 9.1, 3.3, z, 0, 0, 0, { seg: 8 }).box(4.4, 0.1, 0.1, BPL.green, 9.1, 6.2, z).sph(0.2, 0xfff1c2, 9.1, 6.75, z, 1, 1, 1, { seg: 6, glow: true });
-    for (const sx of [-1, 1]) b.cyl(0.015, 0.015, 0.4, 0x3a3a44, 9.1 + sx * 1.5, 6.0, z, 0, 0, 0, { seg: 3 });
+    // a pole for the overhead wires, with a globe on top and bulbs along its arms
+    b.cyl(0.24, 0.3, 0.7, BPL.navy, 9.1, 0.35, z, 0, 0, 0, { seg: 8 }).cyl(0.1, 0.14, 6.6, BPL.green, 9.1, 3.3, z, 0, 0, 0, { seg: 8 }).box(4.4, 0.1, 0.1, BPL.green, 9.1, 6.2, z).sph(0.26, 0xfff1c2, 9.1, 6.8, z, 1, 1, 1, { seg: 8, glow: true });
+    for (const sx of [-1, 1]) { b.cyl(0.015, 0.015, 0.4, 0x3a3a44, 9.1 + sx * 1.5, 6.0, z, 0, 0, 0, { seg: 3 }).tor(0.7, 0.05, BPL.gold, 9.1 + sx * 0.75, 6.15, z, 0, 0, sx > 0 ? PI / 2 : 0, { arc: PI / 2, seg: 8, tseg: 4 }); hmBulbs(b, [[9.1 + sx * 0.3, 6.32, z], [9.1 + sx * 2.3, 6.32, z]], 0.4, 0.09, BPL.bulbs); }
   }
   for (const tx of [7.6, 10.6]) b.box(0.03, 0.03, CHUNK, 0x3a3a44, tx, 5.8, -CHUNK / 2);
-  b.box(1.8, 0.14, CHUNK, 0xc8bca8, 13.2, 0.07, -CHUNK / 2);
+  b.box(1.9, 0.16, CHUNK, 0xd8c4cc, 13.25, 0.07, -CHUNK / 2).box(0.16, 0.18, CHUNK, 0xf4eaea, 12.3, 0.07, -CHUNK / 2);
+  // along the edge of the prom: tubs of flowers, posts with a chain of bulbs between them, and a gull or two hoping for chips
+  for (let i = 0; i < 10; i++) {
+    const z = -2 - i * 4;
+    b.cyl(0.09, 0.13, 0.75, BPL.navy, 5.66, 0.37, z, 0, 0, 0, { seg: 8 }).cyl(0.12, 0.12, 0.05, BPL.gold, 5.66, 0.62, z, 0, 0, 0, { seg: 8 }).sph(0.13, 0xfff1c2, 5.66, 0.84, z, 1, 1, 1, { seg: 7, glow: true });
+    if (i < 9) hmBulbs(b, [[5.66, 0.7, z], [5.66, 0.46, z - 1.3], [5.66, 0.46, z - 2.7], [5.66, 0.7, z - 4]], 0.45, 0.06, BPL.bulbs, i);
+    b.sph(0.1, 0xffffff, 13.0, 0.2, z, 1, 0.3, 1, { seg: 4 });
+  }
+  for (const z of [-20, -36]) {
+    b.cyl(0.46, 0.34, 0.5, 0xf0e4e4, 5.35, 0.25, z, 0, 0, 0, { seg: 10 }).tor(0.46, 0.05, BPL.gold, 5.35, 0.5, z, PI / 2, 0, 0, { seg: 10, tseg: 3 }).sph(0.44, 0x3f8f58, 5.35, 0.56, z, 1, 0.6, 1, { seg: 8 });
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.12 + (i % 3) * 0.12; hmBloom(b, 5.35 + Math.cos(a) * q, 0.86 - q * 0.45, z + Math.sin(a) * q, 0.13, [0xff5f8f, 0xffffff, 0xffb347][i % 3]); }
+  }
+  hmGull(b, 5.3, 0, -12.5 - rng() * 4, 0.8, { ry: 0.4 + rng() });
 };
+// A row of beach huts on the sands with their backs to the wall, every one a different colour; n of them from z0 away. They face the boards.
+const beachHutsInto = (b, x, z0, n, k) => {
+  const cols = [0xff6f8f, 0x3fb0d8, 0xffd04a, 0x4fbf8a, 0xa880e0, 0xff9a50];
+  for (let i = 0; i < n; i++) b.at(x, -1.62, z0 - i * 2.5, PI / 2, () => {
+    const c = cols[(i + k) % 6];
+    b.box(2.1, 2.3, 2.2, c, 0, 1.4, 0, 0, 0, 0, { grad: 0.85 }).box(2.3, 0.3, 2.6, 0x8a6a5a, 0, 0.15, 0.1).prism(2.5, 0.95, 2.6, c, 0, 2.5, 0.05, 0);
+    for (let q = 0; q < 4; q++) b.box(0.26, 2.2, 0.04, 0xfff6ec, -0.86 + q * 0.573, 1.42, 1.11).box(0.04, 2.2, 0.28, 0xfff6ec, 1.05, 1.42, -0.8 + q * 0.55).box(0.04, 2.2, 0.28, 0xfff6ec, -1.05, 1.42, -0.8 + q * 0.55);
+    b.box(0.8, 1.5, 0.06, c, 0, 1.05, 1.13).box(0.7, 1.4, 0.07, 0xffffff, 0, 1.02, 1.13).box(0.6, 0.5, 0.08, 0xfff0b8, 0, 1.35, 1.13, 0, 0, 0, { glow: i % 2 === 0 });
+    for (const sx of [-1, 1]) b.box(1.5, 0.12, 0.08, 0xffffff, sx * 0.6, 2.96, 1.37, 0, 0, sx * -0.65);
+    b.sph(0.1, BPL.bulbs[i % 4], 0, 3.5, 1.37, 1, 1, 1, { seg: 6, glow: true });
+  });
+};
+// A picture in lights as big as a house, on a frame standing on the sands and facing up the boards towards Robyn. Its outline is always lit;
+// the parts named 'a' and 'b' take turns ('flash' in animate), so that it moves: 0 a donkey galloping, 1 a paddle steamer on the waves, 2 fish leaping over a stick of rock.
+const lightPicture = (k) => prefab('lightPicture' + k, () => {
+  const g = new THREE.Group(), base = new Builder(0.9), A = new Builder(1), B = new Builder(1), Y = BPL.bulbs;
+  const line = (b, col, pts, gap = 0.34) => hmBulbs(b, pts.map(([x, y]) => [x, y, 0.12]), gap, 0.15, Array.isArray(col) ? col : [col]);
+  const ring = (b, col, x, y, r, ry = r, a0 = 0, a1 = PI * 2) => { const n = Math.max(6, Math.round((a1 - a0) * (r + ry) / 2 / 0.34)), p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([x + Math.cos(a) * r, y + Math.sin(a) * ry]); } line(b, col, p); };
+  for (const sx of [-1, 1]) { base.cyl(0.14, 0.18, 10, BPL.navy, sx * 4.9, 5, 0, 0, 0, 0, { seg: 7 }).sph(0.36, 0xfff1c2, sx * 4.9, 10.2, 0, 1, 1, 1, { seg: 8, glow: true }).box(0.14, 0.14, 4, BPL.navy, sx * 4.9, 2.4, -1.4, 0.9, 0, 0); }
+  for (const y of [2.2, 9.4]) base.box(9.8, 0.12, 0.12, BPL.navy, 0, y, 0);
+  base.box(9.7, 7.1, 0.06, 0x241c4a, 0, 5.8, -0.08, 0, 0, 0, HM_LAY);
+  line(base, [Y[0], Y[1], Y[2]], [[-4.7, 2.4], [4.7, 2.4], [4.7, 9.2], [-4.7, 9.2], [-4.7, 2.4]], 0.5);
+  if (k === 0) {
+    base.sph(1, 0x8a5a48, -0.3, 5.7, 0, 1.9, 0.92, 0.06, { seg: 14 }).sph(1, 0x8a5a48, 2.9, 7.5, 0, 0.78, 0.44, 0.06, { seg: 10 }).box(0.8, 1.9, 0.06, 0x8a5a48, 1.75, 6.8, 0, 0, 0, -0.6);
+    ring(base, 0xffb347, -0.3, 5.7, 2.0, 1.0); line(base, 0xffb347, [[1.3, 6.3], [2.3, 7.5]]); ring(base, 0xffb347, 2.9, 7.5, 0.85, 0.5); ring(base, 0xffffff, 3.1, 7.6, 0.1);
+    line(base, 0xff6fae, [[2.4, 8.0], [2.1, 8.9]]); line(base, 0xff6fae, [[2.8, 8.0], [2.9, 8.9]]); line(base, 0x6ff0ff, [[-1.0, 6.7], [-1.1, 5.2], [0.4, 5.2], [0.3, 6.7]]); line(base, 0x9dff6a, [[-4.4, 3.1], [4.4, 3.1]], 0.45);
+    line(A, 0xffb347, [[-1.7, 5.1], [-3.0, 3.6]]); line(A, 0xffb347, [[-1.2, 4.8], [-0.6, 3.5]]); line(A, 0xffb347, [[1.0, 5.0], [2.6, 3.9]]); line(A, 0xffb347, [[0.6, 4.8], [0.3, 3.5]]); line(A, 0xff6fae, [[-2.3, 6.0], [-3.6, 6.7]]);
+    line(B, 0xffb347, [[-1.7, 5.1], [-1.9, 3.5]]); line(B, 0xffb347, [[-1.2, 4.8], [-2.4, 4.0]]); line(B, 0xffb347, [[1.0, 5.0], [1.2, 3.5]]); line(B, 0xffb347, [[0.6, 4.8], [1.9, 4.0]]); line(B, 0xff6fae, [[-2.3, 6.0], [-3.3, 5.2]]);
+  } else if (k === 1) {
+    base.box(6.0, 1.4, 0.06, 0x2a5a9a, 0, 4.5, 0).box(4.6, 0.8, 0.06, 0x8a88b8, -0.1, 5.8, 0); for (const x of [-1.0, 0.8]) base.box(0.7, 1.3, 0.06, 0xa03a4a, x, 7.2, 0);
+    line(base, 0x6ff0ff, [[-3.6, 5.2], [3.8, 5.2], [2.9, 3.8], [-2.9, 3.8], [-3.6, 5.2]]); line(base, 0xffffff, [[-2.4, 5.5], [-2.4, 6.3], [2.2, 6.3], [2.2, 5.5]]);
+    for (const x of [-1.0, 0.8]) { line(base, 0xff6f6f, [[x - 0.35, 6.6], [x - 0.35, 7.9], [x + 0.35, 7.9], [x + 0.35, 6.6]]); }
+    ring(base, 0xffe27a, 0, 4.6, 0.95);
+    for (let i = 0; i < 3; i++) { ring(A, 0xffffff, -1.3 - i * 0.95, 8.2 + i * 0.22, 0.26 + i * 0.1); ring(B, 0xffffff, -1.8 - i * 0.9, 8.3 + i * 0.2, 0.3 + i * 0.1); }
+    for (let i = 0; i < 5; i++) { ring(A, 0x3fa8ff, -3.6 + i * 1.8, 2.9, 0.8, 0.45, 0, PI); ring(B, 0x3fa8ff, -2.7 + i * 1.8, 2.9, 0.8, 0.45, 0, PI); }
+    for (let i = 0; i < 4; i++) { const p = (b, q) => { const a = i * PI / 4 + q; line(b, 0xffe27a, [[-Math.cos(a) * 0.8, 4.6 - Math.sin(a) * 0.8], [Math.cos(a) * 0.8, 4.6 + Math.sin(a) * 0.8]]); }; p(A, 0); p(B, PI / 8); }
+  } else {
+    base.box(1.2, 4.7, 0.06, 0xa04a78, 0, 5.2, 0);
+    line(base, 0xff6fae, [[-0.6, 2.9], [-0.6, 7.6], [0.6, 7.6], [0.6, 2.9]]); for (let i = 0; i < 4; i++) line(base, 0xffffff, [[-0.5, 3.3 + i * 1.1], [0.5, 4.0 + i * 1.1]]);
+    const fish = (b, x, y, d, c) => { ring(b, c, x, y, 0.95, 0.55); line(b, c, [[x - d * 0.95, y], [x - d * 1.6, y + 0.55], [x - d * 1.6, y - 0.55], [x - d * 0.95, y]]); ring(b, 0xffffff, x + d * 0.45, y + 0.15, 0.08); };
+    fish(A, -2.9, 5.2, 1, 0x6ff0ff); fish(A, 2.7, 7.4, 1, 0x9dff6a); fish(B, -2.4, 7.4, 1, 0x6ff0ff); fish(B, 3.0, 5.0, 1, 0x9dff6a);
+    for (let i = 0; i < 5; i++) { ring(A, 0x3fa8ff, -3.6 + i * 1.8, 2.9, 0.8, 0.45, 0, PI); ring(B, 0x3fa8ff, -2.7 + i * 1.8, 2.9, 0.8, 0.45, 0, PI); }
+    ring(base, 0xffe27a, 0, 8.3, 0.4);
+  }
+  g.add(base.build({ cast: false, receive: false }));
+  const a = A.build(), c = B.build(); a.name = 'a'; c.name = 'b'; c.visible = false; g.add(a, c);
+  return g;
+});
 // One building on the front: w wide (along the prom), h high, with its front at x = 0 facing -x, its windows lit and a shop below.
 const bpBuildingInto = (b, z, w, h, col, rng) => {
-  const D = 9;
-  b.box(D, h, w - 0.2, col, D / 2, h / 2, z, 0, 0, 0, { grad: 0.86 }).box(0.4, 0.3, w, 0xffffff, 0.1, h - 0.2, z).box(0.3, 0.2, w, 0xffffff, 0.05, 3.2, z);
-  if (rng() < 0.5) b.prism(w - 0.2, 2.2, D, shadeHex(col, 0.62), D / 2, h, z, PI / 2); else b.box(D, 0.6, w, 0xffffff, D / 2, h + 0.3, z);
-  b.box(0.6, 1.4, 0.6, 0xb8543a, D * 0.7, h + 1.0, z + w * 0.3);
-  const n = Math.max(2, Math.floor((w - 1) / 2.2)), floors = Math.floor((h - 4) / 2.3);
-  for (let f = 0; f < floors; f++) for (let i = 0; i < n; i++) {
-    const wz = z - (w - 1.6) / 2 + (i + 0.5) * (w - 1.6) / n, wy = 4.4 + f * 2.3, lit = rng() < 0.55;
-    b.box(0.08, 1.3, 1.0, lit ? 0xffe8b0 : 0x6a8ab8, -0.02, wy, wz, 0, 0, 0, { glow: lit, grad: 1 }).box(0.12, 0.12, 1.2, 0xffffff, -0.05, wy - 0.7, wz);
+  const D = 9, dark = shadeHex(col, 0.55), W = 0xfff4ec, bays = Math.max(2, Math.floor((w - 0.6) / 2.9)), bw = (w - 0.6) / bays, floors = Math.max(1, Math.floor((h - 4) / 2.5)), kind = Math.floor(rng() * 3);
+  b.box(D, h, w - 0.16, col, D / 2, h / 2, z, 0, 0, 0, { grad: 0.8 });
+  for (const s of [-1, 1]) b.box(0.34, h, 0.42, W, -0.02, h / 2, z + s * (w / 2 - 0.3));
+  b.box(0.5, 0.36, w, W, -0.05, h - 0.18, z).box(0.36, 0.18, w, dark, -0.02, h - 0.5, z).box(0.5, 0.24, w, W, -0.08, 4.0, z);
+  // the roof: a gable in front, a slate roof with dormers, or a pair of little domes
+  if (kind === 0) { b.box(D - 1, 1.6, w - 0.4, 0x5a5478, D / 2 + 0.5, h + 0.7, z, 0, 0, 0, { grad: 0.8 }); for (const s of [-1, 1]) b.box(1.2, 1.3, 1.5, W, 0.7, h + 0.65, z + s * w * 0.22).prism(1.8, 0.8, 1.5, dark, 0.7, h + 1.3, z + s * w * 0.22, PI / 2).box(0.06, 0.8, 0.9, 0xffe8b0, 0.09, h + 0.65, z + s * w * 0.22, 0, 0, 0, { glow: true }); }
+  else if (kind === 1) b.prism(w * 0.62, 2.4, 1.0, W, 0.5, h, z, PI / 2).prism(w * 0.52, 2.0, 1.04, col, 0.46, h + 0.1, z, PI / 2).cyl(0.5, 0.5, 0.1, 0xffe8b0, -0.08, h + 0.85, z, 0, 0, PI / 2, { seg: 12, glow: true });
+  else { b.box(0.3, 0.7, w, W, 0.1, h + 0.3, z); for (const s of [-1, 1]) b.cyl(0.75, 0.75, 0.9, W, 1.0, h + 0.4, z + s * (w / 2 - 1.1), 0, 0, 0, { seg: 10 }).dome(0.85, 0x3f9a8a, 1.0, h + 0.8, z + s * (w / 2 - 1.1), 0, 0, 0, 1, 1.2, 1, { seg: 10 }).cone(0.08, 0.7, BPL.gold, 1.0, h + 2.1, z + s * (w / 2 - 1.1), 0, 0, 0, { seg: 5 }); }
+  b.box(0.7, 1.5, 0.7, 0xb8543a, D * 0.6, h + 1.6, z + w * 0.3).cyl(0.16, 0.2, 0.5, 0xe08a5a, D * 0.6, h + 2.5, z + w * 0.3, 0, 0, 0, { seg: 6 });
+  // bay windows up the front, some with the lights on
+  for (let i = 0; i < bays; i++) {
+    const wz = z - (w - 0.6) / 2 + (i + 0.5) * bw;
+    b.box(0.9, floors * 2.5 - 0.5, bw * 0.62, W, -0.12, 4.3 + (floors * 2.5 - 0.5) / 2, wz, 0, 0, 0, { grad: 0.9 });
+    for (let f = 0; f < floors; f++) {
+      const wy = 5.35 + f * 2.5, lit = rng() < 0.6, gc = lit ? pick(rng, [0xf0bc60, 0xf0cc88, 0xe8a068]) : 0x5a78b0;
+      b.box(0.1, 1.3, bw * 0.5, gc, -0.58, wy, wz, 0, 0, 0, { glow: lit, grad: 1 });
+      for (const s of [-1, 1]) b.box(0.5, 1.3, 0.06, gc, -0.24, wy, wz + s * bw * 0.32, 0, 0, 0, { glow: lit, grad: 1 });
+      b.box(0.14, 1.36, 0.08, W, -0.6, wy, wz).box(0.14, 0.08, bw * 0.5, W, -0.6, wy + 0.2, wz).box(0.24, 0.34, bw * 0.66, dark, -0.55, wy - 1.0, wz);
+      if ((i + f) % 3 === 0) for (let q = 0; q < 4; q++) b.sph(0.13, q % 2 ? 0xff5f8f : 0x4f9a50, -0.74, wy - 0.76, wz - 0.5 + q * 0.33, 1, 0.9, 1, { seg: 5 });
+    }
   }
-  // the shop: a lit window, a striped awning and a string of bulbs along the top of the building
-  b.box(0.1, 2.0, w - 1.4, 0xffd890, -0.03, 1.4, z, 0, 0, 0, { glow: true }).box(0.14, 2.4, 0.3, 0xffffff, -0.06, 1.2, z - w / 2 + 0.45).box(0.14, 2.4, 0.3, 0xffffff, -0.06, 1.2, z + w / 2 - 0.45);
-  const ac = pick(rng, [BPL.red, BPL.blue, BPL.green, 0xe8508f, 0xe07a20]);
-  b.add(new THREE.BoxGeometry(1.4, 0.06, w - 0.6, 1, 1, 12), (x, y, zz) => (Math.floor((zz + 50) / 0.6) % 2 ? ac : 0xffffff), -0.6, 2.75, z, 0, 0, -0.35, 1, 1, 1, { grad: 1 });
-  for (let i = 0; i < Math.round(w / 0.8); i++) b.sph(0.1, BPL.bulbs[i % 4], -0.15, h + 0.05, z - w / 2 + 0.4 + i * 0.8, 1, 1, 1, { seg: 4, glow: true });
+  // the shop: a lit window full of good things, a door, a striped awning with a scalloped edge
+  const ac = pick(rng, [BPL.red, BPL.blue, BPL.green, 0xe8508f, 0xe07a20]), sw = w - 1.2;
+  b.box(0.1, 1.9, sw, 0xe8a850, -0.03, 1.55, z, 0, 0, 0, { glow: true, grad: 0.6 }).box(0.3, 0.6, sw, ac, -0.06, 0.4, z).box(0.3, 0.9, w - 0.3, dark, -0.1, 3.4, z).box(0.14, 2.3, 1.1, ac, -0.1, 1.2, z + sw * 0.32).box(0.16, 1.2, 0.7, 0xffe8b0, -0.12, 1.6, z + sw * 0.32, 0, 0, 0, { glow: true });
+  for (let i = 0; i <= 4; i++) b.box(0.2, 2.1, 0.12, W, -0.06, 1.6, z - sw / 2 + i * sw * 0.68 / 4);
+  for (let i = 0; i < 6; i++) b.sph(0.24, [0xe8508f, 0x3f8fe0, 0xffffff, 0x9a5ae0][i % 4], -0.12, 0.95, z - sw / 2 + 0.6 + i * sw * 0.105, 0.6, 1.2, 1, { seg: 6 });
+  const N = Math.round((w - 0.6) / 0.62), aw = (w - 0.6) / N;
+  for (let i = 0; i < N; i++) { const az = z - (w - 0.6) / 2 + (i + 0.5) * aw, c = i % 2 ? 0xffffff : ac; b.box(1.7, 0.07, aw, c, -0.8, 2.72, az, 0, 0, 0.32, { sharp: true, grad: 1 }).cyl(aw / 2, aw / 2, 0.06, c, -1.6, 2.42, az, 0, 0, PI / 2, { seg: 8, sharp: true }); }
+  hmBulbs(b, [[-0.35, h + 0.05, z - w / 2 + 0.3], [-0.35, h + 0.05, z + w / 2 - 0.3]], 0.62, 0.12, BPL.bulbs);
+  for (const s of [-1, 1]) hmBulbs(b, [[-0.26, 4.4, z + s * (w / 2 - 0.3)], [-0.26, h - 0.7, z + s * (w / 2 - 0.3)]], 0.7, 0.1, [BPL.bulbs[0], BPL.bulbs[1]]);
+};
+// Big things fixed to the fronts: 0 an ice cream, 1 a star that says hello, 2 a fish, 3 an arrow of bulbs. They hang over the pavement, facing Robyn.
+const bpHangSignInto = (b, x, y, z, k) => {
+  b.box(1.6, 0.1, 0.1, BPL.navy, x + 0.7, y + 1.1, z);
+  if (k === 0) iceConeInto(b, x, y - 1.3, z, 1.5);
+  else if (k === 1) { starInto(b, x, y, z, 2.0, 0xffd23f, { glow: true, grad: 0.9 }); bpFaceInto(b, x, y, z + 0.26, 0.9); }
+  else if (k === 2) { b.sph(0.6, 0x3fa8e8, x, y, z, 1.5, 0.95, 0.4, { seg: 12 }).cone(0.55, 0.8, 0xffb347, x + 1.1, y, z, 0, 0, PI / 2, { seg: 4 }).cone(0.3, 0.5, 0xffb347, x, y + 0.65, z, 0, 0, 0, { seg: 4 }).sph(0.16, 0xffffff, x - 0.5, y + 0.12, z + 0.2, 1, 1, 0.5, { seg: 7 }).sph(0.08, BPL.eye, x - 0.53, y + 0.12, z + 0.28, 1, 1, 0.5, { seg: 5 }); for (let i = 0; i < 12; i++) b.sph(0.09, BPL.bulbs[i % 4], x + Math.cos(i * 0.524) * 1.0, y + Math.sin(i * 0.524) * 0.66, z + 0.1, 1, 1, 1, { seg: 5, glow: true }); }
+  else { b.box(1.5, 0.5, 0.14, BPL.red, x, y + 0.5, z).cone(0.6, 0.9, BPL.red, x, y - 0.3, z, PI, 0, 0, { seg: 4 }); hmBulbs(b, [[x - 0.7, y + 0.5, z + 0.12], [x + 0.7, y + 0.5, z + 0.12], [x, y - 0.6, z + 0.12], [x - 0.7, y + 0.5, z + 0.12]], 0.26, 0.09, [BPL.bulbs[0], 0xffffff]); }
 };
 const blackpoolSet = (k) => prefab('bpSet' + k, () => {
   const b = new Builder(0.86), rng = makeRng(4410 + k), g = new THREE.Group();
@@ -4081,9 +4205,10 @@ const blackpoolSet = (k) => prefab('bpSet' + k, () => {
   const signs = [];
   widths.forEach((w, i) => {
     const col = BP_FRONTS[(k * 4 + i * 3) % BP_FRONTS.length], h = 9 + ((k + i) % 3) * 2.2;
-    b.at(14.2, 0, 0, 0, () => bpBuildingInto(b, z - w / 2, w, h, col, rng));
+    b.at(14.2, 0, 0, 0, () => squareEdges(() => bpBuildingInto(b, z - w / 2, w, h, col, rng)));
     signs.push([z - w / 2, w, BP_SIGNS[(k * 3 + i) % BP_SIGNS.length]]); z -= w;
   });
+  const hz = -widths[0]; bpHangSignInto(b, 13.0, 6.1, hz, k === 0 ? 0 : k === 1 ? 2 : 1); bpHangSignInto(b, 13.0, 6.1, hz - widths[1] - widths[2], k === 1 ? 1 : 3);
   if (k === 0) {
     // the donkeys' stand on the sands: a striped hut and three donkeys waiting their turn
     b.at(-17, -1.6, -31, PI / 2, () => {
@@ -4101,7 +4226,7 @@ const blackpoolSet = (k) => prefab('bpSet' + k, () => {
 const blackpoolTower = () => prefab('bpTower', () => {
   const b = new Builder(0.86), rng = makeRng(4499), g = new THREE.Group();
   blackpoolGroundInto(b, rng);
-  b.at(14.2, 0, 0, 0, () => { bpBuildingInto(b, -6.5, 12.5, 11.2, BP_FRONTS[1], rng); bpBuildingInto(b, -33.5, 12.5, 9, BP_FRONTS[2], rng); });
+  b.at(14.2, 0, 0, 0, () => squareEdges(() => { bpBuildingInto(b, -6.5, 12.5, 11.2, BP_FRONTS[1], rng); bpBuildingInto(b, -33.5, 12.5, 9, BP_FRONTS[2], rng); }));
   b.at(21, 0, -20, -PI / 2, () => bigTowerInto(b, 0, 0, 0, 44));
   g.add(b.build({ cast: true, receive: true }));
   const s = signMesh('THE TOWER', 5.5, 1.0, '#22365c', '#ffc928', '#ffc928'); s.position.set(14.38, 4.6, -20); s.rotation.y = -PI / 2; g.add(s);
@@ -4156,7 +4281,7 @@ const lights20 = () => prefab('lights20', () => {
   for (let i = 0; i <= N; i++) {
     const t = i / N, y = -1.6 * t * (1 - t), z = -t * 20;
     if (i < N) { const t2 = (i + 1) / N, y2 = -1.6 * t2 * (1 - t2); b.box(0.015, 0.015, Math.hypot(20 / N, y2 - y), 0x2a2a30, 0, (y + y2) / 2, z - 10 / N, Math.atan2(y2 - y, 20 / N), 0, 0); }
-    b.sph(0.1, cols[i % cols.length], 0, y - 0.1, z, 1, 1.2, 1, { seg: 5, glow: true });
+    b.add(new THREE.IcosahedronGeometry(0.115), cols[i % cols.length], 0, y - 0.12, z, 0, i, 0, 1, 1.25, 1, { glow: true, grad: 1 });
   }
   return b.build({ cast: false, receive: false });
 });
@@ -4174,6 +4299,22 @@ const bpDonkey = (v) => prefab('bpDonkey' + v, () => {
   donkeyInto(b, 0, 0, 0, 1, { saddle: [BPL.red, BPL.blue, 0xe8508f][v], hat: v === 2 ? BPL.red : v === 0 });
   return b.build({ cast: true, receive: false });
 });
+
+// Blackpool's lamp-posts: navy and gold with two round lamps, and on top a picture in lights: a star, a fish, an ice cream or a heart, turn and turn about.
+let bpLampN = 0;
+const bpLamp = () => { const k = bpLampN++ % 4; return prefab('bpLamp' + k, () => {
+  const b = new Builder(0.82), N = 0x24407a;
+  b.cyl(0.2, 0.26, 0.34, N, 0, 0.17, 0, 0, 0, 0, { seg: 10 }).cyl(0.12, 0.18, 0.5, N, 0, 0.58, 0, 0, 0, 0, { seg: 10 }).tor(0.15, 0.035, BPL.gold, 0, 0.84, 0, PI / 2, 0, 0, { seg: 10, tseg: 4 }).cyl(0.065, 0.09, 2.9, N, 0, 2.2, 0, 0, 0, 0, { seg: 9 }).cyl(0.1, 0.1, 0.07, BPL.gold, 0, 2.3, 0, 0, 0, 0, { seg: 9 });
+  hmPole(b, 0.1, 1.1, [BPL.rock, 0xffffff], 6, 3.4, 0, 1.5, 0);
+  b.box(1.24, 0.07, 0.07, N, 0, 3.55, 0).sph(0.12, BPL.gold, 0, 3.7, 0, 1, 1, 1, { seg: 8 });
+  for (const sx of [-1, 1]) b.tor(0.3, 0.03, BPL.gold, sx * 0.3, 3.5, 0, 0, 0, sx > 0 ? -PI / 2 : PI, { arc: PI / 2, seg: 7, tseg: 4 }).cyl(0.07, 0.1, 0.09, BPL.gold, sx * 0.58, 3.43, 0, 0, 0, 0, { seg: 8 }).sph(0.17, 0xfff1c2, sx * 0.58, 3.25, 0, 1, 1, 1, { seg: 9, glow: true });
+  const y = 4.32, ring = (pts, cols, gap = 0.13) => hmBulbs(b, pts.map(([u, v]) => [u, y + v, 0.1]), gap, 0.05, cols);
+  if (k === 0) { starInto(b, 0, y, 0, 0.95, 0xffd23f, { glow: true, grad: 0.85 }); bpFaceInto(b, 0, y, 0.12, 0.42); }
+  else if (k === 1) { b.sph(0.36, 0x35c8f0, 0.06, y, 0, 1.2, 0.85, 0.35, { seg: 10, glow: true, grad: 0.7 }).cone(0.28, 0.4, 0xff9a3c, -0.5, y, 0, 0, 0, -PI / 2, { seg: 4, glow: true }).cone(0.15, 0.26, 0xff9a3c, 0, y + 0.36, 0, 0, 0, 0, { seg: 4, glow: true }).sph(0.08, 0xffffff, 0.28, y + 0.08, 0.12, 1, 1, 0.5, { seg: 6 }).sph(0.04, BPL.eye, 0.3, y + 0.08, 0.16, 1, 1, 0.5, { seg: 5 }); }
+  else if (k === 2) { b.cone(0.26, 0.6, 0xf0b050, 0, y - 0.16, 0, PI, 0, 0, { seg: 8, glow: true, grad: 0.75 }).sph(0.3, 0xff8ab8, 0, y + 0.22, 0, 1, 0.85, 0.8, { seg: 10, glow: true, grad: 0.8 }).sph(0.2, 0xfff4e4, 0, y + 0.46, 0, 1, 0.85, 0.8, { seg: 9, glow: true, grad: 0.85 }).sph(0.08, 0xff3f4f, 0, y + 0.66, 0, 1, 1, 1, { seg: 6, glow: true }); }
+  else { for (const sx of [-1, 1]) b.sph(0.27, 0xff4f7f, sx * 0.19, y + 0.12, 0, 1, 1, 0.45, { seg: 10, glow: true, grad: 0.8 }); b.cone(0.42, 0.62, 0xff4f7f, 0, y - 0.24, 0, PI, 0, 0, { seg: 8, glow: true, grad: 0.8 }); ring([[0, 0.12], [-0.22, 0.42], [-0.48, 0.18], [0, -0.58], [0.48, 0.18], [0.22, 0.42], [0, 0.12]], [0xffffff]); }
+  return b.build({ cast: true });
+}); };
 
 // ---------- zone gateways ----------
 const ZONE_NAMES = ['THE PROMENADE', 'GRAND PIER', 'OLD HARBOUR', 'MIDNIGHT FUNFAIR', 'STORM POINT', 'SANDCASTLE BAY', "SMUGGLERS' COVE", 'FROSTY PIER', 'THE SEWERS', 'SPACE PIER', 'CHRISTMAS PIER', 'MARSHMALLOW SHORE', 'SPIRAL BAY', 'SKY-HIGH MOUNTAIN', 'ROLLERCOASTER WORLD', 'THE GLASS TUNNEL', 'CHOCOLATE COAST', 'MOO TOWN', 'LAND OF MIRRORS', 'THE MUSEUM', 'DREAM TIME', 'PIXEL LAND', 'DISCO LAND', 'UPSIDE-DOWN WORLD', 'GIRAFFE WORLD', 'ORCHARD LAND', 'FRIENDLY GHOST WORLD', 'ANCIENT GREECE', 'ANCIENT TIME', 'ANCIENT EGYPT', 'ANCIENT ROME', 'IZZI WORLD', 'PIXEL WORLD', 'BLACKPOOL'];
@@ -4228,7 +4369,7 @@ const LAMPS = {
   30: null,
   31: null,
   32: null,
-  33: null,
+  33: bpLamp,
 };
 const GARLANDS = {
   0: null,
@@ -4567,7 +4708,9 @@ export function populate(group, rawIndex, zone, anim) {
     if (j === 1 || j === 5) { const pier = place(group, bpPier(j === 1 ? 0 : 1), 0, 0, 0); if (j === 1) anim.push({ o: pier, kind: 'wheel' }); }
     if (index % 2 === 1 && j !== ZONE_CHUNKS - 1) place(group, illumArch(), 0, 0, -20);
     if (j === 0 || j === 4) for (let i = 0; i < 3; i++) anim.push({ o: place(group, bpDonkey(i), 0, 0, 0), kind: 'swim', c: [-13, -1.6, -18], r: [3.2, 0, 11], w: 0.14, p: i * 0.42 });
-    if (j === 2 || j === 6) { place(group, windbreak(), -12 - rng() * 4, -1.6, -10 - rng() * 6, 0.3 + rng() * 0.4); place(group, sandcastleBig(), -15 - rng() * 3, -1.6, -28 - rng() * 4, rng() * 6, 0.8); }
+    if (j === 2 || j === 4 || j === 6) anim.push({ o: place(group, lightPicture(j / 2 - 1), -12.5, -1.6, -32, 0.35, 0.85), kind: 'flash', p: j });
+    if (j === 3 || j === 6) { const hb = prefab('bpHuts' + j, () => { const b = new Builder(0.86); squareEdges(() => beachHutsInto(b, -8.6, -4, 7, j)); return b.build({ cast: true, receive: true }); }); place(group, hb, 0, 0, 0); }
+    if (j === 2) { place(group, windbreak(), -12 - rng() * 4, -1.6, -10 - rng() * 6, 0.3 + rng() * 0.4); place(group, sandcastleBig(), -15 - rng() * 3, -1.6, -28 - rng() * 4, rng() * 6, 0.8); }
     if (rng() < 0.6) anim.push({ o: place(group, buoy(pick(rng, [C.red, C.green])), -34 - rng() * 12, WATER_Y, -rng() * CHUNK), kind: 'bob', p: rng() * 6 });
   } else if (zone === 32) {
     // Pixel World: a cottage garden at golden hour, with grass and a low brick wall either side of the boards
