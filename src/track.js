@@ -166,9 +166,11 @@ export class Track {
     this.world = new THREE.Group(); this.group.add(this.world);     // scenery and deck; hidden inside the warp tunnel
     this.deckMap = plankTexture(); this.deckMats = new Map();
     this.fullTop = deckTopGeo([[-DECK_HALF, DECK_HALF, 0, CHUNK]]);
-    const ub = new Builder(0.7); ub.box(DECK_HALF * 2, 0.28, CHUNK, C.woodDeep, 0, -0.145, -CHUNK / 2);
-    this.fullUnder = sliceZ(ub.build({ receive: false }).geometry);      // (sliced, or it pokes up through the boards where Spiral Bay twists them)
-    this.underMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    // (in short lengths, so that it bends and twists along with the boards on top of it)
+    const ub = new Builder(0.7);
+    for (let k = 0; k < 5; k++) ub.box(DECK_HALF * 2, 0.24, CHUNK / 5, C.woodDeep, 0, -0.165, -CHUNK / 5 * (k + 0.5), 0, 0, 0, { sharp: true });
+    this.fullUnder = ub.build({ receive: false }).geometry;
+    this.underMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });      // (set back a touch, so it never shows through the boards)
     this.chunks = new Map();
     this.obstacles = []; this.holes = []; this.platforms = []; this.coins = []; this.powerups = []; this.decos = []; this.rows = [];
     this.pads = []; this.portals = []; this.letters = []; this.ufos = []; this.waves = []; this.pieces = [];

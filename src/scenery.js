@@ -6749,7 +6749,7 @@ export function populate(group, rawIndex, zone, anim) {
     place(group, coasterFrame(), 0, 0, 0);
     const k = index % ZONE_CHUNKS, side = index % 2 ? 1 : -1, kind = index % 4;
     if (k % 2 === 1) anim.push({ o: place(group, loopGate(k % 4 === 1 ? 0 : 1), 0, 0, -1), kind: 'whirl', v: k % 4 === 1 ? 2.1 : -2.1 });
-    else if (k !== 6) place(group, rdWheeeArch((k >> 1) % 2), 0, 0, -20);
+    else if (k !== 6) place(group, rdWheeeArch((k >> 1) % 2), 0, -0.85, -20);
     const plat = place(group, sidePlatform(), 0, 0, -20), st = place(group, stilts(), 0, 0, -20);
     if (side < 0) { plat.scale.x = -1; st.scale.x = -1; }
     const cx = side * (DECK_HALF + 6.5);

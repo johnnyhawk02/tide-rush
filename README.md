@@ -105,7 +105,8 @@ Version 44 made the game feel more finished to play, without changing the contro
 | `src/camera.js` | The camera views, the survey of what hangs over the pier, and the flight planner that keeps a high view clear of it |
 | `src/track.js` | Endless track: scenery chunks, the deck, the fair pattern generator (obstacles, pads, portals, letters) |
 | `src/obstacles.js` | Obstacle, platform, pad, portal, shell, pearl, letter and power-up models, with pooling |
-| `src/scenery.js` | Scenery for the thirty-three levels |
+| `src/scenery.js` | Scenery for the thirty-four levels |
+| `src/levels/` | Each level's set piece and board colours, in six files of neighbouring levels |
 | `src/pets.js` | Izzi and Pixel: their models, their running, wagging and ear-flicking, and when they join and leave |
 | `src/invaders.js` | The alien invader waves: the marching formation and which one Robyn shoots next |
 | `src/izzihead.js` | Big Izzi and Big Pixel: the giant pet heads of Izzi World and Pixel World, their laser eyes, how each one aims, the beams, and when a beam reaches Robyn (her glow is `setGlow` in `src/robyn.js`) |
@@ -215,6 +216,51 @@ Every level has its own original tune, and the Star Tunnel and the rocket each h
 `audio.setTheme(id)` changes tune on the next beat. The sound effects are methods on `GameAudio` in `src/audio.js`: footsteps that change with the ground, rats, UFOs, the lasers, Izzi and Pixel, each level's background sounds (drips, a ship's horn, wind, fairground organ), warning ticks as a power-up runs out, and jingles for a new level and a new best score.
 
 Nobody can listen in the build environment, so the tunes and effects are checked by rendering them offline and measuring how loud each one is. If something sounds off, the notes and volumes are all in those two files.
+
+## Every level its own
+
+Version 46 gave each of the thirty-four levels better models and its own way to play.
+
+- **Set pieces** (`src/levels/`): once a visit, each level has a short stretch of play found nowhere else, three to five seconds long and built from the level's own models. Running it without a stumble shows its name and gives 250 points (`PIECE_BONUS` in `src/main.js`). The generator lays it once there is clear deck for all of it (`pieceDue` in `genRow`, `src/track.js`); a level with alien invaders does without, unless the set piece says it gets on with visitors (`withShow`). `src/levels/index.js` explains how to write one, and holds the fairness rules it must keep.
+- **Boards**: every level shares one picture of planks, tinted by the shader to the level's own colours (`DECKS`, in the same files), with the strips between the lanes in a colour that stands out.
+- **Lamp-posts and strings** (`LAMPS` and `GARLANDS` in `src/scenery.js`): each level has its own in place of the pier's green lamp and flags.
+
+| Level | Set piece |
+|---|---|
+| The Promenade | **Ice-cream dash** weave between giant smiling cornets, then hop a dropped cone |
+| Blackpool | **Parade of lights** run between lit trams and paddle steamers, and hop the marching donkeys |
+| Izzi World | **Agility star** a collie pup leads the way over jumps, through weaving poles and past a tyre |
+| Pixel World | **Mind the paws!** giant white-socked paws reach over the wall, and there is a giant tail to jump |
+| The Glass Tunnel | **Follow the turtle** she glides ahead and picks the way through the jellyfish |
+| Chocolate Coast | **Chocolate works** stamping presses in two lanes, chocolate bars to hop between them |
+| Moo Town | **Moo Town parade** the band marches down both sides while Robyn hops bales up the middle |
+| The Museum | **Dino Dash** weave through a friendly dinosaur's skeleton |
+| Dream Time | **Bedtime Bounce** bounce from bed to bed |
+| Pixel Land | **Block Drop** smiling blocks fall on to marked squares, then a low row to jump |
+| Disco Land | **Dance-Off** hop, hop between the dancers on a lit floor, change lane, hop, hop |
+| The Upside-Down World | **Up, Up and Away** run at the thing tied to balloons, and it floats off just in time |
+| Giraffe World | **Under the giraffes** run between the legs of three giants in wellies |
+| Orchard Land | **Scrumping** bounce from pad to pad among the boughs while apples roll down the far lane |
+| The Friendly Ghost World | **Peekaboo** three ghosts block the boards, and the one in the safe lane floats up out of the way |
+| Ancient Greece | **The tortoise and the hare** evenly spaced hurdles, past a plodding tortoise to the ribbon |
+| Ancient Time | **Dinosaur ride** up a tail and along the backs of three long-necks |
+| Ancient Egypt | **The mummies' maze** zigzag between painted walls as the cases open and the mummies wave |
+| Ancient Rome | **Chariot race!** overtake goose chariots, hop the hurdles and cross the line first |
+| Spiral Bay | **Corkscrew!** shells wind from side to side between spinning lollipops |
+| The Sewers | **Geyser dash** ducks on slime fountains pop out of the manholes |
+| The Land of Mirrors | **Bouncing Rainbow** follow a ray of light zigzagging between mirrors, until a prism splits it |
+| Sky-High Mountain | **Snowball alley!** pairs of giant snowballs roll down with a gap that moves |
+| Christmas Pier | **Toy soldier parade** drummers march down both sides; hop presents up the middle |
+| Rollercoaster World | **Big Dipper!** three bounce pads over humps of shells, with a train riding alongside |
+| Marshmallow Shore | **Runaway doughnuts** giant doughnuts bounce over the railings and settle in a lane |
+| Grand Pier | **Pier parade** gull bandsmen march down the outer lanes; hop two drums up the middle |
+| Space Pier | **Moon hop** three bounce pads, changing lane in mid-air |
+| Sandcastle Bay | **Storm the sandcastle** through the gate, over the wall and round the keep |
+| Old Harbour | **Container canyon** a corridor, then a choice of an easy lane or one with pearls |
+| Midnight Funfair | **Carousel bounce** a chain of bounce pads over teacups and rocking horses |
+| Smugglers' Cove | **Smugglers' hoard** a ridge of gold splits the pier; pick the calm side or the chests and pearls |
+| Storm Point | **Wave hop** smiling waves roll across all three lanes |
+| Frosty Pier | **Penguin slide** penguin sledges sway across the lanes, jumped to a steady beat |
 
 ## The runner look
 
