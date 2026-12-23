@@ -136,11 +136,11 @@ Robyn, Izzi and Pixel are chunky cartoon figures sculpted in code, with no model
 
 ## The camera views
 
-There are three views, and the camera button (or the C key) steps through them: Classic, the view the game has always had and the one it starts with; Sky view, high up and looking down the pier, so more of what is coming can be seen; and Close-up, low and near, just behind Robyn. The same three are in the pause menu, where picking one shows it straight away behind the menu. The choice is remembered. The lanes, swipes and the fair path are exactly the same in every view, because a view only moves the camera.
+There are three views, and the camera button (or the C key) steps through them: Classic, the main view and the one it starts with (close behind Robyn since Version 45, see "The runner look"); Sky view, high up and looking down the pier, so more of what is coming can be seen; and Close-up, low and near, just behind Robyn. The same three are in the pause menu, where picking one shows it straight away behind the menu. The choice is remembered. The lanes, swipes and the fair path are exactly the same in every view, because a view only moves the camera.
 
 A view is a set of numbers (`VIEWS` in `src/camera.js`): how far back and how high the camera sits, where it looks, how much it follows a lane change, a jump and the rocket, how far it pulls back when the tide is close, and how wide the lens is. Changing view glides from one set to the next. To add a view, add a set there and a button in `index.html`.
 
-Sky view flies higher than the roofs and arches, so it has to keep clear of them. When a chunk of scenery is built, `surveyOverhead` notes, metre by metre, the underside and top of everything that hangs over the lanes (light beams and see-through things do not count). Each frame the planner (`Headroom`) looks about two seconds ahead and picks the smoothest flight that stays near the height the view asks for without passing through any of it: over a low arch, under a long roof such as the Glass Tunnel's or the Museum's, and back up afterwards. Heights are measured from the road under the camera, so hills need no special care, and in the Star Tunnel the camera stays inside the tunnel and is already at the right height for whatever waits at the far end. Classic and Close-up sit below everything, so they do not use the planner and Classic is exactly as it was.
+Sky view flies higher than the roofs and arches, so it has to keep clear of them. When a chunk of scenery is built, `surveyOverhead` notes, metre by metre, the underside and top of everything that hangs over the lanes (light beams and see-through things do not count). Each frame the planner (`Headroom`) looks about two seconds ahead and picks the smoothest flight that stays near the height the view asks for without passing through any of it: over a low arch, under a long roof such as the Glass Tunnel's or the Museum's, and back up afterwards. Heights are measured from the road under the camera, so hills need no special care, and in the Star Tunnel the camera stays inside the tunnel and is already at the right height for whatever waits at the far end. Classic and Close-up sit below everything, so they do not use the planner. A view can also carry `wide` numbers, which it glides to on a landscape screen (`wideView`), so the picture is framed well both ways up.
 
 ## The tide and the sea
 
@@ -154,7 +154,7 @@ The sea and the tide are drawn by the same water code (`src/water.js`), so they 
 
 ## Light, colour and the night glow
 
-- **Colour**: the picture is tone mapped with three.js's Neutral curve (`main.js`, exposure 0.88), which keeps the cartoon colours clean; ACES, used before, washed them out and turned them hazy. `LIGHT` in `sky.js` scales every level's sky light (0.85) and sunlight (1.15), so shadows have some depth without changing each level's palette.
+- **Colour**: the picture is tone mapped with three.js's Neutral curve (`main.js`, exposure 0.9, then the colour grade, see "The runner look"), which keeps the cartoon colours clean; ACES, used before, washed them out and turned them hazy. `LIGHT` in `sky.js` scales every level's sky light (0.85) and sunlight (1.15), so shadows have some depth without changing each level's palette.
 - **Finish on the scenery** (`FINISH` in `kit.js`): every plain (Lambert) material gets a soft contact shadow where walls, posts, benches and props meet the boards (anything within about half a metre of the deck that does not face up), and a faint sky-coloured light round the edges of things seen side-on. `FINISH.value` is (contact strength, edge strength); zero turns either off.
 - **Night glow** (`makeGlow` in `main.js`): after dark (and underground) `Sky` turns up the glowing parts of the models (`MAT.glow`) above white and `sky.glow` says how dark the level is; a bloom pass then gives lamps, windows and neon a soft halo. By day, in Pixel Land and in the Star Tunnel it is skipped altogether, so it costs nothing there. A level's palette can set `glow` to ask for more or less (Blackpool asks for 0.55). Phones never get it, and a device that struggles turns it off before it lowers the resolution.
 
@@ -216,9 +216,20 @@ Every level has its own original tune, and the Star Tunnel and the rocket each h
 
 Nobody can listen in the build environment, so the tunes and effects are checked by rendering them offline and measuring how loud each one is. If something sounds off, the notes and volumes are all in those two files.
 
+## The runner look
+
+Version 45 set out to make Tide Rush look as polished as the best mobile lane runners, while keeping its own characters, worlds and art. Looking at the game afresh on an iPad screen, the gaps were that Robyn was small in the middle of a wide, empty floor, the three lanes could not be seen on the boards, the colours were a little soft and the shells got lost on the wood. So:
+
+- **Camera** (`VIEWS` in `src/camera.js`): Classic now sits closer behind Robyn (4.8 m back, 3.6 m up) and looks further down the track (10 m ahead, 2.1 m up), so she is big in the lower part of the picture and the lanes race away above her. On a landscape screen it glides to its `wide` numbers (5.2 m back, 3.2 m up, looking 8 m ahead and 0.35 m up), so she is never cut off at the bottom. `wideK` in `main.js` says how landscape the screen is.
+- **Robyn** is drawn 1.1 times her modelled size (`SIZE` in `src/robyn.js`). Collisions use her lane and height, not her model, so nothing about play changes.
+- **Three lanes on the boards** (`plankTexture` in `src/kit.js`): each lane has its own run of boards, with its own tones, knots and joints, and a painted pier-green iron strip with rivets runs down each lane seam. The four strips frame the three lanes and race to the horizon. The texture is now 1024 pixels, so it stays sharp close to the camera.
+- **Colour grade** (`GRADE` in `src/main.js`): Neutral tone mapping, then a lift in colour (1.12) and a gentle S-curve (0.1), done as three.js's custom tone mapping so the night glow's OutputPass applies it too.
+- **Shells** (`buildShell` and `coinMat` in `src/obstacles.js`): drawn 1.18 times larger than they are collected, in a brighter yellow-gold with pale ribs, a deeper rim and a white glint, so they stand out on the wood.
+- **Curve**: the world bends away a little more strongly (`BEND_K` 0.0012, was 0.0008), so the horizon rolls away as she runs.
+
 ## The curved world
 
-The coast curves down and away ahead of Robyn, so things rise over the horizon as she runs. It is a vertex-shader bend (`BEND_K` and `BEND_START` in `src/kit.js`), flat for the first few metres in front of her, so collisions and the pattern generator still work in a flat world. Built-in three.js materials get it through a patched `project_vertex` shader chunk, and custom shaders call `bendWorld()`. `Builder.build()` splits long triangles (`sliceZ`) so the deck, rails and sea walls follow the curve.
+The coast curves down and away ahead of Robyn, so things rise over the horizon as she runs. It is a vertex-shader bend (`BEND_K` and `BEND_START` in `src/kit.js`; Version 45 made it a little stronger, 0.0012), flat for the first few metres in front of her, so collisions and the pattern generator still work in a flat world. Built-in three.js materials get it through a patched `project_vertex` shader chunk, and custom shaders call `bendWorld()`. `Builder.build()` splits long triangles (`sliceZ`) so the deck, rails and sea walls follow the curve.
 
 ## How fairness is guaranteed
 

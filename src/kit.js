@@ -11,7 +11,7 @@ import { WATER_Y } from './config.js';
 // Shadows are untouched because the shadow camera is orthographic.
 // Materials with the define FAR_BEND (the far coastline, sails, lightning) are set down on the curved sea horizon instead,
 // and NO_BEND leaves a material alone.
-export const BEND_K = 0.0008, BEND_START = 6;
+export const BEND_K = 0.0012, BEND_START = 6;
 // The spiral world also twists everything ahead of Robyn around a line that runs up the middle of the track, so the pier
 // corkscrews away into the distance. TWIST.value is (turn in radians per metre, height of the line, sideways curve: the
 // rollercoaster level uses that to swing the road ahead to the left and right); it is zero
@@ -453,39 +453,66 @@ export function setMaxAniso(v) { MAX_ANISO = Math.min(8, v || 1); }
 
 // Deck planks. One tile covers 4.4 m across (u) and 4 m along the walk (v): 16 planks.
 export function plankTexture() {
-  const S = 512, cv = canvas(S, S), g = cv.getContext('2d');
+  // One tile is two lanes wide (4.4 m) and 4 m long: 16 rows of boards. Each lane has its own run of boards, cut at the lane
+  // seams (u = 0.25 and 0.75), and down each seam runs a painted iron strip with rivets, so the three lanes read at a glance
+  // and their lines race away to the horizon. Lane middles (u = 0, 0.5, 1) carry a worn, paler running line.
+  const S = 1024, cv = canvas(S, S), g = cv.getContext('2d');
   const rng = makeRng(77);
-  const n = 16, ph = S / n;
+  const n = 16, ph = S / n, seam = [0.25, 0.75], strip = 15;
   for (let i = 0; i < n; i++) {
-    const l = 52 + rng() * 14, hue = 27 + rng() * 8, sat = 34 + rng() * 10;
-    g.fillStyle = `hsl(${hue} ${sat}% ${l}%)`;
-    g.fillRect(0, i * ph, S, ph);
-    // grain streaks
-    for (let k = 0; k < 26; k++) {
-      const y = i * ph + 2 + rng() * (ph - 4), x = rng() * S, len = 40 + rng() * 160;
-      g.strokeStyle = `hsla(${hue} ${sat}% ${l + (rng() < 0.5 ? -9 : 7)}% / ${0.25 + rng() * 0.3})`;
-      g.lineWidth = 1;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y + (rng() - 0.5) * 2);
-      g.stroke();
-      if (x + len > S) { g.beginPath(); g.moveTo(x - S, y); g.lineTo(x + len - S, y); g.stroke(); }
+    const y = i * ph;
+    // two boards per row, each spanning one lane between the seams (the second wraps round the edge of the tile)
+    for (const [u0, u1] of [[0.25, 0.75], [0.75, 1.25]]) {
+      const l = 52 + rng() * 14, hue = 26 + rng() * 9, sat = 30 + rng() * 10;
+      const x0 = u0 * S, w = (u1 - u0) * S;
+      const paint = (x, wd, style) => { g.fillStyle = style; g.fillRect(x, y, wd, ph); if (x + wd > S) g.fillRect(x - S, y, wd, ph); };
+      paint(x0, w, `hsl(${hue} ${sat}% ${l}%)`);
+      // a soft bow of light across each board, so it looks rounded rather than printed
+      const gr = g.createLinearGradient(0, y, 0, y + ph);
+      gr.addColorStop(0, 'rgba(255,238,205,0.20)'); gr.addColorStop(0.35, 'rgba(255,238,205,0.05)'); gr.addColorStop(1, 'rgba(60,32,12,0.20)');
+      paint(x0, w, gr);
+      // grain streaks
+      for (let k = 0; k < 30; k++) {
+        const yy = y + 4 + rng() * (ph - 8), x = x0 + rng() * w, len = 50 + rng() * 220;
+        g.strokeStyle = `hsla(${hue} ${sat}% ${l + (rng() < 0.55 ? -11 : 8)}% / ${0.25 + rng() * 0.35})`;
+        g.lineWidth = 1 + rng() * 1.2;
+        const x1 = Math.min(x + len, x0 + w);
+        for (const sh of [0, -S]) { g.beginPath(); g.moveTo(x + sh, yy); g.quadraticCurveTo((x + x1) / 2 + sh, yy + (rng() - 0.5) * 3, x1 + sh, yy + (rng() - 0.5) * 2); g.stroke(); }
+      }
+      // a knot now and then
+      if (rng() < 0.3) { const kx = x0 + 30 + rng() * (w - 60), ky = y + ph * (0.3 + rng() * 0.4); g.fillStyle = `hsla(${hue - 4} ${sat}% ${l - 22}% / 0.55)`; g.beginPath(); g.ellipse(kx % S, ky, 7, 3.5, 0, 0, 7); g.fill(); }
+      // a butt joint part-way along some boards
+      if (rng() < 0.45) { const j = x0 + w * (0.3 + rng() * 0.4); g.fillStyle = 'rgba(40,24,12,0.6)'; g.fillRect(j % S, y, 3, ph); g.fillStyle = 'rgba(255,236,200,0.18)'; g.fillRect((j + 3) % S, y, 2, ph); }
     }
-    // butt joints
-    const j = Math.floor(rng() * 4) * (S / 4) + (i % 2) * (S / 8);
-    g.fillStyle = 'rgba(40,26,14,0.55)'; g.fillRect(j, i * ph, 2, ph);
-    // gap between planks with a soft highlight on the leading edge
-    g.fillStyle = 'rgba(30,20,12,0.85)'; g.fillRect(0, i * ph, S, 2.2);
-    g.fillStyle = 'rgba(255,240,210,0.16)'; g.fillRect(0, i * ph + 2.2, S, 1.5);
-    // nails along the joists (lane seams sit at u = 0.25 and 0.75 of the tile)
-    for (const u of [0.25, 0.75]) {
-      g.fillStyle = 'rgba(35,30,28,0.8)';
-      g.beginPath(); g.arc(u * S - 5, i * ph + ph / 2, 1.7, 0, 7); g.arc(u * S + 5, i * ph + ph / 2, 1.7, 0, 7); g.fill();
+    // the dark line between rows of boards, with a lit leading edge
+    g.fillStyle = 'rgba(34,20,10,0.9)'; g.fillRect(0, y, S, 4);
+    g.fillStyle = 'rgba(255,240,210,0.22)'; g.fillRect(0, y + 4, S, 2.5);
+    // two nails at each end of each board, beside the seams
+    for (const u of seam) for (const dx of [-strip - 14, strip + 14]) {
+      g.fillStyle = 'rgba(40,32,28,0.85)';
+      for (const dy of [0.3, 0.7]) { g.beginPath(); g.arc(u * S + dx, y + ph * dy, 3, 0, 7); g.fill(); }
     }
   }
   // worn running lines down the middle of each lane
   for (const u of [0.0, 0.5, 1.0]) {
-    const gr = g.createLinearGradient(u * S - 70, 0, u * S + 70, 0);
-    gr.addColorStop(0, 'rgba(255,236,200,0)'); gr.addColorStop(0.5, 'rgba(255,236,200,0.13)'); gr.addColorStop(1, 'rgba(255,236,200,0)');
-    g.fillStyle = gr; g.fillRect(u * S - 70, 0, 140, S);
+    const gr = g.createLinearGradient(u * S - 150, 0, u * S + 150, 0);
+    gr.addColorStop(0, 'rgba(255,236,200,0)'); gr.addColorStop(0.5, 'rgba(255,236,200,0.17)'); gr.addColorStop(1, 'rgba(255,236,200,0)');
+    g.fillStyle = gr; g.fillRect(u * S - 150, 0, 300, S);
+  }
+  // the iron strips down the lane seams: painted pier green, a bright top edge, a shadow either side, and a rivet every board
+  for (const u of seam) {
+    const cx = u * S;
+    g.fillStyle = 'rgba(30,18,8,0.45)'; g.fillRect(cx - strip - 6, 0, strip * 2 + 12, S);
+    const gr = g.createLinearGradient(cx - strip, 0, cx + strip, 0);
+    gr.addColorStop(0, '#0f4a45'); gr.addColorStop(0.3, '#2c8a7c'); gr.addColorStop(0.5, '#45a897'); gr.addColorStop(0.75, '#1d6b62'); gr.addColorStop(1, '#0b3a36');
+    g.fillStyle = gr; g.fillRect(cx - strip, 0, strip * 2, S);
+    g.fillStyle = 'rgba(210,255,240,0.35)'; g.fillRect(cx - strip * 0.35, 0, 3, S);
+    for (let i = 0; i < n; i++) {
+      const ry = i * ph + ph / 2;
+      g.fillStyle = 'rgba(5,30,28,0.7)'; g.beginPath(); g.arc(cx + 1, ry + 1.5, 6, 0, 7); g.fill();
+      g.fillStyle = '#5cc2ae'; g.beginPath(); g.arc(cx, ry, 5, 0, 7); g.fill();
+      g.fillStyle = 'rgba(235,255,248,0.8)'; g.beginPath(); g.arc(cx - 1.5, ry - 1.5, 1.8, 0, 7); g.fill();
+    }
   }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;

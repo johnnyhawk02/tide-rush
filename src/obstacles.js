@@ -4310,14 +4310,17 @@ def('pad', 'deco', 1.7, 0.34, 1.7, (b) => {
 });
 
 // ---------- pickups ----------
-const coinMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.15, emissive: 0xff9d00, emissiveIntensity: 0.38 });
+const coinMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.1, emissive: 0xffc414, emissiveIntensity: 0.5 });
 function buildShell() {
   const b = new Builder(1);
   // a golden scallop shell
-  b.sph(0.3, 0xffd04a, 0, 0.02, 0, 1, 0.98, 0.2, { seg: 14 });
-  for (let i = -3; i <= 3; i++) { const a = i * 0.27; b.box(0.034, 0.46, 0.085, 0xffe389, Math.sin(a) * 0.13, 0.03 + Math.cos(a) * 0.02, 0, 0, 0, -a); }
-  b.box(0.26, 0.09, 0.09, 0xffb000, 0, -0.26, 0).tor(0.3, 0.025, 0xffb000, 0, 0.02, 0, 0, 0, 0, { seg: 18 });
+  // (drawn a little larger than it is collected, bright yellow-gold with pale ribs and a deep gold rim, so it stands out on the boards)
+  b.sph(0.3, 0xffd84f, 0, 0.02, 0, 1, 0.98, 0.2, { seg: 14 });
+  for (let i = -3; i <= 3; i++) { const a = i * 0.27; b.box(0.034, 0.46, 0.085, 0xfff2b8, Math.sin(a) * 0.13, 0.03 + Math.cos(a) * 0.02, 0, 0, 0, -a); }
+  b.box(0.26, 0.09, 0.09, 0xf0a400, 0, -0.26, 0).tor(0.3, 0.03, 0xf0a400, 0, 0.02, 0, 0, 0, 0, { seg: 18 });
+  b.sph(0.06, 0xffffff, -0.12, 0.16, 0.06, 1, 1, 0.5, { seg: 8 });      // a glint
   const m = b.build({ material: coinMat, receive: false });
+  m.geometry.scale(1.18, 1.18, 1.18);
   return m;
 }
 const gemMat = (col, em) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.1, emissive: em ?? col, emissiveIntensity: 0.45 });

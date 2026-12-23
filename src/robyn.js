@@ -165,12 +165,17 @@ function ponytail(b) {
     (t, a) => mix(strand(a, 5), HAIR_L, 0.22 * Math.max(0, Math.sin(a))), { seg: 15, len: 20, shape: (a) => 1 + 0.06 * Math.cos(a * 5) });
 }
 
+// How much larger than her modelled size Robyn is drawn. The chase camera sits close behind her, so she is the star of the
+// picture the way a hero is in a polished runner; her collisions are worked out from her lane and height, not her model.
+const SIZE = 1.1;
+
 export class Robyn {
   constructor(outfit = OUTFITS[0]) {
     COAT = outfit.coat; COAT_D = shade(COAT, 0.8); HAT = outfit.hat; HAT_D = shade(HAT, 0.78); BOOT = outfit.boot; BOOT_D = shade(BOOT, 0.78);
     SCARF = outfit.scarf; SCARF2 = outfit.scarf2;
     const stripes = (n) => (u) => (Math.floor(u * n + 0.5) % 2 ? SCARF2 : SCARF);
     this.root = new THREE.Group();
+    this.root.scale.setScalar(SIZE);     // (drawn a touch larger than she was built, so she leads the picture: see SIZE)
     this.lean = new THREE.Group(); this.root.add(this.lean);
     this.hips = new THREE.Group(); this.hips.position.y = HIP; this.lean.add(this.hips);
     this.torso = new THREE.Group(); this.hips.add(this.torso);

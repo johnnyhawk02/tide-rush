@@ -18,11 +18,25 @@ import { Pets } from './pets.js';
 import { Invaders } from './invaders.js';
 import { Santa } from './santa.js';
 import { BigIzzi, BigPixel } from './izzihead.js';
-import { VIEWS, VIEW_KEYS, viewIndex, Headroom } from './camera.js';
+import { VIEWS, VIEW_KEYS, viewIndex, wideView, Headroom } from './camera.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// The colour grade, applied as the renderer's tone mapping (and so also by the night glow's OutputPass): Neutral tone mapping,
+// which keeps the cartoon colours clean, then a lift in colour and a gentle S-curve, for the bright, punchy look of a
+// polished mobile runner. SAT is how much more colourful (1 changes nothing), CONTRAST how steep the curve is (0 is none).
+const GRADE = { SAT: 1.12, CONTRAST: 0.1 };
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }',
+  `vec3 CustomToneMapping( vec3 color ) {
+  color = NeutralToneMapping( color );
+  float luma = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) );
+  color = max( vec3( 0.0 ), mix( vec3( luma ), color, ${GRADE.SAT.toFixed(3)} ) );
+  vec3 c = clamp( color, 0.0, 1.0 );
+  return mix( color, c * c * ( 3.0 - 2.0 * c ), ${GRADE.CONTRAST.toFixed(3)} );
+}`);
 
 const POWER_TIME = { magnet: 9, shield: 22, boots: 10, gem: 10, rocket: 6.5, board: 12, laser: 13 };
 const POWER_KEYS = Object.keys(POWER_TIME);
@@ -86,7 +100,7 @@ class Game {
 
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' }));
     r.setPixelRatio(this.pr);
-    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.88;     // (Neutral keeps the cartoon colours clean where ACES washed them out)
+    r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.9;     // Neutral, then the colour grade (GRADE, above)
     r.shadowMap.enabled = this.quality.shadows; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setClearColor(0x03020a);     // deep space: only ever seen in the Star Tunnel
     setMaxAniso(r.capabilities.getMaxAnisotropy());
@@ -333,6 +347,7 @@ class Game {
     this.sky.snowMat.uniforms.uScale.value = h * pr; this.sky.bubbleMat.uniforms.uScale.value = h * pr;
     const aspect = w / h;
     this.camera.aspect = aspect;
+    this.wideK = clamp((aspect - 0.9) / 0.45, 0, 1);      // how far the camera uses its landscape numbers (camera.js)
     // keep all three lanes in view: widen the vertical field of view on tall screens, then pull the camera back
     const need = Math.max(60, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(31.5)) / aspect)));
     this.baseFov = clamp(need, 60, 86);
@@ -1225,7 +1240,7 @@ class Game {
     const run = this.dist - this.track.runStart, diff = this.mode === 'title' ? 0 : diffAt(run);
     const back = this.camBack || 1;
     // the view the player has chosen (camera.js): its numbers glide from the last view's to the new one's
-    const v = this.cv, to = VIEWS[this.view];
+    const v = this.cv, to = wideView(this.view, this.wideK || 0);
     for (const key of VIEW_KEYS) if (v[key] !== to[key]) v[key] = Math.abs(to[key] - v[key]) < 1e-3 ? to[key] : damp(v[key], to[key], 5.5, dt);
     // title: a slow orbit in front of Robyn. In play: a chase camera that swings round behind her.
     const k = smooth(this.camT);
