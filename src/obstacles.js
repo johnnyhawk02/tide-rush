@@ -2296,25 +2296,28 @@ def('upCone', 'low', 1.2, 0.98, 1.0, (b) => {
   for (let i = 0; i < 3; i++) b.tor(0.3 - i * 0.09, 0.012, 0xb5803c, 0.01 * i, 0.36 + i * 0.2, 0, PI / 2, 0, 0, { seg: 10, tseg: 3 });
   for (const [x, y, z, c] of [[0.2, 0.42, 0.3, 0xffffff], [-0.25, 0.38, 0.25, 0x5ad0e0], [0, 0.34, 0.42, 0xffd23f]]) b.cap(0.02, 0.07, c, x, y, z, 0.6, x * 3, 0.5, { seg: 4 });
 });
-def('upBoat', 'low', 1.6, 0.9, 1.0, (b) => {
-  // a rowing boat, keel up, with a crab sunbathing on it
-  b.sph(1, 0x4f8fe0, 0, 0, 0, 0.78, 0.62, 0.44, { seg: 14 }).tor(0.5, 0.035, 0xffffff, 0, 0.14, 0, 0, PI / 2, 0, { arc: PI, seg: 12, tseg: 4 });
-  b.add(new THREE.TorusGeometry(1, 0.04, 4, 20), 0xffffff, 0, 0.04, 0, PI / 2, 0, 0, 0.79, 0.45, 1);
-  b.sph(0.12, 0xe5553b, 0.2, 0.64, 0, 1.3, 0.7, 1, { seg: 7 });
-  for (const sx of [-1, 1]) b.sph(0.05, 0xe5553b, 0.2 + sx * 0.18, 0.7, 0.06, 1, 1, 1, { seg: 5 }).sph(0.02, 0x1b1f24, 0.2 + sx * 0.05, 0.74, 0.08, 1, 1, 1, { seg: 4 });
+def('upBoat', 'low', 1.7, 0.98, 1.1, (b) => {
+  // a rowing boat turned over, propped up on its own oars, with two feet and a pair of eyes underneath: somebody is out for a walk in it
+  b.sph(1, 0x3f8ff0, 0, 0.3, 0, 0.84, 0.56, 0.5, { seg: 14 }).sph(1, 0xffffff, 0, 0.29, 0, 0.86, 0.2, 0.52, { seg: 14 }).box(1.3, 0.1, 0.09, 0xffffff, 0, 0.84, 0, 0, 0, 0).cyl(0.78, 0.78, 0.05, 0x24406a, 0, 0.27, 0, 0, 0, 0, { seg: 12 });
+  for (const sx of [-1, 1]) { b.box(0.3, 0.1, 0.36, 0xffc83a, sx * 0.26, 0.05, 0.34, 0, sx * 0.2, 0).cyl(0.07, 0.07, 0.24, 0xffc83a, sx * 0.26, 0.17, 0.26, 0, 0, 0, { seg: 7 }).sph(0.1, 0xffffff, sx * 0.13, 0.3, 0.5, 1, 1.15, 0.5, { seg: 8 }).sph(0.05, 0x1b1f24, sx * 0.12, 0.3, 0.55, 1, 1.15, 0.5, { seg: 6 }); b.cyl(0.03, 0.03, 1.5, 0xc89058, sx * 0.1, 0.5, -0.5, 0, 0, sx * 1.15, { seg: 5 }); }
+  b.box(0.5, 0.2, 0.04, 0xffffff, 0, 0.55, 0.455, -0.62, 0, 0);
+  // a crab sunbathing on the keel
+  b.sph(0.13, 0xf0564a, 0.36, 0.92, 0, 1.3, 0.6, 1, { seg: 8 }); for (const sx of [-1, 1]) b.sph(0.06, 0xf0564a, 0.36 + sx * 0.22, 0.98, 0.04, 1, 1, 1, { seg: 6 }).sph(0.035, 0xffffff, 0.36 + sx * 0.06, 1.0, 0.06, 1, 1, 1, { seg: 5 }).sph(0.018, 0x1b1f24, 0.36 + sx * 0.06, 1.0, 0.09, 1, 1, 1, { seg: 4 });
 });
-def('upTable', 'low', 1.4, 0.95, 1.0, (b) => {
-  // a café table on its back with its legs in the air, and a cup that has somehow stayed on
-  b.box(1.2, 0.1, 0.8, 0xffffff, 0, 0.05, 0).box(1.1, 0.03, 0.7, 0xe5383b, 0, 0.115, 0);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.04, 0.05, 0.75, 0x9aa6ae, sx * 0.5, 0.48, sz * 0.3, 0, 0, 0, { seg: 6 }).sph(0.06, 0x24262c, sx * 0.5, 0.86, sz * 0.3, 1, 0.6, 1, { seg: 6 });
-  b.cyl(0.1, 0.14, 0.16, 0x5ad0e0, 0.1, 0.21, 0, 0, 0, 0, { seg: 9 }).tor(0.06, 0.016, 0x5ad0e0, 0.24, 0.21, 0, 0, 0, 0, { seg: 8, tseg: 3 });
+def('upTable', 'low', 1.5, 0.98, 1.1, (b) => {
+  // afternoon tea the wrong way up: a round table on its back, checked cloth and all, with a cake on one leg and the teapot on another
+  b.cyl(0.66, 0.66, 0.08, 0xfff3e0, 0, 0.12, 0, 0, 0, 0, { seg: 16 }).cyl(0.72, 0.78, 0.1, 0xf0564a, 0, 0.05, 0, 0, 0, 0, { seg: 16 }); for (let i = 0; i < 8; i++) { const a = i * PI / 4; b.box(0.26, 0.11, 0.05, 0xffffff, Math.sin(a) * 0.74, 0.05, Math.cos(a) * 0.74, 0, a, 0); }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.cyl(0.045, 0.065, 0.56, 0x7a5fd8, sx * 0.38, 0.42, sz * 0.32, sz * 0.12, 0, sx * -0.12, { seg: 7 }).sph(0.075, 0xffffff, sx * 0.42, 0.71, sz * 0.36, 1, 0.7, 1, { seg: 7 });
+  b.sph(0.21, 0x35b8c8, -0.36, 0.84, 0.3, 1.1, 0.75, 1, { seg: 11 }).sph(0.05, 0xffd84a, -0.36, 1.02, 0.3, 1, 1, 1, { seg: 6 }).cyl(0.025, 0.05, 0.2, 0x35b8c8, -0.62, 0.88, 0.3, 0, 0, 0.8, { seg: 7 }).tor(0.09, 0.024, 0x35b8c8, -0.13, 0.85, 0.3, 0, 0, 0, { seg: 9, tseg: 5 }); for (const sx of [-1, 1]) b.sph(0.03, 0x1b1f24, -0.36 + sx * 0.08, 0.88, 0.5, 1, 1.3, 0.5, { seg: 5 });
+  b.cyl(0.24, 0.24, 0.03, 0xffffff, 0.4, 0.77, 0.3, 0, 0, 0, { seg: 12 }).cyl(0.17, 0.17, 0.09, 0xf5c878, 0.4, 0.83, 0.3, 0, 0, 0, { seg: 11 }).cyl(0.18, 0.18, 0.05, 0xff8fb8, 0.4, 0.89, 0.3, 0, 0, 0, { seg: 11 }).sph(0.05, 0xe5383b, 0.4, 0.95, 0.3, 1, 1, 1, { seg: 6 });
+  b.cyl(0.13, 0.09, 0.14, 0xffd84a, 0.05, 0.23, 0.12, 0, 0, 0, { seg: 9 }).tor(0.06, 0.018, 0xffd84a, 0.2, 0.23, 0.12, 0, 0, 0, { seg: 8, tseg: 4 });
 });
-def('upBucket', 'low', 1.2, 0.9, 1.0, (b) => {
-  // a seaside bucket, upside down, with the spade stuck in the top and a starfish
-  b.cyl(0.3, 0.44, 0.64, 0xe5383b, 0, 0.32, 0, 0, 0, 0, { seg: 12 }).cyl(0.46, 0.46, 0.06, 0xffd23f, 0, 0.03, 0, 0, 0, 0, { seg: 12 });
-  b.tor(0.42, 0.02, 0xffffff, 0, 0.05, 0.1, PI / 2.3, 0, 0, { arc: PI, seg: 10, tseg: 3 });
-  b.cyl(0.025, 0.025, 0.4, 0x8a5a3c, 0.08, 0.8, 0, 0, 0, 0.3, { seg: 5 }).box(0.16, 0.2, 0.03, 0x4f8fe0, 0.0, 0.66, 0, 0, 0, 0.3);
-  for (let i = 0; i < 5; i++) b.cone(0.05, 0.2, 0xffb347, 0.5 + Math.cos(i * 1.257) * 0.1, 0.04, 0.3 + Math.sin(i * 1.257) * 0.1, PI / 2, 0, 0, { seg: 4 });
+def('upBucket', 'low', 1.4, 0.98, 1.1, (b) => {
+  // a seaside bucket upside down with a hermit crab living in it, and the spade stuck in the roof
+  b.cyl(0.36, 0.54, 0.66, 0xf0564a, 0, 0.42, 0, 0, 0, 0, { seg: 14, grad: 0.88 }).cyl(0.57, 0.57, 0.1, 0xffd84a, 0, 0.14, 0, 0, 0, 0, { seg: 14 }).cyl(0.37, 0.37, 0.05, 0xffd84a, 0, 0.76, 0, 0, 0, 0, { seg: 12 }).tor(0.52, 0.03, 0xffffff, 0, 0.12, 0, 0.5, 0, 0, { arc: PI, seg: 12, tseg: 4 });
+  b.sph(0.3, 0x5a2420, 0, 0.2, 0.42, 1.05, 0.75, 0.5, { seg: 10 }); for (const sx of [-1, 1]) { b.cyl(0.02, 0.02, 0.2, 0xffa040, sx * 0.1, 0.32, 0.6, 0.2, 0, 0, { seg: 5 }).sph(0.08, 0xffffff, sx * 0.1, 0.42, 0.63, 1, 1.1, 1, { seg: 7 }).sph(0.04, 0x1b1f24, sx * 0.095, 0.42, 0.7, 1, 1.2, 0.6, { seg: 5 }).sph(0.13, 0xffa040, sx * 0.44, 0.15, 0.5, 1.2, 0.9, 1, { seg: 8 }).cone(0.07, 0.18, 0xffa040, sx * 0.54, 0.24, 0.56, 0.3, 0, sx * -0.5, { seg: 6 }); } b.sph(0.16, 0xffa040, 0, 0.18, 0.56, 1.2, 0.8, 0.7, { seg: 8 });
+  for (let i = 0; i < 5; i++) { const a = i * 1.257; b.cone(0.07, 0.2, 0xffd84a, -0.02 + Math.sin(a) * 0.09, 0.53 + Math.cos(a) * 0.09, 0.46, 0, 0, -a, { seg: 4 }); }
+  b.cyl(0.03, 0.03, 0.2, 0xc89058, 0.08, 0.86, 0, 0, 0, 0.2, { seg: 5 }).box(0.22, 0.1, 0.05, 0x3f8ff0, 0.06, 0.95, 0, 0, 0, 0.2);
 });
 def('upHat', 'low', 1.2, 0.98, 1.0, (b) => {
   // a top hat, brim up, with the rabbit looking out
@@ -2322,18 +2325,24 @@ def('upHat', 'low', 1.2, 0.98, 1.0, (b) => {
   b.sph(0.2, 0xffffff, 0, 0.72, 0.06, 1, 0.9, 1, { seg: 9 }).sph(0.035, 0xff8fb0, 0, 0.7, 0.25, 1, 0.8, 0.6, { seg: 5 });
   for (const sx of [-1, 1]) b.sph(0.03, 0x1b1f24, sx * 0.08, 0.76, 0.22, 1, 1.2, 0.6, { seg: 5 }).cap(0.05, 0.2, 0xffffff, sx * 0.09, 0.9, 0, 0, 0, sx * -0.2, { seg: 6 }).cap(0.025, 0.14, 0xff8fb0, sx * 0.09, 0.9, 0.035, 0, 0, sx * -0.2, { seg: 5 });
 });
-def('upTree', 'tall', 1.6, 2.8, 1.6, (b) => {
-  // a tree standing on its head, with its roots in the air and a bird's nest in them
-  b.flip(0, 2.7, 0, () => { roundTreeInto(b, 0, 0, 0, 1); for (let i = 0; i < 5; i++) b.cyl(0.03, 0.08, 0.5, UPS.trunk, Math.cos(i * 1.257) * 0.24, -0.1, Math.sin(i * 1.257) * 0.24, Math.sin(i * 1.257) * 0.9, 0, -Math.cos(i * 1.257) * 0.9, { seg: 5 }); });
-  b.cyl(0.2, 0.14, 0.12, 0xb5803c, 0, 2.86, 0, 0, 0, 0, { seg: 8 });
-  for (const sx of [-1, 1]) b.sph(0.06, 0xcfeeff, sx * 0.06, 2.94, 0, 1, 1.2, 1, { seg: 6 });
+def('upTree', 'tall', 1.8, 2.95, 1.7, (b) => {
+  // a tree standing on its head, very surprised about it, with its roots waving and a nest of chicks up there
+  const L = 0x66c850, LD = 0x46a848;
+  b.sph(0.78, L, 0, 0.78, 0, 1.05, 0.95, 1, { seg: 14 }).sph(0.5, LD, -0.44, 0.52, 0.1, 1, 0.9, 1, { seg: 10 }).sph(0.5, LD, 0.46, 0.6, -0.1, 1, 0.95, 1, { seg: 10 }).sph(0.46, 0x84dc64, 0.2, 1.2, 0.22, 1, 0.8, 1, { seg: 10 }).sph(0.42, 0x84dc64, -0.36, 1.14, -0.1, 1, 0.8, 1, { seg: 10 });
+  for (const sx of [-1, 1]) b.sph(0.13, 0xffffff, sx * 0.19, 0.9, 0.71, 1, 1.2, 0.5, { seg: 9 }).sph(0.06, 0x1b1f24, sx * 0.18, 0.92, 0.78, 1, 1.2, 0.5, { seg: 7 }); b.sph(0.1, 0x7a2a2a, 0, 0.6, 0.76, 1, 1.15, 0.4, { seg: 8 });
+  for (const [x, y, z] of [[-0.55, 0.78, 0.52], [0.5, 0.42, 0.6], [0.58, 1.05, 0.5], [-0.3, 0.3, 0.62], [-0.2, 1.36, 0.42]]) b.sph(0.11, 0xf0564a, x, y, z, 1, 1, 1, { seg: 7 }).cone(0.03, 0.08, 0x46a848, x, y - 0.12, z, 0, 0, 0, { seg: 4 });
+  b.cyl(0.3, 0.2, 1.2, 0xa87048, 0, 1.95, 0, 0, 0, 0, { seg: 10 }); for (let i = 0; i < 6; i++) { const a = i * PI / 3; b.at(0, 2.5, 0, a, () => b.cyl(0.05, 0.12, 0.44, 0xa87048, 0.32, 0.1, 0, 0, 0, -1.0, { seg: 6 }).sph(0.055, 0xa87048, 0.54, 0.3, 0, 1, 1.8, 1, { seg: 5 })); }
+  b.cyl(0.36, 0.22, 0.2, 0xd8a858, 0, 2.62, 0, 0, 0, 0, { seg: 10 }).tor(0.35, 0.05, 0xb88840, 0, 2.7, 0, PI / 2, 0, 0, { seg: 12, tseg: 4 });
+  for (const sx of [-1, 1]) b.sph(0.14, 0xffd84a, sx * 0.15, 2.8, 0.06, 1, 1, 1, { seg: 8 }).cone(0.045, 0.1, 0xff8a3c, sx * 0.15, 2.79, 0.22, PI / 2, 0, 0, { seg: 5 }).sph(0.022, 0x1b1f24, sx * 0.15 - 0.05, 2.84, 0.17, 1, 1, 1, { seg: 4 }).sph(0.022, 0x1b1f24, sx * 0.15 + 0.05, 2.84, 0.17, 1, 1, 1, { seg: 4 });
 });
-def('upLamp', 'tall', 1.1, 2.8, 1.1, (b) => {
-  // a lamp-post standing on its lamp
-  b.flip(0, 2.8, 0, () => {
-    b.cyl(0.26, 0.32, 0.24, 0x1f4a44, 0, 0.12, 0, 0, 0, 0, { seg: 8 }).cyl(0.07, 0.1, 1.9, 0x1f4a44, 0, 1.15, 0, 0, 0, 0, { seg: 7 }).cyl(0.2, 0.08, 0.14, 0x1f4a44, 0, 2.14, 0, 0, 0, 0, { seg: 8 });
-    b.cyl(0.26, 0.2, 0.42, 0xfff3c0, 0, 2.42, 0, 0, 0, 0, { seg: 8, glow: true, grad: 1 }).cone(0.32, 0.2, 0x1f4a44, 0, 2.73, 0, 0, 0, 0, { seg: 8 });
-  });
+def('upLamp', 'tall', 1.3, 2.95, 1.2, (b) => {
+  // a lamp-post doing a handstand, with a sleepy lantern for a face and daisies growing out of its foot
+  const G = 0x2f9a8c, GD = 0x1f7468;
+  b.cone(0.46, 0.24, GD, 0, 0.12, 0, PI, 0, 0, { seg: 8 }).cyl(0.52, 0.42, 0.08, G, 0, 0.27, 0, 0, 0, 0, { seg: 8 }).cyl(0.32, 0.4, 0.66, 0xffe9a0, 0, 0.64, 0, 0, 0, 0, { seg: 8, glow: true, grad: 1 }).cyl(0.42, 0.36, 0.1, G, 0, 1.02, 0, 0, 0, 0, { seg: 8 });
+  for (const sx of [-1, 1]) b.sph(0.05, 0x3a2418, sx * 0.12, 0.72, 0.36, 1, 1.4, 0.5, { seg: 6 }); b.tor(0.09, 0.022, 0x3a2418, 0, 0.6, 0.38, 0, 0, PI, { arc: PI, seg: 8, tseg: 4 });
+  for (const sx of [-1, 1]) b.cap(0.06, 0.4, G, sx * 0.44, 0.36, 0.1, 0, 0, sx * 0.45, { seg: 7 }).sph(0.12, 0xffffff, sx * 0.56, 0.12, 0.12, 1.1, 0.8, 1.2, { seg: 8 });
+  b.cyl(0.09, 0.12, 1.3, G, 0, 1.7, 0, 0, 0, 0, { seg: 9 }).tor(0.13, 0.04, 0xffd84a, 0, 1.4, 0, PI / 2, 0, 0, { seg: 10, tseg: 4 }).tor(0.13, 0.04, 0xffd84a, 0, 2.0, 0, PI / 2, 0, 0, { seg: 10, tseg: 4 }).cyl(0.42, 0.14, 0.26, GD, 0, 2.42, 0, 0, 0, 0, { seg: 9 }).cyl(0.44, 0.44, 0.1, G, 0, 2.58, 0, 0, 0, 0, { seg: 9 }).sph(0.38, 0x66c850, 0, 2.62, 0, 1, 0.3, 1, { seg: 9 });
+  for (const [x, z, h] of [[-0.2, 0.1, 0.16], [0.16, 0.18, 0.22], [0.04, -0.14, 0.26]]) { b.cyl(0.015, 0.015, h, 0x46a848, x, 2.7 + h / 2, z, 0, 0, 0, { seg: 4 }); b.sph(0.05, 0xffd84a, x, 2.72 + h, z + 0.02, 1, 1, 1, { seg: 5 }); for (let i = 0; i < 5; i++) b.add(new THREE.OctahedronGeometry(0.06, 0), 0xffffff, x + Math.cos(i * 1.257) * 0.07, 2.72 + h + Math.sin(i * 1.257) * 0.07, z, 0, 0, 0, 1, 1, 0.5); }
 });
 def('upHut', 'tall', 1.5, 2.7, 1.2, (b) => {
   // a beach hut balancing on the point of its roof
@@ -2348,13 +2357,27 @@ def('headTeddy', 'tall', 1.3, 2.6, 1.0, (b) => {
   b.flip(0, 2.62, 0, () => teddyInto(b, 0, 0, 0, 1.65, { stand: true, pj: 0xe5383b }));
   b.cyl(0.5, 0.5, 0.06, 0x5ad0e0, 0, 0.03, 0, 0, 0, 0, { seg: 12 });
 });
-def('upBrolly', 'tall', 1.7, 2.7, 1.7, (b) => {
-  // a beach umbrella standing on its point, with a duck having a bath in it
-  b.cyl(0.035, 0.035, 1.5, 0xfff3d6, 0, 0.75, 0, 0, 0, 0, { seg: 6 }).cone(0.07, 0.2, 0x9aa6ae, 0, 0.1, 0, PI, 0, 0, { seg: 6 });
-  b.add(new THREE.ConeGeometry(0.85, 1.0, 8, 1, true), (x, y, z, i) => (Math.floor(((Math.atan2(z, x) + PI) / (PI / 4)) + 0.5) % 2 ? 0xe5383b : 0xffffff), 0, 1.95, 0, PI, 0, 0);
-  b.cyl(0.8, 0.8, 0.04, 0x5ad0e0, 0, 2.38, 0, 0, 0, 0, { seg: 8 }).tor(0.85, 0.03, 0xffd23f, 0, 2.45, 0, PI / 2, 0, 0, { seg: 8, tseg: 4 });
-  b.sph(0.2, 0xffd23f, 0, 2.5, 0, 1.2, 0.8, 1, { seg: 8 }).sph(0.14, 0xffd23f, 0.16, 2.68, 0, 1, 1, 1, { seg: 8 }).cone(0.05, 0.12, 0xff8a3c, 0.32, 2.66, 0, 0, 0, -PI / 2, { seg: 5 });
-  for (const sz of [-1, 1]) b.sph(0.02, 0x1b1f24, 0.22, 2.72, sz * 0.09, 1, 1, 1, { seg: 4 });
+def('upBrolly', 'tall', 1.8, 2.95, 1.7, (b) => {
+  // a beach umbrella standing on its point and full of water, with a duck in a shower cap having a bath in it
+  b.cyl(0.34, 0.44, 0.24, 0xf2dca0, 0, 0.12, 0, 0, 0, 0, { seg: 10 }).cyl(0.06, 0.06, 1.5, 0xffffff, 0, 0.9, 0, 0, 0, 0, { seg: 8 }).tor(0.06, 0.03, 0xffd84a, 0, 0.7, 0, PI / 2, 0, 0, { seg: 8, tseg: 4 });
+  b.add(new THREE.ConeGeometry(0.88, 0.95, 10, 1, true).toNonIndexed(), (x, y, z, i) => (Math.floor(i / 3) % 2 ? 0xf0564a : 0xffffff), 0, 1.85, 0, PI, 0, 0);
+  b.cyl(0.8, 0.8, 0.05, 0x5cd0e8, 0, 2.26, 0, 0, 0, 0, { seg: 10 }); for (let i = 0; i < 10; i++) { const a = (i + 0.5) * PI / 5; b.sph(0.12, i % 2 ? 0xf0564a : 0xffffff, Math.cos(a) * 0.84, 2.3, Math.sin(a) * 0.84, 1, 0.8, 1, { seg: 6 }); }
+  b.sph(0.32, 0xffd84a, 0, 2.36, 0, 1, 0.75, 1.15, { seg: 11 }).sph(0.24, 0xffd84a, 0, 2.62, 0.14, 1, 1, 1, { seg: 11 }).cone(0.09, 0.2, 0xff8a3c, 0, 2.57, 0.42, PI / 2, 0, 0, { seg: 7 }).sph(0.25, 0x7ab8ff, 0, 2.7, 0.1, 1, 0.8, 1, { seg: 10 }).tor(0.23, 0.045, 0xffffff, 0, 2.68, 0.12, PI / 2 + 0.2, 0, 0, { seg: 12, tseg: 4 });
+  for (const sx of [-1, 1]) b.sph(0.035, 0x1b1f24, sx * 0.1, 2.62, 0.36, 1, 1.3, 0.6, { seg: 5 }).sph(0.14, 0xffc030, sx * 0.3, 2.38, -0.04, 0.5, 0.7, 1.3, { seg: 7 }); for (const [x, z, r] of [[-0.5, 0.3, 0.13], [0.5, 0.36, 0.11], [0.42, -0.4, 0.14], [-0.46, -0.3, 0.1], [0.66, 0.05, 0.08], [-0.6, 0.02, 0.09]]) b.sph(r, 0xffffff, x, 2.32, z, 1, 1, 1, { seg: 7 });
+});
+// The pieces of the set piece (see src/levels/wonders.js): things tied to a bunch of balloons, which float off up into the sky before Robyn
+// gets there. They are only for show (2.8 m tall to look at, but nothing to bump into).
+const liftBunchInto = (b, y, cs) => {
+  for (const [x, dy, z, i] of [[-0.42, 1.5, 0.05, 0], [0.42, 1.55, 0.0, 1], [0, 1.95, -0.1, 2], [-0.12, 1.3, 0.34, 3]]) b.sph(0.36, cs[i % cs.length], x, y + dy, z, 1, 1.18, 1, { seg: 10 }).sph(0.09, 0xffffff, x - 0.13, y + dy + 0.18, z + 0.28, 1, 1.4, 0.5, { seg: 5 }).cone(0.07, 0.1, cs[i % cs.length], x, y + dy - 0.46, z, 0, 0, 0, { seg: 5 }).cyl(0.012, 0.012, dy - 0.5, 0xffffff, x / 2, y + (dy - 0.5) / 2, z / 2, z / (dy - 0.5), 0, -x / (dy - 0.5), { seg: 3 });
+};
+def('awayCow', 'deco', 0.5, 0.03, 1.4, (b) => { cowInto(b, 0, 0.05, 0, 0.35, 1.15); b.tor(0.46, 0.06, 0xf0564a, 0, 0.85, 0, 0, PI / 2 + 0.35, 0, { seg: 14, tseg: 5 }); liftBunchInto(b, 1.7, [0xf0564a, 0xffd84a, 0x4fa8f8, 0xff86c0]); });
+def('awayTeddy', 'deco', 0.5, 0.03, 1.4, (b) => {
+  b.cyl(0.66, 0.5, 0.72, 0xd8a058, 0, 0.4, 0, 0, 0, 0, { seg: 12, grad: 0.88 }).tor(0.66, 0.08, 0xa87038, 0, 0.78, 0, PI / 2, 0, 0, { seg: 14, tseg: 5 }).cyl(0.62, 0.58, 0.1, 0xffffff, 0, 0.5, 0, 0, 0, 0, { seg: 12 });
+  teddyInto(b, 0, 0.4, 0, 1.0, { stand: true, pj: 0x4fa8f8 }); liftBunchInto(b, 1.75, [0xffd84a, 0xff86c0, 0x66c850, 0xf0564a]);
+});
+def('awayHut', 'deco', 0.5, 0.03, 1.4, (b) => {
+  b.box(1.4, 1.3, 1.0, 0xffffff, 0, 0.7, 0, 0, 0, 0, { grad: 0.92 }).prism(1.66, 0.66, 1.2, 0xff86c0, 0, 1.34, 0, 0).box(1.5, 0.12, 1.12, 0xa87048, 0, 0.06, 0); for (let i = -1; i <= 1; i++) b.box(0.22, 1.28, 0.04, 0xff86c0, i * 0.56, 0.7, 0.5);
+  b.box(0.5, 0.96, 0.06, 0x35b8c8, 0, 0.58, 0.52).cyl(0.14, 0.14, 0.05, 0xfff0b0, 0, 0.8, 0.54, PI / 2, 0, 0, { seg: 10 }); for (const sx of [-1, 1]) b.sph(0.045, 0x1b1f24, sx * 0.06, 0.82, 0.57, 1, 1.2, 0.5, { seg: 5 }); liftBunchInto(b, 1.95, [0x4fa8f8, 0xf0564a, 0xffd84a, 0x66c850]);
 });
 def('turtleSkate', 'low', 1.5, 0.9, 0.9, (b) => {
   // a tortoise riding a skateboard on its back, feet in the air; it faces +x

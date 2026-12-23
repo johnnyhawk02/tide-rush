@@ -129,7 +129,28 @@ function danceOff(tr, { s, safe, rng, v, jumpLen }) {
   return { rows, extra: 3 };
 }
 
+// ---------- the Upside-Down World: Up, Up and Away ----------
+// Things stand right across all three lanes, but one of them is tied to a bunch of balloons. Run straight at that one: just in time it
+// waves goodbye and falls up into the sky, and there are shells where it was. (It is only for show, and can never be run into.)
+const AWAY = ['awayCow', 'awayTeddy', 'awayHut'], HEAVY = ['upTree', 'headTeddy', 'upHut', 'upLamp'];
+function falls(o, dt, t, dist) {
+  const m = o.mover, d = o.s - dist, P = o.mesh.position, u = (m.go - d) / m.v;      // (seconds since it let go)
+  if (u < 0) { const w = Math.max(0, 1 + u * 1.5); P.y = w * (0.1 + Math.abs(Math.sin(t * 7)) * 0.16); o.mesh.rotation.z = Math.sin(t * 7) * 0.05 * w; return; }
+  P.y = 0.15 + 2.2 * u + 7.5 * u * u; o.mesh.rotation.y = m.r + u * 1.2; o.mesh.rotation.z = Math.sin(u * 4) * 0.12;
+}
+function upAndAway(tr, { s, safe, rng, v }) {
+  const g = Math.max(10.5, v * 0.86), n = 5, rows = []; let l = safe, dir = safe ? -safe : sideOf(rng), c = Math.floor(rng() * 12);
+  for (let i = 0; i < n; i++) {
+    const q = s + i * g; if (i) { if (Math.abs(l + dir) > 1) dir = -dir; l += dir; }
+    for (const o of [-1, 0, 1]) if (o !== l) tr.spawnObstacle(HEAVY[c++ % 4], o, q);
+    const a = prop(tr, AWAY[i % 3], laneX(l), q, 0, { mover: { type: 'custom', update: falls, go: v * 1.75, v, r: 0 } }); a.mesh.rotation.y = 0;
+    tr.coinsLine(l, q - 2, q + 3, 0.95, 1.7); rows.push({ s: q, safe: l });
+  }
+  return { rows, extra: 3 };
+}
+
 export const WONDERS = {
+  23: { name: 'Up, Up and Away', make: upAndAway, secs: 5 },
   22: { name: 'Dance-Off', make: danceOff, secs: 5 },
   21: { name: 'Block Drop', make: blockDrop, secs: 5 },
   20: { name: 'Bedtime Bounce', make: bedtimeBounce, secs: 5 },
@@ -140,6 +161,7 @@ export const WONDERS = {
 // The colours of the boards (DECKS in index.js).
 const bright = (r, g, b) => new THREE.Color(r, g, b);      // (a tint may be brighter than white: the greyed planks are dark)
 export const WONDERS_DECK = {
+  23: { tint: bright(0.5, 1.35, 1.35), grey: 0.9, seam: 0xff7048 },
   22: { tint: bright(0.42, 0.34, 0.8), grey: 0.9, seam: 0xff3fa4 },
   21: { tint: bright(1.75, 1.8, 2.0), grey: 0.9, seam: 0x4fc85a },
   20: { tint: bright(1.05, 0.95, 1.85), grey: 1, seam: 0xffb0dc },
